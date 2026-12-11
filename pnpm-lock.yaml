@@ -68,6 +68,10 @@ importers:
       solid-js:
         specifier: ^2.0.5
         version: 2.0.5
+    devDependencies:
+      '@astrojs/markdown-satteri':
+        specifier: 0.4.4
+        version: 0.4.4
 
 packages:
 
