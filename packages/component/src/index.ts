@@ -12,3 +12,5 @@ export * from "./avatar";
 export * from "./badge";
 export * from "./tag";
 export * from "./label";
+export * from "./carousel";
+export * from "./grid-layout";
