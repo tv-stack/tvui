@@ -60,11 +60,11 @@ render(() => (
 ));
 ```
 
-Components use `darkTheme` until you wrap the app in a `ThemeProvider`; see [Theme](/docs/component/theme).
+Components use `darkTheme` until you wrap the app in a `ThemeProvider`; see [Theme](/components/theme).
 
 ## Mouse and pointer
 
-On TVs with a pointer (the LG Magic Remote) or in a desktop browser, call [`usePointer`](/docs/base/pointer) once at the root. Hovering a component then focuses it, a click presses it, and the wheel scrolls lists as the arrow keys do:
+On TVs with a pointer (the LG Magic Remote) or in a desktop browser, call [`usePointer`](/base/pointer) once at the root. Hovering a component then focuses it, a click presses it, and the wheel scrolls lists as the arrow keys do:
 
 ```tsx
 import { useFocusManager } from "@solidtv/solid/primitives";

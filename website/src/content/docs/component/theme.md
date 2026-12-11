@@ -19,7 +19,7 @@ import {
 } from "@tvui-kit/component";
 ```
 
-`ThemeProvider` and the token types are the same ones as in [`@tvui-kit/base`](/docs/base/theme).
+`ThemeProvider` and the token types are the same ones as in [`@tvui-kit/base`](/base/theme).
 
 ## Usage
 

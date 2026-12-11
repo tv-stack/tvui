@@ -60,18 +60,18 @@ Style a state with a `$`-key in `style`, for example `style={{ scale: 1, $focus:
 ## Focus and remote keys
 
 - **Enter** calls `onPress` and is consumed, so it does not bubble to parents. While disabled, Enter does nothing but is still consumed.
-- **Arrow keys** are not handled by the button: put buttons in a [List](/docs/base/list) (a Row or Column) to move between them.
+- **Arrow keys** are not handled by the button: put buttons in a [List](/base/list) (a Row or Column) to move between them.
 - A disabled button gets `skipFocus`, so Row, Column and Grid navigation pass over it.
 
 ## Mouse and pointer
 
-With [`usePointer`](/docs/base/pointer) running (an LG Magic Remote, a mouse, touch):
+With [`usePointer`](/base/pointer) running (an LG Magic Remote, a mouse, touch):
 
 - **Hover** moves focus to the button: it gets `$focus` and announces its label, as when the remote moves there.
 - **Click** calls `onPress`, the same path as Enter. A button clicked before the hover has reached it takes focus first.
 - **Disabled:** the pointer does not hit a disabled button (it has `skipFocus`). Hovering it leaves focus where it was; clicking it does nothing.
 - An `onMouseClick` you pass runs before the press.
-- **Turning it off:** the pointer is off until the app calls [`usePointer`](/docs/base/pointer); `usePointer({ enabled: false })` or an `enabled` accessor turns it off app-wide. There is no per-component switch: only a disabled component is out of the pointer's reach.
+- **Turning it off:** the pointer is off until the app calls [`usePointer`](/base/pointer); `usePointer({ enabled: false })` or an `enabled` accessor turns it off app-wide. There is no per-component switch: only a disabled component is out of the pointer's reach.
 
 ## Accessibility
 
@@ -79,4 +79,4 @@ When the button receives focus the announcer speaks `label`. Without a `label` n
 
 ## Theme tokens
 
-None. `Button` reads no theme; the styled [Button](/docs/component/button) in `@tvui-kit/component` does.
+None. `Button` reads no theme; the styled [Button](/components/button) in `@tvui-kit/component` does.

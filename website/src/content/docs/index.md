@@ -20,7 +20,7 @@ tvui-kit is a UI component library for TV apps. It is built on [@solidtv/solid](
 
 | `@tvui-kit/base` | `@tvui-kit/component` |
 | --- | --- |
-| [Theme](/docs/base/theme): token types, `ThemeProvider`, `useTheme` | [Theme](/docs/component/theme): `darkTheme`, `lightTheme` |
-| [Button](/docs/base/button): focusable, Enter to press | [Button](/docs/component/button): variants and sizes |
-| [Toggle](/docs/base/toggle): pressed state, `createToggle` | [Switch](/docs/component/switch) and [Checkbox](/docs/component/checkbox) |
-| [List](/docs/base/list): Row or Column navigation, virtual lists | [List](/docs/component/list): themed spacing |
+| [Theme](/base/theme): token types, `ThemeProvider`, `useTheme` | [Theme](/components/theme): `darkTheme`, `lightTheme` |
+| [Button](/base/button): focusable, Enter to press | [Button](/components/button): variants and sizes |
+| [Toggle](/base/toggle): pressed state, `createToggle` | [Switch](/components/switch) and [Checkbox](/components/checkbox) |
+| [List](/base/list): Row or Column navigation, virtual lists | [List](/components/list): themed spacing |

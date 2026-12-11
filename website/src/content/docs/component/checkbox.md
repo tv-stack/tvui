@@ -5,7 +5,7 @@ group: Component
 order: 23
 ---
 
-`Checkbox` is a labelled check control: an outlined square that fills with `colors.primary` and shows an inner mark when checked, followed by its label. It is built on the base [`createToggle`](/docs/base/toggle) and [Button](/docs/base/button).
+`Checkbox` is a labelled check control: an outlined square that fills with `colors.primary` and shows an inner mark when checked, followed by its label. It is built on the base [`createToggle`](/base/toggle) and [Button](/base/button).
 
 ## Import
 
@@ -46,7 +46,7 @@ const set = (g: string, on: boolean) =>
 
 ## Props
 
-Every [base Button](/docs/base/button) prop except `children`, `onPress` and `label` is accepted, plus:
+Every [base Button](/base/button) prop except `children`, `onPress` and `label` is accepted, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -56,7 +56,7 @@ Every [base Button](/docs/base/button) prop except `children`, `onPress` and `la
 | `onPressedChange` | `(pressed: boolean) => void` | | Called with the next state on every press. |
 | `disabled` | `boolean` | `false` | 40% opacity, ignores Enter, hover and click, skipped by navigation. |
 
-The checked state uses the same names as [Toggle](/docs/base/toggle) (`pressed`), so all toggle controls share one API.
+The checked state uses the same names as [Toggle](/base/toggle) (`pressed`), so all toggle controls share one API.
 
 ## States
 
@@ -70,16 +70,16 @@ The checked state uses the same names as [Toggle](/docs/base/toggle) (`pressed`)
 ## Focus and remote keys
 
 - **Enter** checks or unchecks and calls `onPressedChange`.
-- Use a vertical [List](/docs/component/list) to move between checkboxes with Up and Down.
+- Use a vertical [List](/components/list) to move between checkboxes with Up and Down.
 
 ## Mouse and pointer
 
-With [`usePointer`](/docs/base/pointer) running:
+With [`usePointer`](/base/pointer) running:
 
 - **Hover** moves focus to the checkbox, which shows its focus background and ring.
 - **Click** checks or unchecks it and calls `onPressedChange`, the same path as Enter.
 - **Disabled:** a disabled checkbox ignores hover and click.
-- **Turning it off:** the pointer is off until the app calls [`usePointer`](/docs/base/pointer); `usePointer({ enabled: false })` or an `enabled` accessor turns it off app-wide. There is no per-component switch: only a disabled component is out of the pointer's reach.
+- **Turning it off:** the pointer is off until the app calls [`usePointer`](/base/pointer); `usePointer({ enabled: false })` or an `enabled` accessor turns it off app-wide. There is no per-component switch: only a disabled component is out of the pointer's reach.
 
 ## Accessibility
 

@@ -1,3 +1,4 @@
+import { readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "astro/config";
 import solid from "@astrojs/solid-js";
@@ -33,10 +34,21 @@ const hexColors = (id) => ({
   },
 });
 
+// The package pages moved from /docs/base/* and /docs/component/* to /base/* and /components/*:
+// the old URLs keep working as redirect pages (Astro does not add the base path to a target).
+const moved = (dir, to) =>
+  readdirSync(new URL(`./src/content/docs/${dir}/`, import.meta.url))
+    .map((f) => f.replace(/\.md$/, "").replace(/^index$/, ""))
+    .map((slug) => [`/docs/${dir}${slug && `/${slug}`}`, `/${to}${slug && `/${slug}`}`]);
+const redirects = Object.fromEntries(
+  [...moved("base", "base"), ...moved("component", "components")].map(([from, to]) => [from, `${prefix}${to}`]),
+);
+
 export default defineConfig({
   site,
   base,
   output: "static",
+  redirects,
   trailingSlash: "never",
   // "file" makes /docs/x.html, which GitHub Pages serves at /docs/x without a trailing-slash redirect.
   build: { format: "file" },

@@ -1,0 +1,56 @@
+---
+import { getCollection, render } from "astro:content";
+import Base from "../../layouts/Base.astro";
+import Sidebar from "../../components/Sidebar.astro";
+import Toc from "../../components/Toc.astro";
+import { SECTIONS, docHref, docSlug, section } from "../../lib";
+
+// /docs/<page>, /base/<page> and /components/<page>; a section's index.md is its landing page.
+export async function getStaticPaths() {
+  const docs = await getCollection("docs");
+  return docs.map((doc) => ({
+    params: { section: SECTIONS[doc.data.group].path, slug: docSlug(doc) || undefined },
+    props: { doc },
+  }));
+}
+
+const { doc } = Astro.props;
+const { Content, headings } = await render(doc);
+const group = doc.data.group;
+// A package's landing page ends with its pages, from their own titles and descriptions.
+const pages = group !== "Guide" && docSlug(doc) === "" ? (await section(group)).filter((d) => d.id !== doc.id) : [];
+const toc = pages.length > 0 ? [...headings, { depth: 2, slug: "components", text: "Components" }] : headings;
+---
+<Base title={doc.data.title} description={doc.data.description}>
+  <div class="docs">
+    <Sidebar group={group} />
+    <main class="docs__main">
+      <article class="prose">
+        <div class="kicker">{SECTIONS[group].label}</div>
+        <h1>{doc.data.title}</h1>
+        {doc.data.status === "coming-soon" && <div class="label">Coming soon</div>}
+        <p class="standfirst">{doc.data.description}</p>
+        <Content />
+        {pages.length > 0 && (
+          <>
+            <h2 id="components">Components</h2>
+            <table>
+              <tbody>
+                {pages.map((d) => (
+                  <tr>
+                    <td><a href={docHref(d)}>{d.data.title}</a></td>
+                    <td>{d.data.description}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </>
+        )}
+      </article>
+    </main>
+    <Toc headings={toc} />
+  </div>
+</Base>
+<script>
+  import "../../components/preview";
+</script>

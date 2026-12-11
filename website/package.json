@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
-    "build": "node scripts/format-docs.mjs --check && astro build",
+    "build": "node scripts/format-docs.mjs --check && astro build && node scripts/check-links.mjs",
     "format:docs": "node scripts/format-docs.mjs",
     "preview": "astro preview",
     "typecheck": "tsc -p src/previews"

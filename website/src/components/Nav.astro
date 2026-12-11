@@ -6,10 +6,10 @@ import { href } from "../lib";
 const path = Astro.url.pathname.replace(/(\.html|\/)$/, "");
 const links = [
   { text: "Docs", link: href("/docs") },
-  { text: "Getting started", link: href("/docs/getting-started") },
-  { text: "Components", link: href("/docs/component/button") },
+  { text: "Base", link: href("/base") },
+  { text: "Components", link: href("/components") },
 ];
-const current = (link: string) => path === link || (link.endsWith("/docs") ? false : path.startsWith(link));
+const current = (link: string) => path === link || path.startsWith(`${link}/`);
 ---
 <header class="nav">
   <div class="nav__inner">
