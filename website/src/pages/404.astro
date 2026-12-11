@@ -4,6 +4,8 @@ import Nav from "../components/Nav.astro";
 import Footer from "../components/Footer.astro";
 import LinkButton from "../components/ui/LinkButton";
 import { DEFAULT_LOCALE, LOCALES, localeHref, useT } from "../i18n";
+import { home } from "../styles/home";
+import { sx, text } from "../styles/site";
 
 // GitHub Pages serves this one file for every missing URL, in any language. It holds the page in
 // each language; the head script below picks the URL's language (/vi/... is Vietnamese) before the
@@ -21,13 +23,13 @@ const show = `.not-found{display:none}${LOCALES.map((l) => `html:lang(${l}) .not
     return (
       <div class="not-found" lang={l}>
         <Nav locale={l} path="/" />
-        <main class="home">
-          <section class="band hero">
-            <div class="band__inner">
-              <div class="kicker">404</div>
-              <h1 class="display">{t("notFound.title")}</h1>
-              <p class="lead">{t("notFound.text")}</p>
-              <div class="hero__actions">
+        <main>
+          <section {...sx(home.band, home.firstBand, home.hero)}>
+            <div {...sx(home.inner)}>
+              <div {...sx(text.kicker)}>404</div>
+              <h1 {...sx(home.display)}>{t("notFound.title")}</h1>
+              <p {...sx(home.lead)}>{t("notFound.text")}</p>
+              <div {...sx(home.actions)}>
                 <LinkButton solid href={localeHref(l, "/")} text={t("notFound.home")} />
                 <LinkButton href={localeHref(l, "/docs")} text={t("notFound.docs")} />
               </div>

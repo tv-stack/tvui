@@ -2,6 +2,8 @@
 import type { MarkdownHeading } from "astro";
 import SideNav from "./ui/SideNav";
 import { useT, type Locale } from "../i18n";
+import { docs } from "../styles/layout";
+import { sx, text } from "../styles/site";
 
 interface Props {
   headings: MarkdownHeading[];
@@ -12,11 +14,11 @@ const items = Astro.props.headings
   .filter((h) => h.depth === 2 || h.depth === 3)
   .map((h) => ({ text: h.text, href: `#${h.slug}`, depth: h.depth }));
 ---
-<aside class="toc">
+<aside {...sx(docs.column, docs.toc)}>
   {items.length > 0 && (
     <>
-      <div class="kicker">{t("toc.title")}</div>
-      <SideNav client:idle label={t("toc.title")} items={items} />
+      <div {...sx(text.kicker, docs.columnLabel)}>{t("toc.title")}</div>
+      <SideNav client:idle label={t("toc.title")} items={items} toc />
     </>
   )}
 </aside>

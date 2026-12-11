@@ -1,16 +1,19 @@
 ---
-// ui-sdk's layer goes first so the site's own styles win over it; web.css styles ui-sdk's parts
-// from the --ui-* tokens that global.css sets.
+// ui-sdk's layer goes first so the site's StyleX layers, appended after it, win over it; web.css
+// styles ui-sdk's parts from the --ui-* tokens that styles/site.ts sets on <html>.
 import "@ui-sdk/core/layer.css";
 import "@ui-sdk/core/web.css";
 import "@fontsource-variable/geist";
 import "@fontsource-variable/geist-mono";
-import "../styles/global.css";
+import "../styles/reset.css";
+// Compiled here so its StyleX rules reach the stylesheet (see the file).
+import "../styles/widgets";
 import { preferencesScript } from "@ui-sdk/core";
 import Nav from "../components/Nav.astro";
 import Footer from "../components/Footer.astro";
 import { colorScheme } from "../components/ui/color-scheme";
 import { href } from "../lib";
+import { page, sx, themeClasses } from "../styles/site";
 import { DEFAULT_LOCALE, DETECTED_KEY, LOCALES, STORAGE_KEY, localeHref, useT, type Locale } from "../i18n";
 
 interface Props {
@@ -36,12 +39,19 @@ const canonical = absolute(translated.includes(locale) ? locale : DEFAULT_LOCALE
 // Hides the page before the first paint while i18n/client.ts may still redirect it to another
 // language: on a first visit, with ?lang=, or when the remembered choice is not this page's language.
 // A timeout shows it anyway if that script never runs.
+// The colours follow the device until the reader picks light or dark: ui-sdk's colour scheme puts the
+// choice on <html data-color-scheme> (before the first paint, then on every change), and this
+// script mirrors it as StyleX's lightTheme or darkTheme class on <html>.
+const theme = `(function(d,t){function s(){var v=d.getAttribute("data-color-scheme"),k;for(k in t)d.classList.remove.apply(d.classList,t[k].split(" "));if(t[v])d.classList.add.apply(d.classList,t[v].split(" "))}s();new MutationObserver(s).observe(d,{attributes:true,attributeFilter:["data-color-scheme"]})})(document.documentElement,${JSON.stringify(themeClasses)})`;
 const pending = `(function(d){try{var s=localStorage,c=s.getItem(${JSON.stringify(STORAGE_KEY)});if(/[?&]lang=/.test(location.search)||(c?c!==${JSON.stringify(locale)}:!s.getItem(${JSON.stringify(DETECTED_KEY)}))){d.setAttribute("data-lang-pending","");setTimeout(function(){d.removeAttribute("data-lang-pending")},3000)}}catch(e){}})(document.documentElement)`;
 ---
 <!doctype html>
-<html lang={locale} data-color-scheme="system" data-detect-language={detect ? "" : undefined}>
+<html lang={locale} data-color-scheme="system" data-detect-language={detect ? "" : undefined} {...sx(page.html)}>
   <head>
     <meta charset="UTF-8" />
+    <!-- Cascade layers rank by first mention: ui-sdk's parts, then the reset, then StyleX's
+         priority layers (declared later, in dev as in the build), so StyleX wins. -->
+    <style is:inline>@layer ui-sdk, reset;</style>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
     <title>{title ? `${title} · ${SITE}` : SITE}</title>
@@ -57,8 +67,10 @@ const pending = `(function(d){try{var s=localStorage,c=s.getItem(${JSON.stringif
     )}
     <!-- Puts the saved colour scheme on <html> before the first paint. -->
     <script is:inline set:html={preferencesScript([colorScheme])} />
+    <script is:inline set:html={theme} />
+    {import.meta.env.DEV && <link rel="stylesheet" href="/virtual:stylex.css" />}
   </head>
-  <body>
+  <body {...sx(page.body)}>
     {chrome && <Nav locale={locale} path={path} />}
     <slot />
     {chrome && <Footer locale={locale} />}

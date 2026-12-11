@@ -4,6 +4,10 @@ import Base from "../layouts/Base.astro";
 import LinkButton from "../components/ui/LinkButton";
 import { section, docHref, docSlug } from "../lib";
 import { localeHref, useT, type Locale } from "../i18n";
+import { home } from "../styles/home";
+import { prose } from "../styles/prose";
+import { cx, sx, text } from "../styles/site";
+import Styled from "../components/Styled.astro";
 
 interface Props {
   locale: Locale;
@@ -12,6 +16,8 @@ const { locale } = Astro.props;
 const t = useT(locale);
 const href = (path: string) => localeHref(locale, path);
 
+// The install command's code block is the docs' code panel without its frame or margin.
+const windowCode = { pre: cx(prose.pre, home.windowPre), preCode: cx(prose.preCode) };
 const install = `pnpm add @tvui-kit/component @solidtv/solid solid-js`;
 const packages = await Promise.all(
   (["Component", "Base"] as const).map(async (group) => ({
@@ -22,56 +28,56 @@ const packages = await Promise.all(
 );
 ---
 <Base locale={locale} path="/">
-  <main class="home">
-    <section class="band hero">
-      <div class="band__inner hero__grid">
+  <main>
+    <section {...sx(home.band, home.firstBand, home.hero)}>
+      <div {...sx(home.inner, home.heroGrid)}>
         <div>
-          <div class="kicker">{t("home.kicker")}</div>
-          <h1 class="display">{t("home.headline")}</h1>
-          <p class="lead">{t("home.lead")}</p>
-          <div class="hero__actions">
+          <div {...sx(text.kicker)}>{t("home.kicker")}</div>
+          <h1 {...sx(home.display)}>{t("home.headline")}</h1>
+          <p {...sx(home.lead)}>{t("home.lead")}</p>
+          <div {...sx(home.actions)}>
             <LinkButton solid href={href("/docs/getting-started")} text={t("home.getStarted")} />
             <LinkButton href={href("/docs")} text={t("home.readDocs")} />
           </div>
         </div>
-        <div class="window" aria-label={t("home.install")}>
-          <div class="window__bar">
-            <span class="window__title">{t("home.terminal")}</span>
+        <div {...sx(home.window)} aria-label={t("home.install")}>
+          <div {...sx(home.windowBar)}>
+            <span {...sx(home.windowTitle)}>{t("home.terminal")}</span>
           </div>
-          <Code code={install} lang="sh" themes={{ light: "github-light", dark: "github-dark" }} defaultColor={false} />
+          <Styled classes={windowCode}><Code code={install} lang="sh" themes={{ light: "github-light", dark: "github-dark" }} defaultColor="light-dark()" /></Styled>
         </div>
       </div>
     </section>
 
-    <section class="band">
-      <div class="band__inner">
-        <div class="kicker">{t("home.packagesKicker")}</div>
-        <h2 class="section-title">{t("home.packagesTitle")}</h2>
-        <div class="cards">
-          <a class="card" href={href("/components")}>
-            <code>@tvui-kit/component</code>
-            <p>{t("home.componentCard")}</p>
+    <section {...sx(home.band)}>
+      <div {...sx(home.inner)}>
+        <div {...sx(text.kicker)}>{t("home.packagesKicker")}</div>
+        <h2 {...sx(home.sectionTitle)}>{t("home.packagesTitle")}</h2>
+        <div {...sx(home.cards)}>
+          <a {...sx(home.card, home.cardLink)} href={href("/components")}>
+            <code {...sx(home.cardCode)}>@tvui-kit/component</code>
+            <p {...sx(home.cardText)}>{t("home.componentCard")}</p>
           </a>
-          <a class="card" href={href("/base")}>
-            <code>@tvui-kit/base</code>
-            <p>{t("home.baseCard")}</p>
+          <a {...sx(home.card, home.cardLink)} href={href("/base")}>
+            <code {...sx(home.cardCode)}>@tvui-kit/base</code>
+            <p {...sx(home.cardText)}>{t("home.baseCard")}</p>
           </a>
         </div>
       </div>
     </section>
 
-    <section class="band">
-      <div class="band__inner">
-        <div class="kicker">{t("home.componentsKicker")}</div>
-        <h2 class="section-title">{t("home.componentsTitle")}</h2>
-        <p class="lead">{t("home.componentsLead")}</p>
-        <div class="cards">
+    <section {...sx(home.band)}>
+      <div {...sx(home.inner)}>
+        <div {...sx(text.kicker)}>{t("home.componentsKicker")}</div>
+        <h2 {...sx(home.sectionTitle)}>{t("home.componentsTitle")}</h2>
+        <p {...sx(home.lead)}>{t("home.componentsLead")}</p>
+        <div {...sx(home.cards)}>
           {packages.map(({ group, landing, items }) => (
-            <div class="card card--list">
-              <a href={landing}><code>@tvui-kit/{group.toLowerCase()}</code></a>
-              <ul>
+            <div {...sx(home.card)}>
+              <a href={landing}><code {...sx(home.cardCode)}>@tvui-kit/{group.toLowerCase()}</code></a>
+              <ul {...sx(home.cardList)}>
                 {items.map((doc) => (
-                  <li><a href={docHref(doc, locale)}>{doc.data.title}</a> {doc.data.status === "coming-soon" && <span class="badge">{t("sidebar.soon")}</span>}</li>
+                  <li {...sx(home.cardItem)}><a {...sx(home.cardItemLink)} href={docHref(doc, locale)}>{doc.data.title}</a> {doc.data.status === "coming-soon" && <span {...sx(text.badge)}>{t("sidebar.soon")}</span>}</li>
                 ))}
               </ul>
             </div>

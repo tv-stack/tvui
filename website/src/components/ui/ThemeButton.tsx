@@ -3,6 +3,9 @@ import { usePreference } from "@ui-sdk/solid/preferences";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@ui-sdk/solid/tooltip";
 import { Moon, Sun } from "lucide-static";
 import { colorScheme } from "./color-scheme";
+import { buttons } from "./buttons";
+import { icon } from "./icon";
+import { cx } from "../../styles/site";
 
 // The header's sun / moon button. It flips what is on screen; when that lands back on what the
 // device uses, the choice goes back to "system", so the site follows the device again. The
@@ -18,13 +21,13 @@ export default function ThemeButton(props: { toLight: string; toDark: string }) 
   return (
     <Tooltip>
       <TooltipTrigger
-        render={(props) => (
-          <Button {...props} class="icon-button" onClick={toggle}>
-            <span class="icon" aria-hidden="true" innerHTML={dark() ? Sun : Moon} />
+        render={(p) => (
+          <Button {...p} class={cx(buttons.icon)} onClick={toggle}>
+            <span class={cx(buttons.glyph)} aria-hidden="true" innerHTML={icon(dark() ? Sun : Moon)} />
           </Button>
         )}
       />
-      <TooltipContent class="tooltip" side="bottom" sideOffset={6}>
+      <TooltipContent class={cx(buttons.tooltip)} side="bottom" sideOffset={6}>
         {label()}
       </TooltipContent>
     </Tooltip>

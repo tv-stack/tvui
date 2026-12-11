@@ -1,0 +1,10 @@
+---
+import { styleHtml, type ProseClasses } from "../styles/prose";
+
+// Rendered HTML (Markdown or a Shiki <Code>) with StyleX classes put on its tags; see styles/prose.ts.
+interface Props {
+  classes?: ProseClasses;
+}
+const html = await Astro.slots.render("default");
+---
+<Fragment set:html={styleHtml(html, Astro.props.classes)} />
