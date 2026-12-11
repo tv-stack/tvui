@@ -1,7 +1,6 @@
 // Live versions of the examples on docs/component/theme.
 import type { Element } from "solid-js";
-import { View } from "@solidtv/solid";
-import { Button, List, ThemeProvider, darkTheme, lightTheme, useTheme, type ThemeTokens } from "@tvui-kit/component";
+import { Box, Button, List, ThemeProvider, darkTheme, lightTheme, useTheme, type ThemeTokens } from "@tvui-kit/component";
 
 const brand: ThemeTokens = {
   ...darkTheme,
@@ -24,9 +23,9 @@ export const usage = () => (
 function Panel(props: { children: Element }) {
   const theme = useTheme();
   return (
-    <View color={theme.colors.surface} borderRadius={theme.radius.lg} padding={theme.spacing.lg} display="flex">
+    <Box color={theme.colors.surface} radius={theme.radius.lg} padding={theme.spacing.lg} direction="row">
       {props.children}
-    </View>
+    </Box>
   );
 }
 

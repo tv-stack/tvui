@@ -1,15 +1,17 @@
-import { omit } from "solid-js";
-import { Column, Row, type ColumnProps, type RowProps } from "@solidtv/solid/primitives";
+import { HostList, HostVirtualList, type ListProps, type VirtualListProps } from "../host";
 
-export { VirtualColumn, VirtualRow, type VirtualProps } from "@solidtv/solid/primitives";
+export type { ListProps, VirtualListProps, ListScroll } from "../host";
 
-export interface ListProps extends RowProps, ColumnProps {
-  /** `horizontal` moves focus with Left/Right (a Row); `vertical` with Up/Down (a Column). Read once. */
-  orientation?: "horizontal" | "vertical";
+/**
+ * A focus-managed list: its children sit in one line along `orientation`, and the arrow keys
+ * along it move focus between them, skipping disabled ones. Lists nest: a vertical list of
+ * horizontal lists is a grid of rails.
+ */
+export function List(props: ListProps) {
+  return <HostList {...props} />;
 }
 
-/** A focus-managed list: one Row or Column from @solidtv/solid, picked by `orientation`. */
-export function List(props: ListProps) {
-  const rest = omit(props, "orientation");
-  return props.orientation === "vertical" ? <Column {...rest} /> : <Row {...rest} />;
+/** A List that renders only the items near the selection, for long or endless lists. */
+export function VirtualList<T>(props: VirtualListProps<T>) {
+  return <HostVirtualList {...props} />;
 }

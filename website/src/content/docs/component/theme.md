@@ -52,14 +52,14 @@ Inside your own components, `useTheme()` returns the provided theme or `darkThem
 function Panel(props: { children: Element }) {
   const theme = useTheme();
   return (
-    <View
+    <Box
       color={theme.colors.surface}
-      borderRadius={theme.radius.lg}
+      radius={theme.radius.lg}
       padding={theme.spacing.lg}
-      display="flex"
+      direction="row"
     >
       {props.children}
-    </View>
+    </Box>
   );
 }
 ```
@@ -81,7 +81,7 @@ Both themes share everything except colors.
 | --- | --- |
 | `radius` | `sm` 8, `md` 12, `lg` 20, `full` 999 |
 | `spacing` | `xs` 8, `sm` 16, `md` 24, `lg` 40, `xl` 64 |
-| `typography.fontFamily` | `"Roboto"` (load it in your app with @solidtv/solid's font loading) |
+| `typography.fontFamily` | `"Roboto"` (load it in your app as your adapter requires; with adapter-solidtv, @solidtv/solid's `loadFonts`) |
 | `typography.sm` / `md` / `lg` | 24/32, 30/40, 40/52 (font size / line height) |
 | `focus` | `ringWidth` 4, `scale` 1.08 |
 | `motion` | `duration` 200 ms, `easing` `"ease-out"` |
@@ -106,6 +106,10 @@ Both themes share everything except colors.
 ## Focus and remote keys
 
 The theme handles no keys. `focus.scale` and `focus.ringWidth` with `colors.ring` define how every styled component looks when focused.
+
+## Adapters
+
+The themes are plain data and work on every adapter. Colors are `#rrggbbaa` strings and `motion.easing` is a named curve; each adapter converts them for its renderer.
 
 ## Accessibility
 

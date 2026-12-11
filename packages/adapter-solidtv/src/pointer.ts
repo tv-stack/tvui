@@ -1,17 +1,8 @@
-import { createEffect, createRoot, getOwner, onCleanup, runWithOwner, type Accessor } from "solid-js";
+import { createEffect, createRoot, getOwner, onCleanup, runWithOwner } from "solid-js";
 import { rootNode, type ElementNode } from "@solidtv/solid";
 import { useMouse } from "@solidtv/solid/primitives";
+import type { PointerOptions } from "@tvui-kit/base";
 
-export interface PointerOptions {
-  /** `false` turns the pointer off for the whole app; an accessor turns it on and off at runtime. Default `true`. */
-  enabled?: boolean | Accessor<boolean>;
-  /** The node whose subtree the pointer hit-tests. Default: the app's root node. */
-  root?: ElementNode;
-  /** At most one hover per this many milliseconds while the pointer moves. Default 100. */
-  throttle?: number;
-  /** Hit-test children drawn outside their parent's bounds; only `clipping` cuts a subtree off. Default `false`. */
-  respectClipping?: boolean;
-}
 
 // Horizontal wheel steps, throttled as useMouse throttles the vertical ones: the events within
 // 250ms come to one key press, 250ms after the first, in the direction of the last.
@@ -56,17 +47,16 @@ function useHorizontalWheel(): void {
 
 function start(options: PointerOptions): () => void {
   return createRoot((dispose) => {
-    useMouse(options.root ?? rootNode, options.throttle ?? 100, { respectClipping: options.respectClipping ?? false });
+    useMouse((options.root as ElementNode | undefined) ?? rootNode, options.throttle ?? 100, { respectClipping: options.respectClipping ?? false });
     useHorizontalWheel();
     return dispose;
   });
 }
 
 /**
- * Turns on mouse and pointer input (an LG Magic Remote, a desktop mouse, touch) for the app,
- * on top of @solidtv/solid's `useMouse`: hovering a component moves focus to it, a click presses
- * it like Enter, and the wheel sends arrow keys to whatever has focus. Call it once, below
- * `useFocusManager`. Components keep working with the remote alone when it is never called.
+ * The adapter's pointer: @solidtv/solid's `useMouse` (hover focuses, a click presses like Enter,
+ * the vertical wheel sends Up/Down) plus a sideways wheel as Left/Right. Apps call the kit's
+ * `usePointer`, which lands here; it needs `useFocusManager` running.
  */
 export function usePointer(options: PointerOptions = {}): void {
   const enabled = options.enabled ?? true;

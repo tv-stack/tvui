@@ -1,16 +1,17 @@
 import { expect, test } from "vitest";
-import { createRoot } from "solid-js";
-import type { ElementNode } from "@solidtv/solid";
+import type { Element } from "solid-js";
+import { mount } from "@tvui-kit/adapter-test";
 import { Button, Checkbox, Switch } from ".";
 
 // Leaving a state restores each key it set from the base style; a key without a base value is
 // written back as undefined, which leaves the state's look (a focus ring, a scale) behind.
-test.each([
+test.each<[string, () => Element]>([
   ["Button", () => <Button>Play</Button>],
   ["Switch", () => <Switch label="Autoplay" />],
   ["Checkbox", () => <Checkbox label="Remember me" />],
-])("%s gives every key its states set a base value", (_, render) => {
-  const style = (createRoot(render) as unknown as ElementNode).style as Record<string, unknown>;
+])("%s gives every key its states set a base value", async (_, render) => {
+  const { root } = await mount(render);
+  const style = root.props.style as Record<string, unknown>;
   const stateKeys = Object.keys(style)
     .filter((k) => k.startsWith("$"))
     .flatMap((state) => Object.keys(style[state] as object));

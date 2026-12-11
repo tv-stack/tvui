@@ -85,6 +85,10 @@ With [`usePointer`](/base/pointer) running:
 
 On focus the announcer reads the label and the state: `"Remember me, checked"` or `"Remember me, not checked"`.
 
+## Adapters
+
+Works on every adapter: it is built only from [host components](/base/host) and theme tokens. Under `@tvui-kit/adapter-solidtv`, the rounded corners and border draw through @solidtv/solid's default shaders, which the app registers at startup (`registerDefaultShaders`).
+
 ## Theme tokens
 
 `colors.foreground`, `primary`, `primaryForeground`, `border`, `surface`, `ring`; `typography.fontFamily`, `md` (the box is `md.lineHeight` square); `spacing.xs`, `sm`; `radius.sm`, `md`; `focus.ringWidth`.

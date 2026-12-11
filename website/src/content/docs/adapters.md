@@ -1,0 +1,71 @@
+---
+title: Adapters
+description: How tvui-kit draws through any TV UI library, and what an adapter provides.
+group: Guide
+order: 2
+---
+
+tvui-kit components never create a TV UI library's elements themselves. They are built from a few **host components** (`Box`, `Text`, `Focusable`, `List`, `VirtualList`) and three services (pointer input, announcements, focus). An **adapter** provides these for one library. Change the adapter and every component draws through another library, with the same props and behavior.
+
+| Adapter | Draws with | Status |
+| --- | --- | --- |
+| `@tvui-kit/adapter-solidtv` | @solidtv/solid and @solidtv/renderer (WebGL or Canvas) | Available |
+
+## Choose an adapter
+
+An app picks its adapter once, at the root, with `HostProvider`; [Getting started](/docs/getting-started) shows the setup for `@tvui-kit/adapter-solidtv`, whose `createRenderer` does it for you. Without an adapter, the first kit component throws `tvui-kit: no adapter`.
+
+```tsx
+import { HostProvider } from "@tvui-kit/component";
+import { solidtv } from "@tvui-kit/adapter-solidtv";
+
+<HostProvider adapter={solidtv}>
+  <App />
+</HostProvider>;
+```
+
+## The portable vocabulary
+
+Everything the kit's components set goes through one vocabulary, documented on [Host components](/base/host): position and size, `direction`, `gap`, `padding`, `justify`, `align`, `grow`, `color`, `radius`, `border`, `alpha`, `scale`, `clip`, `hidden`, the `$focus`, `$pressed` and `$disabled` states, and transitions with a named or cubic-bezier [easing](/base/theme#easing). Each adapter maps that vocabulary onto its library. Code written with it runs on every adapter.
+
+## Library-only props
+
+An adapter may let the host components take its library's own props too. `@tvui-kit/adapter-solidtv` does this with TypeScript declaration merging: with it installed, `Box`, `Button` and the rest also accept @solidtv/solid's node props (shaders, effects, key handlers, flex options the kit does not share), and pass them straight through.
+
+These props are **not portable**: another adapter ignores them, or its types reject them. Keep them in the parts of an app that will only ever run on that library.
+
+A `ref` on a kit component gives the adapter's node: an `ElementNode` with `@tvui-kit/adapter-solidtv`.
+
+## How the kit compiles
+
+Kit code contains no intrinsic elements (no `<view>` or `<text>`): only components. Its JSX compiles to three helpers (`createComponent`, `mergeProps`, `memo`) that come from `solid-js` itself, through `@tvui-kit/base/jsx-runtime`. So the published packages do not import any renderer, and one build serves every adapter. Only the adapter, and your app, compile JSX for a specific renderer.
+
+## Writing an adapter
+
+An adapter is an object that implements `HostAdapter` from `@tvui-kit/base`:
+
+```ts
+interface HostAdapter {
+  readonly name: string;
+  Box: Component<BoxProps>;
+  Text: Component<TextProps>;
+  Focusable: Component<FocusableProps>;
+  List: Component<ListProps>;
+  VirtualList: <T>(props: VirtualListProps<T>) => Element;
+  usePointer(options: PointerOptions): void;
+  announce(message: string, options?: AnnounceOptions): void;
+  focus(node: HostNode): void;
+}
+```
+
+- `Focusable` is a `Box` that can take focus: Enter, a click or a tap calls `onPress`; it is skipped while `disabled`; `label` is what a screen reader says; `onFocusChange` reports focus.
+- `List` moves focus between its children with the arrow keys of its `orientation`, skips disabled children, and reports `onSelectedChange`. `VirtualList` does the same while only rendering the items near the selection.
+- `announce` speaks a message through the platform's screen reader; `focus` moves focus to a node.
+
+The repository runs one **conformance suite** against every adapter: it renders the kit's components through the adapter and checks pressing, labels, disabled state, layout, focus styles, list navigation and toggles. An adapter is ready when it passes.
+
+## Limits
+
+- The kit needs Solid 2. Signals and props work on any engine with ES2015 and later. Solid 2's stores and projections need `Proxy` (Chromium 49 and later); the kit itself does not use them.
+- Animation, text measurement and layout belong to the adapter's library, so timings and line breaks can differ slightly between adapters.
+- Other TV UI libraries can be added the same way, as long as their license allows the adapter to depend on them.

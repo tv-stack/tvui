@@ -5,12 +5,12 @@ group: Component
 order: 24
 ---
 
-The styled `List` is the base [List](/base/list) with the theme's `spacing.md` between items, so rows and columns of styled components line up with the rest of the UI. Everything else, including focus navigation and scrolling, is the base List.
+The styled `List` is the base [List](/base/list) with the theme's `spacing.md` between items, so rows and columns of styled components line up with the rest of the UI. Everything else, including focus navigation and scrolling, is the base List. `VirtualList` is the base [VirtualList](/base/list) with the same themed gap.
 
 ## Import
 
 ```tsx
-import { List } from "@tvui-kit/component";
+import { List, VirtualList } from "@tvui-kit/component";
 ```
 
 ## Usage
@@ -38,7 +38,7 @@ A settings column with a custom gap:
 
 ## Props
 
-The same props as the [base List](/base/list) (`orientation`, `selected`, `scroll`, `wrap`, `onSelectedChanged` and every Row and Column prop). The only difference:
+The same props as the [base List](/base/list) (`orientation`, `selected`, `scroll`, `wrap`, `onSelectedChange` and every Box prop); `VirtualList` takes the base VirtualList's (`each`, `displaySize` and so on). The only difference:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -63,6 +63,10 @@ As the [base List](/base/list#mouse-and-pointer), with [`usePointer`](/base/poin
 ## Accessibility
 
 The list announces nothing; each item announces itself on focus.
+
+## Adapters
+
+Works on every adapter; navigation and scrolling are the adapter's, as for the [base List](/base/list#adapters).
 
 ## Theme tokens
 

@@ -1,0 +1,6 @@
+{
+  "extends": "./tsconfig.json",
+  // rootDir only here: the tests also import the shared harness in /test.
+  "compilerOptions": { "rootDir": "src", "outDir": "dist" },
+  "exclude": ["src/**/*.test.ts", "src/**/*.test.tsx"]
+}

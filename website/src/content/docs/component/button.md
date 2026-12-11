@@ -63,7 +63,7 @@ Numbers in brackets are for the default themes.
 
 ## Props
 
-Every [base Button](/base/button) prop (`onPress`, `disabled`, `label` and all `View` props) is accepted, plus:
+Every [base Button](/base/button) prop (`onPress`, `disabled`, `label` and every [Box](/base/host#box) prop) is accepted, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -109,6 +109,10 @@ On focus the announcer reads `label`, or the button text when there is no `label
   Back
 </Button>; // announces "Back to home"
 ```
+
+## Adapters
+
+Works on every adapter: it is built only from [host components](/base/host) and theme tokens. Under `@tvui-kit/adapter-solidtv`, the rounded corners and border draw through @solidtv/solid's default shaders, which the app registers at startup (`registerDefaultShaders`).
 
 ## Theme tokens
 

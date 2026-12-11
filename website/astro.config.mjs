@@ -11,6 +11,7 @@ const site = process.env.SITE_URL || "https://tv-stack.github.io";
 // An empty BASE_PATH (user/org page or custom domain) means the site root.
 const base = (process.env.BASE_PATH ?? "/tvui") || "/";
 const prefix = base.replace(/\/$/, "");
+const src = (path) => fileURLToPath(new URL(path, import.meta.url));
 
 // Prefix root-relative Markdown links (e.g. "/docs/base/list") with the base path.
 const baseLinks = {
@@ -52,8 +53,9 @@ export default defineConfig({
   trailingSlash: "never",
   // "file" makes /docs/x.html, which GitHub Pages serves at /docs/x without a trailing-slash redirect.
   build: { format: "file" },
-  // Site islands are Solid for the DOM. The live previews (src/previews) are @solidtv/solid apps running
-  // the workspace packages' source: that JSX, and the .jsx @solidtv/solid ships, is compiled in universal mode.
+  // Site islands are Solid for the DOM. The live previews (src/previews) run the workspace packages'
+  // source through an adapter's stage (src/previews/stages): that JSX, and the .jsx @solidtv/solid ships,
+  // is compiled in universal mode, for the kit runtime or @solidtv/solid as jsxModuleFor decides.
   integrations: [solid({ exclude: ["**/src/previews/**", "**/packages/*/src/**", "**/@solidtv/solid/**"] })],
   vite: {
     plugins: [
@@ -61,10 +63,14 @@ export default defineConfig({
       hexColors(/\/(src\/previews|packages\/[^/]+\/src)\//),
     ],
     resolve: {
-      alias: {
-        "@tvui-kit/base": fileURLToPath(new URL("../packages/base/src/index.ts", import.meta.url)),
-        "@tvui-kit/component": fileURLToPath(new URL("../packages/component/src/index.ts", import.meta.url)),
-      },
+      // The workspace packages run from source. Exact matches, so a subpath alias is not swallowed by its package's.
+      alias: [
+        { find: /^@tvui-kit\/core$/, replacement: src("../packages/core/src/index.ts") },
+        { find: /^@tvui-kit\/base\/jsx-runtime$/, replacement: src("../packages/base/src/jsx-runtime.ts") },
+        { find: /^@tvui-kit\/base$/, replacement: src("../packages/base/src/index.ts") },
+        { find: /^@tvui-kit\/component$/, replacement: src("../packages/component/src/index.ts") },
+        { find: /^@tvui-kit\/adapter-solidtv$/, replacement: src("../packages/adapter-solidtv/src/index.ts") },
+      ],
     },
   },
   markdown: {

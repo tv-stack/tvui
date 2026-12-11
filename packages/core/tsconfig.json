@@ -1,0 +1,6 @@
+{
+  "extends": "../../tsconfig.base.json",
+  // No JSX here, and no dependency on the kit's JSX runtime.
+  "compilerOptions": { "paths": {} },
+  "include": ["src"]
+}

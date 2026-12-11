@@ -1,137 +1,70 @@
-import { afterEach, describe, expect, test, vi } from "vitest";
-import { createRoot } from "solid-js";
-import { View, type ElementNode } from "@solidtv/solid";
-import { mountWithPointer } from "../../../../test/pointer";
+import { expect, test, vi } from "vitest";
+import { createSignal, flush } from "solid-js";
+import { mount } from "@tvui-kit/adapter-test";
 import { Button } from "../button";
-import { List, VirtualColumn, VirtualRow } from "./List";
+import { List, VirtualList } from "./List";
 
-const items = () => [<View width={10} height={10} />, <View width={10} height={10} />];
-
-test("horizontal list is a Row: Left/Right navigate, gap and selected pass through", () => {
-  const el = createRoot(() => <List gap={12} selected={1}>{items()}</List>) as unknown as ElementNode;
-  expect(typeof el.onRight).toBe("function");
-  expect(el.onDown).toBeUndefined();
-  expect(el.gap).toBe(12);
-  expect(el.selected).toBe(1);
+test("a horizontal list moves focus with Left/Right, skips disabled items and stops at the ends", async () => {
+  const onSelectedChange = vi.fn();
+  const { root, host } = await mount(() => (
+    <List gap={12} onSelectedChange={onSelectedChange} autofocus>
+      <Button label="One" />
+      <Button label="Two" disabled />
+      <Button label="Three" />
+    </List>
+  ));
+  expect(root.orientation).toBe("horizontal");
+  expect(root.get("gap")).toBe(12);
+  expect(host.focused()?.label).toBe("One");
+  expect(host.key("down")).toBe(false);
+  expect(host.key("right")).toBe(true);
+  expect(host.focused()?.label).toBe("Three");
+  expect(onSelectedChange).toHaveBeenLastCalledWith(2);
+  expect(host.key("right")).toBe(false);
 });
 
-test("vertical list is a Column: Up/Down navigate", () => {
-  const el = createRoot(() => <List orientation="vertical">{items()}</List>) as unknown as ElementNode;
-  expect(typeof el.onDown).toBe("function");
-  expect(el.onRight).toBeUndefined();
-  expect(el.flexDirection).toBe("column");
+test("a vertical list moves with Up/Down, starts at `selected` and wraps on request", async () => {
+  const { root, host } = await mount(() => (
+    <List orientation="vertical" selected={1} wrap>
+      <Button label="One" />
+      <Button label="Two" />
+    </List>
+  ));
+  root.focus();
+  expect(host.focused()?.label).toBe("Two");
+  host.key("down");
+  expect(host.focused()?.label).toBe("One");
 });
 
-describe("pointer", () => {
-  let pointer: ReturnType<typeof mountWithPointer>;
-  afterEach(() => pointer.cleanup());
-
-  const cell = (props: { disabled?: boolean; onPress?: () => void } = {}) => <Button width={100} height={100} {...props} />;
-
-  test("hover focuses the item under the pointer and selects it", async () => {
-    let list!: ElementNode;
-    pointer = mountWithPointer(() => (
-      <List ref={list} gap={0} width={300} height={100}>
-        {cell()}
-        {cell()}
-        {cell()}
+test("nested lists: a key the inner list does not handle goes to the outer one", async () => {
+  const { host } = await mount(() => (
+    <List orientation="vertical" autofocus>
+      <List>
+        <Button label="A1" />
+        <Button label="A2" />
       </List>
-    ));
-    await pointer.focus(list);
-    expect(list.selected).toBe(0);
-    await pointer.move(250, 50);
-    expect(list.selected).toBe(2);
-    expect(pointer.active()).toBe(list.children[2]);
-  });
-
-  test("click presses the item under the pointer", async () => {
-    const onPress = vi.fn();
-    pointer = mountWithPointer(() => (
-      <List gap={0} width={300} height={100}>
-        {cell()}
-        {cell({ onPress })}
+      <List>
+        <Button label="B1" />
       </List>
-    ));
-    await pointer.move(150, 50);
-    await pointer.click(150, 50);
-    expect(onPress).toHaveBeenCalledOnce();
-  });
+    </List>
+  ));
+  host.key("right");
+  expect(host.focused()?.label).toBe("A2");
+  host.key("down");
+  expect(host.focused()?.label).toBe("B1");
+});
 
-  test("a disabled item ignores hover and click", async () => {
-    let list!: ElementNode;
-    const onPress = vi.fn();
-    pointer = mountWithPointer(() => (
-      <List ref={list} gap={0} width={300} height={100}>
-        {cell()}
-        {cell({ disabled: true, onPress })}
-      </List>
-    ));
-    await pointer.focus(list);
-    await pointer.move(150, 50);
-    await pointer.click(150, 50);
-    expect(list.selected).toBe(0);
-    expect(onPress).not.toHaveBeenCalled();
-  });
-
-  test("the wheel moves a vertical list like Up/Down", async () => {
-    let list!: ElementNode;
-    pointer = mountWithPointer(() => (
-      <List ref={list} orientation="vertical" gap={0} width={100} height={300}>
-        {cell()}
-        {cell()}
-        {cell()}
-      </List>
-    ));
-    await pointer.focus(list);
-    await pointer.wheel(0, 120);
-    expect(list.selected).toBe(1);
-    await pointer.wheel(0, 120);
-    expect(list.selected).toBe(2);
-    await pointer.wheel(0, -120);
-    expect(list.selected).toBe(1);
-    expect(pointer.active()).toBe(list.children[1]);
-  });
-
-  test("a sideways wheel moves a horizontal list like Left/Right", async () => {
-    let list!: ElementNode;
-    pointer = mountWithPointer(() => (
-      <List ref={list} gap={0} width={300} height={100}>
-        {cell()}
-        {cell()}
-        {cell()}
-      </List>
-    ));
-    await pointer.focus(list);
-    await pointer.wheel(120, 0);
-    expect(list.selected).toBe(1);
-    await pointer.wheel(-120, 0);
-    expect(list.selected).toBe(0);
-  });
-
-  // Every item in the window: without a renderer, a list cannot mount new items as it scrolls.
-  test("the wheel steps a VirtualColumn like Up/Down", async () => {
-    let list!: ElementNode;
-    pointer = mountWithPointer(() => (
-      <VirtualColumn ref={list} each={[0, 1, 2]} displaySize={3} width={100} height={300}>
-        {() => cell()}
-      </VirtualColumn>
-    ));
-    await pointer.focus(list);
-    await pointer.wheel(0, 120);
-    await pointer.wheel(0, 120);
-    expect(list.selected).toBe(2);
-    expect(pointer.active()).toBe(list.children[2]);
-  });
-
-  test("a sideways wheel steps a VirtualRow like Left/Right", async () => {
-    let list!: ElementNode;
-    pointer = mountWithPointer(() => (
-      <VirtualRow ref={list} each={[0, 1, 2]} displaySize={3} width={300} height={100}>
-        {() => cell()}
-      </VirtualRow>
-    ));
-    await pointer.focus(list);
-    await pointer.wheel(120, 0);
-    expect(list.selected).toBe(1);
-  });
+test("VirtualList renders its items from `each` and navigates them", async () => {
+  const [items, setItems] = createSignal(["a", "b"]);
+  const { root, host } = await mount(() => (
+    <VirtualList each={items()} displaySize={4} autofocus>
+      {(item) => <Button label={item()} />}
+    </VirtualList>
+  ));
+  expect(root.children.map((c: { label?: string }) => c.label)).toEqual(["a", "b"]);
+  setItems(["a", "b", "c"]);
+  flush();
+  expect(root.children).toHaveLength(3);
+  host.key("right");
+  expect(host.focused()?.label).toBe("b");
 });

@@ -1,7 +1,9 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { expect, test } from "vitest";
-import { createRoot } from "solid-js";
+import { createComponent } from "solid-js";
+import { mount } from "@tvui-kit/adapter-test";
+import { host } from "../../../packages/adapter-solidtv/test/harness";
 import { previews } from "./index";
 
 const docs = fileURLToPath(new URL("../content/docs/", import.meta.url));
@@ -14,10 +16,13 @@ test("every <tv-preview> in the docs names a preview, and every preview is shown
   expect(Object.keys(previews).filter((name) => !used.includes(name))).toEqual([]);
 });
 
-test.each(Object.keys(previews))("%s renders", (name) => {
-  const Preview = previews[name]!;
-  createRoot((dispose) => {
-    expect(Preview({})).toBeTruthy();
-    dispose();
-  });
+// Each preview renders with the test adapter (kit level) and with the solidtv adapter the site uses.
+test.each(Object.keys(previews))("%s renders with the test adapter", async (name) => {
+  const { roots, dispose } = await mount(() => createComponent(previews[name]!, {}));
+  expect(roots.length).toBeGreaterThan(0);
+  dispose();
+});
+
+test.each(Object.keys(previews))("%s renders with the solidtv adapter", (name) => {
+  expect(host(() => createComponent(previews[name]!, {}))).toBeTruthy();
 });

@@ -1,4 +1,11 @@
 {
   "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    // This package's own JSX types come from its sources, built or not.
+    "paths": {
+      "@tvui-kit/base/jsx-runtime": ["./src/jsx-runtime.ts"],
+      "@tvui-kit/adapter-test": ["../adapter-test/src/index.ts"]
+    }
+  },
   "include": ["src"]
 }

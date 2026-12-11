@@ -1,80 +1,44 @@
-import { afterEach, describe, expect, test, vi } from "vitest";
-import { createRoot, flush } from "solid-js";
-import { View, type ElementNode } from "@solidtv/solid";
-import { mountWithPointer } from "../../../../test/pointer";
+import { expect, test, vi } from "vitest";
+import { flush } from "solid-js";
+import { mount } from "@tvui-kit/adapter-test";
 import { darkTheme } from "../theme";
 import { Switch } from "./Switch";
 
-const enter = (el: ElementNode) => (el.onEnter as Function).call(el, {}, el, el);
 const c = darkTheme.colors;
 
-test("Enter switches it on: track color, knob position, state and announcement follow", () => {
+test("Enter switches it on: track color, knob position, state and announcement follow", async () => {
   const onPressedChange = vi.fn();
-  const el = createRoot(() => <Switch label="Autoplay" onPressedChange={onPressedChange} />) as unknown as ElementNode;
-  const track = el.children[1] as ElementNode;
-  const knob = track.children[0] as ElementNode;
-  expect(el.announce).toBe("Autoplay, off");
-  expect(track.color).toBe(c.muted);
-  const offX = knob.x;
+  const { root } = await mount(() => <Switch label="Autoplay" onPressedChange={onPressedChange} />);
+  const [label, track] = root.children as [typeof root, typeof root];
+  const knob = track.children[0]!;
+  expect(label.text).toBe("Autoplay");
+  expect(root.label).toBe("Autoplay, off");
+  expect(track.get("color")).toBe(c.muted);
+  expect(track.props.transition).toEqual({ color: { duration: darkTheme.motion.duration, easing: darkTheme.motion.easing } });
+  const offX = knob.get("x")!;
 
-  enter(el);
+  root.press();
   flush();
   expect(onPressedChange).toHaveBeenLastCalledWith(true);
-  expect(el.states.has("$pressed")).toBe(true);
-  expect(el.announce).toBe("Autoplay, on");
-  expect(track.color).toBe(c.primary);
-  expect(knob.x).toBeGreaterThan(offX);
+  expect(root.states.has("$pressed")).toBe(true);
+  expect(root.label).toBe("Autoplay, on");
+  expect(track.get("color")).toBe(c.primary);
+  expect(knob.get("x")).toBeGreaterThan(offX);
 });
 
-test("disabled switch ignores Enter and is skipped by navigation", () => {
+test("focus shows the surface and the ring", async () => {
+  const { root } = await mount(() => <Switch label="Autoplay" />);
+  expect(root.get("color")).toBe("#00000000");
+  root.focus();
+  expect(root.get("color")).toBe(c.surface);
+  expect(root.get("border")).toEqual({ width: darkTheme.focus.ringWidth, color: c.ring });
+});
+
+test("disabled switch ignores Enter and cannot take focus", async () => {
   const onPressedChange = vi.fn();
-  const el = createRoot(() => <Switch label="Autoplay" disabled onPressedChange={onPressedChange} />) as unknown as ElementNode;
-  enter(el);
+  const { root } = await mount(() => <Switch label="Autoplay" disabled onPressedChange={onPressedChange} />);
+  root.press();
   expect(onPressedChange).not.toHaveBeenCalled();
-  expect(el.skipFocus).toBe(true);
-});
-
-describe("pointer", () => {
-  let pointer: ReturnType<typeof mountWithPointer>;
-  afterEach(() => pointer.cleanup());
-
-  const mount = (props: { disabled?: boolean; onPressedChange?: (v: boolean) => void }) => {
-    const refs: ElementNode[] = [];
-    pointer = mountWithPointer(() => (
-      <View width={800} height={100}>
-        <Switch ref={(el) => (refs[0] = el)} label="Subtitles" width={300} height={60} />
-        <Switch ref={(el) => (refs[1] = el)} label="HDR" x={400} width={300} height={60} {...props} />
-      </View>
-    ));
-    return refs as [ElementNode, ElementNode];
-  };
-
-  test("hover gives it focus", async () => {
-    const [first, second] = mount({});
-    await pointer.focus(first);
-    await pointer.move(500, 30);
-    expect(pointer.active()).toBe(second);
-  });
-
-  test("click flips it, as Enter does", async () => {
-    const onPressedChange = vi.fn();
-    const [, second] = mount({ onPressedChange });
-    await pointer.move(500, 30);
-    await pointer.click(500, 30);
-    expect(onPressedChange).toHaveBeenLastCalledWith(true);
-    expect(second.announce).toBe("HDR, on");
-    await pointer.click(500, 30);
-    expect(second.announce).toBe("HDR, off");
-  });
-
-  test("a disabled one ignores hover and click", async () => {
-    const onPressedChange = vi.fn();
-    const [first, second] = mount({ disabled: true, onPressedChange });
-    await pointer.focus(first);
-    await pointer.move(500, 30);
-    await pointer.click(500, 30);
-    expect(pointer.active()).toBe(first);
-    expect(onPressedChange).not.toHaveBeenCalled();
-    expect(second.states.has("$pressed")).toBe(false);
-  });
+  expect(root.focusable).toBe(false);
+  expect(root.get("alpha")).toBe(0.4);
 });

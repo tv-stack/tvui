@@ -1,0 +1,6 @@
+{
+  "extends": "../../tsconfig.base.json",
+  // This package draws with @solidtv/solid, so its JSX is @solidtv/solid's (<view>, <text>).
+  "compilerOptions": { "jsxImportSource": "@solidtv/solid" },
+  "include": ["src", "test"]
+}

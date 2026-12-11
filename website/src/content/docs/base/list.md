@@ -5,12 +5,12 @@ group: Base
 order: 13
 ---
 
-`List` moves focus between its children with the remote. It is @solidtv/solid's `Row` or `Column`, picked by `orientation`, so it brings their selection, scrolling and wrapping. For long or endless lists, `VirtualRow` and `VirtualColumn` are re-exported from @solidtv/solid: they render only the items near the selection.
+`List` moves focus between its children with the remote: its children sit in one line along `orientation`, and the arrow keys along it move focus, with selection, scrolling and wrapping. For long or endless lists, `VirtualList` renders only the items near the selection. The adapter supplies the navigation: under `@tvui-kit/adapter-solidtv` a `List` is @solidtv/solid's `Row` or `Column`, and a `VirtualList` its `VirtualRow` or `VirtualColumn`.
 
 ## Import
 
 ```tsx
-import { List, VirtualRow, VirtualColumn } from "@tvui-kit/base";
+import { List, VirtualList } from "@tvui-kit/base";
 ```
 
 ## Usage
@@ -30,12 +30,12 @@ import { List, VirtualRow, VirtualColumn } from "@tvui-kit/base";
 </List>
 ```
 
-A virtual row over a large catalogue:
+A virtual list over a large catalogue:
 
 <tv-preview name="base/list/virtual"></tv-preview>
 
 ```tsx
-<VirtualRow
+<VirtualList
   each={movies()}
   displaySize={6}
   bufferSize={2}
@@ -43,46 +43,61 @@ A virtual row over a large catalogue:
   onEndReached={loadMore}
 >
   {(movie) => <Button label={movie().title} width={240} height={360} />}
-</VirtualRow>;
+</VirtualList>;
 ```
 
 ## Props
 
-`List` accepts every prop of @solidtv/solid's `Row` and `Column`, plus `orientation`. The most used:
+`List` accepts every [Box](/base/host#box) prop except `direction`, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` | `horizontal` is a Row (Left and Right move focus); `vertical` is a Column (Up and Down). Read once when the list is created. |
+| `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` | `horizontal`: Left and Right move focus; `vertical`: Up and Down. Read once when the list is created. |
 | `selected` | `number` | `0` | Index of the child that is selected first. |
-| `scroll` | `"auto" \| "edge" \| "always" \| "center" \| "none"` | | When the list shifts its items to keep the selection on screen. |
-| `scrollIndex` | `number` | | With `auto` scrolling, the index at which scrolling starts. |
+| `scroll` | `"auto" \| "edge" \| "always" \| "none"` | `"auto"` | When the list shifts its items to keep the selection on screen. |
 | `wrap` | `boolean` | | Moving past the last item returns to the first. |
-| `plinko` | `boolean` | | Moving into the next list selects the item at the same index as in the previous one. |
-| `onSelectedChanged` | `(selectedIndex, list, active, lastSelectedIndex) => void` | | Called when the selection changes. |
-| `gap` | `number` | `30` | Space between items, from @solidtv/solid's default. |
+| `autofocus` | `boolean` | | Takes focus (for its selected child) when it mounts. |
+| `onSelectedChange` | `(index: number) => void` | | Called with the index of the child that gets focus. It runs outside any reactive owner, so it can set signals. |
+| `gap` | `number` | the adapter's | Space between items. @solidtv/solid's default is 30. |
 
-`VirtualRow` and `VirtualColumn` take `each`, `displaySize`, `bufferSize`, `wrap`, `scrollIndex`, `onEndReached`, `onEndReachedThreshold` and a child function `(item, index) => Element`, as documented by @solidtv/solid.
+`VirtualList` takes the same props, plus:
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `each` | `readonly T[]` | required | The items. |
+| `displaySize` | `number` | required | How many items are on screen at once. |
+| `bufferSize` | `number` | | Extra items kept mounted on each side. |
+| `scrollIndex` | `number` | | With `scroll="auto"`, the slot the selection stays in while the list scrolls. |
+| `onEndReached` | `() => void` | | Called when the selection comes near the end, to load more. |
+| `onEndReachedThreshold` | `number` | | How near, in items. |
+| `children` | `(item: () => T, index: () => number) => Element` | required | Renders one item. |
+
+With `@tvui-kit/adapter-solidtv`, the rest of @solidtv/solid's `Row` and `Column` props pass through (not portable): `scroll="center"`, `plinko`, `onSelectedChanged`, `onLeft` and the other key handlers.
 
 ## Focus and remote keys
 
 - **Horizontal:** Left and Right move focus to the previous and next child. **Vertical:** Up and Down.
-- Children with `skipFocus` (for example a disabled [Button](/base/button)) are passed over.
+- Disabled children (for example a disabled [Button](/base/button)) are passed over.
 - A key the list cannot use (Left on the first item without `wrap`, or Up in a horizontal list) bubbles to the parent, so nested lists navigate naturally.
-- `onLeft`, `onRight`, `onUp` and `onDown` you pass run before the list's own navigation; return `true` from one to stop the list from moving.
+- Under `@tvui-kit/adapter-solidtv`, `onLeft`, `onRight`, `onUp` and `onDown` you pass run before the list's own navigation; return `true` from one to stop the list from moving.
 
 ## Mouse and pointer
 
 With [`usePointer`](/base/pointer) running:
 
-- **Hover** over an item focuses it and makes it the list's `selected` item, so `onSelectedChanged` and scrolling follow the pointer as they follow the remote.
+- **Hover** over an item focuses it and makes it the list's `selected` item, so `onSelectedChange` and scrolling follow the pointer as they follow the remote.
 - **Click** presses the item under the pointer (a [Button](/base/button) calls `onPress`).
-- **Wheel** steps the focused list as the arrow keys do: wheel down and up are Down and Up, a sideways wheel or trackpad swipe is Right and Left. A vertical wheel over a horizontal list moves the list around it, as Up and Down would. `VirtualRow` and `VirtualColumn` step and load items the same way.
-- **Disabled** items (`skipFocus`) ignore hover and click, and the wheel passes over them as the keys do.
+- **Wheel** steps the focused list as the arrow keys do: wheel down and up are Down and Up, a sideways wheel or trackpad swipe is Right and Left. A vertical wheel over a horizontal list moves the list around it, as Up and Down would. `VirtualList` steps and loads items the same way.
+- **Disabled** items ignore hover and click, and the wheel passes over them as the keys do.
 - **Turning it off:** the pointer is off until the app calls [`usePointer`](/base/pointer); `usePointer({ enabled: false })` or an `enabled` accessor turns it off app-wide. There is no per-component switch: only a disabled component is out of the pointer's reach.
 
 ## Accessibility
 
 The list announces nothing itself; each child announces its own label when it takes focus.
+
+## Adapters
+
+Works on every adapter. The adapter owns navigation and scrolling: under `@tvui-kit/adapter-solidtv` they are @solidtv/solid's `Row`, `Column`, `VirtualRow` and `VirtualColumn`. The test adapter mounts every item of a `VirtualList` (it has no screen to fill).
 
 ## Theme tokens
 

@@ -60,7 +60,7 @@ function Star(props: ToggleStateProps & { label: string }) {
       width={48}
       height={48}
     >
-      <View width={48} height={48} color={on() ? "#facc15ff" : "#404040ff"} />
+      <Box width={48} height={48} color={on() ? "#facc15ff" : "#404040ff"} />
     </Button>
   );
 }
@@ -80,7 +80,7 @@ function Star(props: ToggleStateProps & { label: string }) {
 
 ### `createToggle(props)`
 
-Takes `ToggleStateProps` (`pressed`, `defaultPressed`, `onPressedChange`) and returns `[pressed, toggle]`: an accessor for the current state and a function that flips it. Call it inside a component.
+Takes `ToggleStateProps` (`pressed`, `defaultPressed`, `onPressedChange`) and returns `[pressed, toggle]`: an accessor for the current state and a function that flips it. Call it inside a component. The logic itself is `toggleState` in `@tvui-kit/core`, which has no Solid in it, for adapters that build views without Solid.
 
 ## States
 
@@ -93,7 +93,7 @@ Takes `ToggleStateProps` (`pressed`, `defaultPressed`, `onPressedChange`) and re
 ## Focus and remote keys
 
 - **Enter** flips the state and calls `onPressedChange`.
-- Arrow keys move focus only inside a [List](/base/list) or another Row or Column.
+- Arrow keys move focus only inside a [List](/base/list).
 - A disabled toggle is skipped by navigation.
 
 ## Mouse and pointer
@@ -108,6 +108,10 @@ With [`usePointer`](/base/pointer) running:
 ## Accessibility
 
 On focus the announcer speaks the label and the state: `"Subtitles, off"` or `"Subtitles, on"`. Without a `label` nothing is announced.
+
+## Adapters
+
+Works on every adapter: it is a [Button](/base/button) with the `$pressed` state, and needs nothing more from the adapter.
 
 ## Theme tokens
 
