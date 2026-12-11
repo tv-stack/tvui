@@ -211,6 +211,8 @@ export function Input(props: InputProps) {
       caretColor={c.ring}
       selectionColor={withAlpha(c.ring, 0.4)}
       caretWidth={3}
+      // The theme's policy for every Input, unless this one says otherwise.
+      caretBlink={props.caretBlink ?? theme.caret?.blink}
       fieldRef={(f) => {
         field = f;
         props.fieldRef?.(f);

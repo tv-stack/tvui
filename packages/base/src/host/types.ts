@@ -208,6 +208,17 @@ export interface FocusableProps extends BoxProps {
   onPointerMove?: (event: HostPointerEvent) => boolean | void;
   /** Called when a press it took ends: the button or the finger goes up, or the platform cancels it. */
   onPointerUp?: (event: HostPointerUpEvent) => void;
+  /**
+   * Called for a secondary press on it: a right click (a mouse's or a trackpad's), at the point
+   * pressed. Return `true` to take it: the platform's own menu is not shown. A touch's long press is
+   * not one: it arrives through `onPointerDown`. An adapter without a secondary button never calls it.
+   */
+  onContextMenu?: (event: HostPointerEvent) => boolean | void;
+  /**
+   * Called while a pointer hovers it without pressing, with the point (in its own coordinates), and
+   * with `null` when the pointer leaves it. An adapter without a hovering pointer never calls it.
+   */
+  onHover?: (event: HostPointerEvent | null) => void;
 }
 
 export type ListScroll = "auto" | "edge" | "always" | "none";
@@ -259,6 +270,58 @@ export interface TextFont {
   fontSize?: number;
 }
 
+/**
+ * A file the platform pasted (an image, a document), where it hands files over. `data` is the
+ * platform's own object: a DOM `File` (a `Blob`) under @tvui-kit/adapter-solidtv.
+ */
+export interface HostFile {
+  name: string;
+  /** Media type, e.g. `"image/png"`; `""` when the platform does not say. */
+  type: string;
+  /** Size in bytes. */
+  size: number;
+  data: unknown;
+}
+
+/** What a paste carries: its plain text (`""` when there is none) and any files. */
+export interface HostPasteData {
+  text: string;
+  files: readonly HostFile[];
+}
+
+/**
+ * The platform clipboard, for commands that do not come from the platform's own keys (a menu's
+ * Copy and Paste). Either call may be refused (no permission, an insecure page): the kit then keeps
+ * a clipboard of its own.
+ */
+export interface HostClipboard {
+  /** Puts `text` on the clipboard. Resolves `false` when the platform refuses. */
+  writeText(text: string): Promise<boolean>;
+  /** The clipboard's text and files, or `null` when the platform refuses to read it. */
+  read(): Promise<HostPasteData | null>;
+}
+
+/**
+ * A box drawn above the whole app, at stage coordinates (the top-left of the app is 0, 0): a menu,
+ * a popover. It is hit-tested before everything else; its size is the area the pointer can reach,
+ * so give it the size of its content.
+ */
+export interface OverlayProps {
+  x?: number;
+  y?: number;
+  width?: number;
+  height?: number;
+  /** Drawn inside the box, at its own coordinates. */
+  children?: Element;
+  /** A pointer pressed anywhere outside the overlay's content (a click or a touch elsewhere). */
+  onPressOutside?: () => void;
+  /**
+   * A node of the app it belongs to (the field that opened a menu), for an overlay made outside the
+   * tree, by code. Default: the overlay's own place in the tree.
+   */
+  anchor?: HostNode;
+}
+
 /** What the platform's text entry is asked to edit. */
 export interface TextInputSession {
   value: string;
@@ -275,8 +338,11 @@ export interface TextInputSession {
    * `composing` is true while an input method has not committed its text yet.
    */
   onInput(value: string, selectionStart: number, selectionEnd: number, composing: boolean): void;
-  /** The platform is about to paste `text`. Return `true` to handle it yourself: nothing is inserted. */
-  onPaste?(text: string): boolean | void;
+  /**
+   * The platform is about to paste `text`; `data` adds the files, where the platform hands them over
+   * (a DOM paste's `clipboardData.files`). Return `true` to handle it yourself: nothing is inserted.
+   */
+  onPaste?(text: string, data?: HostPasteData): boolean | void;
   /** The platform's text entry closed by itself: its keyboard was dismissed, or the page lost focus. */
   onClose?(): void;
 }
@@ -323,4 +389,20 @@ export interface HostAdapter {
    * field then takes its text from `onKeyDown` alone.
    */
   openTextInput(session: TextInputSession): TextInputHandle | null;
+  /**
+   * Draws its children above the whole app, at stage coordinates: menus and popovers. Optional: the
+   * features that need it (an Input's menus) draw nothing without it.
+   */
+  Overlay?: Component<OverlayProps>;
+  /** Where `node` is on the stage, in stage pixels, as last laid out. Optional, with `Overlay`. */
+  bounds?(node: HostNode): HostLayout;
+  /** The platform clipboard. Optional: without it, menus use the kit's own clipboard. */
+  clipboard?: HostClipboard;
 }
+
+/**
+ * An opt-in piece of an adapter (its overlay, its clipboard, right clicks): takes the adapter and
+ * returns it with the piece added. Each comes from its own module of the adapter's package, so an
+ * app pays only for those it uses. See {@link extendAdapter}.
+ */
+export type HostAdapterExtension = (adapter: HostAdapter) => HostAdapter;

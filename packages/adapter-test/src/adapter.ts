@@ -1,6 +1,6 @@
-import { createSignal, flush, mapArray, onCleanup, type Accessor, type Element } from "solid-js";
+import { createRenderEffect, createSignal, flush, mapArray, onCleanup, type Accessor, type Element } from "solid-js";
 import type { Direction } from "@tvui-kit/core";
-import type { HostAdapter, HostKeyEvent, PointerOptions, TextFont, TextInputHandle, TextInputSession } from "@tvui-kit/base";
+import type { HostAdapter, HostFile, HostKeyEvent, HostPasteData, PointerOptions, TextFont, TextInputHandle, TextInputSession } from "@tvui-kit/base";
 import { TestNode, type TestNodeKind } from "./node";
 
 /** A platform text entry the test adapter opened: what a field asked for, and what it holds now. */
@@ -13,8 +13,11 @@ export interface TestTextInput {
   open: boolean;
   /** Types `text` as an on-screen keyboard or an input method would: over the selection, through `onInput`. */
   input(text: string, options?: { composing?: boolean }): void;
-  /** Pastes `text` as the platform would: `onPaste` first, then `onInput` unless it was handled. */
-  paste(text: string): void;
+  /**
+   * Pastes `text` as the platform would: `onPaste` first, then `onInput` unless it was handled.
+   * With `files`, `onPaste` gets them too, as an adapter that hands files over does.
+   */
+  paste(text: string, files?: HostFile[]): void;
   /** Closes it from the platform's side, as dismissing an on-screen keyboard does. */
   dismiss(): void;
 }
@@ -52,6 +55,16 @@ export interface TestHost extends HostAdapter {
   textInputs: TestTextInput[];
   /** The text entry open now, or undefined. */
   readonly textInput: TestTextInput | undefined;
+  /**
+   * The platform clipboard: what `clipboard.writeText` wrote and `clipboard.read` returns. Set
+   * `clipboardDenied` to make both refuse, as a browser without permission does.
+   */
+  clipboardData: HostPasteData;
+  clipboardDenied: boolean;
+  /** The overlays mounted now. */
+  readonly overlays: TestNode[];
+  /** A pointer press on the stage outside every node (empty space): each overlay hears `onPressOutside`. */
+  pressOutside(): void;
 }
 
 const KEY_NAMES: Record<"enter" | Direction, string> = { enter: "Enter", up: "ArrowUp", down: "ArrowDown", left: "ArrowLeft", right: "ArrowRight" };
@@ -73,6 +86,16 @@ export function createTestHost(): TestHost {
 
   const node = (kind: TestNodeKind) => (props: Record<string, any>) => {
     const created = new TestNode(kind, props, host, () => props.children);
+    if (kind === "overlay") {
+      host.overlays.push(created);
+      onCleanup(() => host.overlays.splice(host.overlays.indexOf(created), 1));
+      // Not in the tree a renderer observes: observe it here, so its content is made and kept up to date.
+      const visit = (n: TestNode): void => n.children.forEach(visit);
+      createRenderEffect(
+        () => visit(created),
+        () => {},
+      );
+    }
     if (typeof props.ref === "function") props.ref(created);
     if (props.autofocus) queueMicrotask(() => created.focus());
     // There is no layout pass: a box with onLayout hears its own position and size, once.
@@ -89,6 +112,18 @@ export function createTestHost(): TestHost {
 
   const host: TestHost = {
     name: "test",
+    Overlay: node("overlay") as HostAdapter["Overlay"],
+    bounds: (target) => (target as TestNode).bounds(),
+    clipboard: {
+      async writeText(text) {
+        if (host.clipboardDenied) return false;
+        host.clipboardData = { text, files: [] };
+        return true;
+      },
+      async read() {
+        return host.clipboardDenied ? null : host.clipboardData;
+      },
+    },
     Box: node("box"),
     Text: node("text"),
     Focusable: node("focusable"),
@@ -129,9 +164,9 @@ export function createTestHost(): TestHost {
           session.onInput(entry.value, entry.selectionStart, entry.selectionEnd, !!options.composing);
           flush();
         },
-        paste(text) {
-          if (session.onPaste?.(text) === true) return;
-          entry.input(text);
+        paste(text, files) {
+          if (session.onPaste?.(text, files ? { text, files } : undefined) === true) return;
+          if (text) entry.input(text);
         },
         dismiss() {
           entry.open = false;
@@ -155,6 +190,13 @@ export function createTestHost(): TestHost {
     spoken: [],
     pointers: [],
     textInputs: [],
+    clipboardData: { text: "", files: [] },
+    clipboardDenied: false,
+    overlays: [],
+    pressOutside() {
+      for (const overlay of [...host.overlays]) overlay.props.onPressOutside?.();
+      flush();
+    },
     get textInput() {
       const last = host.textInputs[host.textInputs.length - 1];
       return last?.open ? last : undefined;

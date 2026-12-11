@@ -6,7 +6,8 @@
   "scripts": {
     "build": "pnpm -r build",
     "typecheck": "pnpm -r typecheck",
-    "test": "vitest run"
+    "test": "vitest run",
+    "size": "node scripts/size-check.mjs"
   },
   "devDependencies": {
     "@solidjs/compiler": "^2.0.4",
@@ -20,6 +21,7 @@
     "rolldown": "^1.5.0",
     "solid-js": "^2.0.5",
     "typescript": "^5.9.0",
-    "vitest": "^3.2.0"
+    "vitest": "^3.2.0",
+    "@tvui-kit/adapter-solidtv": "workspace:*"
   }
 }

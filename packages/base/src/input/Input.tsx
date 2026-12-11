@@ -23,7 +23,7 @@ export interface InputLookProps {
   handleColor?: Color;
   /** Default 3. */
   caretWidth?: number;
-  /** Milliseconds per caret blink phase, or `false` for a steady caret. Default 500. */
+  /** Milliseconds per caret blink phase, or `false` for a steady caret. Default 500. A change reaches a caret that is blinking. */
   caretBlink?: number | false;
   /** What a masked value is drawn with. Default `"•"`. */
   maskChar?: string;
@@ -46,7 +46,7 @@ export interface InputProps
     InputLookProps,
     OmitProps<
       FocusableProps,
-      "children" | "onPress" | "onKeyDown" | "onPointerDown" | "onPointerMove" | "onPointerUp" | keyof TextFieldProps | keyof InputLookProps
+      "children" | "onPress" | "onKeyDown" | "onPointerDown" | "onPointerMove" | "onPointerUp" | "onContextMenu" | keyof TextFieldProps | keyof InputLookProps
     > {}
 
 const sides = (p: Padding | undefined): [number, number, number, number] => {
@@ -92,9 +92,11 @@ export function Input(props: InputProps) {
       maskChar: () => props.maskChar ?? "•",
       margin: () => fontSize(),
     },
-    { caretBlink: () => props.caretBlink },
+    { caretBlink: () => props.caretBlink, origin: () => ({ x: textLeft(), y: textTop() }) },
   );
   props.fieldRef?.(field);
+  /** What extensions add to the node: a plain object, filled before the view draws. */
+  const extra = field.focusable;
 
   const visibleRows = () => (props.multiline ? Math.min(Math.max(rows(), field.lines().length), Math.max(rows(), props.maxRows ?? rows())) : 1);
   const viewportHeight = () => visibleRows() * lineHeight();
@@ -102,6 +104,8 @@ export function Input(props: InputProps) {
   // One line sits in the middle of the field's height, several lines at its top.
   const textTop = () => (props.multiline ? padding()[0] : padding()[0] + Math.max(0, (height() - padding()[0] - padding()[2] - viewportHeight()) / 2));
   const empty = () => field.value() === "";
+  /** A point of the node in the text area's coordinates. */
+  const local = <E extends { x: number; y: number }>(e: E): E => ({ ...e, x: e.x - textLeft(), y: e.y - textTop() });
   /** The radius of a selection handle's knob. */
   const knob = () => Math.max(6, Math.round(lineHeight() / 4));
   /** The handles in the text area's coordinates, leaving out an end scrolled out of view. */
@@ -130,6 +134,7 @@ export function Input(props: InputProps) {
     "onSubmit",
     "onEditingChange",
     "onPaste",
+    "extensions",
     "prefix",
     "suffix",
     "fontFamily",
@@ -164,6 +169,7 @@ export function Input(props: InputProps) {
       direction="row"
       align={props.multiline ? "start" : "center"}
       {...rest}
+      {...extra}
       height={height()}
       label={inputLabel(props.label, {
         value: field.value(),
@@ -176,9 +182,9 @@ export function Input(props: InputProps) {
       })}
       onPress={() => field.startEditing()}
       onKeyDown={field.onKeyDown}
-      onPointerDown={(e) => field.onPointerDown({ ...e, x: e.x - textLeft(), y: e.y - textTop() })}
-      onPointerMove={(e) => field.onPointerMove({ ...e, x: e.x - textLeft(), y: e.y - textTop() })}
-      onPointerUp={(e) => field.onPointerUp({ ...e, x: e.x - textLeft(), y: e.y - textTop() })}
+      onPointerDown={(e) => field.onPointerDown(local(e))}
+      onPointerMove={(e) => field.onPointerMove(local(e))}
+      onPointerUp={(e) => field.onPointerUp(local(e))}
       onFocusChange={(focused) => {
         field.onFocusChange(focused);
         props.onFocusChange?.(focused);

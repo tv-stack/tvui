@@ -5,9 +5,8 @@ import { vi } from "vitest";
 import { children, createComponent, createRenderEffect, createRoot, flush, type Element } from "solid-js";
 import { Config, ElementNode, activeElement, getRenderer, type KeyEventTarget } from "@solidtv/solid";
 import { useFocusManager } from "@solidtv/solid/primitives";
-import { HostProvider, type PointerOptions } from "@tvui-kit/base";
+import { HostProvider, type HostAdapter, type PointerOptions } from "@tvui-kit/base";
 import { solidtv } from "../src";
-import { usePointer } from "../src/pointer";
 
 class KeyboardEventStub extends Event {
   key: string;
@@ -62,10 +61,10 @@ const touchAt = (type: string, x: number, y: number) => {
  * The provider renders its children in a lazy memo; a renderer's insert observes it, and so does
  * the effect here, or Solid 2 would not update what is inside.
  */
-function withHost(app: () => Element): unknown {
+function withHost(app: () => Element, adapter: HostAdapter = solidtv): unknown {
   const resolved = children(() =>
     createComponent(HostProvider, {
-      adapter: solidtv,
+      adapter,
       get children() {
         return app();
       },
@@ -80,8 +79,11 @@ export function host(app: () => Element): ElementNode {
   return createRoot(() => withHost(app)) as ElementNode;
 }
 
-/** Mounts `app` with the focus manager and `usePointer`, and returns ways to drive the pointer. */
-export function mountWithPointer(app: () => Element, options: Omit<PointerOptions, "root"> = {}) {
+/**
+ * Mounts `app` with the focus manager and `usePointer`, and returns ways to drive the pointer. With
+ * `adapter` (the adapter with extensions added), that adapter's pointer and services.
+ */
+export function mountWithPointer(app: () => Element, options: Omit<PointerOptions, "root"> = {}, adapter: HostAdapter = solidtv) {
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
   const win = new EventTarget();
   const doc = new EventTarget() as EventTarget & { body: EventTarget };
@@ -98,8 +100,8 @@ export function mountWithPointer(app: () => Element, options: Omit<PointerOption
   const root = createRoot((d) => {
     dispose = d;
     useFocusManager(undefined, doc as unknown as KeyEventTarget);
-    const node = withHost(app) as unknown as ElementNode;
-    usePointer({ ...options, root: node });
+    const node = withHost(app, adapter) as unknown as ElementNode;
+    adapter.usePointer({ ...options, root: node });
     return node;
   });
   flush(); // lets components that fill in their children in an effect (the virtual lists) do so
@@ -142,6 +144,18 @@ export function mountWithPointer(app: () => Element, options: Omit<PointerOption
       win.dispatchEvent(at("mouseup", x, y));
       win.dispatchEvent(at("click", x, y));
       await settle();
+    },
+    /** A right click at (x, y): the `contextmenu` event a browser sends. Returns it, to read `defaultPrevented`. */
+    contextMenu: (x: number, y: number) => {
+      const e = at("contextmenu", x, y, { button: 2 });
+      win.dispatchEvent(e);
+      flush();
+      return e;
+    },
+    /** The pointer leaves the page. */
+    mouseOut: () => {
+      win.dispatchEvent(Object.assign(new Event("mouseout"), { relatedTarget: null }));
+      flush();
     },
     /** A finger touches (x, y). Returns the event. */
     touchStart: (x: number, y: number) => {

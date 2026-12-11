@@ -1,3 +1,4 @@
+import { flush } from "solid-js";
 import { runConformance } from "../../../test/conformance";
 import { mount, type TestNode } from "./index";
 
@@ -14,6 +15,7 @@ runConformance("test adapter", {
   async mount(ui) {
     const { root, host, dispose } = await mount(ui);
     let pressed: TestNode | undefined;
+    let hovered: TestNode | undefined;
     return {
       root: probeNode(root),
       focused: () => host.focused()?.label,
@@ -27,6 +29,19 @@ runConformance("test adapter", {
       },
       drag: async (x, y) => void pressed?.pointerMove(x, y),
       release: async (x, y) => void pressed?.pointerUp(x, y),
+      contextMenu: async (node, x, y) => (node as ReturnType<typeof probeNode>).node.contextMenu(x, y),
+      hover: async (node, x = 0, y = 0) => {
+        if (node) (hovered = (node as ReturnType<typeof probeNode>).node).hover({ x, y });
+        else hovered?.hover(null);
+      },
+      pressOutside: async () => host.pressOutside(),
+      overlays: () => host.overlays.map(probeNode),
+      settle: async () => {
+        for (let i = 0; i < 3; i++) {
+          await Promise.resolve();
+          flush();
+        }
+      },
       wait: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
       dispose,
     };

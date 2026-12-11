@@ -5,7 +5,12 @@ import type {
   BoxProps,
   FocusableProps,
   HostNode,
+  HostAdapter,
+  HostAdapterExtension,
+  HostClipboard,
+  HostLayout,
   ListProps,
+  OverlayProps,
   PointerOptions,
   TextFont,
   TextInputHandle,
@@ -81,4 +86,32 @@ export function useMeasureText(): (text: string, font: TextFont) => number {
 export function useTextInput(): (session: TextInputSession) => TextInputHandle | null {
   const host = useHost();
   return (session) => host.openTextInput(session);
+}
+
+/**
+ * Draws its children above the whole app, at stage coordinates (see {@link OverlayProps}). Nothing
+ * when the adapter has no overlay.
+ */
+export function Overlay(props: OverlayProps): Element {
+  const host = useHost();
+  return host.Overlay ? createComponent(host.Overlay, props) : null;
+}
+
+/**
+ * Where a node is on the stage: returns `(node) => layout | null` (null when the adapter cannot
+ * tell). Call it during setup and keep the function, like {@link useAnnounce}.
+ */
+export function useBounds(): (node: HostNode) => HostLayout | null {
+  const host = useHost();
+  return (node) => host.bounds?.(node) ?? null;
+}
+
+/** The adapter's clipboard, or `null` when it has none. Call it during setup. */
+export function useClipboard(): HostClipboard | null {
+  return useHost().clipboard ?? null;
+}
+
+/** `adapter` with `extensions` added, in order: `extendAdapter(solidtv, overlay, clipboard)`. */
+export function extendAdapter(adapter: HostAdapter, ...extensions: HostAdapterExtension[]): HostAdapter {
+  return extensions.reduce((a, extend) => extend(a), adapter);
 }

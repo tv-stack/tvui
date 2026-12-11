@@ -21,6 +21,15 @@ import {
 } from "@tvui-kit/base";
 ```
 
+Các menu là module tùy chọn (opt-in): ứng dụng không import chúng thì không phải mang chúng theo. Mỗi menu là một extension bạn đưa vào `extensions` của ô nhập:
+
+```tsx
+import { contextMenu } from "@tvui-kit/base/input/context-menu";
+import { touchMenu } from "@tvui-kit/base/input/touch-menu";
+// The menu both share, to draw or reuse on its own:
+import { EditMenu, createEditMenu } from "@tvui-kit/base/input/edit-menu";
+```
+
 ## Cách dùng
 
 Các ví dụ cho ô nhập một giao diện để khung và focus của nó hiện rõ:
@@ -82,6 +91,156 @@ Nhiều dòng: Enter xuống dòng và văn bản tự ngắt theo độ rộng 
 />;
 ```
 
+### Menu chuột phải
+
+`contextMenu()` cho ô nhập một menu khi nhấp chuột phải: Cut, Copy, Paste và Select all, chỉ những mục áp dụng được. Ô chỉ đọc có Copy và Select all; ô bị che không bao giờ có Cut hay Copy. Nhấp phải bên ngoài vùng chọn thì caret chuyển tới đó trước; bên trong thì vùng chọn được giữ nguyên. Menu nhận focus của remote: các phím mũi tên di chuyển trong menu, OK để chọn, Back hoặc Escape để đóng, và nhấp vào bất kỳ chỗ nào khác cũng đóng nó. Phím ContextMenu và Shift+F10 mở menu tại caret.
+
+<tv-preview name="base/input/contextMenuUsage"></tv-preview>
+
+```tsx
+import { contextMenu } from "@tvui-kit/base/input/context-menu";
+
+<List orientation="vertical" gap={24}>
+  <Input
+    label="Title"
+    defaultValue="Right-click the text"
+    extensions={[contextMenu()]}
+    style={field}
+  />
+  <Input
+    label="Code"
+    readOnly
+    defaultValue="TV-2048"
+    extensions={[contextMenu()]}
+    style={field}
+  />
+</List>;
+```
+
+Menu cần lớp overlay và nhấp chuột phải của adapter; xem [Adapter](#adapter). `extensions` được đọc một lần, khi ô nhập được tạo.
+
+Các mục của riêng bạn đứng trước các mục có sẵn. Mỗi mục nhận ngữ cảnh của menu: ô nhập, `index` của ký tự dưới con trỏ, và việc nó có nằm `inSelection` hay không. `labels` đổi tên (hoặc dịch) các mục có sẵn, và `look` tạo kiểu cho menu (`fontSize`, `textColor`, `color`, `focusColor`, `focusTextColor`, `border`, `radius`, `padding`, `itemHeight`, `itemPadding`):
+
+<tv-preview name="base/input/contextMenuItems"></tv-preview>
+
+```tsx
+<Input
+  label="Title"
+  defaultValue="the last of us"
+  extensions={[
+    contextMenu({
+      items: ({ field }) => [
+        {
+          id: "upper",
+          label: "Uppercase",
+          onSelect: () => field.setValue(field.value().toUpperCase()),
+        },
+      ],
+      labels: { selectAll: "Select everything" },
+    }),
+  ]}
+  style={field}
+/>;
+```
+
+Để hiện một menu của riêng bạn, trả về `true` từ `onOpen`: menu của kit sẽ không mở, và ngữ cảnh cho bạn biết vị trí (`x`, `y` trên stage), những lệnh áp dụng được (`commands`), và chạy giúp bạn một lệnh (`run("copy")`). `render` giữ hành vi của kit nhưng vẽ menu theo cách của bạn, với các prop của `EditMenu`. `enabled: false`, hoặc một accessor, tắt menu:
+
+<tv-preview name="base/input/contextMenuOwn"></tv-preview>
+
+```tsx
+const [opened, setOpened] = createSignal("Right-click the field");
+
+<List orientation="vertical" gap={24}>
+  <Input
+    label="Title"
+    defaultValue="Night of the comet"
+    extensions={[
+      contextMenu({
+        onOpen: ({ index, inSelection, commands }) => {
+          setOpened(
+            `At character ${index}${inSelection ? ", in the selection" : ""}: ${commands.join(", ")}`,
+          );
+          return true;
+        },
+      }),
+    ]}
+    style={field}
+  />
+  <Text>{opened()}</Text>
+</List>;
+```
+
+### Menu chỉnh sửa khi chạm
+
+`touchMenu()` hiện cùng menu đó dưới dạng một thanh phía trên vùng chọn bằng cảm ứng. Sau khi nhấn giữ chọn một từ, nó có Cut, Copy, Paste và Select all (những mục áp dụng được); sau khi nhấn giữ trên khoảng trắng hoặc trong ô trống, nó có Paste và Select all. Thanh tạm lánh đi khi ngón tay còn chạm (kéo tay nắm, cuộn) và quay lại phía trên vùng chọn khi nhấc ngón tay. Chạm vào vùng chọn sẽ gọi nó lại. Thanh biến mất, cùng các tay nắm, khi bất kỳ thứ gì khác thay đổi vùng chọn: một phím, việc gõ, một lần chạm chỗ khác. Nó nhận các tùy chọn như `contextMenu` trừ `onOpen`, và có thể dùng cả hai cùng lúc:
+
+<tv-preview name="base/input/touchMenuUsage"></tv-preview>
+
+```tsx
+import { contextMenu } from "@tvui-kit/base/input/context-menu";
+import { touchMenu } from "@tvui-kit/base/input/touch-menu";
+
+<Input
+  label="Title"
+  defaultValue="Long-press a word"
+  extensions={[contextMenu(), touchMenu()]}
+  style={field}
+/>;
+```
+
+### Dán ảnh và tệp
+
+`onPaste` nhận mọi lần dán trước khi chèn. Với adapter có chuyển tệp, đối số thứ hai chứa những gì đi kèm văn bản: `data.files`, mỗi tệp có `name`, `type` (kiểu MIME), `size` và `data` (đối tượng riêng của nền tảng: một `File` trong trình duyệt). Trả về `true` để nhận lần dán: không gì được chèn. Lần dán chỉ có tệp không đổi giá trị, trừ khi bạn tự chèn gì đó.
+
+<tv-preview name="base/input/pasteFiles"></tv-preview>
+
+```tsx
+const [files, setFiles] = createSignal(
+  "Paste an image or a file into the field",
+);
+
+<List orientation="vertical" gap={24}>
+  <Input
+    label="Message"
+    placeholder="Paste here"
+    onPaste={(_, data) => {
+      if (!data?.files.length) return;
+      setFiles(
+        data.files
+          .map((f) => `${f.name} (${f.type}, ${f.size} bytes)`)
+          .join(", "),
+      );
+      return true;
+    }}
+    style={field}
+  />
+  <Text>{files()}</Text>
+</List>;
+```
+
+### Nhấp nháy con trỏ
+
+`caretBlink` là thời gian mỗi pha nhấp nháy, tính bằng mili giây, hoặc `false` để con trỏ đứng yên. Thay đổi có hiệu lực ngay cả với ô đang nhấp nháy. [Input](/components/input#nhấp-nháy-con-trỏ) có style lấy giá trị mặc định cho cả ứng dụng từ theme.
+
+<tv-preview name="base/input/caretBlink"></tv-preview>
+
+```tsx
+<List orientation="vertical" gap={24}>
+  <Input
+    label="Steady"
+    caretBlink={false}
+    defaultValue="A caret that does not blink"
+    style={field}
+  />
+  <Input
+    label="Slow"
+    caretBlink={1000}
+    defaultValue="A second per phase"
+    style={field}
+  />
+</List>;
+```
+
 ### Ô nhập của riêng bạn trên `createTextField`
 
 Một mã PIN bốn chữ số được vẽ thành các ô vuông. Trạng thái ô nhập lo các phím, bàn phím của nền tảng, bộ lọc và giá trị; phần hiển thị chỉ việc vẽ:
@@ -125,7 +284,7 @@ function Pin(props: TextFieldProps & { label: string }) {
 
 ## Props
 
-`Input` nhận mọi prop của [Focusable](/base/host#focusable) trừ `children`, `onPress`, `onKeyDown`, `onPointerDown`, `onPointerMove` và `onPointerUp` (`label`, `disabled`, `autofocus`, `onFocusChange`, `style`, `width`, `padding` và các prop khác), mọi prop của `createTextField` bên dưới, cùng với:
+`Input` nhận mọi prop của [Focusable](/base/host#focusable) trừ `children`, `onPress`, `onKeyDown`, `onPointerDown`, `onPointerMove`, `onPointerUp` và `onContextMenu` (`label`, `disabled`, `autofocus`, `onFocusChange`, `style`, `width`, `padding` và các prop khác), mọi prop của `createTextField` bên dưới, cùng với:
 
 | Prop | Kiểu | Mặc định | Mô tả |
 | --- | --- | --- | --- |
@@ -171,9 +330,10 @@ Trạng thái và hành vi của một ô nhập văn bản, không có phần t
 | `clearOnEscape` | `boolean` | Back hoặc Escape xóa giá trị trước khi kết thúc chỉnh sửa. |
 | `onSubmit` | `(value) => void` | Enter khi đang chỉnh sửa một dòng (Ctrl+Enter với nhiều dòng); sau đó kết thúc chỉnh sửa. |
 | `onEditingChange` | `(editing) => void` | Bắt đầu hoặc kết thúc chỉnh sửa. |
-| `onPaste` | `(text) => boolean \| void` | Văn bản được dán trước khi chèn; trả về `true` để không chèn gì. |
+| `onPaste` | `(text, data?) => boolean \| void` | Văn bản được dán trước khi chèn; trả về `true` để không chèn gì. `data.files` chứa ảnh và tệp được dán, nếu adapter có chuyển chúng (xem [Dán ảnh và tệp](#dán-ảnh-và-tệp)). |
+| `extensions` | `TextFieldExtension[]` | Tính năng tùy chọn: `contextMenu()`, `touchMenu()`. Được đọc một lần, khi ô nhập được tạo. |
 
-`view` (`TextFieldView`) cho ô nhập biết văn bản được bố trí ra sao: `measure(text)` là độ rộng một đoạn văn bản theo font của ô (lấy từ [`useMeasureText`](/base/host#dịch-vụ)), `width()` là độ rộng vùng văn bản (0 khi không bao giờ cuộn), `lineHeight()`, `rows()` số dòng hiện cùng lúc, `maskChar()` và `margin()` tùy chọn, khoảng chừa giữa caret và mép khi cuộn. `options.caretBlink` là một accessor cho pha nhấp nháy tính bằng mili giây, hoặc `false`.
+`view` (`TextFieldView`) cho ô nhập biết văn bản được bố trí ra sao: `measure(text)` là độ rộng một đoạn văn bản theo font của ô (lấy từ [`useMeasureText`](/base/host#dịch-vụ)), `width()` là độ rộng vùng văn bản (0 khi không bao giờ cuộn), `lineHeight()`, `rows()` số dòng hiện cùng lúc, `maskChar()` và `margin()` tùy chọn, khoảng chừa giữa caret và mép khi cuộn. `options.caretBlink` là một accessor cho pha nhấp nháy tính bằng mili giây, hoặc `false`. `options.origin` là một accessor cho vị trí bắt đầu của vùng văn bản trong node (padding và tiền tố): các menu dùng nó để tự đặt vị trí.
 
 Nó trả về một `TextField`:
 
@@ -189,6 +349,13 @@ Nó trả về một `TextField`:
 | `setValue(value)`, `select(selection?)` | Đặt giá trị như một chỉnh sửa có thể hoàn tác (một nút xóa), và chọn một đoạn hoặc tất cả. |
 | `handles()` | `{ start, end }`, hình chữ nhật của caret ở mỗi đầu của vùng chọn tạo bằng cảm ứng, theo tọa độ nội dung, hoặc `null`: chỗ để vẽ các tay nắm vùng chọn. |
 | `onKeyDown`, `onPointerDown`, `onPointerMove`, `onPointerUp`, `onFocusChange` | Các trình xử lý cho `Focusable` chứa ô nhập. Các trình xử lý con trỏ nhận điểm theo tọa độ của vùng văn bản (trừ đi padding và tiền tố). |
+| `focusable` | Thêm prop cho `Focusable` đó, do các extension điền vào (một `ref`, `onContextMenu`): hãy spread chúng lên nó. |
+| `indexAt(x, y)` | Chỉ số trong giá trị gần nhất với một điểm theo tọa độ của vùng văn bản. |
+| `insert(text, data?)` | Chèn văn bản tại vùng chọn như một lần dán, qua `onPaste` và các bộ lọc. |
+
+#### Extension
+
+`TextFieldExtension` là một hàm `(field, props, place) => void` mà ô nhập gọi một lần, khi được tạo. Nó có thể bọc các trình xử lý của ô nhập (`field.onKeyDown = …`, gọi lại trình xử lý mà nó thay thế), thêm prop cho node vào `field.focusable`, và vẽ những thứ của riêng nó (trong một `Overlay`). `contextMenu` và `touchMenu` được xây theo cách này, và `createEditMenu(field, props, place, options)` từ `@tvui-kit/base/input/edit-menu` cho extension của bạn cùng menu đó, các lệnh và cách đặt vị trí của nó.
 
 ## Trạng thái
 
@@ -223,6 +390,7 @@ Khi [`usePointer`](/base/pointer) đang chạy:
 - **Kéo** chọn từ chỗ bắt đầu nhấn tới con trỏ, theo cả hai chiều; vượt ra ngoài mép ô thì chọn tới đầu hoặc cuối, và ô một dòng cuộn theo.
 - **Shift+click** mở rộng vùng chọn từ điểm neo của nó.
 - **Double click** chọn một từ (cả giá trị với ô bị che), và kéo tiếp từ đó mở rộng vùng chọn theo từng từ trọn vẹn. **Triple click** chọn tất cả.
+- **Nhấp chuột phải**, với `contextMenu()`: mở menu chỉnh sửa tại con trỏ (xem [Menu chuột phải](#menu-chuột-phải)).
 - **Bị vô hiệu hóa:** ô bị vô hiệu hóa bỏ qua hover, nhấn và chạm.
 
 Trong khi đang giữ một lần kéo, rê chuột không chuyển focus sang component khác.
@@ -236,10 +404,13 @@ Trên điện thoại hoặc màn hình cảm ứng, khi [`usePointer`](/base/po
 - **Nhấn giữ** (nửa giây, `LONG_PRESS` tính bằng mili giây) chọn từ dưới ngón tay, cả giá trị với ô bị che, và hiện một **tay nắm vùng chọn** ở mỗi đầu. Giữ ngón tay và kéo để mở rộng vùng chọn; nhấc tay lên thì bắt đầu chỉnh sửa với vùng chọn đó.
 - **Tay nắm:** kéo một tay nắm để dời đầu đó của vùng chọn; đầu kia đứng yên. Một phím, văn bản được gõ hoặc một lần nhấn chuột sẽ ẩn chúng. Vẽ chúng bằng `handleColor`, hoặc từ `handles()` trong một ô nhập của riêng bạn.
 - **Cuộn:** ngón tay di chuyển trước khi kịp nhấn giữ là một lần cuộn. Trang cuộn và ô nhập không thay đổi gì.
+- **Menu chỉnh sửa**, với `touchMenu()`: một thanh Cut, Copy, Paste và Select all phía trên vùng chọn khi nhấc ngón tay sau lần nhấn giữ (xem [Menu chỉnh sửa khi chạm](#menu-chỉnh-sửa-khi-chạm)).
 
 Vùng chọn luôn khớp với phần nhập văn bản của nền tảng, nên thao tác sao chép, cắt và dán của bàn phím ảo và của hệ thống đều tác động lên nó, và các phím clipboard của chính ô nhập vẫn hoạt động như trước.
 
 ## Trợ năng
+
+Các mục của menu chỉnh sửa là điểm dừng focus và đọc nhãn của chúng (`"Copy"`); focus chuyển tới mục đầu tiên khi menu chuột phải mở và trở về ô nhập khi menu đóng. Menu cảm ứng không nhận focus.
 
 Khi nhận focus, trình đọc màn hình đọc nhãn, loại ô, trạng thái và giá trị, rồi đến `invalid` và `description`: `"Name, text field, Ada"`, `"Password, password field, 11 characters"` (giá trị bị che không bao giờ được đọc), `"Notes, text area, read only, empty"`. Ô trống thì đọc placeholder. Khi bắt đầu chỉnh sửa, nó đọc `"Editing"`.
 
@@ -248,6 +419,28 @@ Khi nhận focus, trình đọc màn hình đọc nhãn, loại ô, trạng thá
 Ngoài các host component, `Input` cần ba thứ từ adapter: `onKeyDown` và các trình xử lý con trỏ của `Focusable` (`onPointerDown`, rồi `onPointerMove` và `onPointerUp` cho lần nhấn mà nó nhận), `onLayout` của `Box` (để đặt văn bản vừa giữa tiền tố và hậu tố), và `measureText`. Có thêm `openTextInput` thì việc chỉnh sửa mở phần nhập văn bản của nền tảng: ô nhập đưa cho nó giá trị và vùng chọn, rồi nhận lại những gì bàn phím ảo, bộ gõ (soạn chữ, như tiếng Việt hay tiếng Hàn) hoặc thao tác dán đưa vào. Adapter trả về `null` ở nơi không có thứ đó, và khi đó ô nhập tự nhận phím, với một clipboard của riêng nó.
 
 `@tvui-kit/adapter-solidtv` đo bằng số đo font của renderer và mở một DOM `<input>` ẩn, trong suốt (một `<textarea>` cho nhiều dòng) với `inputmode` được yêu cầu, giúp hiện bàn phím ảo trên TV và điện thoại. Nó ánh xạ các phím Back của remote (webOS `GoBack` 461, Tizen `XF86Back` 10009) thành `"Back"`. Con trỏ của nó đưa các lần nhấn, di chuyển và nhả bằng chuột và cảm ứng tới ô nhập, giữ cho việc kéo chọn không cuộn trang, và ngăn canvas của ứng dụng phóng to khi chạm hai lần hoặc hiện menu nhấn giữ của trình duyệt.
+
+Các tính năng tùy chọn cần thêm từ adapter, mỗi thứ đều không bắt buộc trong `HostAdapter`: `Overlay` (một lớp nằm trên ứng dụng, cho các menu) và `bounds(node)` (vị trí của một node trên stage) cho cả hai menu, `onContextMenu` của `Focusable` cho nhấp chuột phải, một `clipboard` (`writeText`, `read`) cho Copy, Cut và Paste của menu, và tệp trong `TextInputSession.onPaste(text, data)` cho tệp được dán. Thiếu chúng thì không có gì hỏng: không menu nào được vẽ, các menu dùng clipboard của riêng chúng, và `onPaste` chỉ nhận văn bản. `@tvui-kit/adapter-solidtv` cung cấp mỗi thứ dưới dạng một module tùy chọn, thêm vào bằng `createRendererWith` (hoặc `extendAdapter` với `HostProvider`):
+
+```tsx
+import { createRendererWith } from "@tvui-kit/adapter-solidtv";
+import { clipboard } from "@tvui-kit/adapter-solidtv/clipboard";
+import { overlay } from "@tvui-kit/adapter-solidtv/overlay";
+import { pasteFiles } from "@tvui-kit/adapter-solidtv/paste-files";
+import { rightClick } from "@tvui-kit/adapter-solidtv/right-click";
+
+const { render } = createRendererWith([
+  overlay,
+  rightClick,
+  clipboard,
+  pasteFiles,
+]);
+```
+
+- `overlay` vẽ các menu trên một lớp nằm trên node gốc của ứng dụng.
+- `rightClick` biến sự kiện `contextmenu` của trình duyệt thành `onContextMenu` trên ô nhập dưới con trỏ và chặn menu riêng của trình duyệt ở ô đã nhận nó. Nhấn giữ bằng cảm ứng được để lại cho menu cảm ứng.
+- `clipboard` sao chép bằng `navigator.clipboard.writeText` và dán bằng `navigator.clipboard.read` (hoặc `readText`). Trình duyệt chỉ cho phép điều này trên trang an toàn (HTTPS hoặc localhost) và có thể hỏi người dùng trước; khi bị từ chối, các menu quay về clipboard của riêng chúng, bên trong ứng dụng.
+- `pasteFiles` chuyển các tệp của sự kiện DOM `paste` (`clipboardData.files`) tới `onPaste`. Trình duyệt trên máy tính chuyển ảnh và tệp đã sao chép. Trên điện thoại, lần dán đến từ menu dán hoặc bàn phím của hệ thống, và trình duyệt chỉ chuyển ảnh ở nơi nó hỗ trợ dán ảnh. Trình duyệt TV (webOS, Tizen) không có clipboard tệp: `data.files` luôn trống ở đó. Trình duyệt không bao giờ tiết lộ đường dẫn của tệp, và một số để trống `name` với ảnh được sao chép.
 
 ## Theme token
 

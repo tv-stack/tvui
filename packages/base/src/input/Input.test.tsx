@@ -264,7 +264,7 @@ describe("filters and formats", () => {
     const { host, field } = await setup({ onPaste });
     host.key("enter");
     host.textInput!.paste("hello");
-    expect(onPaste).toHaveBeenCalledWith("hello");
+    expect(onPaste).toHaveBeenCalledWith("hello", undefined);
     expect(field.value()).toBe("");
   });
 });

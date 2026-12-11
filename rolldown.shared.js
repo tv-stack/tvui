@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { transformAsync } from "@solidjs/compiler";
 
@@ -21,13 +21,21 @@ export function jsxModuleFor(id, code = "") {
 }
 
 // Rolldown config for one workspace package: ESM in dist, its deps, peers and own subpaths
-// external, Solid JSX compiled for the runtime jsxModuleFor picks.
-export function packageConfig(dir, entries = { index: "src/index.ts" }) {
+// external, Solid JSX compiled for the runtime jsxModuleFor picks. Every entry point is an export
+// of package.json (`./dist/<path>.js` built from `src/<path>.ts` or `.tsx`), and modules are kept
+// one file each, so an app's bundler drops what the app does not import (opt-in subpaths such as
+// `@tvui-kit/base/input/context-menu` cost nothing until imported).
+export function packageConfig(dir) {
   const pkg = JSON.parse(readFileSync(join(dir, "package.json"), "utf8"));
   const deps = [...Object.keys({ ...pkg.dependencies, ...pkg.peerDependencies }), pkg.name];
+  const source = (built) => {
+    const path = built.replace(/^\.\/dist\//, "src/").replace(/\.js$/, "");
+    return [".ts", ".tsx"].map((ext) => path + ext).find((f) => existsSync(join(dir, f)));
+  };
+  const input = Object.values(pkg.exports).map((e) => source(e.import)).filter(Boolean);
   return {
-    input: Object.fromEntries(Object.entries(entries).map(([name, file]) => [name, join(dir, file)])),
-    output: { dir: join(dir, "dist"), format: "esm", sourcemap: true },
+    input: input.map((f) => join(dir, f)),
+    output: { dir: join(dir, "dist"), format: "esm", sourcemap: true, preserveModules: true, preserveModulesRoot: join(dir, "src") },
     external: (id) => deps.some((d) => id === d || id.startsWith(d + "/")),
     plugins: [solidJsx()],
   };

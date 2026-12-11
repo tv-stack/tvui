@@ -5,7 +5,7 @@
 // does not move focus during a drag, and the click that ends it is not a second press.
 import { onCleanup, runWithOwner } from "solid-js";
 import { Config, ElementNode, isFocused } from "@solidtv/solid";
-import type { HostPointerEvent, HostPointerType, HostPointerUpEvent } from "@tvui-kit/base";
+import type { FocusableProps, HostPointerEvent, HostPointerType, HostPointerUpEvent } from "@tvui-kit/base";
 
 /** What a kit Focusable hangs on its node for this layer. */
 export interface PressTarget {
@@ -14,6 +14,8 @@ export interface PressTarget {
   down(event: HostPointerEvent): boolean;
   move(event: HostPointerEvent): boolean;
   up(event: HostPointerUpEvent): void;
+  /** The Focusable's props: the pointer extensions (./right-click, ./hover) call their handlers. */
+  props: FocusableProps;
 }
 
 const targets = new WeakMap<ElementNode, PressTarget>();
@@ -23,6 +25,8 @@ const offered = new WeakMap<ElementNode, number>();
 export function setPressTarget(node: ElementNode, target: PressTarget): void {
   targets.set(node, target);
 }
+
+export const pressTarget = (node: ElementNode) => targets.get(node);
 
 /** Whether this layer already offered the press behind a click on `node` (and forgets it). */
 export function takeOffered(node: ElementNode): boolean {
@@ -45,7 +49,7 @@ const hit = (node: ElementNode, x: number, y: number) => {
 const visible = (node: unknown): node is ElementNode => node instanceof ElementNode && node.alpha !== 0 && !node.skipFocus;
 
 /** The nodes under a stage point, outermost first, choosing the topmost child as useMouse does. */
-function hitPath(root: ElementNode, x: number, y: number, respectClipping: boolean): ElementNode[] {
+export function hitPath(root: ElementNode, x: number, y: number, respectClipping: boolean): ElementNode[] {
   const path: ElementNode[] = [];
   if (respectClipping) {
     const visit = (node: unknown): boolean => {

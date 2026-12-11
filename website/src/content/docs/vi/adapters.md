@@ -68,6 +68,20 @@ interface HostAdapter {
 
 Repository chạy một **bộ kiểm thử tương thích** (conformance suite) cho mọi adapter: nó render các component của kit qua adapter và kiểm tra việc bấm, nhãn, trạng thái vô hiệu hóa, bố cục, style khi có focus, điều hướng danh sách, toggle, trình xử lý phím và con trỏ (nhấn, kéo, cảm ứng), đo văn bản, và chỉnh sửa và chọn trong một Input. Một adapter sẵn sàng khi vượt qua bộ kiểm thử này.
 
+### Tính năng adapter tùy chọn
+
+Một số phần của `HostAdapter` không bắt buộc, dành cho các tính năng mà ứng dụng tự chọn dùng: `Overlay` và `bounds(node)` (một lớp phía trên ứng dụng, và vị trí của một node trên stage), `clipboard` (`writeText`, `read`), `onContextMenu` và `onHover` của `Focusable`, và tệp trong `TextInputSession.onPaste(text, data)`. Component dùng đến chúng sẽ kiểm tra trước và vẫn chạy khi thiếu. Một `HostAdapterExtension` là hàm `(adapter) => adapter` thêm một phần như vậy; `extendAdapter(adapter, ...extensions)` áp dụng chúng. `@tvui-kit/adapter-solidtv` cung cấp `overlay`, `rightClick`, `hover`, `clipboard` và `pasteFiles` thành các module riêng, nên ứng dụng không import module nào thì không phải mang module đó theo:
+
+```tsx
+import { createRendererWith } from "@tvui-kit/adapter-solidtv";
+import { overlay } from "@tvui-kit/adapter-solidtv/overlay";
+import { rightClick } from "@tvui-kit/adapter-solidtv/right-click";
+
+const { render } = createRendererWith([overlay, rightClick]);
+```
+
+Bộ kiểm tra tuân thủ cũng kiểm tra từng phần: overlay vẽ phía trên ứng dụng, nhận focus và lần nhấn, và báo lần nhấn bên ngoài; `bounds` trả về tọa độ stage; nhấp chuột phải tới được `onContextMenu`; lướt qua tới được `onHover`; và clipboard sao chép rồi đọc lại được.
+
 ## Giới hạn
 
 - Kit cần Solid 2. Signal và props chạy trên mọi engine hỗ trợ ES2015 trở lên. Store và projection của Solid 2 cần `Proxy` (Chromium 49 trở lên); bản thân kit không dùng chúng.

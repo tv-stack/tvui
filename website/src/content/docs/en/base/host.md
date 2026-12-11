@@ -99,6 +99,8 @@ A `Box` that takes focus: Enter, or a pointer click, calls `onPress`. [Button](/
 | `onPointerDown` | `(e: HostPointerEvent) => boolean \| void` | A press (a mouse button goes down, a finger touches), with `x` and `y` in the node's own coordinates, `clicks` (1, 2 or 3 for a double or triple click or tap), `shift` and `pointerType` (`"mouse"`, `"touch"` or `"pen"`). Return `true` to take the press: `onPress` is not called, and the moves and the release follow. |
 | `onPointerMove` | `(e: HostPointerEvent) => boolean \| void` | The press it took moves, even outside the node. Return `true` to keep the move: a touch then does not scroll the page, and hover does not move focus. |
 | `onPointerUp` | `(e: HostPointerUpEvent) => void` | The press it took ends; `canceled` is `true` when the platform took it away (a pinch, a scroll, the window losing focus). |
+| `onContextMenu` | `(e: HostPointerEvent) => boolean \| void` | A right click on it, at the point pressed. Return `true` to take it: the platform's own menu is not shown. A touch's long press is not one. Only with an adapter that reports right clicks (`rightClick` in `@tvui-kit/adapter-solidtv`). |
+| `onHover` | `(e: HostPointerEvent \| null) => void` | A pointer hovers it without pressing, at a point in its own coordinates; `null` when the pointer leaves. Only with an adapter that reports hovering (`hover` in `@tvui-kit/adapter-solidtv`). |
 
 ## Services
 
@@ -110,6 +112,11 @@ A `Box` that takes focus: Enter, or a pointer click, calls `onPress`. [Button](/
 | `useMeasureText()` | Returns `(text, { fontFamily?, fontSize? }) => number`, the width of a run of text as the adapter draws it. |
 | `useTextInput()` | Returns `(session) => handle \| null`, which opens the platform's text entry (the on-screen keyboard, input methods, paste) for a field that starts editing; see [Input](/base/input#adapters). |
 | `useHost()` | The active `HostAdapter`. Throws when no adapter is set. |
+| `useBounds()` | Returns `(node) => { x, y, width, height } \| null`: a node's place on the stage, or `null` when the adapter cannot tell. |
+| `useClipboard()` | The adapter's clipboard (`writeText(text)` and `read()`, both async), or `null` when it has none. |
+| `extendAdapter(adapter, ...extensions)` | The adapter with opt-in extensions added, for `HostProvider`: `extendAdapter(solidtv, overlay, clipboard)`. |
+
+`Overlay` draws its children above the whole app at stage coordinates (`x`, `y`, `width`, `height`), and calls `onPressOutside` for a press anywhere else; `anchor` (a node) says which app it belongs to. It draws nothing when the adapter has no overlay. The Input's [edit menus](/base/input#right-click-menu) are drawn in one.
 
 ## Adapter-only props
 

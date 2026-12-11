@@ -15,6 +15,15 @@ On a TV the field is first a focus stop like any other: D-pad keys move past it.
 import { Input } from "@tvui-kit/component";
 ```
 
+The edit menus are opt-in modules, in the theme's look; an app that does not import them does not ship them:
+
+```tsx
+import { contextMenu } from "@tvui-kit/component/input/context-menu";
+import { touchMenu } from "@tvui-kit/component/input/touch-menu";
+// The theme's look for a menu of your own built on the base EditMenu:
+import { editMenuLook } from "@tvui-kit/component/input/edit-menu";
+```
+
 ## Usage
 
 <tv-preview name="component/input/usage"></tv-preview>
@@ -206,6 +215,163 @@ const [amount, setAmount] = createSignal("");
 
 A format also picks the on-screen keyboard: digits for a pattern of `9`s, a decimal pad for a number with decimals. Set `inputMode` to choose it yourself.
 
+### Currency
+
+A currency amount is a number format with the locale's marks, and the symbol as a prefix or a suffix. In English, `$` before the amount, `,` between thousands and `.` before two decimals; in Vietnamese, the currency after it (`VND`, or `₫` when the app's font has the glyph), `.` between thousands and no decimals (a `,` would mark them). The second argument of `onValueChange` is the amount ready for `Number()` either way:
+
+<tv-preview name="component/input/currency"></tv-preview>
+
+```tsx
+const [usd, setUsd] = createSignal("");
+const [vnd, setVnd] = createSignal("");
+
+<List orientation="vertical" gap={24}>
+  <Input
+    label="Price (en)"
+    prefix="$"
+    format={{ type: "number", separator: ",", decimal: ".", decimals: 2 }}
+    defaultValue="1,234.50"
+    inputMode="decimal"
+    onValueChange={(_, raw) => setUsd(raw)}
+    description={`Number: ${usd() || "1234.5"}`}
+  />
+  <Input
+    label="Price (vi)"
+    suffix="VND"
+    format={{ type: "number", separator: ".", decimal: ",", decimals: 0 }}
+    defaultValue="1.250.000"
+    inputMode="numeric"
+    onValueChange={(_, raw) => setVnd(raw)}
+    description={`Number: ${vnd() || "1250000"}`}
+  />
+</List>;
+```
+
+### Right-click menu
+
+`contextMenu()` from `@tvui-kit/component/input/context-menu` gives the field a menu on a right click, drawn in the theme: Cut, Copy, Paste and Select all, only those that apply (a read-only field offers Copy and Select all, a masked one never Cut or Copy). A right click outside the selection moves the caret there; inside, the selection stays. The remote moves through the menu and OK chooses; Back, Escape or a click elsewhere close it. The ContextMenu key and Shift+F10 open it at the caret:
+
+<tv-preview name="component/input/contextMenuUsage"></tv-preview>
+
+```tsx
+import { contextMenu } from "@tvui-kit/component/input/context-menu";
+
+<List orientation="vertical" gap={24}>
+  <Input
+    label="Title"
+    defaultValue="Right-click the text"
+    extensions={[contextMenu()]}
+  />
+  <Input
+    label="Wi-Fi password"
+    masked
+    defaultValue="password123"
+    extensions={[contextMenu()]}
+  />
+</List>;
+```
+
+Your own items come before the built-in ones, with the character under the pointer as `index`. `labels` translates the built-in items, `look` overrides parts of the theme's look, `onOpen` returning `true` replaces the menu with your own, and `enabled: false` turns it off (all as on the [base Input](/base/input#right-click-menu)):
+
+<tv-preview name="component/input/contextMenuItems"></tv-preview>
+
+```tsx
+const [found, setFound] = createSignal("");
+
+<Box direction="column" gap={24}>
+  <Input
+    label="Search"
+    defaultValue="Blade Runner 2049"
+    extensions={[
+      contextMenu({
+        items: ({ field, index }) => [
+          {
+            id: "word",
+            label: "Search this word",
+            onSelect: () => {
+              const v = field.value();
+              const start = v.lastIndexOf(" ", index - 1) + 1;
+              const end = v.indexOf(" ", index);
+              setFound(v.slice(start, end < 0 ? v.length : end));
+            },
+          },
+        ],
+      }),
+    ]}
+  />
+  <Text>{found() ? `Searching for "${found()}"` : "Right-click a word"}</Text>
+</Box>;
+```
+
+### Touch edit menu
+
+`touchMenu()` from `@tvui-kit/component/input/touch-menu` shows the same menu as a bar above a touch selection when a long press lifts: Cut, Copy, Paste and Select all over a word, Paste and Select all over a space or an empty field. It steps aside while a handle is dragged or the page scrolls, comes back above the selection, and a tap on the selection brings it back. It goes with the handles when a key, typing or a tap elsewhere moves the selection. Use both menus together:
+
+<tv-preview name="component/input/menus"></tv-preview>
+
+```tsx
+import { contextMenu } from "@tvui-kit/component/input/context-menu";
+import { touchMenu } from "@tvui-kit/component/input/touch-menu";
+
+<Input
+  label="Title"
+  defaultValue="Long-press or right-click"
+  extensions={[contextMenu(), touchMenu()]}
+/>;
+```
+
+The menus need the adapter's overlay, right clicks and clipboard; see [Adapters](#adapters).
+
+### Pasting images and files
+
+`onPaste` gets the pasted text and, where the adapter passes them, the pasted files in `data.files` (`name`, `type`, `size`, and the platform's own object in `data`). Return `true` to take the paste, so nothing is inserted:
+
+<tv-preview name="component/input/pasteFiles"></tv-preview>
+
+```tsx
+const [files, setFiles] = createSignal<string[]>([]);
+
+<Box direction="column" gap={24}>
+  <Input
+    label="Message"
+    placeholder="Paste text, an image or a file"
+    onPaste={(_, data) => {
+      if (!data?.files.length) return;
+      setFiles(
+        data.files.map((f) => `${f.name}, ${Math.ceil(f.size / 1024)} KB`),
+      );
+      return true;
+    }}
+  />
+  <Text>
+    {files().length ? `Attached: ${files().join("; ")}` : "No attachments"}
+  </Text>
+</Box>;
+```
+
+Which platforms pass files is on the [base Input](/base/input#adapters) page: desktop browsers do, TV browsers do not.
+
+### Caret blink
+
+The theme's `caret.blink` sets the caret for every Input in the app: milliseconds per blink phase, or `false` for a steady caret. A field that is focused and editing follows a change at once. A field's own `caretBlink` wins over the theme:
+
+<tv-preview name="component/input/caretBlink"></tv-preview>
+
+```tsx
+const theme = useTheme();
+
+<ThemeProvider theme={{ ...theme, caret: { blink: false } }}>
+  <List orientation="vertical" gap={24}>
+    <Input label="Steady, from the theme" defaultValue="caret.blink is false" />
+    <Input
+      label="Its own blink"
+      caretBlink={250}
+      defaultValue="caretBlink={250} wins"
+    />
+  </List>
+</ThemeProvider>;
+```
+
 ### Several lines
 
 `multiline` makes a text area: Enter breaks the line, Up and Down move between lines, and the text wraps at the field's width. It shows `rows` lines and grows with its text up to `maxRows`, then scrolls. Ctrl+Enter submits.
@@ -369,7 +535,9 @@ Every [base Input](/base/input) prop is accepted except the look ones (`fontFami
 | `autofocus` | `boolean` | `false` | Takes focus when it mounts. |
 | `onFocusChange` | `(focused: boolean) => void` | | Focus enters or leaves the field. |
 | `onEditingChange` | `(editing: boolean) => void` | | Editing starts or ends. |
-| `onPaste` | `(text: string) => boolean \| void` | | Pasted text, before it is inserted; return `true` to insert nothing. |
+| `onPaste` | `(text: string, data?: HostPasteData) => boolean \| void` | | Pasted text, before it is inserted; return `true` to insert nothing. `data.files` holds pasted images and files; see [Pasting images and files](#pasting-images-and-files). |
+| `caretBlink` | `number \| false` | theme's `caret.blink`, else `500` | Milliseconds per caret blink phase, or `false` for a steady caret. |
+| `extensions` | `TextFieldExtension[]` | | Opt-in features: `contextMenu()`, `touchMenu()`. |
 | `fieldRef` | `(field: TextField) => void` | | The field's state and actions; see [`createTextField`](/base/input#createtextfieldprops-view-options). |
 
 `NumberFormat` is `{ type: "number", separator?: string, decimal?: string, decimals?: number, negative?: boolean }`, by default `","` between thousands, `"."` before decimals, no decimals and no minus sign.
@@ -412,6 +580,7 @@ With [`usePointer`](/base/pointer) running:
 - **Shift+click** extends the selection to the pointer.
 - **Double click** selects a word (the whole value in a masked field), and a drag from it extends by whole words; **triple click** selects all.
 - **The buttons** (clear, Show / Hide) take hover and clicks like any button.
+- **Right click**, with `contextMenu()`: the edit menu at the pointer.
 - **Disabled:** a disabled field ignores hover, clicks and touches.
 
 ## Touch and selection
@@ -423,6 +592,7 @@ On a phone or a touch screen:
 - **Long press** selects the word under the finger (the whole value when masked) and shows a handle in the ring color at each end. Drag without lifting to extend the selection; lifting starts editing with it.
 - **Handles:** drag one to move that end of the selection. Typing, a key or a mouse press hides them.
 - **Scrolling:** a swipe that starts on the field scrolls the page, as long as the finger moves before the long press.
+- **Edit menu**, with `touchMenu()`: a bar above the selection when a long press lifts.
 
 The selection is shared with the platform's text entry, so the system's copy, cut and paste act on it.
 
@@ -430,12 +600,33 @@ The selection is shared with the platform's text entry, so the system's copy, cu
 
 On focus the announcer reads the label, the kind of field, its state and value, then the description or error, for example `"Email, text field, ada@example.com"`, `"Wi-Fi password, password field, 11 characters"` (a masked value is never read out), `"Notes, text area, read only, empty"` (an empty field with a placeholder reads the placeholder) or `"Email, text field, ada@, invalid, Enter an email like name@example.com"`. Starting to edit announces `"Editing"`. The buttons announce `"Clear"`, `"Show password"` and `"Hide password"`.
 
+The edit menu's items announce their labels; the right-click menu takes focus on its first item and gives it back to the field when it closes.
+
 The hidden platform input that receives the on-screen keyboard is hidden from screen readers: the app's announcer speaks for the field.
 
 ## Adapters
 
 Works on every adapter that implements text measurement and the platform's text entry (see [Adapters](/docs/adapters)); an adapter without text entry still edits with keys. Under `@tvui-kit/adapter-solidtv`, text is measured with the renderer's font metrics and editing opens a hidden DOM input, which brings up the on-screen keyboard on webOS, Tizen, Android TV and phones. Remote Back keys (webOS `GoBack`, Tizen `XF86Back`) work like Escape.
 
+The menus and file paste need opt-in adapter modules, added where the app is created:
+
+```tsx
+import { createRendererWith } from "@tvui-kit/adapter-solidtv";
+import { clipboard } from "@tvui-kit/adapter-solidtv/clipboard";
+import { overlay } from "@tvui-kit/adapter-solidtv/overlay";
+import { pasteFiles } from "@tvui-kit/adapter-solidtv/paste-files";
+import { rightClick } from "@tvui-kit/adapter-solidtv/right-click";
+
+const { render } = createRendererWith([
+  overlay,
+  rightClick,
+  clipboard,
+  pasteFiles,
+]);
+```
+
+`overlay` is needed by both menus, `rightClick` by the right-click menu, `clipboard` for the system clipboard (on a secure page; otherwise the menus keep a clipboard inside the app), and `pasteFiles` for `data.files`. The [base Input](/base/input#adapters) page lists what each does and the platforms' limits.
+
 ## Theme tokens
 
-`colors.foreground`, `mutedForeground`, `surface`, `background`, `border`, `ring`, `destructive`, `muted`; `typography.fontFamily`, `sm` (label, help, counter, buttons), `sm`, `md`, `lg` (the field by `size`); `spacing.xs`, `sm`, `md`; `radius.sm`, `md`; `focus.ringWidth`.
+`colors.foreground`, `mutedForeground`, `surface`, `background`, `border`, `ring`, `destructive`, `muted`; `typography.fontFamily`, `sm` (label, help, counter, buttons), `sm`, `md`, `lg` (the field by `size`); `spacing.xs`, `sm`, `md`; `radius.sm`, `md`; `focus.ringWidth`; `caret.blink` (optional: the caret's blink for every Input). The edit menus: `colors.surface`, `surfaceForeground`, `border`, `ring`; `typography.fontFamily`, `sm`; `radius.md`; `spacing.xs`, `sm`.
