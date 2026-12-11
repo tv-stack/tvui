@@ -1,28 +1,16 @@
 ---
-import ThemeToggle from "./ThemeToggle";
 import { Tv } from "lucide-static";
+import SiteNav from "./ui/SiteNav";
 import { href } from "../lib";
 
 const path = Astro.url.pathname.replace(/(\.html|\/)$/, "");
-const links = [
-  { text: "Docs", link: href("/docs") },
-  { text: "Base", link: href("/base") },
-  { text: "Components", link: href("/components") },
-];
 const current = (link: string) => path === link || path.startsWith(`${link}/`);
+const links = [
+  { text: "Docs", href: href("/docs") },
+  { text: "Base", href: href("/base") },
+  { text: "Components", href: href("/components") },
+].map((l) => ({ ...l, current: current(l.href) }));
 ---
 <header class="nav">
-  <div class="nav__inner">
-    <a class="nav__brand" href={href("/")}>
-      <span class="nav__logo" aria-hidden="true" set:html={Tv} />
-      tvui-kit
-    </a>
-    <span class="nav__divider" aria-hidden="true"></span>
-    <nav class="nav__links" aria-label="Main">
-      {links.map((l) => <a href={l.link} aria-current={current(l.link) ? "page" : undefined}>{l.text}</a>)}
-    </nav>
-    <div class="nav__actions">
-      <ThemeToggle client:only="solid-js" />
-    </div>
-  </div>
+  <SiteNav client:load home={href("/")} logo={Tv} links={links} />
 </header>

@@ -1,6 +1,7 @@
 ---
 import { Code } from "astro:components";
 import Base from "../layouts/Base.astro";
+import LinkButton from "../components/ui/LinkButton";
 import { href, section, docHref, docSlug } from "../lib";
 
 const install = `pnpm add @tvui-kit/component @solidtv/solid solid-js`;
@@ -24,16 +25,15 @@ const packages = await Promise.all(
             Everything is driven by focus and the D-pad, not by the pointer.
           </p>
           <div class="hero__actions">
-            <a class="button button--primary" href={href("/docs/getting-started")}>Get started</a>
-            <a class="button" href={href("/docs")}>Read the docs</a>
+            <LinkButton solid href={href("/docs/getting-started")} text="Get started" />
+            <LinkButton href={href("/docs")} text="Read the docs" />
           </div>
         </div>
         <div class="window" aria-label="Install command">
           <div class="window__bar">
-            <span class="window__dots" aria-hidden="true"><i></i><i></i><i></i></span>
             <span class="window__title">terminal</span>
           </div>
-          <Code code={install} lang="sh" themes={{ light: "github-light", dark: "github-dark" }} defaultColor="light" />
+          <Code code={install} lang="sh" themes={{ light: "github-light", dark: "github-dark" }} defaultColor={false} />
         </div>
       </div>
     </section>
@@ -79,3 +79,7 @@ const packages = await Promise.all(
     </section>
   </main>
 </Base>
+<script>
+  import { mountCodeBlocks } from "../components/ui/code-blocks";
+  mountCodeBlocks();
+</script>

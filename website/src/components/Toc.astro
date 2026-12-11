@@ -1,20 +1,19 @@
 ---
 import type { MarkdownHeading } from "astro";
+import SideNav from "./ui/SideNav";
 
 interface Props {
   headings: MarkdownHeading[];
 }
-const headings = Astro.props.headings.filter((h) => h.depth === 2 || h.depth === 3);
+const items = Astro.props.headings
+  .filter((h) => h.depth === 2 || h.depth === 3)
+  .map((h) => ({ text: h.text, href: `#${h.slug}`, depth: h.depth }));
 ---
-<aside class="toc" aria-label="On this page">
-  {headings.length > 0 && (
+<aside class="toc">
+  {items.length > 0 && (
     <>
       <div class="kicker">On this page</div>
-      <ul>
-        {headings.map((h) => (
-          <li class={`toc__d${h.depth}`}><a href={`#${h.slug}`}>{h.text}</a></li>
-        ))}
-      </ul>
+      <SideNav client:idle label="On this page" items={items} />
     </>
   )}
 </aside>

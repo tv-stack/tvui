@@ -62,7 +62,12 @@ export default defineConfig({
       solidJsx(/\/(src\/previews|packages\/[^/]+\/src)\/.*\.tsx$|\/@solidtv\/solid\/.*\.jsx$/),
       hexColors(/\/(src\/previews|packages\/[^/]+\/src)\//),
     ],
+    // ui-sdk's components and any core entry the site imports must share one copy of @ui-sdk/core.
+    optimizeDeps: { exclude: ["@ui-sdk/core"] },
+    // Bundle ui-sdk into the server build so its Solid source ("solid" export condition) is compiled
+    // for SSR, rather than Node loading its browser build.
     resolve: {
+      noExternal: ["@ui-sdk/solid"],
       // The workspace packages run from source. Exact matches, so a subpath alias is not swallowed by its package's.
       alias: [
         { find: /^@tvui-kit\/core$/, replacement: src("../packages/core/src/index.ts") },
@@ -77,7 +82,8 @@ export default defineConfig({
     processor: satteri({ hastPlugins: [baseLinks] }),
     shikiConfig: {
       themes: { light: "github-light", dark: "github-dark" },
-      defaultColor: "light",
+      // No default: both themes are CSS variables, picked by light-dark() (styles/global.css).
+      defaultColor: false,
     },
   },
 });

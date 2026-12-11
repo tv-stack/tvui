@@ -1,30 +1,21 @@
 ---
+import SideNav from "./ui/SideNav";
 import { SECTIONS, docHref, docSlug, section, type Group } from "../lib";
 
 interface Props {
   group: Group;
 }
 const { group } = Astro.props;
-const items = await section(group);
 // Built pages are files (button.html); compare without the extension or a trailing slash.
 const path = Astro.url.pathname.replace(/(\.html|\/)$/, "");
+const items = (await section(group)).map((doc) => ({
+  text: group !== "Guide" && docSlug(doc) === "" ? "Overview" : doc.data.title,
+  href: docHref(doc),
+  current: docHref(doc) === path,
+  badge: doc.data.status === "coming-soon" ? "Soon" : undefined,
+}));
 ---
-<aside class="sidebar" aria-label={SECTIONS[group].label}>
-  <div class="sidebar__group">
-    <div class="kicker">{group === "Guide" ? "Guide" : `@tvui-kit/${group.toLowerCase()}`}</div>
-    <ul>
-      {items.map((doc) => (
-        <li>
-          <a
-            href={docHref(doc)}
-            class:list={["sidebar__item", { active: docHref(doc) === path }]}
-            aria-current={docHref(doc) === path ? "page" : undefined}
-          >
-            {group !== "Guide" && docSlug(doc) === "" ? "Overview" : doc.data.title}
-            {doc.data.status === "coming-soon" && <span class="badge">Soon</span>}
-          </a>
-        </li>
-      ))}
-    </ul>
-  </div>
+<aside class="sidebar">
+  <div class="kicker">{group === "Guide" ? "Guide" : `@tvui-kit/${group.toLowerCase()}`}</div>
+  <SideNav client:idle label={SECTIONS[group].label} items={items} />
 </aside>

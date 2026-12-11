@@ -1,0 +1,12 @@
+{
+  "extends": "../../../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "types": ["astro/client"],
+    // Site islands are Solid for the DOM (unlike src/previews), and ui-sdk ships its source
+    // under the "solid" export condition.
+    "jsxImportSource": "@solidjs/web",
+    "customConditions": ["solid"]
+  },
+  "include": ["."]
+}
