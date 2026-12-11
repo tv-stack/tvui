@@ -7,7 +7,8 @@
     "home": "Trang chủ tvui-kit",
     "docs": "Tài liệu",
     "base": "Base",
-    "components": "Components"
+    "components": "Components",
+    "blocks": "Blocks"
   },
   "theme": {
     "toLight": "Chuyển sang giao diện sáng",
@@ -58,6 +59,7 @@
     "packagesTitle": "Dùng bộ kit có sẵn giao diện, hoặc tự làm chủ design system của bạn.",
     "componentCard": "Hệ thống giao diện hoàn chỉnh, đã có style, xây dựng trên base. Cài package này để có ngay các component dùng được.",
     "baseCard": "Hành vi, trạng thái và hạ tầng chưa có style: tương tác, quản lý focus, ngữ nghĩa trợ năng, animation, danh sách ảo và theme token, không kèm giao diện nào.",
+    "blockCard": "Các khối màn hình dựng sẵn cho ứng dụng OTT, xây từ bộ kit có style: hero, hàng nội dung, lưới, điều hướng, trang chi tiết, điều khiển trình phát, tìm kiếm, hồ sơ và cài đặt.",
     "componentsKicker": "Components",
     "componentsTitle": "Những component đầu tiên.",
     "componentsLead": "Mỗi component đều có tài liệu về props, phím remote, nội dung đọc cho trình đọc màn hình và theme token."

@@ -1,0 +1,74 @@
+---
+title: CardGrid
+description: Cards in rows, with two-dimensional navigation.
+group: Block
+order: 44
+---
+
+`CardGrid` lays cards out in rows of `columns` for a category or browse screen, or search results. The arrows move in two dimensions: Up and Down keep the column (or land on the last card of a shorter row), and the grid scrolls to keep the focused row in view.
+
+## Import
+
+```tsx
+import { CardGrid } from "@tvui-kit/block/grid";
+```
+
+## Usage
+
+<tv-preview name="block/grid/usage"></tv-preview>
+
+```tsx
+<CardGrid
+  autofocus
+  title="Dramas"
+  items={dramas}
+  columns={6}
+  cardWidth={200}
+  height={840}
+  onSelect={(item) => navigate(`/title/${item.id}`)}
+/>;
+```
+
+With `fallback`, an empty grid shows something else:
+
+```tsx
+<CardGrid items={results} fallback={<EmptyState title="Nothing here yet" />} />;
+```
+
+## Props
+
+`CardGrid` takes the [List](/components/list) props except `children`, `orientation`, `selected` and `onSelectedChange` (`autofocus`, `scroll`, `width`, `height`…), plus:
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `items` | `readonly T[]` (`T extends CardItem`) | required | The cards, row by row. |
+| `title` | `string` | | Heading above the grid. |
+| `columns` | `number` | `6` (poster), `4` (landscape) | Cards per row. |
+| `variant` | `"poster" \| "landscape"` | `"poster"` | Card shape. |
+| `cardWidth` | `number` | the variant's | Artwork width. |
+| `showText` | `boolean` | the variant's | Titles under the cards. |
+| `rowGap` | `number` | `spacing.lg` | Space between rows. |
+| `onSelect` | `(item: T, index: number) => void` | | Enter on a card. |
+| `onFocusItem` | `(item: T, index: number) => void` | | A card received focus. |
+| `renderItem` | `(item: T, index: number) => Element` | | Draws each item instead of a `Card`. |
+| `fallback` | `Element` | | Shown instead of the grid when `items` is empty. |
+| `height` | `number` | | Height of the grid, heading included; rows scroll inside it. |
+
+## Focus and remote keys
+
+- **Left / Right** move within a row.
+- **Up / Down** move between rows and keep the column; a shorter last row takes its last card.
+- **Enter** calls `onSelect`.
+- The rows scroll to keep the focused one in view.
+
+## Mouse and pointer
+
+With [`usePointer`](/base/pointer) running, hovering a card focuses it (and moves the remembered column with it) and a click calls `onSelect`. The vertical wheel moves a row up or down, which scrolls the grid.
+
+## Accessibility
+
+Each card announces its own label ([Card](/blocks/card#accessibility)).
+
+## Theme tokens
+
+`typography.md` (heading), `spacing.sm`, `spacing.lg` (row gap), `spacing.md` (card gap), and the [Card](/blocks/card#theme-tokens) tokens.

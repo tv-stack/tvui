@@ -21,6 +21,7 @@
     "@tvui-kit/adapter-solidtv": "workspace:*",
     "@tvui-kit/base": "workspace:*",
     "@tvui-kit/component": "workspace:*",
+    "@tvui-kit/block": "workspace:*",
     "@tvui-kit/core": "workspace:*",
     "@ui-sdk/core": "0.1.0-beta.25",
     "@ui-sdk/solid": "0.1.0-beta.25",

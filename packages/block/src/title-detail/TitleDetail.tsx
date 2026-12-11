@@ -1,0 +1,88 @@
+import { Show, type Element } from "solid-js";
+import { withAlpha } from "@tvui-kit/core";
+import { Box, List, Text, useTheme } from "@tvui-kit/component";
+import { Artwork } from "../card";
+import { lineOf, textOf } from "../shared/style";
+
+export interface TitleDetailProps {
+  title: string;
+  /** Backdrop image URL (16:9), drawn dimmed behind the whole screen. */
+  backdrop?: string;
+  /** Poster image URL (2:3), drawn beside the text. Leave it out for a text-only layout. */
+  poster?: string;
+  /** Facts in one line under the title: year, rating, runtime, seasons. */
+  meta?: readonly string[];
+  /** Genres, moods or tags, in a second, quieter line. */
+  tags?: readonly string[];
+  description?: string;
+  /** Credits: "Starring …", "Created by …". */
+  credits?: string;
+  /** The main buttons (Play, Resume, My list, Trailer) in a horizontal `List`. */
+  actions?: Element;
+  /** The actions take focus when the screen mounts. Default `true`. */
+  autofocus?: boolean;
+  /**
+   * More sections below the actions, such as an `EpisodeList` or a `ContentRail` of related titles.
+   * Each is one stop for Up and Down.
+   */
+  children?: Element;
+  /** Default 1920. */
+  width?: number;
+  /** Default 1080. */
+  height?: number;
+}
+
+/**
+ * A title's page: backdrop, poster, title, facts, tags, synopsis, credits, the main actions, and
+ * further sections (episodes, related titles). The header (with the actions) and each section are
+ * rows of a vertical `List`: Up and Down move between them, and the page scrolls to keep the focused
+ * row in view.
+ */
+export function TitleDetail(props: TitleDetailProps) {
+  const theme = useTheme();
+  const width = () => props.width ?? 1920;
+  const height = () => props.height ?? 1080;
+  const inset = theme.spacing.xl;
+  const posterWidth = 320;
+  const textWidth = () => width() - 2 * inset - (props.poster ? posterWidth + theme.spacing.xl : 0);
+  return (
+    <Box width={width()} height={height()} color={theme.colors.background} clip>
+      <Artwork src={props.backdrop} width={width()} height={height()} radius={0} color={theme.colors.background} />
+      <Box width={width()} height={height()} color={withAlpha(theme.colors.background, 0.78)} />
+      <List orientation="vertical" x={inset} y={inset} width={width() - 2 * inset} gap={theme.spacing.xl} scroll="auto" autofocus={props.autofocus ?? true}>
+        <Box direction="row" gap={theme.spacing.xl} width={width() - 2 * inset}>
+          <Show when={props.poster}>
+            <Artwork src={props.poster} title={props.title} width={posterWidth} height={posterWidth * 1.5} />
+          </Show>
+          <Box direction="column" gap={theme.spacing.sm} width={textWidth()}>
+            <Text {...textOf(theme, "display")} width={textWidth()} maxLines={2}>
+              {props.title}
+            </Text>
+            <Show when={props.meta?.length}>
+              <Text {...textOf(theme, "md", theme.colors.mutedForeground)}>{props.meta!.join(" · ")}</Text>
+            </Show>
+            <Show when={props.tags?.length}>
+              <Text {...textOf(theme, "sm", theme.colors.mutedForeground)}>{props.tags!.join(", ")}</Text>
+            </Show>
+            <Show when={props.description}>
+              <Text {...textOf(theme, "md")} width={Math.min(textWidth(), 1100)} maxLines={4}>
+                {props.description}
+              </Text>
+            </Show>
+            <Show when={props.credits}>
+              <Text {...textOf(theme, "sm", theme.colors.mutedForeground)} width={Math.min(textWidth(), 1100)} maxLines={2}>
+                {props.credits}
+              </Text>
+            </Show>
+            <Show when={props.actions}>
+              <List orientation="horizontal" height={lineOf(theme, "md") + 2 * theme.spacing.xs} align="center">
+                {props.actions}
+              </List>
+            </Show>
+          </Box>
+        </Box>
+        {props.children}
+      </List>
+    </Box>
+  );
+}

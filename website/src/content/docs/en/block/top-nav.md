@@ -1,0 +1,87 @@
+---
+title: TopNav
+description: A horizontal menu bar for the top of a screen.
+group: Block
+order: 45
+---
+
+`TopNav` is the bar of sections across the top of an OTT app: Home, Movies, Series, Search. Tabs take focus with a surface fill and a ring, and the current section has a `colors.secondary` fill. A wordmark can sit before the tabs and focusable extras (a profile button) after them.
+
+## Import
+
+```tsx
+import { TopNav, type NavItem } from "@tvui-kit/block/top-nav";
+```
+
+## Usage
+
+<tv-preview name="block/top-nav/usage"></tv-preview>
+
+```tsx
+const [section, setSection] = createSignal("home");
+
+<TopNav
+  items={[
+    { id: "home", label: "Home" },
+    { id: "movies", label: "Movies" },
+    { id: "series", label: "Series" },
+    { id: "kids", label: "Kids", disabled: true },
+  ]}
+  active={section()}
+  onActivate={setSection}
+  start={<Text>OTT demo</Text>}
+  end={
+    <Button variant="ghost" size="sm">
+      Profile
+    </Button>
+  }
+/>;
+```
+
+Put it in a vertical `List` with the screen's content so Down leaves the bar and Up comes back to it.
+
+## Props
+
+`TopNav` takes the [List](/components/list) props except `children`, `orientation` and `selected` (`autofocus`, `wrap`, `gap`…), plus:
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `items` | `readonly NavItem[]` | required | `{ id, label, icon?, disabled? }` per tab. |
+| `active` | `string` | | The id of the current section: filled, and the tab that takes focus when the bar does. |
+| `onActivate` | `(id: string) => void` | | Enter on a tab. |
+| `activateOnFocus` | `boolean` | `false` | Switches section as soon as a tab takes focus. |
+| `start` | `Element` | | Drawn before the tabs, not focusable: a wordmark. |
+| `end` | `Element` | | Drawn after the tabs, in the same row: focusables here join the tabs. |
+| `width` | `number` | `1920` | |
+
+## Variants
+
+- **Enter to switch** (default): the content changes when the viewer presses Enter on a tab.
+- **Switch on focus** (`activateOnFocus`): the content follows the focus, as on many TV platforms; Down then goes straight into the new section.
+
+## States
+
+| State | Look |
+| --- | --- |
+| Current (`active`) | A `colors.secondary` fill and text in `colors.foreground`. |
+| Other tabs | Text in `colors.mutedForeground`. |
+| `$focus` | `colors.surface` fill and a `focus.ringWidth` ring in `colors.ring`. |
+| `$disabled` | 40% opacity; skipped by navigation. |
+
+## Focus and remote keys
+
+- **Left / Right** move between tabs (and into `end`); disabled tabs are skipped.
+- **Enter** calls `onActivate`.
+- Entering the bar from below focuses the current tab.
+
+## Mouse and pointer
+
+With [`usePointer`](/base/pointer) running, hovering a tab focuses it (and, with `activateOnFocus`, selects it) and a click calls `onSelect`. Items in `start` and `end` handle the pointer themselves.
+
+## Accessibility
+
+Each tab announces its label, and the current one adds "current": "Movies, current".
+
+## Theme tokens
+
+`colors.foreground`, `mutedForeground`, `secondary`, `surface`, `ring`; `typography.md`; `spacing.xs`, `sm`, `md`, `lg`, `xl`; `radius.md`; `focus.ringWidth`.

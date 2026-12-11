@@ -1,0 +1,66 @@
+import { For, Show, omit, type Element } from "solid-js";
+import { Box, Focusable, List, Text, useTheme, type ListProps, type OmitProps } from "@tvui-kit/component";
+import { lineOf, rowStyle, textOf } from "../shared/style";
+
+export interface NavItem {
+  id: string;
+  label: string;
+  /** A short glyph for a collapsed side nav (one or two characters). Default: the label's first letter. */
+  icon?: string;
+  disabled?: boolean;
+}
+
+export interface TopNavProps extends OmitProps<ListProps, "children" | "orientation" | "selected"> {
+  items: readonly NavItem[];
+  /** The id of the current section: drawn filled. */
+  active?: string;
+  /** Enter on a tab (or focus on one, with `activateOnFocus`). */
+  onActivate?: (id: string) => void;
+  /** Switches section as soon as a tab takes focus, without Enter. Default `false`. */
+  activateOnFocus?: boolean;
+  /** Drawn at the start of the bar, before the tabs: a wordmark, a title. Not focusable. */
+  start?: Element;
+  /** Drawn at the end of the bar, after the tabs: put focusables here (a profile button) and they join the row. */
+  end?: Element;
+  /** Default 1920. */
+  width?: number;
+}
+
+/**
+ * A horizontal menu bar for the top of a screen: tabs that take focus with a surface fill and ring,
+ * the active one filled. Left and Right move between tabs; Down leaves the bar when it sits in
+ * a vertical `List` with the screen's content.
+ */
+export function TopNav(props: TopNavProps) {
+  const theme = useTheme();
+  const rest = omit(props, "items", "active", "onActivate", "activateOnFocus", "start", "end", "width");
+  const text = textOf(theme, "md");
+  const tabHeight = lineOf(theme, "md") + 2 * theme.spacing.xs;
+  const activeIndex = () => Math.max(0, props.items.findIndex((i) => i.id === props.active));
+  return (
+    <Box direction="row" align="center" gap={theme.spacing.lg} width={props.width ?? 1920} height={tabHeight + 2 * theme.spacing.sm} padding={[0, theme.spacing.xl]}>
+      <Show when={props.start}>{props.start}</Show>
+      <List gap={theme.spacing.xs} height={tabHeight} selected={activeIndex()} {...rest} orientation="horizontal">
+        <For each={props.items}>
+          {(item) => {
+            const active = () => item.id === props.active;
+            return (
+              <Focusable
+                style={rowStyle(theme, { padding: [0, theme.spacing.md], height: tabHeight, direction: "row", align: "center" }, active() ? theme.colors.secondary : "#00000000")}
+                disabled={item.disabled}
+                label={active() ? `${item.label}, current` : item.label}
+                onPress={() => props.onActivate?.(item.id)}
+                onFocusChange={(focused) => focused && props.activateOnFocus && props.onActivate?.(item.id)}
+              >
+                <Text {...text} color={active() ? theme.colors.foreground : theme.colors.mutedForeground}>
+                  {item.label}
+                </Text>
+              </Focusable>
+            );
+          }}
+        </For>
+        {props.end}
+      </List>
+    </Box>
+  );
+}

@@ -1,0 +1,146 @@
+import { For, Match, Show, Switch as Branch, omit } from "solid-js";
+import { Box, Focusable, List, Switch, Text, useTheme, type HostKeyEvent, type ListProps, type OmitProps } from "@tvui-kit/component";
+import { isBack, lineOf, rowStyle, textOf } from "../shared/style";
+
+interface SettingBase {
+  id: string;
+  label: string;
+  /** A quieter line under the label. Not shown on toggles. */
+  description?: string;
+  disabled?: boolean;
+}
+
+/** An on/off setting, drawn with the kit `Switch`. */
+export interface ToggleSetting extends SettingBase {
+  kind: "toggle";
+  value: boolean;
+  onChange: (value: boolean) => void;
+}
+
+/** One of a few values: Enter and Right pick the next, Left the previous. */
+export interface ChoiceSetting extends SettingBase {
+  kind: "choice";
+  options: readonly string[];
+  value: string;
+  onChange: (value: string) => void;
+}
+
+/** A row that opens something (a sub-page, a dialog), with an optional current value. */
+export interface LinkSetting extends SettingBase {
+  kind: "link";
+  value?: string;
+  onPress: () => void;
+}
+
+export type SettingsItem = ToggleSetting | ChoiceSetting | LinkSetting;
+
+export interface SettingsListProps extends OmitProps<ListProps, "children" | "orientation"> {
+  items: readonly SettingsItem[];
+  /** Back or Escape on a row. */
+  onBack?: () => void;
+  /** Default 1200. */
+  width?: number;
+}
+
+/** The value after (`step` 1) or before (`step` -1) `value` in `options`, wrapping around. */
+export function cycle(options: readonly string[], value: string, step: 1 | -1): string {
+  if (options.length === 0) return value;
+  const i = options.indexOf(value);
+  return options[(((i < 0 ? 0 : i + step) % options.length) + options.length) % options.length]!;
+}
+
+/**
+ * A vertical list of settings rows: toggles, choices that cycle through their options, and links.
+ * Up and Down move between rows; the list scrolls to keep the focused one in view.
+ */
+export function SettingsList(props: SettingsListProps) {
+  const theme = useTheme();
+  const rest = omit(props, "items", "onBack", "width");
+  const width = () => props.width ?? 1200;
+  const rowHeight = (item: SettingsItem) =>
+    item.description && item.kind !== "toggle" ? lineOf(theme, "md") + lineOf(theme, "sm") + 2 * theme.spacing.sm : lineOf(theme, "md") + 2 * theme.spacing.sm;
+  const back = (e: HostKeyEvent) => {
+    if (isBack(e.key) && props.onBack) {
+      props.onBack();
+      return true;
+    }
+    return false;
+  };
+  const muted = theme.colors.mutedForeground;
+  const labelColumn = (item: SettingsItem) => (
+    <Box direction="column" grow={1}>
+      <Text {...textOf(theme, "md")}>{item.label}</Text>
+      <Show when={item.description}>
+        <Text {...textOf(theme, "sm", muted)} width={width() * 0.6} maxLines={1}>
+          {item.description}
+        </Text>
+      </Show>
+    </Box>
+  );
+  const rowStyleOf = (item: SettingsItem) =>
+    rowStyle(theme, { direction: "row", align: "center", justify: "space-between", padding: [0, theme.spacing.md], height: rowHeight(item) });
+  return (
+    <List gap={theme.spacing.xs} scroll="auto" width={width()} {...rest} orientation="vertical">
+      <For each={props.items}>
+        {(item) => (
+          <Branch>
+            <Match when={item.kind === "toggle" && item}>
+              {(toggle) => (
+                <Switch
+                  label={toggle().label}
+                  width={width()}
+                  justify="space-between"
+                  padding={[theme.spacing.sm, theme.spacing.md]}
+                  disabled={toggle().disabled}
+                  pressed={toggle().value}
+                  onPressedChange={(v) => toggle().onChange(v)}
+                  onKeyDown={back}
+                />
+              )}
+            </Match>
+            <Match when={item.kind === "choice" && item}>
+              {(choice) => {
+                const step = (s: 1 | -1) => choice().onChange(cycle(choice().options, choice().value, s));
+                return (
+                  <Focusable
+                    style={rowStyleOf(choice())}
+                    width={width()}
+                    disabled={choice().disabled}
+                    label={`${choice().label}, ${choice().value}, ${choice().options.length} options`}
+                    onPress={() => step(1)}
+                    onKeyDown={(e) => {
+                      if (back(e)) return true;
+                      if (e.key === "ArrowRight") step(1);
+                      else if (e.key === "ArrowLeft") step(-1);
+                      else return false;
+                      return true;
+                    }}
+                  >
+                    {labelColumn(choice())}
+                    <Text {...textOf(theme, "md", muted)}>{`< ${choice().value} >`}</Text>
+                  </Focusable>
+                );
+              }}
+            </Match>
+            <Match when={item.kind === "link" && item}>
+              {(link) => (
+                <Focusable
+                  style={rowStyleOf(link())}
+                  width={width()}
+                  disabled={link().disabled}
+                  label={link().value ? `${link().label}, ${link().value}` : link().label}
+                  onPress={() => link().onPress()}
+                  onKeyDown={back}
+                >
+                  {labelColumn(link())}
+                  <Text {...textOf(theme, "md", muted)}>{link().value ? `${link().value}  >` : ">"}</Text>
+                </Focusable>
+              )}
+            </Match>
+          </Branch>
+        )}
+      </For>
+    </List>
+  );
+}
+

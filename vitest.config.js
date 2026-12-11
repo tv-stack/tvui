@@ -15,10 +15,11 @@ export default defineConfig({
       { find: /^@tvui-kit\/base\/jsx-runtime$/, replacement: src("packages/base/src/jsx-runtime.ts") },
       { find: /^@tvui-kit\/base$/, replacement: src("packages/base/src/index.ts") },
       { find: /^@tvui-kit\/component$/, replacement: src("packages/component/src/index.ts") },
+      { find: /^@tvui-kit\/block$/, replacement: src("packages/block/src/index.ts") },
       { find: /^@tvui-kit\/adapter-solidtv$/, replacement: src("packages/adapter-solidtv/src/index.ts") },
       { find: /^@tvui-kit\/adapter-test$/, replacement: src("packages/adapter-test/src/index.ts") },
-      // Opt-in subpaths: a folder with an index in core, base and component, a file in an adapter.
-      { find: /^@tvui-kit\/(core|base|component)\/(.+)$/, replacement: src("packages/$1/src/$2/index") },
+      // Opt-in subpaths: a folder with an index in core, base, component and block, a file in an adapter.
+      { find: /^@tvui-kit\/(core|base|component|block)\/(.+)$/, replacement: src("packages/$1/src/$2/index") },
       { find: /^@tvui-kit\/adapter-solidtv\/(.+)$/, replacement: src("packages/adapter-solidtv/src/$1") },
     ],
   },

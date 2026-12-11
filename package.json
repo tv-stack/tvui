@@ -16,6 +16,7 @@
     "@solidtv/solid": "2.0.0-1",
     "@tvui-kit/base": "workspace:*",
     "@tvui-kit/component": "workspace:*",
+    "@tvui-kit/block": "workspace:*",
     "@tvui-kit/core": "workspace:*",
     "prettier": "^3.10.2",
     "rolldown": "^1.5.0",

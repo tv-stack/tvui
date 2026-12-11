@@ -1,0 +1,92 @@
+import { Show, omit } from "solid-js";
+import { Box, Focusable, Text, useTheme, type FocusableProps, type OmitProps } from "@tvui-kit/component";
+import { motionOf, textOf, tileStyle } from "../shared/style";
+import { Artwork } from "./Artwork";
+
+/** What a card shows. Blocks that list cards take items of this shape (or a type extending it). */
+export interface CardItem {
+  id: string | number;
+  title: string;
+  /** Poster or thumbnail URL. */
+  image?: string;
+  /** A second line: a year, a genre, "S1 · E3", a time left. */
+  subtitle?: string;
+  /** How much has been watched, from 0 to 1: draws a progress bar on the artwork. */
+  progress?: number;
+}
+
+export type CardVariant = "poster" | "landscape";
+
+export interface CardProps extends OmitProps<FocusableProps, "children" | "width" | "height"> {
+  item: CardItem;
+  /** `poster` is 2:3 and shows its text on the artwork; `landscape` is 16:9 with the title and subtitle below. Default `poster`. */
+  variant?: CardVariant;
+  /** Artwork width. Default 240 (poster) or 400 (landscape). */
+  width?: number;
+  /** Shows the title and subtitle under the artwork. Default `true` for landscape, `false` for poster. */
+  showText?: boolean;
+}
+
+/** Default artwork width of each variant, in stage pixels. */
+export const CARD_WIDTH: Record<CardVariant, number> = { poster: 240, landscape: 400 };
+
+/** The artwork size of a card: 2:3 for posters, 16:9 for landscape. */
+export function cardSize(variant: CardVariant = "poster", width = CARD_WIDTH[variant]): { width: number; height: number } {
+  return { width, height: Math.round(variant === "poster" ? width * 1.5 : (width * 9) / 16) };
+}
+
+/** What the announcer reads for a card: title, subtitle and how much was watched. */
+export function cardLabel(item: CardItem): string {
+  const parts = [item.title];
+  if (item.subtitle) parts.push(item.subtitle);
+  if (item.progress !== undefined && item.progress > 0) parts.push(`${Math.round(Math.min(1, item.progress) * 100)}% watched`);
+  return parts.join(", ");
+}
+
+/** The full height a card takes (artwork plus its text lines), for laying out rails and grids. */
+export function cardHeight(theme: ReturnType<typeof useTheme>, variant: CardVariant = "poster", width?: number, showText = variant === "landscape"): number {
+  const art = cardSize(variant, width).height;
+  if (!showText) return art;
+  return art + theme.spacing.xs + textOf(theme, "sm").lineHeight! * 2;
+}
+
+/**
+ * A focusable poster or thumbnail: artwork that scales up with a focus ring, an optional progress
+ * bar, and the title and subtitle under it. Enter calls `onPress`.
+ */
+export function Card(props: CardProps) {
+  const theme = useTheme();
+  const rest = omit(props, "item", "variant", "width", "showText", "label");
+  const variant = () => props.variant ?? "poster";
+  const size = () => cardSize(variant(), props.width);
+  const showText = () => props.showText ?? variant() === "landscape";
+  const progress = () => Math.max(0, Math.min(1, props.item.progress ?? 0));
+  const barHeight = () => Math.max(4, theme.spacing.xs / 2);
+  return (
+    <Box direction="column" gap={theme.spacing.xs} width={size().width}>
+      <Focusable
+        style={tileStyle(theme, { radius: theme.radius.md })}
+        transition={{ scale: motionOf(theme) }}
+        width={size().width}
+        height={size().height}
+        label={props.label ?? cardLabel(props.item)}
+        {...rest}
+      >
+        <Artwork src={props.item.image} title={showText() ? undefined : props.item.title} width={size().width} height={size().height} />
+        <Show when={progress() > 0}>
+          <Box x={0} y={size().height - barHeight()} width={size().width} height={barHeight()} color={theme.colors.secondary}>
+            <Box width={Math.round(size().width * progress())} height={barHeight()} color={theme.colors.ring} />
+          </Box>
+        </Show>
+      </Focusable>
+      <Show when={showText()}>
+        <Text {...textOf(theme, "sm")} width={size().width} maxLines={1}>
+          {props.item.title}
+        </Text>
+        <Text {...textOf(theme, "sm", theme.colors.mutedForeground)} width={size().width} maxLines={1}>
+          {props.item.subtitle ?? ""}
+        </Text>
+      </Show>
+    </Box>
+  );
+}
