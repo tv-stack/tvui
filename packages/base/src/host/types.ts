@@ -83,6 +83,14 @@ export interface Motion {
 /** Look for every state at once: the base values plus one override per state. */
 export type BoxStyleSheet = BoxStyle & { [S in StateName]?: BoxStyle };
 
+/** A box's place in its parent and its size, in stage pixels, as the adapter laid it out. */
+export interface HostLayout {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
 /**
  * Props an adapter adds to every box through declaration merging. Empty here; for example
  * @tvui-kit/adapter-solidtv merges in @solidtv/solid's own node props. They are not portable.
@@ -99,6 +107,11 @@ export interface BoxProps extends BoxStyle, BoxPropsExtra {
   transition?: { [P in TransitionProp]?: Motion };
   /** Receives the adapter's {@link HostNode}. */
   ref?: HostRef;
+  /**
+   * Called with the box's place and size once the adapter has laid it out, and again when they
+   * change: how a component learns the width a `grow` box got.
+   */
+  onLayout?: (layout: HostLayout) => void;
   children?: Element;
 }
 
@@ -123,6 +136,31 @@ export interface TextProps extends TextPropsExtra {
   children?: string | number | Element;
 }
 
+/**
+ * A key pressed while a focusable has focus. `key` is the keyboard event's `key`: a printable
+ * character (`"a"`, `"é"`, `" "`) or a key name (`"Enter"`, `"Backspace"`, `"Delete"`,
+ * `"ArrowLeft"`, `"Home"`, `"Escape"`…). A remote's Back key arrives as `"Back"`, whatever the
+ * platform calls it; a key an input method is composing arrives as `"Process"`.
+ */
+export interface HostKeyEvent {
+  key: string;
+  shift: boolean;
+  ctrl: boolean;
+  alt: boolean;
+  meta: boolean;
+  /** Sent again because the key is held down. */
+  repeat: boolean;
+}
+
+/** A pointer press on a focusable, at a point in the focusable's own coordinates. */
+export interface HostPointerEvent {
+  x: number;
+  y: number;
+  /** 1 for a single click, 2 for a double click, 3 for a triple click. */
+  clicks: number;
+  shift: boolean;
+}
+
 /** A box that takes focus and is pressed with Enter or a pointer click. */
 export interface FocusableProps extends BoxProps {
   /** Called on Enter while it has focus, and on a pointer click. */
@@ -135,6 +173,17 @@ export interface FocusableProps extends BoxProps {
   autofocus?: boolean;
   /** Called with `true` when it receives focus and `false` when it loses it. */
   onFocusChange?: (focused: boolean) => void;
+  /**
+   * Called for every key pressed while it has focus, before the adapter's own handling (Enter
+   * calling `onPress`, the arrows moving focus in a list). Return `true` to consume the key: the
+   * adapter then does nothing more with it.
+   */
+  onKeyDown?: (event: HostKeyEvent) => boolean | void;
+  /**
+   * Called when a pointer clicks it, before `onPress`, with the point clicked. Return `true` to
+   * handle the click yourself: `onPress` is then not called.
+   */
+  onPointerDown?: (event: HostPointerEvent) => boolean | void;
 }
 
 export type ListScroll = "auto" | "edge" | "always" | "none";
@@ -180,6 +229,41 @@ export interface PointerOptions {
   respectClipping?: boolean;
 }
 
+/** The font a run of text is measured in. Unset fields take the adapter's defaults, as `Text` does. */
+export interface TextFont {
+  fontFamily?: string;
+  fontSize?: number;
+}
+
+/** What the platform's text entry is asked to edit. */
+export interface TextInputSession {
+  value: string;
+  selectionStart: number;
+  selectionEnd: number;
+  /** Hidden characters (a password): the platform may offer a password keyboard and refuse to copy. */
+  masked?: boolean;
+  multiline?: boolean;
+  readOnly?: boolean;
+  /** The keyboard to show. Default `"text"`. */
+  inputMode?: "text" | "numeric" | "decimal" | "email" | "tel" | "url" | "search";
+  /**
+   * The platform changed the text: an on-screen keyboard, an input method, a paste or a cut.
+   * `composing` is true while an input method has not committed its text yet.
+   */
+  onInput(value: string, selectionStart: number, selectionEnd: number, composing: boolean): void;
+  /** The platform is about to paste `text`. Return `true` to handle it yourself: nothing is inserted. */
+  onPaste?(text: string): boolean | void;
+  /** The platform's text entry closed by itself: its keyboard was dismissed, or the page lost focus. */
+  onClose?(): void;
+}
+
+/** An open text entry: kept in step with the field, and closed when editing ends. */
+export interface TextInputHandle {
+  /** The field changed the text or the selection itself (a key, a click, an undo). */
+  update(value: string, selectionStart: number, selectionEnd: number, options?: { masked?: boolean }): void;
+  close(): void;
+}
+
 export interface AnnounceOptions {
   /** Stop what is being spoken first. Default `false`: queue after it. */
   interrupt?: boolean;
@@ -203,4 +287,13 @@ export interface HostAdapter {
   announce(message: string, options?: AnnounceOptions): void;
   /** Moves focus to `node`, a {@link HostNode} from a `ref`. */
   focus(node: HostNode): void;
+  /** The width of `text` in `font`, in stage pixels, as `Text` would draw it on one line. */
+  measureText(text: string, font: TextFont): number;
+  /**
+   * Opens the platform's text entry for a field that starts editing: the on-screen keyboard on a
+   * TV or a phone, input-method composition, paste. Call it from the key or click that starts
+   * editing (a platform may only show its keyboard then). Returns `null` when there is none: the
+   * field then takes its text from `onKeyDown` alone.
+   */
+  openTextInput(session: TextInputSession): TextInputHandle | null;
 }

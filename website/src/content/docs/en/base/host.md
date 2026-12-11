@@ -68,6 +68,7 @@ A rectangle: layout, fill, border, opacity, scale, state styles and transitions.
 | `style` | `BoxStyle` plus `$focus`, `$pressed`, `$disabled` | The base look and one override per state. |
 | `states` | `{ $pressed?, $disabled? }` | States set from outside. `$focus` belongs to the focus engine. |
 | `transition` | `{ x?, y?, width?, height?, scale?, alpha?, color?: { duration, easing? } }` | Animates a property when it changes. `easing` is a [named curve or a cubic](/base/theme#easing). |
+| `onLayout` | `(layout: { x, y, width, height }) => void` | Called with the box's position in its parent and its size after each layout that changes them. |
 | `ref` | variable or `(node) => void` | Receives the adapter's node (an `ElementNode` under adapter-solidtv). |
 
 A value resolves in this order, the last one that is set winning: the base `style`, then props set directly, then the override of each state the box is in (`$focus`, `$pressed`, `$disabled`). Give every key a state sets a base value in `style`: leaving the state restores the key from there.
@@ -90,7 +91,12 @@ One run of text.
 
 ## Focusable
 
-A `Box` that takes focus: Enter, or a pointer click, calls `onPress`. [Button](/base/button) is a `Focusable`; its page documents the props (`onPress`, `disabled`, `label`, `autofocus`, `onFocusChange`).
+A `Box` that takes focus: Enter, or a pointer click, calls `onPress`. [Button](/base/button) is a `Focusable`; its page documents the props (`onPress`, `disabled`, `label`, `autofocus`, `onFocusChange`). Two more props let a control take keys and clicks itself, as [Input](/base/input) does:
+
+| Prop | Type | Description |
+| --- | --- | --- |
+| `onKeyDown` | `(e: HostKeyEvent) => boolean \| void` | Every key while focused, before the adapter acts on it. `e.key` is the key's name (`"a"`, `"ArrowLeft"`, `"Enter"`; a remote's Back key is `"Back"`), with `shift`, `ctrl`, `alt`, `meta` and `repeat`. Return `true` to consume the key: no press, no focus move. |
+| `onPointerDown` | `(e: HostPointerEvent) => boolean \| void` | A click, with `x` and `y` in the node's own coordinates, `clicks` (1, 2 or 3 for a double or triple click) and `shift`. Return `true` to skip `onPress`. |
 
 ## Services
 
@@ -99,6 +105,8 @@ A `Box` that takes focus: Enter, or a pointer click, calls `onPress`. [Button](/
 | `useAnnounce()` | Returns `(message, { interrupt? }) => void`, which speaks through the platform's screen reader when one is on. Call it during setup and keep the function. |
 | `useFocus()` | Returns `(node) => void`, which moves focus to a node from a `ref`. |
 | `usePointer(options?)` | Turns on pointer input; see [Pointer](/base/pointer). |
+| `useMeasureText()` | Returns `(text, { fontFamily?, fontSize? }) => number`, the width of a run of text as the adapter draws it. |
+| `useTextInput()` | Returns `(session) => handle \| null`, which opens the platform's text entry (the on-screen keyboard, input methods, paste) for a field that starts editing; see [Input](/base/input#adapters). |
 | `useHost()` | The active `HostAdapter`. Throws when no adapter is set. |
 
 ## Adapter-only props

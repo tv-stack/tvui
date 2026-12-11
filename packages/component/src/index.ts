@@ -5,3 +5,4 @@ export * from "./button";
 export * from "./switch";
 export * from "./checkbox";
 export * from "./list";
+export * from "./input";

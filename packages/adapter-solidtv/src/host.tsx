@@ -1,9 +1,10 @@
 /** @jsxImportSource @solidtv/solid */
-import { omit, runWithOwner, type Element } from "solid-js";
-import { isFocused, type ElementNode } from "@solidtv/solid";
+import { createRenderEffect, omit, runWithOwner, type Element } from "solid-js";
+import { Config, ElementNode, isFocused } from "@solidtv/solid";
 import { Column, Row, VirtualColumn, VirtualRow } from "@solidtv/solid/primitives";
 import type { BoxProps, FocusableProps, ListProps, TextProps, VirtualListProps } from "@tvui-kit/base";
 import { toNodeProps } from "./translate";
+import { toHostKey, type KeyLike } from "./text";
 
 // The focus manager and useMouse call handlers under their owner, where Solid 2.0 refuses signal
 // writes; app callbacks run with none, as an ordinary event handler runs.
@@ -11,9 +12,70 @@ const call = <A extends unknown[]>(fn: ((...args: A) => void) | undefined, ...ar
   if (fn) runWithOwner(null, () => fn(...args));
 };
 
+/**
+ * Focus given to a box goes to the first focusable inside it (a Focusable, or a list, which hands it
+ * on), as in the kit's other adapters: a List of boxes that each wrap a control moves between the
+ * controls. A box with nothing focusable inside keeps the focus itself.
+ */
+const boxForwardFocus = function (this: ElementNode): boolean {
+  const target = firstFocusable(this);
+  if (!target) return false;
+  target.setFocus();
+  return true;
+};
+
+function firstFocusable(node: ElementNode): ElementNode | undefined {
+  for (const child of node.children) {
+    if (!(child instanceof ElementNode) || child.skipFocus) continue;
+    if (child.forwardFocus === boxForwardFocus) {
+      const inner = firstFocusable(child);
+      if (inner) return inner;
+    } else if (child.onEnter || child.forwardFocus !== undefined) return child;
+  }
+  return undefined;
+}
+
+/**
+ * A size the kit changes is a layout change: @solidtv/solid lays a line of boxes out again when its
+ * children are added or a text resizes, not when a child's width or height is written. So after the
+ * first render, a change of either lays the parent's line out again. Returns the ref to put on the node.
+ */
+function relayoutOnResize(props: BoxProps): (node: ElementNode) => void {
+  let node: ElementNode | undefined;
+  createRenderEffect(
+    () => `${props.width ?? props.style?.width},${props.height ?? props.style?.height}`,
+    (_, previous) => {
+      if (previous === undefined) return;
+      // After the node has taken its new size (the props effects run in this same flush).
+      queueMicrotask(() => {
+        const parent = node?.parent;
+        if (parent && parent.rendered && parent.requiresLayout()) parent.updateLayout();
+      });
+    },
+  );
+  return (n) => {
+    node = n;
+    if (typeof props.ref === "function") (props.ref as (n: ElementNode) => void)(n);
+  };
+}
+
 /** A kit box as a @solidtv/solid `<view>`. */
 export function Box(props: BoxProps): Element {
-  return <view {...toNodeProps(props)} />;
+  const ref = relayoutOnResize(props);
+  return <view forwardFocus={boxForwardFocus} {...toNodeProps(props, ["ref"])} ref={ref} />;
+}
+
+/**
+ * Keeps a list's `selected` on the child that holds the focus, however it got there (a hover deep
+ * inside, a `useFocus`), so the next arrow moves on from there.
+ */
+function followFocus(this: ElementNode, hasFocus: boolean, focused: ElementNode | undefined): void {
+  if (!hasFocus || !focused) return;
+  let child: ElementNode | undefined = focused;
+  while (child && child.parent !== this) child = child.parent;
+  if (!child) return;
+  const index = this.children.indexOf(child);
+  if (index >= 0 && index !== this.selected) this.selected = index;
 }
 
 /** Kit text as a @solidtv/solid `<text>`: `width` is the wrap width. */
@@ -29,24 +91,55 @@ export function Text(props: TextProps): Element {
 /**
  * A focusable kit box: Enter, or a click from useMouse, calls `onPress`. `disabled` sets
  * @solidtv/solid's `skipFocus` (Row, Column and Grid navigation skip it) and the `$disabled` state;
- * `label` is what the announcer reads.
+ * `label` is what the announcer reads. `onKeyDown` hears every key first, through the focus
+ * manager's `onEnter` and `onKeyPress`; a key it consumes is default-prevented, so a hidden text
+ * input (see ./text) does not take it as well.
  */
 export function Focusable(props: FocusableProps): Element {
-  const rest = omit(props, "onPress", "disabled", "label", "onFocusChange", "states", "onMouseClick", "onEnter", "onFocusChanged");
+  const rest = omit(
+    props,
+    "onPress",
+    "disabled",
+    "label",
+    "onFocusChange",
+    "onKeyDown",
+    "onPointerDown",
+    "states",
+    "onMouseClick",
+    "onEnter",
+    "onKeyPress",
+    "onFocusChanged",
+    "ref",
+  );
   const press = () => {
     if (!props.disabled) call(props.onPress);
   };
+  const keyDown = (e: unknown): boolean => {
+    const handler = props.onKeyDown;
+    if (!handler || props.disabled || !e) return false;
+    const handled = runWithOwner(null, () => handler(toHostKey(e as KeyLike))) === true;
+    if (handled) (e as { preventDefault?: () => void }).preventDefault?.();
+    return handled;
+  };
+  const ref = relayoutOnResize(props);
   return (
     <view
       {...toNodeProps(rest)}
+      ref={ref}
       skipFocus={!!props.disabled}
       announce={props.label}
       states={{ ...props.states, $disabled: !!props.disabled }}
       onEnter={function (this: ElementNode, ...args: unknown[]) {
         // A handler of the app's own (a @solidtv/solid prop) runs first and may consume Enter.
         if ((props.onEnter as Function | undefined)?.apply(this, args)) return true;
+        if (keyDown(args[0])) return true;
         press();
         return true;
+      }}
+      // The focus manager's fallback for every key without a handler of its own on this node.
+      onKeyPress={function (this: ElementNode, ...args: unknown[]) {
+        if ((props.onKeyPress as Function | undefined)?.apply(this, args)) return true;
+        return keyDown(args[0]);
       }}
       // useMouse calls this for a click on the focused node. Pressing here, not through the
       // synthetic Enter useMouse would otherwise send a tick later, keeps a click synchronous.
@@ -54,6 +147,19 @@ export function Focusable(props: FocusableProps): Element {
         props.onMouseClick?.call(this, event, node);
         if (props.disabled) return;
         if (!isFocused(node)) node.setFocus();
+        const onPointerDown = props.onPointerDown;
+        if (onPointerDown) {
+          // useMouse hit-tests in stage pixels: the client point over the stage's scale.
+          const ratio = Config.rendererOptions?.deviceLogicalPixelRatio || 1;
+          const mouse = event as MouseEvent;
+          const at = {
+            x: mouse.clientX / ratio - ((node.lng as { absX?: number }).absX ?? 0),
+            y: mouse.clientY / ratio - ((node.lng as { absY?: number }).absY ?? 0),
+            clicks: Math.max(1, Math.min(3, mouse.detail || 1)),
+            shift: !!mouse.shiftKey,
+          };
+          if (runWithOwner(null, () => onPointerDown(at)) === true) return;
+        }
         press();
       }}
       onFocusChanged={function (this: ElementNode, hasFocus, ...args) {
@@ -66,16 +172,21 @@ export function Focusable(props: FocusableProps): Element {
 
 /** A kit list as @solidtv/solid's `Row` (horizontal) or `Column` (vertical). */
 export function List(props: ListProps): Element {
-  const rest = omit(props, "orientation", "onSelectedChange", "onSelectedChanged");
-  const native = toNodeProps(rest as BoxProps);
+  const rest = omit(props, "orientation", "onSelectedChange", "onSelectedChanged", "onFocusChanged", "ref");
+  const native = toNodeProps(rest as BoxProps, [], props.orientation === "vertical" ? "column" : "row");
   const onSelectedChanged = function (this: ElementNode, index: number, ...args: unknown[]) {
     (props.onSelectedChanged as Function | undefined)?.call(this, index, ...args);
     call(props.onSelectedChange, index);
   };
+  const onFocusChanged = function (this: ElementNode, hasFocus: boolean, focused: ElementNode | undefined, ...args: unknown[]) {
+    (props.onFocusChanged as Function | undefined)?.call(this, hasFocus, focused, ...args);
+    followFocus.call(this, hasFocus, focused);
+  };
+  const ref = relayoutOnResize(props as BoxProps);
   return props.orientation === "vertical" ? (
-    <Column {...native} onSelectedChanged={onSelectedChanged} />
+    <Column {...native} ref={ref} onSelectedChanged={onSelectedChanged} onFocusChanged={onFocusChanged} />
   ) : (
-    <Row {...native} onSelectedChanged={onSelectedChanged} />
+    <Row {...native} ref={ref} onSelectedChanged={onSelectedChanged} onFocusChanged={onFocusChanged} />
   );
 }
 

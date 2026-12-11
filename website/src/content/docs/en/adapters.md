@@ -55,14 +55,18 @@ interface HostAdapter {
   usePointer(options: PointerOptions): void;
   announce(message: string, options?: AnnounceOptions): void;
   focus(node: HostNode): void;
+  measureText(text: string, font: TextFont): number;
+  openTextInput(session: TextInputSession): TextInputHandle | null;
 }
 ```
 
 - `Focusable` is a `Box` that can take focus: Enter, a click or a tap calls `onPress`; it is skipped while `disabled`; `label` is what a screen reader says; `onFocusChange` reports focus.
 - `List` moves focus between its children with the arrow keys of its `orientation`, skips disabled children, and reports `onSelectedChange`. `VirtualList` does the same while only rendering the items near the selection.
 - `announce` speaks a message through the platform's screen reader; `focus` moves focus to a node.
+- `Focusable` hands every key to `onKeyDown` first and every click, in the node's own coordinates, to `onPointerDown`; a `Box` reports its size to `onLayout`.
+- `measureText` returns the width of a run of text in the library's font metrics. `openTextInput` opens the platform's text entry for an [Input](/base/input) that starts editing, so the on-screen keyboard, input methods and paste reach it; it returns `null` where there is none, and the field then takes keys alone.
 
-The repository runs one **conformance suite** against every adapter: it renders the kit's components through the adapter and checks pressing, labels, disabled state, layout, focus styles, list navigation and toggles. An adapter is ready when it passes.
+The repository runs one **conformance suite** against every adapter: it renders the kit's components through the adapter and checks pressing, labels, disabled state, layout, focus styles, list navigation, toggles, key and click handlers, text measurement and editing an Input. An adapter is ready when it passes.
 
 ## Limits
 

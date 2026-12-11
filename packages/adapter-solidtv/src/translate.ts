@@ -1,13 +1,13 @@
-import { merge, omit } from "solid-js";
+import { merge, omit, runWithOwner } from "solid-js";
 import { easingToCss } from "@tvui-kit/core";
-import type { BoxProps, BoxStyle, BoxStyleSheet, Motion, TransitionProp } from "@tvui-kit/base";
-import type { NodeProps, NodeStyles } from "@solidtv/solid";
+import type { BoxProps, BoxStyle, BoxStyleSheet, HostLayout, Motion, TransitionProp } from "@tvui-kit/base";
+import type { ElementNode, NodeProps, NodeStyles } from "@solidtv/solid";
 
 const JUSTIFY = { start: "flexStart", center: "center", end: "flexEnd", "space-between": "spaceBetween" } as const;
 const ALIGN = { start: "flexStart", center: "center", end: "flexEnd" } as const;
 
 /** The kit names that @solidtv/solid spells differently; every other prop passes through as it is. */
-const RENAMED = ["direction", "justify", "align", "grow", "radius", "clip", "style", "transition"] as const;
+const RENAMED = ["direction", "justify", "align", "grow", "radius", "clip", "style", "transition", "onLayout"] as const;
 
 type Out = Record<string, unknown>;
 
@@ -61,18 +61,53 @@ export function toNodeTransition(transition: { [P in TransitionProp]?: Motion } 
 }
 
 /**
+ * A kit `onLayout` as @solidtv/solid's, which runs after the node's flex layout: reports the
+ * node's place and size, only when they changed, with no owner (the layout pass runs under one,
+ * where Solid refuses signal writes).
+ */
+export function toNodeLayout(onLayout: ((layout: HostLayout) => void) | undefined): ((this: ElementNode, node: ElementNode) => void) | undefined {
+  if (!onLayout) return undefined;
+  let last = "";
+  return function (node) {
+    const layout = { x: node.x ?? 0, y: node.y ?? 0, width: node.width ?? 0, height: node.height ?? 0 };
+    const key = `${layout.x},${layout.y},${layout.width},${layout.height}`;
+    if (key === last) return;
+    last = key;
+    runWithOwner(null, () => onLayout(layout));
+  };
+}
+
+/**
  * Kit box props as @solidtv/solid node props, staying reactive: each renamed prop present in
  * `props` becomes a getter for its @solidtv/solid name, and the rest pass through untouched.
- * `drop` names further kit props a host component handles itself.
+ * `drop` names further kit props a host component handles itself; `axis` is the line of a list,
+ * which has an orientation instead of a `direction`.
  */
-export function toNodeProps(props: BoxProps, drop: readonly string[] = []): NodeProps {
+export function toNodeProps(props: BoxProps, drop: readonly string[] = [], axis?: "row" | "column"): NodeProps {
   const mapped: Out = {};
   const define = (key: string, get: () => unknown) => Object.defineProperty(mapped, key, { get, enumerable: true, configurable: true });
   const read = (key: string) => (props as Out)[key];
+  // A size the kit sets is the box's size: @solidtv/solid's default boundary would shrink a flex box
+  // to its children along its line. Without a size, the box still fits its children.
+  if (!("flexBoundary" in props)) {
+    define("flexBoundary", () => {
+      const direction = axis ?? props.direction ?? props.style?.direction;
+      if (direction === undefined) return undefined;
+      const size = direction === "row" ? (props.width ?? props.style?.width) : (props.height ?? props.style?.height);
+      return size === undefined ? undefined : "fixed";
+    });
+  }
   for (const key of RENAMED) {
     if (!(key in props)) continue;
     if (key === "style") define("style", () => toNodeStyle(props.style));
-    else if (key === "transition") define("transition", () => toNodeTransition(props.transition));
+    else if (key === "onLayout") {
+      // One wrapper per callback, so a re-read of the prop does not hand the node a new function.
+      let cached: { fn: BoxProps["onLayout"]; out: ReturnType<typeof toNodeLayout> } | undefined;
+      define("onLayout", () => {
+        if (!cached || cached.fn !== props.onLayout) cached = { fn: props.onLayout, out: toNodeLayout(props.onLayout) };
+        return cached.out;
+      });
+    } else if (key === "transition") define("transition", () => toNodeTransition(props.transition));
     else if (key === "direction") {
       define("display", () => (props.direction === undefined ? undefined : "flex"));
       define("flexDirection", () => props.direction);

@@ -57,3 +57,24 @@ test("props translate reactively and pass the rest through", () => {
   flush();
   expect(props.borderRadius).toBe(8);
 });
+
+test("a set size along a flex box's line keeps it: the box does not shrink to its children", () => {
+  const read = (props: object, axis?: "row" | "column") => (createRoot(() => toNodeProps(props as never, [], axis)) as Record<string, unknown>).flexBoundary;
+  expect(read({ direction: "row", width: 300 })).toBe("fixed");
+  expect(read({ direction: "row", height: 50 })).toBeUndefined();
+  expect(read({ style: { direction: "column", height: 50 } })).toBe("fixed");
+  expect(read({ width: 300 })).toBeUndefined();
+  expect(read({ width: 300 }, "row")).toBe("fixed");
+  expect(read({ direction: "row", width: 300, flexBoundary: "contain" })).toBe("contain");
+});
+
+test("onLayout reports the node's place and size, once per change", async () => {
+  const { toNodeLayout } = await import("../src/translate");
+  const seen: unknown[] = [];
+  const fn = toNodeLayout((l) => seen.push(l))!;
+  const node = { x: 10, y: 0, width: 200, height: 40 } as never;
+  fn.call(node, node);
+  fn.call(node, node);
+  expect(seen).toEqual([{ x: 10, y: 0, width: 200, height: 40 }]);
+  expect(toNodeLayout(undefined)).toBeUndefined();
+});

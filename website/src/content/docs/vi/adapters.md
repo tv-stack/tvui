@@ -55,14 +55,18 @@ interface HostAdapter {
   usePointer(options: PointerOptions): void;
   announce(message: string, options?: AnnounceOptions): void;
   focus(node: HostNode): void;
+  measureText(text: string, font: TextFont): number;
+  openTextInput(session: TextInputSession): TextInputHandle | null;
 }
 ```
 
 - `Focusable` là một `Box` có thể nhận focus: Enter, một cú click hoặc chạm sẽ gọi `onPress`; nó bị bỏ qua khi `disabled`; `label` là nội dung trình đọc màn hình đọc lên; `onFocusChange` báo khi focus thay đổi.
 - `List` di chuyển focus giữa các phần tử con bằng các phím mũi tên theo `orientation` của nó, bỏ qua các phần tử con bị vô hiệu hóa, và báo `onSelectedChange`. `VirtualList` làm điều tương tự nhưng chỉ render các mục ở gần mục đang chọn.
 - `announce` đọc một thông báo qua trình đọc màn hình của nền tảng; `focus` chuyển focus tới một node.
+- `Focusable` đưa mọi phím tới `onKeyDown` trước, và mọi cú click, theo tọa độ của chính node, tới `onPointerDown`; một `Box` báo kích thước của nó qua `onLayout`.
+- `measureText` trả về độ rộng của một đoạn văn bản theo số đo font của thư viện. `openTextInput` mở phần nhập văn bản của nền tảng cho một [Input](/base/input) bắt đầu chỉnh sửa, để bàn phím ảo, bộ gõ và thao tác dán tới được nó; nó trả về `null` ở nơi không có, và khi đó ô nhập tự nhận phím.
 
-Repository chạy một **bộ kiểm thử tương thích** (conformance suite) cho mọi adapter: nó render các component của kit qua adapter và kiểm tra việc bấm, nhãn, trạng thái vô hiệu hóa, bố cục, style khi có focus, điều hướng danh sách và toggle. Một adapter sẵn sàng khi vượt qua bộ kiểm thử này.
+Repository chạy một **bộ kiểm thử tương thích** (conformance suite) cho mọi adapter: nó render các component của kit qua adapter và kiểm tra việc bấm, nhãn, trạng thái vô hiệu hóa, bố cục, style khi có focus, điều hướng danh sách, toggle, trình xử lý phím và click, đo văn bản và chỉnh sửa một Input. Một adapter sẵn sàng khi vượt qua bộ kiểm thử này.
 
 ## Giới hạn
 

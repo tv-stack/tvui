@@ -5,3 +5,4 @@ export * from "./theme";
 export * from "./button";
 export * from "./toggle";
 export * from "./list";
+export * from "./input";

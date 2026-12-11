@@ -3,4 +3,5 @@ import "./augment";
 
 export { solidtv } from "./adapter";
 export { createRenderer } from "./render";
-export { toNodeProps, toNodeStyle, toNodeTransition } from "./translate";
+export { toNodeProps, toNodeStyle, toNodeTransition, toNodeLayout } from "./translate";
+export { toHostKey, measureText, openTextInput } from "./text";

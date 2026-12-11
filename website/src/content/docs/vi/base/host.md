@@ -68,6 +68,7 @@ Một hình chữ nhật: bố cục, màu nền, viền, độ mờ, tỉ lệ,
 | `style` | `BoxStyle` cùng `$focus`, `$pressed`, `$disabled` | Giao diện cơ bản và một phần ghi đè cho mỗi trạng thái. |
 | `states` | `{ $pressed?, $disabled? }` | Các trạng thái được đặt từ bên ngoài. `$focus` thuộc về focus engine. |
 | `transition` | `{ x?, y?, width?, height?, scale?, alpha?, color?: { duration, easing? } }` | Tạo animation cho một thuộc tính khi nó thay đổi. `easing` là một [đường cong có tên hoặc cubic](/base/theme#easing). |
+| `onLayout` | `(layout: { x, y, width, height }) => void` | Được gọi với vị trí của box trong phần tử cha và kích thước của nó sau mỗi lần bố cục làm chúng thay đổi. |
 | `ref` | biến hoặc `(node) => void` | Nhận node của adapter (một `ElementNode` với adapter-solidtv). |
 
 Một giá trị được xác định theo thứ tự sau, giá trị được đặt sau cùng sẽ thắng: `style` cơ bản, rồi đến props đặt trực tiếp, rồi đến phần ghi đè của từng trạng thái mà box đang ở (`$focus`, `$pressed`, `$disabled`). Với mỗi key mà một trạng thái đặt, hãy cho nó một giá trị cơ bản trong `style`: khi rời trạng thái, key sẽ được khôi phục từ đó.
@@ -90,7 +91,12 @@ Một đoạn văn bản.
 
 ## Focusable
 
-Một `Box` có thể nhận focus: Enter, hoặc một cú click bằng con trỏ, sẽ gọi `onPress`. [Button](/base/button) là một `Focusable`; trang của nó mô tả các props (`onPress`, `disabled`, `label`, `autofocus`, `onFocusChange`).
+Một `Box` có thể nhận focus: Enter, hoặc một cú click bằng con trỏ, sẽ gọi `onPress`. [Button](/base/button) là một `Focusable`; trang của nó mô tả các props (`onPress`, `disabled`, `label`, `autofocus`, `onFocusChange`). Hai props nữa cho phép một control tự nhận phím và cú click, như [Input](/base/input):
+
+| Prop | Kiểu | Mô tả |
+| --- | --- | --- |
+| `onKeyDown` | `(e: HostKeyEvent) => boolean \| void` | Mọi phím khi đang có focus, trước khi adapter xử lý. `e.key` là tên phím (`"a"`, `"ArrowLeft"`, `"Enter"`; phím Back của remote là `"Back"`), kèm `shift`, `ctrl`, `alt`, `meta` và `repeat`. Trả về `true` để giữ phím lại: không bấm, không chuyển focus. |
+| `onPointerDown` | `(e: HostPointerEvent) => boolean \| void` | Một cú click, với `x` và `y` theo tọa độ của chính node, `clicks` (1, 2 hoặc 3 cho double click hay triple click) và `shift`. Trả về `true` để bỏ qua `onPress`. |
 
 ## Dịch vụ
 
@@ -99,6 +105,8 @@ Một `Box` có thể nhận focus: Enter, hoặc một cú click bằng con tr�
 | `useAnnounce()` | Trả về `(message, { interrupt? }) => void`, dùng để đọc qua trình đọc màn hình của nền tảng khi nó đang bật. Hãy gọi trong lúc setup và giữ lại hàm này. |
 | `useFocus()` | Trả về `(node) => void`, dùng để chuyển focus tới một node lấy từ `ref`. |
 | `usePointer(options?)` | Bật nhập liệu bằng con trỏ; xem [Pointer](/base/pointer). |
+| `useMeasureText()` | Trả về `(text, { fontFamily?, fontSize? }) => number`, độ rộng của một đoạn văn bản như adapter vẽ nó. |
+| `useTextInput()` | Trả về `(session) => handle \| null`, dùng để mở phần nhập văn bản của nền tảng (bàn phím ảo, bộ gõ, dán) cho một ô bắt đầu chỉnh sửa; xem [Input](/base/input#adapter). |
 | `useHost()` | `HostAdapter` đang hoạt động. Ném lỗi khi chưa đặt adapter. |
 
 ## Props riêng của adapter

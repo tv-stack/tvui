@@ -22,3 +22,14 @@ export function colorToRgba(color: Color): [number, number, number, number] {
   const n = colorToNumber(color);
   return [(n >>> 24) & 255, (n >>> 16) & 255, (n >>> 8) & 255, n & 255].map((c) => c / 255) as [number, number, number, number];
 }
+
+/**
+ * `color` with its alpha set to `alpha` (0 to 1), e.g. a selection highlight from the ring color.
+ * Takes the number form too (a build may have turned color literals into `0xrrggbbaa`) and returns
+ * the form it was given.
+ */
+export function withAlpha<C extends Color | number>(color: C, alpha: number): C {
+  const a = Math.round(Math.max(0, Math.min(1, alpha)) * 255);
+  if (typeof color === "number") return ((((color >>> 8) << 8) | a) >>> 0) as C;
+  return `${(color as string).slice(0, 7)}${a.toString(16).padStart(2, "0")}` as C;
+}

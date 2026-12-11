@@ -1,6 +1,18 @@
 import { createComponent, type Element } from "solid-js";
 import { useHost } from "./context";
-import type { AnnounceOptions, BoxProps, FocusableProps, HostNode, ListProps, PointerOptions, TextProps, VirtualListProps } from "./types";
+import type {
+  AnnounceOptions,
+  BoxProps,
+  FocusableProps,
+  HostNode,
+  ListProps,
+  PointerOptions,
+  TextFont,
+  TextInputHandle,
+  TextInputSession,
+  TextProps,
+  VirtualListProps,
+} from "./types";
 
 /** A rectangle, drawn by the active adapter. See {@link BoxProps}. */
 export function Box(props: BoxProps): Element {
@@ -50,4 +62,23 @@ export function useFocus(): (node: HostNode) => void {
  */
 export function usePointer(options: PointerOptions = {}): void {
   useHost().usePointer(options);
+}
+
+/**
+ * Measures text as the adapter draws it: returns `(text, font) => width`, in stage pixels. Call it
+ * during setup and keep the function, like {@link useAnnounce}.
+ */
+export function useMeasureText(): (text: string, font: TextFont) => number {
+  const host = useHost();
+  return (text, font) => host.measureText(text, font);
+}
+
+/**
+ * Opens the platform's text entry (on-screen keyboard, input method, paste) for a field: returns
+ * `(session) => handle | null`. Call it during setup and keep the function; call the function from
+ * the key or click that starts editing. See {@link HostAdapter.openTextInput}.
+ */
+export function useTextInput(): (session: TextInputSession) => TextInputHandle | null {
+  const host = useHost();
+  return (session) => host.openTextInput(session);
 }

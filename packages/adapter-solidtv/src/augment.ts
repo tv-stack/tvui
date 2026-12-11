@@ -5,7 +5,7 @@
 import type { ElementNode, NodeProps, TextProps as SolidTextProps } from "@solidtv/solid";
 import type { BoxStyle, OmitProps } from "@tvui-kit/base";
 
-type KitBoxKeys = keyof BoxStyle | "style" | "states" | "transition" | "ref" | "children";
+type KitBoxKeys = keyof BoxStyle | "style" | "states" | "transition" | "ref" | "children" | "onLayout";
 type KitTextKeys = "x" | "y" | "width" | "maxLines" | "fontFamily" | "fontSize" | "lineHeight" | "color" | "alpha" | "ref" | "children";
 
 declare module "@tvui-kit/base" {
