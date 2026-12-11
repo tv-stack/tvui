@@ -9,3 +9,5 @@ export * from "./a11y";
 export * from "./text";
 export * from "./text-format";
 export * from "./text-layout";
+export * from "./progress";
+export * from "./loop";

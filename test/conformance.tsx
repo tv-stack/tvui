@@ -2,7 +2,7 @@
 // tests call `runConformance(probe)` with a probe that mounts a UI with the adapter and reads its
 // nodes back in kit terms. It lives with the repo's tests and is not published.
 import { describe, expect, test, vi } from "vitest";
-import { createSignal, flush, type Element } from "solid-js";
+import { createSignal, flush, untrack, type Element } from "solid-js";
 import type { Direction } from "@tvui-kit/core";
 import {
   Box,
@@ -19,6 +19,8 @@ import {
   Text,
   Toggle,
   useMeasureText,
+  useHost,
+  Spinner,
   type HostPointerEvent,
   type HostPointerType,
   type HostPointerUpEvent,
@@ -432,6 +434,40 @@ export function runConformance(name: string, probe: Probe): void {
       expect(widths[0]).toBeGreaterThan(0);
       expect(widths[1]).toBeGreaterThan(widths[0]!);
       expect(widths[2]).toBeGreaterThan(widths[1]!);
+    });
+
+    test("frames: a looping animation steps on the adapter's frame clock, which stops when asked", async () => {
+      let calls = 0;
+      let stop: (() => void) | undefined;
+      function Clock() {
+        const host = useHost();
+        stop = host.frames?.(() => void calls++);
+        return <Box width={10} height={10} />;
+      }
+      const { wait } = await mount(() => <Clock />);
+      expect(stop).toBeTypeOf("function");
+      await wait(200);
+      expect(calls).toBeGreaterThan(2);
+      stop!();
+      const after = calls;
+      await wait(200);
+      expect(calls).toBe(after);
+    });
+
+    test("a Spinner's lead dot moves with time; reducedMotion is a boolean", async () => {
+      let reduced: boolean | undefined;
+      function Probe() {
+        const host = useHost();
+        reduced = untrack(() => host.reducedMotion?.());
+        return <Spinner size={60} count={4} period={400} />;
+      }
+      const { root, wait } = await mount(() => <Probe />);
+      expect(typeof reduced).toBe("boolean");
+      const dots = () => root.children()[0]!.children().map((d) => d.children()[0]!.style("alpha"));
+      const lead = () => dots().indexOf(1);
+      const first = lead();
+      await wait(150);
+      expect(lead()).not.toBe(first);
     });
 
     test("an Input: Enter starts editing, keys type and delete, Escape stops; the label follows", async () => {

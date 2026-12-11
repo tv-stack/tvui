@@ -1,4 +1,4 @@
-// Bundle-size check for the opt-in Input modules. Each app in scripts/size is bundled the way an
+// Bundle-size check for the opt-in modules and components. Each app in scripts/size is bundled the way an
 // app would be (rolldown, minified, the built packages' dist), and gzipped. Solid and the renderer
 // are left out (external): every app pays the same for them, and the check is about the kit.
 //
@@ -16,8 +16,10 @@ import { solidJsx } from "../rolldown.shared.js";
 const dir = fileURLToPath(new URL("./size/", import.meta.url));
 const baselineFile = fileURLToPath(new URL("./size-baseline.json", import.meta.url));
 const write = process.argv.includes("--write");
-// Paths of the opt-in feature modules, in the packages' dist.
-const FEATURE = /\/(input\/(context-menu|touch-menu|edit-menu|tokens)|edit-commands|text-tokens)\//;
+// Paths of the opt-in feature modules, in the packages' dist: the Input's features, and every
+// component the plain apps do not use (with the loop clock and the adapter's motion extension).
+const FEATURE =
+  /\/(input\/(context-menu|touch-menu|edit-menu|tokens)|edit-commands|text-tokens|progress|spinner|skeleton|shimmer|motion)\/|\/(progress|loop|motion)\.js$/;
 // Growth of a plain app that still counts as noise: 1% of its baseline. The plain Input carries the
 // extension point itself (the `extensions` loop, the props an extension adds to the focusable, the
 // paste data argument, a caret blink that follows its prop); every feature lives in its own module.

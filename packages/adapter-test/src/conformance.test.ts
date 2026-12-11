@@ -42,7 +42,11 @@ runConformance("test adapter", {
           flush();
         }
       },
-      wait: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+      // Real time for timers (a long press), and the same time on the frame clock.
+      wait: async (ms) => {
+        host.advance(ms);
+        await new Promise((resolve) => setTimeout(resolve, ms));
+      },
       dispose,
     };
   },

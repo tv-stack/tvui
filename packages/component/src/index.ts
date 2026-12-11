@@ -6,3 +6,7 @@ export * from "./switch";
 export * from "./checkbox";
 export * from "./list";
 export * from "./input";
+export * from "./progress";
+export * from "./spinner";
+export * from "./skeleton";
+export * from "./shimmer";
