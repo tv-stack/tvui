@@ -20,7 +20,7 @@ const write = process.argv.includes("--write");
 // Paths of the opt-in feature modules, in the packages' dist.
 const FEATURE = /\/(input\/(context-menu|touch-menu|edit-menu|tokens)|select\/search|edit-commands|text-tokens)\//;
 // Paths of components a plain app does not use: their modules must be shaken out.
-const UNUSED = /\/(radio|slider|rating|select)\/|\/core\/dist\/(range|slider|choice|select)\.js$/;
+const UNUSED = /\/(radio|slider|rating|select|number-input|otp-input)\/|\/core\/dist\/(range|slider|choice|select|number|otp)\.js$/;
 // Growth of a plain app that still counts as noise: 1% of its baseline. The plain Input carries the
 // extension point itself (the `extensions` loop, the props an extension adds to the focusable, the
 // paste data argument, a caret blink that follows its prop); every feature lives in its own module.

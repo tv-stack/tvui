@@ -13,3 +13,5 @@ export * from "./range";
 export * from "./slider";
 export * from "./choice";
 export * from "./select";
+export * from "./number";
+export * from "./otp";

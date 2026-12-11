@@ -1,0 +1,203 @@
+import { createSignal, omit, type Element } from "solid-js";
+import { withAlpha } from "@tvui-kit/core";
+import {
+  Box,
+  Focusable,
+  Input as BaseInput,
+  List,
+  StepIcon,
+  Text,
+  createNumberField,
+  holdToRepeat,
+  type Color,
+  type NumberInputProps as BaseNumberInputProps,
+  type OmitProps,
+} from "@tvui-kit/base";
+import { useTheme } from "../theme";
+
+export type { NumberFieldProps, NumberFieldRange, NumberTextOptions } from "@tvui-kit/base";
+
+type LookProps =
+  | "fontFamily"
+  | "fontSize"
+  | "lineHeight"
+  | "textColor"
+  | "placeholderColor"
+  | "caretColor"
+  | "selectionColor"
+  | "handleColor"
+  | "caretWidth"
+  | "style"
+  | "padding"
+  | "height"
+  | "prefix"
+  | "suffix"
+  | "description"
+  | "invalid"
+  | "stepperStyle"
+  | "stepperSize";
+
+export interface NumberInputProps extends OmitProps<BaseNumberInputProps, LookProps> {
+  /** Text above the field, also announced. */
+  label?: string;
+  /** Help text below the field, also announced. */
+  description?: string;
+  /** Marks the value invalid: a red frame, and the message (when it is a string) below in place of `description`. */
+  error?: string | boolean;
+  /** Field height and type size from the theme's scale. Default `"md"`. */
+  size?: "sm" | "md" | "lg";
+  /** Before the number: an icon or any element, or a string drawn muted (a currency). */
+  prefix?: Element | string;
+  /** After the number, like `prefix` (a unit). */
+  suffix?: Element | string;
+}
+
+const TRANSPARENT: Color = "#00000000";
+
+/**
+ * A styled number field: the theme's framed field with − and + buttons inside the frame, a label
+ * above and help or an error below. The frame shows the focus ring while the field or a button has
+ * focus.
+ */
+export function NumberInput(props: NumberInputProps): Element {
+  const theme = useTheme();
+  const c = theme.colors;
+  const number = createNumberField(props);
+  const size = () => props.size ?? "md";
+  const type = () => theme.typography[size()];
+  const small = () => theme.typography.sm;
+  const padY = () => theme.spacing.xs;
+  const padX = () => theme.spacing.xs;
+  const button = () => type().lineHeight;
+  const width = () => props.width ?? 360;
+  const steppers = () => props.steppers !== false;
+  const fieldWidth = () => Math.max(0, width() - 2 * padX() - (steppers() ? 2 * (button() + theme.spacing.xs) : 0));
+  const [focused, setFocused] = createSignal(0);
+  const [editing, setEditing] = createSignal(false);
+  const onFocus = (on: boolean) => setFocused((n) => n + (on ? 1 : -1));
+  const invalid = () => !!props.error;
+  const message = () => (typeof props.error === "string" ? props.error : props.description);
+
+  const text = (content: string, color: Color, token = small) => (
+    <Text fontFamily={theme.typography.fontFamily} fontSize={token().fontSize} lineHeight={token().lineHeight} color={color}>
+      {content}
+    </Text>
+  );
+  const adorn = (value: Element | string | undefined) => (typeof value === "string" ? text(value, c.mutedForeground, type) : value);
+
+  const stepper = (dir: 1 | -1) => {
+    const hold = holdToRepeat(() => number.step(dir));
+    return (
+      <Focusable
+        width={button()}
+        height={button()}
+        label={(props.stepperLabels ?? ["Decrease", "Increase"])[dir > 0 ? 1 : 0]}
+        disabled={props.disabled || props.readOnly || !number.canStep(dir)}
+        onPress={() => number.step(dir)}
+        onPointerDown={hold.onPointerDown}
+        onPointerUp={hold.onPointerUp}
+        onFocusChange={onFocus}
+        style={{
+          direction: "row",
+          justify: "center",
+          align: "center",
+          radius: theme.radius.sm,
+          color: TRANSPARENT,
+          alpha: 1,
+          border: { width: 0, color: c.ring },
+          $focus: {
+            color: c.muted,
+            border: { width: theme.focus.ringWidth, color: c.ring },
+          },
+          $disabled: { alpha: 0.4 },
+        }}
+      >
+        <StepIcon plus={dir > 0} size={Math.round(type().fontSize * 0.6)} color={c.foreground} />
+      </Focusable>
+    );
+  };
+
+  const rest = omit(
+    props,
+    "label",
+    "description",
+    "error",
+    "size",
+    "prefix",
+    "suffix",
+    "value",
+    "defaultValue",
+    "onValueChange",
+    "min",
+    "max",
+    "step",
+    "largeStep",
+    "decimals",
+    "decimal",
+    "separator",
+    "arrowKeys",
+    "announceSteps",
+    "steppers",
+    "stepperLabels",
+    "width",
+    "x",
+    "y",
+    "extensions",
+    "onFocusChange",
+  );
+
+  return (
+    <Box direction="column" gap={theme.spacing.xs} x={props.x} y={props.y} width={width()} alpha={props.disabled ? 0.4 : 1}>
+      {props.label ? text(props.label, c.foreground) : null}
+      <List
+        width={width()}
+        height={type().lineHeight + 2 * padY()}
+        gap={theme.spacing.xs}
+        align="center"
+        padding={[padY(), padX()]}
+        radius={theme.radius.md}
+        scroll="none"
+        selected={steppers() ? 1 : 0}
+        color={editing() ? c.background : c.surface}
+        border={{
+          width: focused() > 0 ? theme.focus.ringWidth : 2,
+          color: invalid() ? c.destructive : focused() > 0 ? c.ring : c.border,
+        }}
+      >
+        {steppers() ? stepper(-1) : null}
+        <BaseInput
+          {...rest}
+          {...number.input}
+          extensions={[...number.input.extensions, ...(props.extensions ?? [])]}
+          onEditingChange={(on) => {
+            setEditing(on);
+            number.input.onEditingChange(on);
+          }}
+          onFocusChange={(on) => {
+            onFocus(on);
+            props.onFocusChange?.(on);
+          }}
+          label={props.label}
+          description={message()}
+          invalid={invalid()}
+          width={fieldWidth()}
+          gap={theme.spacing.xs}
+          padding={[0, theme.spacing.xs]}
+          fontFamily={theme.typography.fontFamily}
+          fontSize={type().fontSize}
+          lineHeight={type().lineHeight}
+          textColor={c.foreground}
+          placeholderColor={c.mutedForeground}
+          caretColor={c.ring}
+          selectionColor={withAlpha(c.ring, 0.4)}
+          caretWidth={3}
+          caretBlink={props.caretBlink ?? theme.caret?.blink}
+          prefix={adorn(props.prefix)}
+          suffix={adorn(props.suffix)}
+        />
+        {steppers() ? stepper(1) : null}
+      </List>
+      {message() ? text(message()!, invalid() ? c.destructive : c.mutedForeground) : null}
+    </Box>
+  );
+}

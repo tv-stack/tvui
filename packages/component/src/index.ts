@@ -10,3 +10,5 @@ export * from "./radio";
 export * from "./slider";
 export * from "./rating";
 export * from "./select";
+export * from "./number-input";
+export * from "./otp-input";
