@@ -49,8 +49,6 @@ export default defineConfig({
       hexColors(/\/(src\/previews|packages\/[^/]+\/src)\//),
     ],
     resolve: {
-      // "@solidtv/dom" picks @solidtv/solid's DOM backend; the rest are Vite's default client conditions.
-      conditions: ["@solidtv/dom", "module", "browser", "development|production"],
       alias: {
         "@tvui-kit/base": fileURLToPath(new URL("../packages/base/src/index.ts", import.meta.url)),
         "@tvui-kit/component": fileURLToPath(new URL("../packages/component/src/index.ts", import.meta.url)),

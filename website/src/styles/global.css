@@ -106,8 +106,7 @@ code { font-family: var(--font-mono); font-size: 0.88em; }
 /* Live preview: a 16:9 frame of the 1080p stage, outlined while it has keyboard focus. */
 tv-preview { display: block; margin: 1.5rem 0 0.75rem; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
 tv-preview:focus-within { outline: 2px solid var(--link); outline-offset: 2px; }
-.tv-preview__screen { aspect-ratio: 16 / 9; overflow: hidden; background: #0a0a0a; }
-tv-preview iframe { display: block; width: 1920px; height: 1080px; border: 0; transform: scale(var(--scale, 0)); transform-origin: 0 0; }
+tv-preview iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; background: #0a0a0a; }
 .tv-preview__bar {
   display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
   padding: 0.35rem 0.5rem 0.35rem 0.75rem; border-top: 1px solid var(--border); background: var(--titlebar);
