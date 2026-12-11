@@ -1,8 +1,8 @@
 import { omit, type Element } from "solid-js";
-import { Box, Text, Tooltip as BaseTooltip, useMeasureText, type TooltipProps as BaseTooltipProps } from "@tvui-kit/base";
+import { type OmitProps, Box, Text, Tooltip as BaseTooltip, useMeasureText, type TooltipProps as BaseTooltipProps } from "@tvui-kit/base";
 import { useTheme } from "../theme";
 
-export interface TooltipProps extends Omit<BaseTooltipProps, "bubble" | "width"> {
+export interface TooltipProps extends OmitProps<BaseTooltipProps, "bubble" | "width"> {
   /** A remote key or a shortcut that does the same, shown after the text: `"Menu"`, `"Ctrl+S"`. */
   shortcut?: string;
   /** The widest it gets; a longer text wraps. Default 560. */

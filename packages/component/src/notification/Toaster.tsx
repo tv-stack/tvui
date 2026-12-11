@@ -1,5 +1,5 @@
 import { omit, type Element } from "solid-js";
-import {
+import { type OmitProps,
   Box,
   Button as PlainButton,
   Focusable,
@@ -137,7 +137,7 @@ export function ToastCard(props: { toast: Toast; control: ToastControl; width: n
   );
 }
 
-export interface ToasterProps extends Omit<BaseToasterProps, "render"> {
+export interface ToasterProps extends OmitProps<BaseToasterProps, "render"> {
   /** Draws a toast your own way. Default {@link ToastCard}. */
   render?: BaseToasterProps["render"];
 }

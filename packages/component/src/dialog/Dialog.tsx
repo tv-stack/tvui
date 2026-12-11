@@ -1,5 +1,5 @@
 import { omit, type Element } from "solid-js";
-import { Dialog as BaseDialog, type DialogProps as BaseDialogProps } from "@tvui-kit/base";
+import { type OmitProps, Dialog as BaseDialog, type DialogProps as BaseDialogProps } from "@tvui-kit/base";
 import { useTheme } from "../theme";
 import { Panel, scrimColor } from "../overlay";
 
@@ -7,7 +7,7 @@ export type DialogSize = "sm" | "md" | "lg";
 
 const WIDTHS: Record<DialogSize, number> = { sm: 640, md: 880, lg: 1200 };
 
-export interface DialogProps extends Omit<BaseDialogProps, "children" | "scrim"> {
+export interface DialogProps extends OmitProps<BaseDialogProps, "children" | "scrim"> {
   title?: string;
   description?: string;
   /** Before the title: an icon, a status mark. */

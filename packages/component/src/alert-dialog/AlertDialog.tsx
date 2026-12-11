@@ -1,10 +1,10 @@
 import { createSignal, omit, type Element } from "solid-js";
-import { AlertDialog as BaseAlertDialog, useOverlay, type AlertDialogProps as BaseAlertDialogProps, type CloseReason } from "@tvui-kit/base";
+import { type OmitProps, AlertDialog as BaseAlertDialog, useOverlay, type AlertDialogProps as BaseAlertDialogProps, type CloseReason } from "@tvui-kit/base";
 import { useTheme } from "../theme";
 import { Button } from "../button";
 import { Panel, scrimColor } from "../overlay";
 
-export interface AlertDialogProps extends Omit<BaseAlertDialogProps, "children" | "scrim" | "title"> {
+export interface AlertDialogProps extends OmitProps<BaseAlertDialogProps, "children" | "scrim" | "title"> {
   title: string;
   description?: string;
   /** Before the title: an icon, a status mark. */

@@ -15,7 +15,7 @@ import {
 } from "solid-js";
 import { disclosureState, type CloseReason, type Disclosure, type DisclosureProps } from "@tvui-kit/core/overlay";
 import type { Color } from "@tvui-kit/core";
-import {
+import { type OmitProps,
   Box,
   FocusScope,
   Overlay,
@@ -98,7 +98,7 @@ export function useOverlay(): OverlayControl {
 /** Whether a key closes a layer: the remote's Back, or Escape. */
 export const isBackKey = (e: HostKeyEvent) => e.key === "Back" || e.key === "Escape";
 
-export interface LayerProps extends Omit<FocusScopeProps, "x" | "y" | "width" | "height" | "onKeyDown"> {
+export interface LayerProps extends OmitProps<FocusScopeProps, "x" | "y" | "width" | "height" | "onKeyDown"> {
   /** The panel's place and size on the stage. */
   x: number;
   y: number;

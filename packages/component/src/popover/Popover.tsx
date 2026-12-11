@@ -1,10 +1,10 @@
 import { omit, type Element } from "solid-js";
-import { Popover as BasePopover, type PopoverProps as BasePopoverProps } from "@tvui-kit/base";
+import { type OmitProps, Popover as BasePopover, type PopoverProps as BasePopoverProps } from "@tvui-kit/base";
 import { useTheme } from "../theme";
 import { CloseButton, createSections } from "../overlay";
 import { Box, FocusScope, Text } from "@tvui-kit/base";
 
-export interface PopoverProps extends Omit<BasePopoverProps, "children"> {
+export interface PopoverProps extends OmitProps<BasePopoverProps, "children"> {
   /** A heading at the top. */
   title?: string;
   /** A × button beside the title. Default `false`. */

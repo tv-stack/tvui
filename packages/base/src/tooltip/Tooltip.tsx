@@ -10,10 +10,10 @@ import {
   type Placement,
   type Side,
 } from "@tvui-kit/core/overlay";
-import { Box, FocusScope, Overlay, useActiveNode, useAnnounce, useBounds, useViewport, type BoxProps, type FocusScopeProps, type HostLayout, type HostNode, type Motion } from "../host";
+import { type OmitProps, Box, FocusScope, Overlay, useActiveNode, useAnnounce, useBounds, useViewport, type BoxProps, type FocusScopeProps, type HostLayout, type HostNode, type Motion } from "../host";
 import { createDisclosure, createPresence, isBackKey } from "../overlay";
 
-export interface TooltipProps extends DisclosureProps, Omit<FocusScopeProps, "children" | "trap" | "onKeyDown"> {
+export interface TooltipProps extends DisclosureProps, OmitProps<FocusScopeProps, "children" | "trap" | "onKeyDown"> {
   /** What it shows. A string is also spoken when it shows, after the trigger's own label. */
   content: Element | string;
   /** The trigger: a button, an icon button, any focusable. */
@@ -37,11 +37,9 @@ export interface TooltipProps extends DisclosureProps, Omit<FocusScopeProps, "ch
   /** The bubble's height. Default: its content's. */
   height?: number;
   /** The bubble's look: fill, radius, padding. */
-  bubble?: Omit<BoxProps, "children" | "x" | "y" | "width" | "height">;
-  /** Speaks a string `content` (or `announcement`) when it shows. Default `true`. */
-  announce?: boolean;
-  /** What is spoken when it shows, for a `content` that is not a string. */
-  announcement?: string;
+  bubble?: OmitProps<BoxProps, "children" | "x" | "y" | "width" | "height">;
+  /** What is spoken when it shows: default a string `content`; `false` for nothing. */
+  announcement?: string | false;
   /** Never shows. */
   disabled?: boolean;
   /** Its fade in and out. Default: none. */
@@ -79,7 +77,7 @@ export function Tooltip(props: TooltipProps): Element {
     if (target) setAnchor(bounds(target) ?? anchor());
     disclosure.set(true);
     const text = props.announcement ?? (typeof props.content === "string" ? props.content : undefined);
-    if (props.announce !== false && text) say(text);
+    if (text) say(text);
   };
   const hide = () => {
     if (!untrack(disclosure.open)) return;
@@ -135,7 +133,6 @@ export function Tooltip(props: TooltipProps): Element {
     "width",
     "height",
     "bubble",
-    "announce",
     "announcement",
     "disabled",
     "motion",

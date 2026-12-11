@@ -1,7 +1,7 @@
 import { createSignal, omit, type Element } from "solid-js";
 import { centerRect, type CloseReason, type DisclosureProps } from "@tvui-kit/core/overlay";
 import type { Color } from "@tvui-kit/core";
-import { useViewport, type HostLayout, type Motion } from "../host";
+import { type OmitProps, useViewport, type HostLayout, type Motion } from "../host";
 import { Layer, OverlayProvider, createDisclosure, createPresence, type LayerProps, type OverlayControl } from "../overlay";
 
 /** How a dialog comes in and goes: fades, grows from 95%, or slides down a little as it fades. */
@@ -16,7 +16,7 @@ export interface DialogTriggerControl {
 export interface DialogProps
   extends
     DisclosureProps,
-    Omit<
+    OmitProps<
       LayerProps,
       "x" | "y" | "width" | "height" | "autoHeight" | "offset" | "active" | "onBack" | "onPressOutside" | "scrim" | "scrimAlpha" | "scrimTransition" | "announce" | "children"
     > {

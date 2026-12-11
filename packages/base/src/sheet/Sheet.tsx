@@ -1,10 +1,10 @@
 import { omit, type Element } from "solid-js";
 import { sheetRect, type SheetSide } from "@tvui-kit/core/overlay";
-import { useViewport } from "../host";
+import { type OmitProps, useViewport } from "../host";
 import { Layer, OverlayProvider } from "../overlay";
 import { DIALOG_OWN, createDialogState, type DialogProps } from "../dialog";
 
-export interface SheetProps extends Omit<DialogProps, "x" | "y" | "width" | "height" | "top" | "margin" | "entrance"> {
+export interface SheetProps extends OmitProps<DialogProps, "x" | "y" | "width" | "height" | "top" | "margin" | "entrance"> {
   /** The edge it slides in from. Default `"right"`. */
   side?: SheetSide;
   /** Its width (left, right) or height (top, bottom). Default 640 across, 400 down. */

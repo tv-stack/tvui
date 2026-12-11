@@ -1,6 +1,6 @@
 import { createMemo, createSignal, omit, untrack, type Element } from "solid-js";
 import { placeAnchored, type Align, type CloseReason, type DisclosureProps, type Placement, type Rect, type Side } from "@tvui-kit/core/overlay";
-import { useActiveNode, useBounds, useViewport, type HostLayout, type HostNode, type Motion } from "../host";
+import { type OmitProps, useActiveNode, useBounds, useViewport, type HostLayout, type HostNode, type Motion } from "../host";
 import { Layer, OverlayProvider, createDisclosure, createPresence, type LayerProps, type OverlayControl } from "../overlay";
 
 /** What a popover's `trigger` gets. */
@@ -18,7 +18,7 @@ export interface PopoverTriggerControl {
 export interface PopoverProps
   extends
     DisclosureProps,
-    Omit<LayerProps, "x" | "y" | "width" | "height" | "autoHeight" | "offset" | "active" | "onBack" | "onPressOutside" | "scrim" | "scrimAlpha" | "scrimTransition" | "children"> {
+    OmitProps<LayerProps, "x" | "y" | "width" | "height" | "autoHeight" | "offset" | "active" | "onBack" | "onPressOutside" | "scrim" | "scrimAlpha" | "scrimTransition" | "children"> {
   /** What opens it, drawn in place: a button that calls `toggle`. */
   trigger?: (control: PopoverTriggerControl) => Element;
   /** The node it opens next to. Default: the node that had focus when it opened (its trigger). */

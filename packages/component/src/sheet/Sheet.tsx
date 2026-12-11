@@ -1,9 +1,9 @@
 import { omit, type Element } from "solid-js";
-import { Sheet as BaseSheet, useViewport, type SheetProps as BaseSheetProps } from "@tvui-kit/base";
+import { type OmitProps, Sheet as BaseSheet, useViewport, type SheetProps as BaseSheetProps } from "@tvui-kit/base";
 import { useTheme } from "../theme";
 import { Panel, scrimColor } from "../overlay";
 
-export interface SheetProps extends Omit<BaseSheetProps, "children" | "scrim"> {
+export interface SheetProps extends OmitProps<BaseSheetProps, "children" | "scrim"> {
   title?: string;
   description?: string;
   icon?: Element;
