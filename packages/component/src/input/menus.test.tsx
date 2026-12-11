@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import { flush } from "solid-js";
 import { mount } from "@tvui-kit/adapter-test";
 import { Input } from "./Input";
@@ -50,13 +50,32 @@ describe("the styled menus", () => {
   });
 
   test("the theme's caret blink reaches every Input; the prop wins over it", async () => {
-    const fields: TextField[] = [];
-    await mount(() => (
-      <ThemeProvider theme={{ ...darkTheme, caret: { blink: false } }}>
-        <Input label="A" fieldRef={(f) => fields.push(f)} />
-        <Input label="B" caretBlink={300} fieldRef={(f) => fields.push(f)} />
-      </ThemeProvider>
-    ));
-    expect(fields).toHaveLength(2);
+    vi.useFakeTimers();
+    try {
+      const fields: TextField[] = [];
+      await mount(() => (
+        <ThemeProvider theme={{ ...darkTheme, caret: { blink: false } }}>
+          <Input label="A" fieldRef={(f) => fields.push(f)} />
+          <Input label="B" caretBlink={200} fieldRef={(f) => fields.push(f)} />
+        </ThemeProvider>
+      ));
+      const [steady, own] = fields as [TextField, TextField];
+      own.startEditing();
+      flush();
+      expect(own.editing()).toBe(true);
+      expect(own.caretOn()).toBe(true);
+      vi.advanceTimersByTime(250);
+      flush();
+      expect(own.caretOn()).toBe(false);
+      steady.startEditing();
+      flush();
+      expect(steady.editing()).toBe(true);
+      // A blinking caret (500 ms by default) would be off by now.
+      vi.advanceTimersByTime(750);
+      flush();
+      expect(steady.caretOn()).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

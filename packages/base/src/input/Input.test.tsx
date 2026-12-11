@@ -122,6 +122,31 @@ describe("editing", () => {
     }
   });
 
+  test("a caretBlink change reaches a caret that is already blinking", async () => {
+    vi.useFakeTimers();
+    try {
+      const [blink, setBlink] = createSignal<number | false>(500);
+      const { host, caretBox } = await setup({
+        get caretBlink() {
+          return blink();
+        },
+      });
+      host.key("enter");
+      setBlink(false);
+      flush();
+      vi.advanceTimersByTime(2000);
+      flush();
+      expect(caretBox().get("alpha")).toBe(1);
+      setBlink(200);
+      flush();
+      vi.advanceTimersByTime(250);
+      flush();
+      expect(caretBox().get("alpha")).toBe(0);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   test("caretBlink={false} keeps a steady caret", async () => {
     vi.useFakeTimers();
     try {
@@ -266,6 +291,21 @@ describe("filters and formats", () => {
     host.textInput!.paste("hello");
     expect(onPaste).toHaveBeenCalledWith("hello", undefined);
     expect(field.value()).toBe("");
+  });
+
+  test("onPaste gets pasted files with the text: true takes the paste, otherwise the text goes in", async () => {
+    const file = { name: "poster.png", type: "image/png", size: 3, data: null };
+    let take = true;
+    const onPaste = vi.fn(() => take);
+    const { host, field } = await setup({ onPaste });
+    host.key("enter");
+    host.textInput!.paste("", [file]);
+    expect(onPaste).toHaveBeenLastCalledWith("", { text: "", files: [file] });
+    expect(field.value()).toBe("");
+    take = false;
+    host.textInput!.paste("hi", [file]);
+    expect(onPaste).toHaveBeenLastCalledWith("hi", { text: "hi", files: [file] });
+    expect(field.value()).toBe("hi");
   });
 });
 
