@@ -1,30 +1,73 @@
 import { getCollection, type CollectionEntry } from "astro:content";
+import { DEFAULT_LOCALE, localeHref, type Locale } from "./i18n";
 
 export type Doc = CollectionEntry<"docs">;
 export type Group = Doc["data"]["group"];
 
 // The site has three sections, one per group: the guide under /docs, each package under its own path.
+// The labels are i18next keys (src/i18n/locales).
 export const SECTIONS = {
-  Guide: { path: "docs", label: "Docs" },
-  Base: { path: "base", label: "Base" },
-  Component: { path: "components", label: "Components" },
+  Guide: { path: "docs", label: "nav.docs" },
+  Base: { path: "base", label: "nav.base" },
+  Component: { path: "components", label: "nav.components" },
 } as const satisfies Record<Group, { path: string; label: string }>;
 
 export const href = (path: string) =>
   `${import.meta.env.BASE_URL.replace(/\/$/, "")}${path}`;
 
-// A doc's path inside its section: content/base/button.md is "button", an index.md is "" (the
-// section's landing page).
-export const docSlug = (doc: Doc) =>
-  doc.id.replace(/^(base|component)(\/|$)/, "").replace(/(^|\/)index$/, "");
-export const docHref = (doc: Doc) =>
-  href(
-    `/${SECTIONS[doc.data.group].path}${docSlug(doc) ? `/${docSlug(doc)}` : ""}`,
-  );
+// Pages live in one folder per language: content/docs/en/base/button.md and
+// content/docs/vi/base/button.md are the same page. The key is the id without the language
+// (the glob loader drops "index": en/index.md is "en", en/base/index.md is "en/base").
+export const docLocale = (doc: Doc) => doc.id.split("/")[0] as Locale;
+export const docKey = (doc: Doc) => doc.id.split("/").slice(1).join("/");
 
-/** The docs of one section, in sidebar order. */
-export async function section(group: Group) {
-  return (await getCollection("docs"))
+// A doc's path inside its section: base/button.md is "button", an index.md is "" (the section's
+// landing page).
+export const docSlug = (doc: Doc) =>
+  docKey(doc)
+    .replace(/^(base|component)(\/|$)/, "")
+    .replace(/(^|\/)index$/, "");
+/** The page's site path, without the base path or a language: "/base/button". */
+export const docPath = (doc: Doc) =>
+  `/${SECTIONS[doc.data.group].path}${docSlug(doc) ? `/${docSlug(doc)}` : ""}`;
+export const docHref = (doc: Doc, locale: Locale = DEFAULT_LOCALE) =>
+  localeHref(locale, docPath(doc));
+
+/** A page in one language: its own translation, or the English page when there is none yet. */
+export interface LocalizedDoc {
+  doc: Doc;
+  fallback: boolean;
+}
+
+/** Every English page, in a language. */
+export async function localizedDocs(locale: Locale): Promise<LocalizedDoc[]> {
+  const all = await getCollection("docs");
+  const byKey = new Map(
+    all.filter((d) => docLocale(d) === locale).map((d) => [docKey(d), d]),
+  );
+  return all
+    .filter((d) => docLocale(d) === DEFAULT_LOCALE)
+    .map((en) => {
+      const own = byKey.get(docKey(en));
+      return own ? { doc: own, fallback: false } : { doc: en, fallback: locale !== DEFAULT_LOCALE };
+    });
+}
+
+/** The docs of one section in a language, in sidebar order. */
+export async function section(group: Group, locale: Locale = DEFAULT_LOCALE) {
+  return (await localizedDocs(locale))
+    .map((d) => d.doc)
     .filter((d) => d.data.group === group)
     .sort((a, b) => a.data.order - b.data.order);
+}
+
+/** getStaticPaths of the doc pages in one language: /docs/<page>, /base/<page>, /components/<page>. */
+export async function docStaticPaths(locale: Locale) {
+  const all = await getCollection("docs");
+  const translated = (key: string) =>
+    [...new Set(all.filter((d) => docKey(d) === key).map(docLocale))];
+  return (await localizedDocs(locale)).map(({ doc, fallback }) => ({
+    params: { section: SECTIONS[doc.data.group].path, slug: docSlug(doc) || undefined },
+    props: { doc, fallback, locale, translated: translated(docKey(doc)) },
+  }));
 }

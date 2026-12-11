@@ -1,21 +1,24 @@
 ---
 import SideNav from "./ui/SideNav";
 import { SECTIONS, docHref, docSlug, section, type Group } from "../lib";
+import { useT, type Locale } from "../i18n";
 
 interface Props {
   group: Group;
+  locale: Locale;
 }
-const { group } = Astro.props;
+const { group, locale } = Astro.props;
+const t = useT(locale);
 // Built pages are files (button.html); compare without the extension or a trailing slash.
 const path = Astro.url.pathname.replace(/(\.html|\/)$/, "");
-const items = (await section(group)).map((doc) => ({
-  text: group !== "Guide" && docSlug(doc) === "" ? "Overview" : doc.data.title,
-  href: docHref(doc),
-  current: docHref(doc) === path,
-  badge: doc.data.status === "coming-soon" ? "Soon" : undefined,
+const items = (await section(group, locale)).map((doc) => ({
+  text: group !== "Guide" && docSlug(doc) === "" ? t("sidebar.overview") : doc.data.title,
+  href: docHref(doc, locale),
+  current: docHref(doc, locale) === path,
+  badge: doc.data.status === "coming-soon" ? t("sidebar.soon") : undefined,
 }));
 ---
 <aside class="sidebar">
-  <div class="kicker">{group === "Guide" ? "Guide" : `@tvui-kit/${group.toLowerCase()}`}</div>
-  <SideNav client:idle label={SECTIONS[group].label} items={items} />
+  <div class="kicker">{group === "Guide" ? t("sidebar.guide") : `@tvui-kit/${group.toLowerCase()}`}</div>
+  <SideNav client:idle label={t(SECTIONS[group].label)} items={items} />
 </aside>

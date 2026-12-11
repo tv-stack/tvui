@@ -1,16 +1,25 @@
 ---
 import { Tv } from "lucide-static";
 import SiteNav from "./ui/SiteNav";
-import { href } from "../lib";
+import { LOCALES, localeHref, useT, type Locale } from "../i18n";
 
+interface Props {
+  locale: Locale;
+  /** The page's site path ("/base/button"), to link the same page in each language. */
+  path: string;
+}
+const { locale, path: pagePath } = Astro.props;
+const t = useT(locale);
 const path = Astro.url.pathname.replace(/(\.html|\/)$/, "");
 const current = (link: string) => path === link || path.startsWith(`${link}/`);
 const links = [
-  { text: "Docs", href: href("/docs") },
-  { text: "Base", href: href("/base") },
-  { text: "Components", href: href("/components") },
+  { text: t("nav.docs"), href: localeHref(locale, "/docs") },
+  { text: t("nav.base"), href: localeHref(locale, "/base") },
+  { text: t("nav.components"), href: localeHref(locale, "/components") },
 ].map((l) => ({ ...l, current: current(l.href) }));
+// Each language's name is written in that language.
+const languages = LOCALES.map((l) => ({ locale: l, name: useT(l)("language.name"), href: localeHref(l, pagePath) }));
 ---
 <header class="nav">
-  <SiteNav client:load home={href("/")} logo={Tv} links={links} />
+  <SiteNav client:load home={localeHref(locale, "/")} logo={Tv} links={links} locale={locale} languages={languages} />
 </header>

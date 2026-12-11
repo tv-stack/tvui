@@ -1,0 +1,87 @@
+---
+import { Code } from "astro:components";
+import Base from "../layouts/Base.astro";
+import LinkButton from "../components/ui/LinkButton";
+import { section, docHref, docSlug } from "../lib";
+import { localeHref, useT, type Locale } from "../i18n";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = useT(locale);
+const href = (path: string) => localeHref(locale, path);
+
+const install = `pnpm add @tvui-kit/component @solidtv/solid solid-js`;
+const packages = await Promise.all(
+  (["Component", "Base"] as const).map(async (group) => ({
+    group,
+    landing: group === "Base" ? href("/base") : href("/components"),
+    items: (await section(group, locale)).filter((doc) => docSlug(doc) !== ""),
+  })),
+);
+---
+<Base locale={locale} path="/">
+  <main class="home">
+    <section class="band hero">
+      <div class="band__inner hero__grid">
+        <div>
+          <div class="kicker">{t("home.kicker")}</div>
+          <h1 class="display">{t("home.headline")}</h1>
+          <p class="lead">{t("home.lead")}</p>
+          <div class="hero__actions">
+            <LinkButton solid href={href("/docs/getting-started")} text={t("home.getStarted")} />
+            <LinkButton href={href("/docs")} text={t("home.readDocs")} />
+          </div>
+        </div>
+        <div class="window" aria-label={t("home.install")}>
+          <div class="window__bar">
+            <span class="window__title">{t("home.terminal")}</span>
+          </div>
+          <Code code={install} lang="sh" themes={{ light: "github-light", dark: "github-dark" }} defaultColor={false} />
+        </div>
+      </div>
+    </section>
+
+    <section class="band">
+      <div class="band__inner">
+        <div class="kicker">{t("home.packagesKicker")}</div>
+        <h2 class="section-title">{t("home.packagesTitle")}</h2>
+        <div class="cards">
+          <a class="card" href={href("/components")}>
+            <code>@tvui-kit/component</code>
+            <p>{t("home.componentCard")}</p>
+          </a>
+          <a class="card" href={href("/base")}>
+            <code>@tvui-kit/base</code>
+            <p>{t("home.baseCard")}</p>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="band">
+      <div class="band__inner">
+        <div class="kicker">{t("home.componentsKicker")}</div>
+        <h2 class="section-title">{t("home.componentsTitle")}</h2>
+        <p class="lead">{t("home.componentsLead")}</p>
+        <div class="cards">
+          {packages.map(({ group, landing, items }) => (
+            <div class="card card--list">
+              <a href={landing}><code>@tvui-kit/{group.toLowerCase()}</code></a>
+              <ul>
+                {items.map((doc) => (
+                  <li><a href={docHref(doc, locale)}>{doc.data.title}</a> {doc.data.status === "coming-soon" && <span class="badge">{t("sidebar.soon")}</span>}</li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  </main>
+</Base>
+<script>
+  import { mountCodeBlocks } from "../components/ui/code-blocks";
+  mountCodeBlocks();
+</script>

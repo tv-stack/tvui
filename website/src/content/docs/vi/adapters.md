@@ -1,0 +1,71 @@
+---
+title: Adapter
+description: Cách tvui-kit vẽ qua bất kỳ thư viện giao diện TV nào, và một adapter cung cấp những gì.
+group: Guide
+order: 2
+---
+
+Component của tvui-kit không bao giờ tự tạo phần tử của một thư viện giao diện TV. Chúng được dựng từ một vài **host component** (`Box`, `Text`, `Focusable`, `List`, `VirtualList`) và ba dịch vụ (nhập liệu bằng con trỏ, thông báo cho trình đọc màn hình, focus). Một **adapter** cung cấp những thứ này cho một thư viện cụ thể. Đổi adapter là mọi component sẽ vẽ qua thư viện khác, với cùng props và cùng hành vi.
+
+| Adapter | Vẽ bằng | Trạng thái |
+| --- | --- | --- |
+| `@tvui-kit/adapter-solidtv` | @solidtv/solid và @solidtv/renderer (WebGL hoặc Canvas) | Đã có |
+
+## Chọn adapter
+
+Ứng dụng chọn adapter một lần, ở gốc, bằng `HostProvider`; trang [Bắt đầu](/docs/getting-started) hướng dẫn thiết lập cho `@tvui-kit/adapter-solidtv`, với `createRenderer` làm sẵn việc đó cho bạn. Nếu không có adapter, component đầu tiên của kit sẽ ném lỗi `tvui-kit: no adapter`.
+
+```tsx
+import { HostProvider } from "@tvui-kit/component";
+import { solidtv } from "@tvui-kit/adapter-solidtv";
+
+<HostProvider adapter={solidtv}>
+  <App />
+</HostProvider>;
+```
+
+## Bộ từ vựng dùng chung
+
+Mọi thứ mà các component của kit thiết lập đều đi qua một bộ từ vựng duy nhất, được mô tả ở trang [Host component](/base/host): vị trí và kích thước, `direction`, `gap`, `padding`, `justify`, `align`, `grow`, `color`, `radius`, `border`, `alpha`, `scale`, `clip`, `hidden`, các trạng thái `$focus`, `$pressed` và `$disabled`, và transition với [easing](/base/theme#easing) theo tên hoặc cubic-bezier. Mỗi adapter ánh xạ bộ từ vựng đó sang thư viện của nó. Code viết bằng bộ từ vựng này chạy được trên mọi adapter.
+
+## Props riêng của thư viện
+
+Adapter có thể cho phép host component nhận cả props riêng của thư viện nó dùng. `@tvui-kit/adapter-solidtv` làm điều này bằng declaration merging của TypeScript: khi đã cài adapter, `Box`, `Button` và các component khác cũng nhận node props của @solidtv/solid (shader, effect, hàm xử lý phím, các tùy chọn flex mà kit không dùng chung), và chuyển thẳng chúng xuống.
+
+Những props này **không dùng chung được**: adapter khác sẽ bỏ qua chúng, hoặc kiểu dữ liệu của nó sẽ từ chối chúng. Chỉ dùng chúng ở những phần của ứng dụng sẽ luôn chạy trên thư viện đó.
+
+`ref` trên một component của kit trả về node của adapter: với `@tvui-kit/adapter-solidtv` đó là một `ElementNode`.
+
+## Cách kit được biên dịch
+
+Code của kit không chứa phần tử gốc nào (không có `<view>` hay `<text>`): chỉ có component. JSX của nó được biên dịch thành ba hàm trợ giúp (`createComponent`, `mergeProps`, `memo`) lấy từ chính `solid-js`, thông qua `@tvui-kit/base/jsx-runtime`. Vì vậy các package đã phát hành không import renderer nào, và một bản build dùng được cho mọi adapter. Chỉ adapter, và ứng dụng của bạn, mới biên dịch JSX cho một renderer cụ thể.
+
+## Viết một adapter
+
+Adapter là một object hiện thực `HostAdapter` từ `@tvui-kit/base`:
+
+```ts
+interface HostAdapter {
+  readonly name: string;
+  Box: Component<BoxProps>;
+  Text: Component<TextProps>;
+  Focusable: Component<FocusableProps>;
+  List: Component<ListProps>;
+  VirtualList: <T>(props: VirtualListProps<T>) => Element;
+  usePointer(options: PointerOptions): void;
+  announce(message: string, options?: AnnounceOptions): void;
+  focus(node: HostNode): void;
+}
+```
+
+- `Focusable` là một `Box` có thể nhận focus: Enter, một cú click hoặc chạm sẽ gọi `onPress`; nó bị bỏ qua khi `disabled`; `label` là nội dung trình đọc màn hình đọc lên; `onFocusChange` báo khi focus thay đổi.
+- `List` di chuyển focus giữa các phần tử con bằng các phím mũi tên theo `orientation` của nó, bỏ qua các phần tử con bị vô hiệu hóa, và báo `onSelectedChange`. `VirtualList` làm điều tương tự nhưng chỉ render các mục ở gần mục đang chọn.
+- `announce` đọc một thông báo qua trình đọc màn hình của nền tảng; `focus` chuyển focus tới một node.
+
+Repository chạy một **bộ kiểm thử tương thích** (conformance suite) cho mọi adapter: nó render các component của kit qua adapter và kiểm tra việc bấm, nhãn, trạng thái vô hiệu hóa, bố cục, style khi có focus, điều hướng danh sách và toggle. Một adapter sẵn sàng khi vượt qua bộ kiểm thử này.
+
+## Giới hạn
+
+- Kit cần Solid 2. Signal và props chạy trên mọi engine hỗ trợ ES2015 trở lên. Store và projection của Solid 2 cần `Proxy` (Chromium 49 trở lên); bản thân kit không dùng chúng.
+- Animation, đo văn bản và bố cục thuộc về thư viện của adapter, nên thời gian chuyển động và chỗ xuống dòng có thể hơi khác nhau giữa các adapter.
+- Có thể thêm các thư viện giao diện TV khác theo cùng cách, miễn là giấy phép của chúng cho phép adapter phụ thuộc vào chúng.

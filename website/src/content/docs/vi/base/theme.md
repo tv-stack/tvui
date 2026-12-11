@@ -1,0 +1,123 @@
+---
+title: Theme
+description: Các theme token theo ngữ nghĩa và context cung cấp chúng.
+group: Base
+order: 10
+---
+
+Module theme của base định nghĩa **theme là gì**, chứ không phải nó trông như thế nào. Module này cho bạn kiểu `ThemeTokens`, một `ThemeProvider` để đưa theme vào context và `useTheme` để đọc nó. Các component base không đi kèm theme mặc định: hãy tự mang theme của bạn, hoặc dùng các theme có sẵn trong [`@tvui-kit/component`](/components/theme).
+
+## Import
+
+```tsx
+import { ThemeProvider, useTheme, type ThemeTokens } from "@tvui-kit/base";
+// The token types and helpers, without Solid, for adapters and tools:
+import { type Easing, easingToCss, colorToNumber } from "@tvui-kit/core";
+```
+
+## Cách dùng
+
+<tv-preview name="base/theme/usage"></tv-preview>
+
+```tsx
+const myTheme: ThemeTokens = {
+  colors: {
+    background: "#000000ff",
+    foreground: "#ffffffff",
+    surface: "#111111ff",
+    surfaceForeground: "#ffffffff",
+    primary: "#e50914ff",
+    primaryForeground: "#ffffffff",
+    secondary: "#222222ff",
+    secondaryForeground: "#ffffffff",
+    muted: "#222222ff",
+    mutedForeground: "#999999ff",
+    destructive: "#dc2626ff",
+    destructiveForeground: "#ffffffff",
+    border: "#333333ff",
+    ring: "#ffffffff",
+  },
+  radius: { sm: 6, md: 10, lg: 16, full: 999 },
+  spacing: { xs: 8, sm: 16, md: 24, lg: 40, xl: 64 },
+  typography: {
+    fontFamily: "Roboto",
+    sm: { fontSize: 24, lineHeight: 32 },
+    md: { fontSize: 30, lineHeight: 40 },
+    lg: { fontSize: 40, lineHeight: 52 },
+  },
+  focus: { ringWidth: 4, scale: 1.1 },
+  motion: { duration: 200, easing: "ease-out" },
+};
+
+function App() {
+  return (
+    <ThemeProvider theme={myTheme}>
+      <HomePage />
+    </ThemeProvider>
+  );
+}
+
+function Tile() {
+  const theme = useTheme();
+  return (
+    <Box
+      width={300}
+      height={170}
+      color={theme.colors.surface}
+      radius={theme.radius.lg}
+    />
+  );
+}
+```
+
+## API
+
+### `ThemeProvider`
+
+| Prop | Kiểu | Mặc định | Mô tả |
+| --- | --- | --- | --- |
+| `theme` | `ThemeTokens` | bắt buộc | Các token mà mọi component bên dưới đọc. |
+| `children` | `Element` | | Cây con nhận theme. |
+
+### `useTheme(fallback?)`
+
+Trả về `ThemeTokens` được cung cấp gần nhất. Khi không có provider nào phía trên nơi gọi, hàm trả về `fallback`, và khi cũng không có fallback thì hàm ném lỗi `useTheme: no ThemeProvider above this component and no fallback theme given`.
+
+| Tham số | Kiểu | Mô tả |
+| --- | --- | --- |
+| `fallback` | `ThemeTokens` (không bắt buộc) | Được trả về khi không có `ThemeProvider` nào được mount phía trên. |
+
+### `ThemeTokens`
+
+Token mang tính ngữ nghĩa: component hỏi một ý nghĩa như `primary` hay `surface`, không bao giờ hỏi một trường riêng cho từng component.
+
+| Nhóm | Key | Ghi chú |
+| --- | --- | --- |
+| `colors` | `background`, `foreground`, `surface`, `surfaceForeground`, `primary`, `primaryForeground`, `secondary`, `secondaryForeground`, `muted`, `mutedForeground`, `destructive`, `destructiveForeground`, `border`, `ring` | Mỗi màu là một `Color`: chuỗi `#rrggbbaa` 8 chữ số. Adapter chuyển nó sang dạng mà renderer của nó nhận. `ring` là vòng focus. |
+| `radius` | `sm`, `md`, `lg`, `full` | Bán kính bo góc tính bằng pixel. |
+| `spacing` | `xs`, `sm`, `md`, `lg`, `xl` | Khoảng cách và padding tính bằng pixel. |
+| `typography` | `fontFamily`, `sm`, `md`, `lg` | Mỗi cỡ chữ là một `TextStyleToken`: `{ fontSize, lineHeight }`. |
+| `focus` | `ringWidth`, `scale` | Độ dày vòng focus tính bằng pixel và tỉ lệ phóng của control đang có focus. |
+| `motion` | `duration`, `easing` | Transition mặc định: số mili giây và một [`Easing`](#easing). |
+
+### Easing
+
+`Easing` là một đường cong có tên, `"linear"`, `"ease"`, `"ease-in"`, `"ease-out"` hoặc `"ease-in-out"`, hoặc các điểm điều khiển của một đường cong Bézier bậc ba, `[x1, y1, x2, y2]` như trong `cubic-bezier()` của CSS. Mọi adapter đều hỗ trợ tất cả các dạng này: `@tvui-kit/adapter-solidtv` truyền dạng CSS (`easingToCss`), còn renderer tự tính tween bằng JavaScript thì dùng `easingToFunction`. Cả hai đều nằm trong `@tvui-kit/core`.
+
+```ts
+const motion = { duration: 250, easing: [0.2, 0, 0, 1] } as const;
+```
+
+Các kiểu token, hàm trợ giúp cho `Color` (`isColor`, `colorToNumber`, `numberToColor`, `colorToRgba`) và hàm trợ giúp cho easing nằm trong `@tvui-kit/core`, package không có dependency nào; `@tvui-kit/base` export lại các kiểu này.
+
+## Focus và phím remote
+
+Theme không nhận focus và không xử lý phím nào.
+
+## Adapter
+
+Theme là dữ liệu thuần và chạy được trên mọi adapter.
+
+## Trợ năng
+
+Không có gì được đọc lên. Hãy giữ `foreground` trên `background` (và mỗi `*Foreground` trên màu đi kèm của nó) ở độ tương phản đủ để đọc được trên TV khi xem từ phía bên kia căn phòng.

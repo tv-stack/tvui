@@ -1,0 +1,116 @@
+---
+title: Theme
+description: Hai theme TV mặc định, tối và sáng.
+group: Component
+order: 20
+---
+
+`@tvui-kit/component` đi kèm hai theme hoàn chỉnh, được thiết kế cho stage 1920×1080 xem từ khoảng ba mét: `darkTheme` (mặc định) và `lightTheme`. Mọi component có style đọc theme qua `useTheme`, hàm này dùng `darkTheme` khi không có `ThemeProvider` nào được mount, nên các component chạy được mà không cần thiết lập gì.
+
+## Import
+
+```tsx
+import {
+  ThemeProvider,
+  darkTheme,
+  lightTheme,
+  useTheme,
+  type ThemeTokens,
+} from "@tvui-kit/component";
+```
+
+`ThemeProvider` và các kiểu token chính là những thứ trong [`@tvui-kit/base`](/base/theme).
+
+## Cách dùng
+
+<tv-preview name="component/theme/usage"></tv-preview>
+
+```tsx
+// No provider: components use darkTheme.
+<Button>Play</Button>;
+
+// Light theme for the whole app.
+<ThemeProvider theme={lightTheme}>
+  <App />
+</ThemeProvider>;
+
+// Your brand on top of the default.
+const brand: ThemeTokens = {
+  ...darkTheme,
+  colors: { ...darkTheme.colors, primary: "#e50914ff", ring: "#ffffffff" },
+};
+<ThemeProvider theme={brand}>
+  <App />
+</ThemeProvider>;
+```
+
+Bên trong component của riêng bạn, `useTheme()` trả về theme được cung cấp, hoặc `darkTheme`:
+
+<tv-preview name="component/theme/panel"></tv-preview>
+
+```tsx
+function Panel(props: { children: Element }) {
+  const theme = useTheme();
+  return (
+    <Box
+      color={theme.colors.surface}
+      radius={theme.radius.lg}
+      padding={theme.spacing.lg}
+      direction="row"
+    >
+      {props.children}
+    </Box>
+  );
+}
+```
+
+## Các export
+
+| Export | Kiểu | Mô tả |
+| --- | --- | --- |
+| `darkTheme` | `ThemeTokens` | Chữ sáng trên stage gần như đen. Là theme mặc định. |
+| `lightTheme` | `ThemeTokens` | Chữ tối trên nền trắng. |
+| `useTheme` | `() => ThemeTokens` | Theme được cung cấp gần nhất, nếu không có thì là `darkTheme`. |
+| `ThemeProvider` | component | Export lại từ base: props `theme` và `children`. |
+
+## Giá trị token
+
+Hai theme dùng chung mọi thứ trừ màu sắc.
+
+| Token | Giá trị |
+| --- | --- |
+| `radius` | `sm` 8, `md` 12, `lg` 20, `full` 999 |
+| `spacing` | `xs` 8, `sm` 16, `md` 24, `lg` 40, `xl` 64 |
+| `typography.fontFamily` | `"Roboto"` (tải font trong ứng dụng theo cách adapter của bạn yêu cầu; với adapter-solidtv là `loadFonts` của @solidtv/solid) |
+| `typography.sm` / `md` / `lg` | 24/32, 30/40, 40/52 (cỡ chữ / chiều cao dòng) |
+| `focus` | `ringWidth` 4, `scale` 1.08 |
+| `motion` | `duration` 200 ms, `easing` `"ease-out"` |
+
+| Màu | `darkTheme` | `lightTheme` |
+| --- | --- | --- |
+| `background` | `#0a0a0aff` | `#ffffffff` |
+| `foreground` | `#fafafaff` | `#0a0a0aff` |
+| `surface` | `#171717ff` | `#f5f5f5ff` |
+| `surfaceForeground` | `#fafafaff` | `#0a0a0aff` |
+| `primary` | `#fafafaff` | `#171717ff` |
+| `primaryForeground` | `#171717ff` | `#fafafaff` |
+| `secondary` | `#262626ff` | `#e5e5e5ff` |
+| `secondaryForeground` | `#fafafaff` | `#171717ff` |
+| `muted` | `#262626ff` | `#f5f5f5ff` |
+| `mutedForeground` | `#a3a3a3ff` | `#737373ff` |
+| `destructive` | `#dc2626ff` | `#dc2626ff` |
+| `destructiveForeground` | `#fafafaff` | `#fafafaff` |
+| `border` | `#404040ff` | `#d4d4d4ff` |
+| `ring` | `#3b82f6ff` | `#2563ebff` |
+
+## Focus và phím remote
+
+Theme không xử lý phím nào. `focus.scale` và `focus.ringWidth` cùng với `colors.ring` quyết định giao diện của mọi component có style khi có focus.
+
+## Adapter
+
+Các theme là dữ liệu thuần và chạy được trên mọi adapter. Màu sắc là các chuỗi `#rrggbbaa` và `motion.easing` là một đường cong có tên; mỗi adapter tự chuyển đổi chúng cho renderer của mình.
+
+## Trợ năng
+
+Không có gì được đọc lên. Màu primary và foreground là gần trắng trên gần đen (và ngược lại) để đủ tương phản khi nhìn từ xa; hãy giữ điều đó khi bạn ghi đè chúng.

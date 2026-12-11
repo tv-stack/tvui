@@ -11,28 +11,60 @@ import Nav from "../components/Nav.astro";
 import Footer from "../components/Footer.astro";
 import { colorScheme } from "../components/ui/color-scheme";
 import { href } from "../lib";
+import { DEFAULT_LOCALE, DETECTED_KEY, LOCALES, STORAGE_KEY, localeHref, useT, type Locale } from "../i18n";
 
 interface Props {
   title?: string;
   description?: string;
+  locale: Locale;
+  /** The page's site path without a language ("/base/button", "/" for home). */
+  path: string;
+  /** The languages this page is translated into (default: all). The others show the English page. */
+  translated?: readonly Locale[];
+  /** Pick the language from the browser and redirect (not on the 404 page, which has no path). */
+  detect?: boolean;
+  /** Render the nav and the footer (the 404 page renders one per language itself). */
+  chrome?: boolean;
 }
 const SITE = "tvui-kit";
-const { title, description = "Focus-driven UI components for TV apps, built on @solidtv/solid." } = Astro.props;
+const { title, locale, path, translated = LOCALES, detect = true, chrome = true } = Astro.props;
+const t = useT(locale);
+const description = Astro.props.description ?? t("site.description");
+const absolute = (l: Locale) => new URL(localeHref(l, path), Astro.site).href;
+// A page shown in English because it has no translation yet points search engines at the English one.
+const canonical = absolute(translated.includes(locale) ? locale : DEFAULT_LOCALE);
+// Hides the page before the first paint while i18n/client.ts may still redirect it to another
+// language: on a first visit, with ?lang=, or when the remembered choice is not this page's language.
+// A timeout shows it anyway if that script never runs.
+const pending = `(function(d){try{var s=localStorage,c=s.getItem(${JSON.stringify(STORAGE_KEY)});if(/[?&]lang=/.test(location.search)||(c?c!==${JSON.stringify(locale)}:!s.getItem(${JSON.stringify(DETECTED_KEY)}))){d.setAttribute("data-lang-pending","");setTimeout(function(){d.removeAttribute("data-lang-pending")},3000)}}catch(e){}})(document.documentElement)`;
 ---
 <!doctype html>
-<html lang="en" data-color-scheme="system">
+<html lang={locale} data-color-scheme="system" data-detect-language={detect ? "" : undefined}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
     <title>{title ? `${title} · ${SITE}` : SITE}</title>
     <link rel="icon" href={href("/favicon.svg")} />
+    {detect && (
+      <>
+        <link rel="canonical" href={canonical} />
+        {translated.map((l) => <link rel="alternate" hreflang={l} href={absolute(l)} />)}
+        <link rel="alternate" hreflang="x-default" href={absolute(DEFAULT_LOCALE)} />
+        <style is:inline>html[data-lang-pending] body { visibility: hidden; }</style>
+        <script is:inline set:html={pending} />
+      </>
+    )}
     <!-- Puts the saved colour scheme on <html> before the first paint. -->
     <script is:inline set:html={preferencesScript([colorScheme])} />
   </head>
   <body>
-    <Nav />
+    {chrome && <Nav locale={locale} path={path} />}
     <slot />
-    <Footer />
+    {chrome && <Footer locale={locale} />}
+    <script>
+      import { detectAndRedirect } from "../i18n/client";
+      detectAndRedirect();
+    </script>
   </body>
 </html>

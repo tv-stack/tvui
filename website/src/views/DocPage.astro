@@ -1,0 +1,67 @@
+---
+import { render } from "astro:content";
+import Base from "../layouts/Base.astro";
+import Sidebar from "../components/Sidebar.astro";
+import Toc from "../components/Toc.astro";
+import Localized from "../components/Localized.astro";
+import { SECTIONS, docHref, docPath, docSlug, section, type Doc } from "../lib";
+import { DEFAULT_LOCALE, useT, type Locale } from "../i18n";
+
+export interface Props {
+  doc: Doc;
+  locale: Locale;
+  /** No translation yet: `doc` is the English page, shown with a notice. */
+  fallback: boolean;
+  /** The languages this page has a translation in (for hreflang). */
+  translated: Locale[];
+}
+
+const { doc, locale, fallback, translated } = Astro.props;
+const t = useT(locale);
+const { Content, headings } = await render(doc);
+const group = doc.data.group;
+// A package's landing page ends with its pages, from their own titles and descriptions.
+const pages =
+  group !== "Guide" && docSlug(doc) === "" ? (await section(group, locale)).filter((d) => docSlug(d) !== "") : [];
+const toc = pages.length > 0 ? [...headings, { depth: 2, slug: "components", text: t("doc.components") }] : headings;
+---
+<Base title={doc.data.title} description={doc.data.description} locale={locale} path={docPath(doc)} translated={translated}>
+  <div class="docs">
+    <Sidebar group={group} locale={locale} />
+    <main class="docs__main">
+      <article class="prose">
+        <div class="kicker">{t(SECTIONS[group].label)}</div>
+        {fallback && (
+          <p class="notice" role="note">{t("doc.fallback")}</p>
+        )}
+        <h1 lang={fallback ? DEFAULT_LOCALE : undefined}>{doc.data.title}</h1>
+        {doc.data.status === "coming-soon" && <div class="label">{t("doc.comingSoon")}</div>}
+        <div lang={fallback ? DEFAULT_LOCALE : undefined}>
+          <p class="standfirst">{doc.data.description}</p>
+          <Localized locale={locale}><Content /></Localized>
+        </div>
+        {pages.length > 0 && (
+          <>
+            <h2 id="components">{t("doc.components")}</h2>
+            <table>
+              <tbody>
+                {pages.map((d) => (
+                  <tr>
+                    <td><a href={docHref(d, locale)}>{d.data.title}</a></td>
+                    <td>{d.data.description}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </>
+        )}
+      </article>
+    </main>
+    <Toc headings={toc} locale={locale} />
+  </div>
+</Base>
+<script>
+  import "../components/preview";
+  import { mountCodeBlocks } from "../components/ui/code-blocks";
+  mountCodeBlocks();
+</script>

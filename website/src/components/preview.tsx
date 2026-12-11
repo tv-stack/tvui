@@ -3,6 +3,10 @@ import { SegmentedControl, SegmentedControlIndicator, SegmentedControlItem } fro
 import { Keyboard } from "lucide-static";
 import { createSignal } from "solid-js";
 import { shownScheme } from "./ui/color-scheme";
+import { pageLocale, useT } from "../i18n";
+
+// The bar's text is in the page's language (<html lang>), from i18next.
+const t = useT(pageLocale());
 
 // <tv-preview name="component/button/variants">: a 16:9 frame running that live preview (src/previews)
 // in its own page, so each has its own renderer and focus, and a bar with a hint and a theme switch
@@ -23,10 +27,10 @@ function PreviewBar(props: { theme: () => Theme; setTheme: (theme: Theme) => voi
     <div class="tv-preview__bar">
       <span class="tv-preview__hint">
         <span class="icon" aria-hidden="true" innerHTML={Keyboard} />
-        Use the mouse, or click and then the arrow keys and Enter
+        {t("preview.hint")}
       </span>
       <SegmentedControl
-        aria-label="Preview theme"
+        aria-label={t("preview.theme")}
         value={props.theme()}
         onValueChange={(value) => value && props.setTheme(value as Theme)}
       >
@@ -48,7 +52,7 @@ class TvPreview extends HTMLElement {
     const name = this.getAttribute("name") ?? "";
     const [theme, setTheme] = this.theme;
     this.frame = document.createElement("iframe");
-    this.frame.title = `Live preview: ${name}`;
+    this.frame.title = t("preview.frame", { name });
     this.replaceChildren(this.frame);
     render(
       () => (

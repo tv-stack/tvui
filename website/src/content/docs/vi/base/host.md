@@ -1,0 +1,118 @@
+---
+title: Host component
+description: Box, Text và Focusable, những phần mà mọi component được dựng từ đó, do adapter bạn chọn vẽ ra.
+group: Base
+order: 9
+---
+
+tvui-kit không tự vẽ gì cả. Mọi component được dựng từ một vài **host component**, và một **adapter** vẽ chúng bằng một thư viện giao diện TV: `@tvui-kit/adapter-solidtv` vẽ chúng bằng @solidtv/solid và @solidtv/renderer. Hãy dùng host component cho cả bố cục của riêng bạn, và cùng một màn hình sẽ chạy được trên mọi adapter. Xem [Adapter](/docs/adapters) để biết hợp đồng giữa kit và adapter, và cách tự viết một adapter.
+
+## Import
+
+```tsx
+import {
+  Box,
+  Text,
+  Focusable,
+  HostProvider,
+  useHost,
+  useAnnounce,
+  useFocus,
+} from "@tvui-kit/base";
+```
+
+`@tvui-kit/component` export lại các thành phần này, nên chỉ cần bộ kit có style là đủ.
+
+## Cách dùng
+
+```tsx
+<Box direction="row" align="center" gap={24} padding={[16, 24]}>
+  <Box width={64} height={64} radius={12} color="#3b82f6ff" />
+  <Text fontSize={30} color="#fafafaff">
+    Now playing
+  </Text>
+</Box>;
+```
+
+Adapter được đặt một lần, ở gốc. `createRenderer` của `@tvui-kit/adapter-solidtv` làm việc đó cho bạn; nếu muốn tự làm, hãy bọc ứng dụng trong `HostProvider`:
+
+```tsx
+import { solidtv } from "@tvui-kit/adapter-solidtv";
+
+<HostProvider adapter={solidtv}>
+  <App />
+</HostProvider>;
+```
+
+## Box
+
+Một hình chữ nhật: bố cục, màu nền, viền, độ mờ, tỉ lệ, style theo trạng thái và transition.
+
+| Prop | Kiểu | Mô tả |
+| --- | --- | --- |
+| `x`, `y` | `number` | Vị trí trong phần tử cha, tính bằng pixel của stage (1920x1080). Bị bỏ qua trên trục chính khi nằm trong một phần tử cha có `direction`. |
+| `width`, `height` | `number` | Kích thước tính bằng pixel. |
+| `direction` | `"row" \| "column"` | Xếp các phần tử con thành một hàng theo trục này. Nếu không có, các phần tử con nằm tại `x` và `y` của riêng chúng. Chỉ được đọc một lần. |
+| `gap` | `number` | Khoảng cách giữa các phần tử con trong hàng. |
+| `padding` | `number \| [vertical, horizontal] \| [top, right, bottom, left]` | Khoảng trống bên trong box. |
+| `justify` | `"start" \| "center" \| "end" \| "space-between"` | Vị trí các phần tử con dọc theo hàng. |
+| `align` | `"start" \| "center" \| "end"` | Vị trí các phần tử con theo chiều vuông góc với hàng. |
+| `grow` | `number` | Phần chia của khoảng trống còn lại trong hàng của phần tử cha; 0 giữ nguyên kích thước của box. |
+| `color` | `Color` | Màu nền, một chuỗi `#rrggbbaa` 8 chữ số. |
+| `radius` | `number` | Bán kính bo góc tính bằng pixel. |
+| `border` | `{ width, color }` | Viền bên trong box. |
+| `alpha` | `number` | Độ mờ đục, từ 0 đến 1. |
+| `scale` | `number` | Phóng to thu nhỏ đều quanh tâm. |
+| `clip` | `boolean` | Cắt các phần tử con ở biên của box. |
+| `hidden` | `boolean` | Ẩn box và các phần tử con. |
+| `style` | `BoxStyle` cùng `$focus`, `$pressed`, `$disabled` | Giao diện cơ bản và một phần ghi đè cho mỗi trạng thái. |
+| `states` | `{ $pressed?, $disabled? }` | Các trạng thái được đặt từ bên ngoài. `$focus` thuộc về focus engine. |
+| `transition` | `{ x?, y?, width?, height?, scale?, alpha?, color?: { duration, easing? } }` | Tạo animation cho một thuộc tính khi nó thay đổi. `easing` là một [đường cong có tên hoặc cubic](/base/theme#easing). |
+| `ref` | biến hoặc `(node) => void` | Nhận node của adapter (một `ElementNode` với adapter-solidtv). |
+
+Một giá trị được xác định theo thứ tự sau, giá trị được đặt sau cùng sẽ thắng: `style` cơ bản, rồi đến props đặt trực tiếp, rồi đến phần ghi đè của từng trạng thái mà box đang ở (`$focus`, `$pressed`, `$disabled`). Với mỗi key mà một trạng thái đặt, hãy cho nó một giá trị cơ bản trong `style`: khi rời trạng thái, key sẽ được khôi phục từ đó.
+
+Bố cục là tập con mà mọi renderer TV đều có: mỗi box một hàng (không xuống dòng), không dùng phần trăm, chỉ có dịch chuyển và phóng đều, vùng cắt hình chữ nhật.
+
+## Text
+
+Một đoạn văn bản.
+
+| Prop | Kiểu | Mô tả |
+| --- | --- | --- |
+| `x`, `y` | `number` | Vị trí trong phần tử cha. |
+| `width` | `number` | Ngắt dòng văn bản ở độ rộng này. |
+| `maxLines` | `number` | Khi có `width`, tối đa bấy nhiêu dòng; dòng cuối bị cắt ngắn. |
+| `fontFamily`, `fontSize`, `lineHeight` | `string`, `number`, `number` | Tải font theo cách adapter của bạn yêu cầu. |
+| `color` | `Color` | Màu chữ. |
+| `alpha` | `number` | Độ mờ đục. |
+| `children` | `string` | Nội dung văn bản. |
+
+## Focusable
+
+Một `Box` có thể nhận focus: Enter, hoặc một cú click bằng con trỏ, sẽ gọi `onPress`. [Button](/base/button) là một `Focusable`; trang của nó mô tả các props (`onPress`, `disabled`, `label`, `autofocus`, `onFocusChange`).
+
+## Dịch vụ
+
+| Hàm | Mô tả |
+| --- | --- |
+| `useAnnounce()` | Trả về `(message, { interrupt? }) => void`, dùng để đọc qua trình đọc màn hình của nền tảng khi nó đang bật. Hãy gọi trong lúc setup và giữ lại hàm này. |
+| `useFocus()` | Trả về `(node) => void`, dùng để chuyển focus tới một node lấy từ `ref`. |
+| `usePointer(options?)` | Bật nhập liệu bằng con trỏ; xem [Pointer](/base/pointer). |
+| `useHost()` | `HostAdapter` đang hoạt động. Ném lỗi khi chưa đặt adapter. |
+
+## Props riêng của adapter
+
+Adapter có thể nhận props của chính thư viện nó dùng thông qua declaration merging của TypeScript: khi đã import `@tvui-kit/adapter-solidtv`, một `Box` cũng nhận mọi node prop của @solidtv/solid (shader, effect, `flexBoundary`, hàm xử lý phím, v.v.) và chuyển thẳng chúng xuống. Những props này **không dùng chung được**: adapter khác sẽ bỏ qua chúng, hoặc kiểu dữ liệu của nó sẽ từ chối chúng. Đừng dùng chúng trong những component bạn muốn chạy ở mọi nơi.
+
+## Focus và phím remote
+
+`Box` và `Text` không nhận focus. `Focusable` nhận focus; xem [Button](/base/button).
+
+## Trợ năng
+
+`Focusable` đọc `label` của nó khi nhận focus. `useAnnounce` đọc bất kỳ nội dung nào khác, chẳng hạn tiêu đề màn hình khi màn hình mở ra.
+
+## Theme token
+
+Không có. Các host component không đọc theme.
