@@ -5,7 +5,7 @@ group: Base
 order: 15
 ---
 
-`Input` là một ô nhập văn bản không style: một điểm dừng focus sẽ chỉnh sửa văn bản khi người dùng bấm Enter hoặc click vào nó. Nó vẽ giá trị, placeholder, con trỏ nhập (caret) nhấp nháy và vùng chọn, cuộn để giữ caret trong tầm nhìn, và nhận văn bản từ remote, bàn phím, bàn phím ảo của nền tảng và chuột. Bạn tự cho nó giao diện. `createTextField` là cùng trạng thái và hành vi đó nhưng không có phần tử nào, để vẽ một ô nhập theo cách của riêng bạn.
+`Input` là một ô nhập văn bản không style: một điểm dừng focus sẽ chỉnh sửa văn bản khi người dùng bấm Enter hoặc click vào nó. Nó vẽ giá trị, placeholder, con trỏ nhập (caret) nhấp nháy và vùng chọn, cuộn để giữ caret trong tầm nhìn, và nhận văn bản từ remote, bàn phím, bàn phím ảo của nền tảng, chuột và cảm ứng: chạm để chỉnh sửa, kéo hoặc nhấn giữ để chọn. Bạn tự cho nó giao diện. `createTextField` là cùng trạng thái và hành vi đó nhưng không có phần tử nào, để vẽ một ô nhập theo cách của riêng bạn.
 
 Bản thân các quy tắc chỉnh sửa (di chuyển theo ký tự và theo từ, xóa, bộ lọc, định dạng, hoàn tác, ngắt dòng) là các hàm thuần trong `@tvui-kit/core`, không có Solid bên trong: `editText`, `textKeyAction`, `filterEdit`, `applyFormat`, `wrapLines` và các hàm lịch sử.
 
@@ -125,7 +125,7 @@ function Pin(props: TextFieldProps & { label: string }) {
 
 ## Props
 
-`Input` nhận mọi prop của [Focusable](/base/host#focusable) trừ `children`, `onPress`, `onKeyDown` và `onPointerDown` (`label`, `disabled`, `autofocus`, `onFocusChange`, `style`, `width`, `padding` và các prop khác), mọi prop của `createTextField` bên dưới, cùng với:
+`Input` nhận mọi prop của [Focusable](/base/host#focusable) trừ `children`, `onPress`, `onKeyDown`, `onPointerDown`, `onPointerMove` và `onPointerUp` (`label`, `disabled`, `autofocus`, `onFocusChange`, `style`, `width`, `padding` và các prop khác), mọi prop của `createTextField` bên dưới, cùng với:
 
 | Prop | Kiểu | Mặc định | Mô tả |
 | --- | --- | --- | --- |
@@ -137,6 +137,7 @@ function Pin(props: TextFieldProps & { label: string }) {
 | `placeholderColor` | `Color` | | Màu của placeholder. |
 | `caretColor` | `Color` | | Màu của caret. |
 | `selectionColor` | `Color` | | Màu tô vùng chọn, phía sau văn bản. |
+| `handleColor` | `Color` | `caretColor` | Màu các tay nắm vùng chọn mà một lần chọn bằng cảm ứng hiện ra dưới văn bản. |
 | `caretWidth` | `number` | `3` | Độ rộng của caret. |
 | `caretBlink` | `number \| false` | `500` | Số mili giây mỗi pha nhấp nháy, hoặc `false` để caret đứng yên. |
 | `maskChar` | `string` | `"•"` | Ký tự dùng để vẽ giá trị bị che. |
@@ -186,7 +187,8 @@ Nó trả về một `TextField`:
 | `caretOn()` | Caret nhấp nháy có đang ở pha hiện hay không. |
 | `startEditing(selection?)`, `stopEditing()` | Bắt đầu chỉnh sửa (caret ở cuối, hoặc theo vùng chọn) và kết thúc. |
 | `setValue(value)`, `select(selection?)` | Đặt giá trị như một chỉnh sửa có thể hoàn tác (một nút xóa), và chọn một đoạn hoặc tất cả. |
-| `onKeyDown`, `onPointerDown`, `onFocusChange` | Các trình xử lý cho `Focusable` chứa ô nhập. `onPointerDown` nhận cú click theo tọa độ của vùng văn bản. |
+| `handles()` | `{ start, end }`, hình chữ nhật của caret ở mỗi đầu của vùng chọn tạo bằng cảm ứng, theo tọa độ nội dung, hoặc `null`: chỗ để vẽ các tay nắm vùng chọn. |
+| `onKeyDown`, `onPointerDown`, `onPointerMove`, `onPointerUp`, `onFocusChange` | Các trình xử lý cho `Focusable` chứa ô nhập. Các trình xử lý con trỏ nhận điểm theo tọa độ của vùng văn bản (trừ đi padding và tiền tố). |
 
 ## Trạng thái
 
@@ -217,11 +219,25 @@ Với bàn phím: Shift+mũi tên, Shift+Home và Shift+End để chọn; Ctrl h
 Khi [`usePointer`](/base/pointer) đang chạy:
 
 - **Rê chuột** chuyển focus tới ô nhập.
-- **Click** focus ô, bắt đầu chỉnh sửa và đặt caret ở ký tự dưới con trỏ, kể cả khi đã cuộn hay ngắt dòng.
-- **Shift+click** mở rộng vùng chọn; **double click** chọn một từ (cả giá trị với ô bị che); **triple click** chọn tất cả.
-- **Bị vô hiệu hóa:** ô bị vô hiệu hóa bỏ qua hover và click.
+- **Nhấn** focus ô, bắt đầu chỉnh sửa và đặt caret ở ký tự dưới con trỏ, kể cả khi đã cuộn hay ngắt dòng.
+- **Kéo** chọn từ chỗ bắt đầu nhấn tới con trỏ, theo cả hai chiều; vượt ra ngoài mép ô thì chọn tới đầu hoặc cuối, và ô một dòng cuộn theo.
+- **Shift+click** mở rộng vùng chọn từ điểm neo của nó.
+- **Double click** chọn một từ (cả giá trị với ô bị che), và kéo tiếp từ đó mở rộng vùng chọn theo từng từ trọn vẹn. **Triple click** chọn tất cả.
+- **Bị vô hiệu hóa:** ô bị vô hiệu hóa bỏ qua hover, nhấn và chạm.
 
-Chưa hỗ trợ kéo để chọn.
+Trong khi đang giữ một lần kéo, rê chuột không chuyển focus sang component khác.
+
+## Cảm ứng và vùng chọn
+
+Trên điện thoại hoặc màn hình cảm ứng, khi [`usePointer`](/base/pointer) đang chạy:
+
+- **Chạm** focus ô, bắt đầu chỉnh sửa với caret dưới ngón tay, và mở bàn phím ảo. Ô nhập mở phần nhập văn bản của nền tảng ngay trong lúc xử lý cú chạm, đó là lúc iOS Safari và Android Chrome cho phép bàn phím hiện lên. Chạm vào ô đang chỉnh sửa thì di chuyển caret.
+- **Chạm hai lần** chọn một từ; **chạm ba lần** chọn tất cả.
+- **Nhấn giữ** (nửa giây, `LONG_PRESS` tính bằng mili giây) chọn từ dưới ngón tay, cả giá trị với ô bị che, và hiện một **tay nắm vùng chọn** ở mỗi đầu. Giữ ngón tay và kéo để mở rộng vùng chọn; nhấc tay lên thì bắt đầu chỉnh sửa với vùng chọn đó.
+- **Tay nắm:** kéo một tay nắm để dời đầu đó của vùng chọn; đầu kia đứng yên. Một phím, văn bản được gõ hoặc một lần nhấn chuột sẽ ẩn chúng. Vẽ chúng bằng `handleColor`, hoặc từ `handles()` trong một ô nhập của riêng bạn.
+- **Cuộn:** ngón tay di chuyển trước khi kịp nhấn giữ là một lần cuộn. Trang cuộn và ô nhập không thay đổi gì.
+
+Vùng chọn luôn khớp với phần nhập văn bản của nền tảng, nên thao tác sao chép, cắt và dán của bàn phím ảo và của hệ thống đều tác động lên nó, và các phím clipboard của chính ô nhập vẫn hoạt động như trước.
 
 ## Trợ năng
 
@@ -229,9 +245,9 @@ Khi nhận focus, trình đọc màn hình đọc nhãn, loại ô, trạng thá
 
 ## Adapter
 
-Ngoài các host component, `Input` cần ba thứ từ adapter: `onKeyDown` và `onPointerDown` của `Focusable`, `onLayout` của `Box` (để đặt văn bản vừa giữa tiền tố và hậu tố), và `measureText`. Có thêm `openTextInput` thì việc chỉnh sửa mở phần nhập văn bản của nền tảng: ô nhập đưa cho nó giá trị và vùng chọn, rồi nhận lại những gì bàn phím ảo, bộ gõ (soạn chữ, như tiếng Việt hay tiếng Hàn) hoặc thao tác dán đưa vào. Adapter trả về `null` ở nơi không có thứ đó, và khi đó ô nhập tự nhận phím, với một clipboard của riêng nó.
+Ngoài các host component, `Input` cần ba thứ từ adapter: `onKeyDown` và các trình xử lý con trỏ của `Focusable` (`onPointerDown`, rồi `onPointerMove` và `onPointerUp` cho lần nhấn mà nó nhận), `onLayout` của `Box` (để đặt văn bản vừa giữa tiền tố và hậu tố), và `measureText`. Có thêm `openTextInput` thì việc chỉnh sửa mở phần nhập văn bản của nền tảng: ô nhập đưa cho nó giá trị và vùng chọn, rồi nhận lại những gì bàn phím ảo, bộ gõ (soạn chữ, như tiếng Việt hay tiếng Hàn) hoặc thao tác dán đưa vào. Adapter trả về `null` ở nơi không có thứ đó, và khi đó ô nhập tự nhận phím, với một clipboard của riêng nó.
 
-`@tvui-kit/adapter-solidtv` đo bằng số đo font của renderer và mở một DOM `<input>` ẩn, trong suốt (một `<textarea>` cho nhiều dòng) với `inputmode` được yêu cầu, giúp hiện bàn phím ảo trên TV và điện thoại. Nó ánh xạ các phím Back của remote (webOS `GoBack` 461, Tizen `XF86Back` 10009) thành `"Back"`.
+`@tvui-kit/adapter-solidtv` đo bằng số đo font của renderer và mở một DOM `<input>` ẩn, trong suốt (một `<textarea>` cho nhiều dòng) với `inputmode` được yêu cầu, giúp hiện bàn phím ảo trên TV và điện thoại. Nó ánh xạ các phím Back của remote (webOS `GoBack` 461, Tizen `XF86Back` 10009) thành `"Back"`. Con trỏ của nó đưa các lần nhấn, di chuyển và nhả bằng chuột và cảm ứng tới ô nhập, giữ cho việc kéo chọn không cuộn trang, và ngăn canvas của ứng dụng phóng to khi chạm hai lần hoặc hiện menu nhấn giữ của trình duyệt.
 
 ## Theme token
 

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { View, type ElementNode } from "@solidtv/solid";
-import { Input, type TextField } from "@tvui-kit/base";
+import { Focusable, Input, type TextField } from "@tvui-kit/base";
 import { Input as StyledInput } from "@tvui-kit/component";
 import { measureText, openTextInput, toHostKey } from "../src";
 import { mountWithPointer } from "./harness";
@@ -200,5 +200,116 @@ describe("Input through the focus manager and the pointer", () => {
     await pointer.key("Enter", 13);
     expect(field.value()).toBe("");
     expect(pointer.active()).toBe(frame.children[0]);
+  });
+
+  test("a mouse drag selects; the press is kept from the page and its click does not press again", async () => {
+    const { field } = mount();
+    await pointer.move(12, 10);
+    const down = pointer.mouseDown(12, 10);
+    expect(down.defaultPrevented).toBe(true);
+    pointer.mouseMove(52, 10);
+    pointer.mouseMove(72, 10);
+    await pointer.mouseUp(72, 10);
+    expect(field().editing()).toBe(true);
+    expect(field().selection()).toEqual({ anchor: 1, focus: 7 });
+  });
+
+  test("a double click selects a word; dragging on extends it by words", async () => {
+    const { field } = mount();
+    await pointer.move(12, 10);
+    pointer.mouseDown(12, 10, { detail: 2 });
+    expect(field().selection()).toEqual({ anchor: 0, focus: 5 });
+    pointer.mouseMove(72, 10);
+    await pointer.mouseUp(72, 10);
+    expect(field().selection()).toEqual({ anchor: 0, focus: 11 });
+  });
+
+  test("a tap opens the hidden input inside the touchend, with the caret where it landed", () => {
+    const { field } = mount();
+    let input: { focused: boolean; selectionStart: number } | undefined;
+    Object.assign(pointer.document, {
+      createElement: () => {
+        const el = Object.assign(new EventTarget(), {
+          style: {},
+          value: "",
+          selectionStart: 0,
+          selectionEnd: 0,
+          focused: false,
+          setAttribute() {},
+          setSelectionRange(start: number, end: number) {
+            Object.assign(el, { selectionStart: start, selectionEnd: end });
+          },
+          focus() {
+            el.focused = true;
+          },
+          blur() {},
+          remove() {},
+        });
+        input = el;
+        return el;
+      },
+      body: { appendChild() {} },
+    });
+    // A listener after the adapter's, in the same dispatch: what a phone checks before it shows its keyboard.
+    let focusedInTap = false;
+    pointer.window.addEventListener("touchend", () => (focusedInTap = !!input?.focused));
+    pointer.touchStart(32, 10);
+    expect(field().editing()).toBe(false);
+    const end = pointer.touchEnd(32, 10);
+    expect(focusedInTap).toBe(true);
+    expect(field().editing()).toBe(true);
+    expect(input?.selectionStart).toBe(3);
+    // No mouse events and no click after the tap: the field had it.
+    expect(end.defaultPrevented).toBe(true);
+  });
+
+  test("a finger that moves before its long press scrolls the page; after it, it drags the selection", async () => {
+    const { field } = mount();
+    pointer.touchStart(32, 10);
+    const scroll = pointer.touchMove(32, 60);
+    expect(scroll.defaultPrevented).toBe(false);
+    await pointer.wait(600);
+    pointer.touchEnd(32, 60);
+    expect(field().editing()).toBe(false);
+    expect(field().selection()).toEqual({ anchor: 11, focus: 11 });
+
+    pointer.touchStart(72, 10);
+    await pointer.wait(600);
+    expect(field().selection()).toEqual({ anchor: 6, focus: 11 });
+    const drag = pointer.touchMove(22, 10);
+    expect(drag.defaultPrevented).toBe(true);
+    expect(field().selection()).toEqual({ anchor: 11, focus: 2 });
+    pointer.touchEnd(22, 10);
+    expect(field().editing()).toBe(true);
+    expect(field().handles()).not.toBeNull();
+  });
+
+  test("a selection handle drags its end of the selection", async () => {
+    const { field } = mount();
+    pointer.touchStart(72, 10);
+    await pointer.wait(600);
+    pointer.touchEnd(72, 10);
+    await pointer.wait(500);
+    expect(field().selection()).toEqual({ anchor: 6, focus: 11 });
+    // The start handle sits under "w" (x 60): a touch near it, in the field, drags it back to after "he".
+    pointer.touchStart(64, 20);
+    pointer.touchMove(21, 20);
+    pointer.touchEnd(21, 20);
+    expect(field().selection()).toEqual({ anchor: 11, focus: 2 });
+  });
+});
+
+describe("presses outside a field", () => {
+  let pointer: ReturnType<typeof mountWithPointer>;
+  afterEach(() => pointer.cleanup());
+
+  test("a Focusable that does not take the press is pressed by its click, once", async () => {
+    const onPress = vi.fn();
+    const onPointerDown = vi.fn(() => false);
+    pointer = mountWithPointer(() => <Focusable label="Play" width={200} height={50} onPress={onPress} onPointerDown={onPointerDown} />);
+    await pointer.move(20, 20);
+    await pointer.click(20, 20);
+    expect(onPointerDown).toHaveBeenCalledOnce();
+    expect(onPress).toHaveBeenCalledOnce();
   });
 });

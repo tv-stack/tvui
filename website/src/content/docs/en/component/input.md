@@ -5,9 +5,9 @@ group: Component
 order: 25
 ---
 
-`Input` is a framed text field for forms, search and sign-in screens: a label above, the text in a frame sized from the theme, and help text, an error or a character counter below. It takes text from the remote's keys, a keyboard, the platform's on-screen keyboard and the mouse. A clear button, a password Show / Hide button, a loading indicator, prefixes and suffixes, validation, input formats and several lines come built in. It is built on the base [Input](/base/input).
+`Input` is a framed text field for forms, search and sign-in screens: a label above, the text in a frame sized from the theme, and help text, an error or a character counter below. It takes text from the remote's keys, a keyboard, the platform's on-screen keyboard, the mouse and touch. A clear button, a password Show / Hide button, a loading indicator, prefixes and suffixes, validation, input formats and several lines come built in. It is built on the base [Input](/base/input).
 
-On a TV the field is first a focus stop like any other: D-pad keys move past it. **Enter** (or a click) starts editing; the frame darkens and a caret appears. **Back** or **Escape** ends editing and gives the D-pad back to navigation.
+On a TV the field is first a focus stop like any other: D-pad keys move past it. **Enter** (or a click, or a tap) starts editing; the frame darkens and a caret appears. **Back** or **Escape** ends editing and gives the D-pad back to navigation.
 
 ## Import
 
@@ -408,12 +408,23 @@ With [`usePointer`](/base/pointer) running:
 
 - **Hover** moves focus to the field, and shows the ring.
 - **Click** focuses the field, starts editing and puts the caret under the pointer.
+- **Drag** selects from the press to the pointer; a one-line field scrolls as the drag passes its edge.
 - **Shift+click** extends the selection to the pointer.
-- **Double click** selects a word (the whole value in a masked field); **triple click** selects all.
+- **Double click** selects a word (the whole value in a masked field), and a drag from it extends by whole words; **triple click** selects all.
 - **The buttons** (clear, Show / Hide) take hover and clicks like any button.
-- **Disabled:** a disabled field ignores hover and click.
+- **Disabled:** a disabled field ignores hover, clicks and touches.
 
-Selecting by dragging and touch selection handles are not supported.
+## Touch and selection
+
+On a phone or a touch screen:
+
+- **Tap** focuses the field, starts editing with the caret under the finger and brings up the on-screen keyboard, on iOS Safari and Android Chrome alike. Tapping again moves the caret.
+- **Double tap** selects a word; **triple tap** selects all.
+- **Long press** selects the word under the finger (the whole value when masked) and shows a handle in the ring color at each end. Drag without lifting to extend the selection; lifting starts editing with it.
+- **Handles:** drag one to move that end of the selection. Typing, a key or a mouse press hides them.
+- **Scrolling:** a swipe that starts on the field scrolls the page, as long as the finger moves before the long press.
+
+The selection is shared with the platform's text entry, so the system's copy, cut and paste act on it.
 
 ## Accessibility
 

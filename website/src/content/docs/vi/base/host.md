@@ -91,12 +91,14 @@ Một đoạn văn bản.
 
 ## Focusable
 
-Một `Box` có thể nhận focus: Enter, hoặc một cú click bằng con trỏ, sẽ gọi `onPress`. [Button](/base/button) là một `Focusable`; trang của nó mô tả các props (`onPress`, `disabled`, `label`, `autofocus`, `onFocusChange`). Hai props nữa cho phép một control tự nhận phím và cú click, như [Input](/base/input):
+Một `Box` có thể nhận focus: Enter, hoặc một cú click bằng con trỏ, sẽ gọi `onPress`. [Button](/base/button) là một `Focusable`; trang của nó mô tả các props (`onPress`, `disabled`, `label`, `autofocus`, `onFocusChange`). Các props sau cho phép một control tự nhận phím, lần nhấn và lần kéo, như [Input](/base/input):
 
 | Prop | Kiểu | Mô tả |
 | --- | --- | --- |
 | `onKeyDown` | `(e: HostKeyEvent) => boolean \| void` | Mọi phím khi đang có focus, trước khi adapter xử lý. `e.key` là tên phím (`"a"`, `"ArrowLeft"`, `"Enter"`; phím Back của remote là `"Back"`), kèm `shift`, `ctrl`, `alt`, `meta` và `repeat`. Trả về `true` để giữ phím lại: không bấm, không chuyển focus. |
-| `onPointerDown` | `(e: HostPointerEvent) => boolean \| void` | Một cú click, với `x` và `y` theo tọa độ của chính node, `clicks` (1, 2 hoặc 3 cho double click hay triple click) và `shift`. Trả về `true` để bỏ qua `onPress`. |
+| `onPointerDown` | `(e: HostPointerEvent) => boolean \| void` | Một lần nhấn (nút chuột được nhấn xuống, ngón tay chạm vào), với `x` và `y` theo tọa độ của chính node, `clicks` (1, 2 hoặc 3 cho double click hay triple click, hoặc chạm hai, ba lần), `shift` và `pointerType` (`"mouse"`, `"touch"` hoặc `"pen"`). Trả về `true` để nhận lần nhấn: `onPress` không được gọi, và các lần di chuyển cùng lần nhả sẽ theo sau. |
+| `onPointerMove` | `(e: HostPointerEvent) => boolean \| void` | Lần nhấn mà nó nhận đang di chuyển, kể cả ra ngoài node. Trả về `true` để giữ lần di chuyển: khi đó cú chạm không cuộn trang, và rê chuột không chuyển focus. |
+| `onPointerUp` | `(e: HostPointerUpEvent) => void` | Lần nhấn mà nó nhận kết thúc; `canceled` là `true` khi nền tảng lấy mất lần nhấn (thu phóng bằng hai ngón, cuộn, cửa sổ mất focus). |
 
 ## Dịch vụ
 

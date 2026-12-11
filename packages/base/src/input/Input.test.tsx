@@ -1,8 +1,8 @@
-import { describe, expect, test, vi } from "vitest";
+import { afterEach, describe, expect, test, vi } from "vitest";
 import { createSignal, flush } from "solid-js";
 import { mount, type TestNode } from "@tvui-kit/adapter-test";
 import { Input, type InputProps } from "./Input";
-import type { TextField } from "./createTextField";
+import { LONG_PRESS, type TextField } from "./createTextField";
 
 // fontSize 20 in the test adapter: 10 pixels per character.
 async function setup(props: Partial<InputProps> = {}) {
@@ -415,4 +415,162 @@ test("announces the label, kind and value, and the description", async () => {
   host.type("A");
   expect(root.label).toBe("Name, text field, A, invalid, Required");
   expect(host.spoken).toContain("Editing");
+});
+
+describe("mouse drag", () => {
+  test("a press places the caret and edits at once; a drag selects to the pointer, either way", async () => {
+    const { root, field } = await setup({ defaultValue: "hello big world" });
+    expect(root.pointerDown(31, 10)).toBe(true);
+    expect(field.editing()).toBe(true);
+    expect(field.selection()).toEqual({ anchor: 3, focus: 3 });
+    expect(root.pointerMove(91, 10)).toBe(true);
+    expect(field.selection()).toEqual({ anchor: 3, focus: 9 });
+    root.pointerMove(-40, 10);
+    expect(field.selection()).toEqual({ anchor: 3, focus: 0 });
+    root.pointerUp(-40, 10);
+    // A move after the release changes nothing.
+    root.pointerMove(91, 10);
+    expect(field.selection()).toEqual({ anchor: 3, focus: 0 });
+  });
+
+  test("a double press drags by words; a triple press keeps everything selected", async () => {
+    const { root, field } = await setup({ defaultValue: "hello big world" });
+    root.pointerDown(73, 10, { clicks: 2 });
+    expect(field.selection()).toEqual({ anchor: 6, focus: 9 });
+    root.pointerMove(121, 10);
+    expect(field.selection()).toEqual({ anchor: 6, focus: 15 });
+    root.pointerMove(21, 10);
+    expect(field.selection()).toEqual({ anchor: 9, focus: 0 });
+    root.pointerUp(21, 10);
+    root.pointerDown(73, 10, { clicks: 3 });
+    root.pointerMove(21, 10);
+    expect(field.selection()).toEqual({ anchor: 0, focus: 15 });
+    root.pointerUp(21, 10);
+  });
+
+  test("Shift with a press extends the selection from its anchor", async () => {
+    const { root, field } = await setup({ defaultValue: "hello big world" });
+    root.click(21, 10);
+    root.pointerDown(61, 10, { shift: true });
+    expect(field.selection()).toEqual({ anchor: 2, focus: 6 });
+    root.pointerMove(101, 10);
+    expect(field.selection()).toEqual({ anchor: 2, focus: 10 });
+    root.pointerUp(101, 10);
+  });
+
+  test("a mouse never shows selection handles", async () => {
+    const { root, field } = await setup({ defaultValue: "hello" });
+    root.click(21, 10, { clicks: 2 });
+    expect(field.selection()).toEqual({ anchor: 0, focus: 5 });
+    expect(field.handles()).toBeNull();
+  });
+});
+
+describe("touch", () => {
+  afterEach(() => vi.useRealTimers());
+  const touch = { pointerType: "touch" as const };
+  const fakeTimers = () => vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "setInterval", "clearInterval"] });
+
+  test("a tap edits with the caret where it landed, on the release, and opens the platform's text entry then", async () => {
+    const { root, host, field } = await setup({ defaultValue: "hello world" });
+    root.pointerDown(31, 10, touch);
+    expect(field.editing()).toBe(false);
+    expect(host.textInput).toBeUndefined();
+    root.pointerUp(31, 10);
+    expect(field.editing()).toBe(true);
+    expect(host.textInput).toMatchObject({ selectionStart: 3, selectionEnd: 3 });
+    // Taps while editing move the caret, and keep the same text entry.
+    root.click(81, 10, touch);
+    expect(field.selection()).toEqual({ anchor: 8, focus: 8 });
+    expect(host.textInputs).toHaveLength(1);
+  });
+
+  test("a double tap selects a word and shows handles", async () => {
+    const { root, field } = await setup({ defaultValue: "hello world" });
+    root.click(81, 10, { ...touch, clicks: 2 });
+    expect(field.selection()).toEqual({ anchor: 6, focus: 11 });
+    expect(field.handles()).toEqual({ start: { x: 60, y: 0, width: 0, height: 30 }, end: { x: 110, y: 0, width: 0, height: 30 } });
+  });
+
+  test("a long press selects the word, a drag extends it, the release edits with it", async () => {
+    const { root, host, field } = await setup({ defaultValue: "hello big world" });
+    fakeTimers();
+    root.pointerDown(73, 10, touch);
+    vi.advanceTimersByTime(LONG_PRESS - 1);
+    expect(field.selection()).toEqual({ anchor: 15, focus: 15 });
+    vi.advanceTimersByTime(1);
+    flush();
+    expect(field.selection()).toEqual({ anchor: 6, focus: 9 });
+    expect(field.editing()).toBe(false);
+    // The drag is the field's, not the page's.
+    expect(root.pointerMove(141, 10)).toBe(true);
+    expect(field.selection()).toEqual({ anchor: 6, focus: 14 });
+    root.pointerUp(141, 10);
+    expect(field.editing()).toBe(true);
+    expect(host.textInput).toMatchObject({ selectionStart: 6, selectionEnd: 14 });
+    expect(field.handles()).not.toBeNull();
+  });
+
+  test("a long press on a masked field selects everything", async () => {
+    const { root, field } = await setup({ defaultValue: "secret words", masked: true });
+    fakeTimers();
+    root.pointerDown(31, 10, touch);
+    vi.advanceTimersByTime(LONG_PRESS);
+    flush();
+    expect(field.selection()).toEqual({ anchor: 0, focus: 12 });
+    root.pointerUp(31, 10);
+  });
+
+  test("a finger that moves before the long press is a scroll: the move is left to the page, nothing is selected", async () => {
+    const { root, field } = await setup({ defaultValue: "hello world" });
+    fakeTimers();
+    root.pointerDown(31, 10, touch);
+    // Within half a line it is still a tap.
+    expect(root.pointerMove(36, 12)).toBe(true);
+    expect(root.pointerMove(31, 60)).toBe(false);
+    vi.advanceTimersByTime(LONG_PRESS * 2);
+    root.pointerUp(31, 60);
+    expect(field.editing()).toBe(false);
+    expect(field.selection()).toEqual({ anchor: 11, focus: 11 });
+  });
+
+  test("a canceled touch does nothing", async () => {
+    const { root, field } = await setup({ defaultValue: "hello" });
+    root.pointerDown(21, 10, touch);
+    root.pointerUp(21, 10, { canceled: true });
+    expect(field.editing()).toBe(false);
+  });
+
+  test("a handle drags its end; the other end stays", async () => {
+    const { root, field } = await setup({ defaultValue: "hello big world" });
+    root.click(73, 10, { ...touch, clicks: 2 });
+    expect(field.selection()).toEqual({ anchor: 6, focus: 9 });
+    // The end handle, at x 90: drag it to the end of the text.
+    root.pointerDown(93, 20, touch);
+    root.pointerMove(150, 20);
+    expect(field.selection()).toEqual({ anchor: 6, focus: 15 });
+    root.pointerUp(150, 20);
+    // The start handle, at x 60: drag it to the start.
+    root.pointerDown(58, 20, touch);
+    root.pointerMove(0, 20);
+    root.pointerUp(0, 20);
+    expect(field.selection()).toEqual({ anchor: 15, focus: 0 });
+  });
+
+  test("the view draws a knob under each end, and a key hides them", async () => {
+    const { root, host, field } = await setup({ defaultValue: "hello world", caretColor: "#ff0000ff" });
+    root.click(81, 10, { ...touch, clicks: 2 });
+    const knobs = () => [...root.walk()].filter((n) => n.kind === "box" && n.props.radius !== undefined && n.props.color === "#ff0000ff");
+    expect(knobs().map((n) => n.props.x)).toEqual([60 - 8, 110 - 8]);
+    host.keyDown("ArrowLeft", { shift: true });
+    expect(field.handles()).toBeNull();
+    expect(knobs()).toHaveLength(0);
+  });
+
+  test("a disabled field takes no press", async () => {
+    const { root, field } = await setup({ defaultValue: "hello", disabled: true });
+    expect(root.pointerDown(21, 10, touch)).toBe(false);
+    root.pointerUp(21, 10);
+    expect(field.editing()).toBe(false);
+  });
 });

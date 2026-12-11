@@ -5,6 +5,7 @@ import { Column, Row, VirtualColumn, VirtualRow } from "@solidtv/solid/primitive
 import type { BoxProps, FocusableProps, ListProps, TextProps, VirtualListProps } from "@tvui-kit/base";
 import { toNodeProps } from "./translate";
 import { toHostKey, type KeyLike } from "./text";
+import { setPressTarget, takeOffered, type PressTarget } from "./press";
 
 // The focus manager and useMouse call handlers under their owner, where Solid 2.0 refuses signal
 // writes; app callbacks run with none, as an ordinary event handler runs.
@@ -89,7 +90,8 @@ export function Text(props: TextProps): Element {
 }
 
 /**
- * A focusable kit box: Enter, or a click from useMouse, calls `onPress`. `disabled` sets
+ * A focusable kit box: Enter, or a click from useMouse, calls `onPress`; a press it takes in
+ * `onPointerDown` is followed by `onPointerMove` and `onPointerUp` (see ./press). `disabled` sets
  * @solidtv/solid's `skipFocus` (Row, Column and Grid navigation skip it) and the `$disabled` state;
  * `label` is what the announcer reads. `onKeyDown` hears every key first, through the focus
  * manager's `onEnter` and `onKeyPress`; a key it consumes is default-prevented, so a hidden text
@@ -104,6 +106,8 @@ export function Focusable(props: FocusableProps): Element {
     "onFocusChange",
     "onKeyDown",
     "onPointerDown",
+    "onPointerMove",
+    "onPointerUp",
     "states",
     "onMouseClick",
     "onEnter",
@@ -121,7 +125,18 @@ export function Focusable(props: FocusableProps): Element {
     if (handled) (e as { preventDefault?: () => void }).preventDefault?.();
     return handled;
   };
-  const ref = relayoutOnResize(props);
+  // Presses, drags and releases from the pointer layer (./press), in the node's own coordinates.
+  const presses: PressTarget = {
+    enabled: () => !!props.onPointerDown && !props.disabled,
+    down: (e) => runWithOwner(null, () => props.onPointerDown?.(e)) === true,
+    move: (e) => runWithOwner(null, () => props.onPointerMove?.(e)) === true,
+    up: (e) => void runWithOwner(null, () => props.onPointerUp?.(e)),
+  };
+  const relayout = relayoutOnResize(props);
+  const ref = (node: ElementNode) => {
+    setPressTarget(node, presses);
+    relayout(node);
+  };
   return (
     <view
       {...toNodeProps(rest)}
@@ -147,8 +162,9 @@ export function Focusable(props: FocusableProps): Element {
         props.onMouseClick?.call(this, event, node);
         if (props.disabled) return;
         if (!isFocused(node)) node.setFocus();
-        const onPointerDown = props.onPointerDown;
-        if (onPointerDown) {
+        // A click whose press the pointer layer did not see (useMouse alone, without the kit's
+        // usePointer): the press and its release, at once.
+        if (props.onPointerDown && !takeOffered(node)) {
           // useMouse hit-tests in stage pixels: the client point over the stage's scale.
           const ratio = Config.rendererOptions?.deviceLogicalPixelRatio || 1;
           const mouse = event as MouseEvent;
@@ -157,8 +173,12 @@ export function Focusable(props: FocusableProps): Element {
             y: mouse.clientY / ratio - ((node.lng as { absY?: number }).absY ?? 0),
             clicks: Math.max(1, Math.min(3, mouse.detail || 1)),
             shift: !!mouse.shiftKey,
+            pointerType: "mouse" as const,
           };
-          if (runWithOwner(null, () => onPointerDown(at)) === true) return;
+          if (presses.down(at)) {
+            presses.up(at);
+            return;
+          }
         }
         press();
       }}

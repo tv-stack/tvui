@@ -5,7 +5,7 @@ group: Base
 order: 15
 ---
 
-`Input` is an unstyled text field: a focus stop that edits text when the user presses Enter or clicks it. It draws the value, the placeholder, a blinking caret and the selection, scrolls to keep the caret in view, and takes text from the remote, a keyboard, the platform's on-screen keyboard and the mouse. You give it its look. `createTextField` is the same state and behavior without any element, for a field drawn your own way.
+`Input` is an unstyled text field: a focus stop that edits text when the user presses Enter or clicks it. It draws the value, the placeholder, a blinking caret and the selection, scrolls to keep the caret in view, and takes text from the remote, a keyboard, the platform's on-screen keyboard, the mouse and touch: a tap edits, a drag or a long press selects. You give it its look. `createTextField` is the same state and behavior without any element, for a field drawn your own way.
 
 The editing rules themselves (moving by character and word, deleting, filters, formats, undo, line wrapping) are plain functions in `@tvui-kit/core` with no Solid in them: `editText`, `textKeyAction`, `filterEdit`, `applyFormat`, `wrapLines` and the history helpers.
 
@@ -125,7 +125,7 @@ function Pin(props: TextFieldProps & { label: string }) {
 
 ## Props
 
-`Input` accepts every [Focusable](/base/host#focusable) prop except `children`, `onPress`, `onKeyDown` and `onPointerDown` (`label`, `disabled`, `autofocus`, `onFocusChange`, `style`, `width`, `padding` and the rest), every `createTextField` prop below, plus:
+`Input` accepts every [Focusable](/base/host#focusable) prop except `children`, `onPress`, `onKeyDown`, `onPointerDown`, `onPointerMove` and `onPointerUp` (`label`, `disabled`, `autofocus`, `onFocusChange`, `style`, `width`, `padding` and the rest), every `createTextField` prop below, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -137,6 +137,7 @@ function Pin(props: TextFieldProps & { label: string }) {
 | `placeholderColor` | `Color` | | The placeholder's color. |
 | `caretColor` | `Color` | | The caret's color. |
 | `selectionColor` | `Color` | | The selection's highlight, behind the text. |
+| `handleColor` | `Color` | `caretColor` | The selection handles a touch selection shows below the text. |
 | `caretWidth` | `number` | `3` | The caret's width. |
 | `caretBlink` | `number \| false` | `500` | Milliseconds per blink phase, or `false` for a steady caret. |
 | `maskChar` | `string` | `"•"` | What a masked value is drawn with. |
@@ -186,7 +187,8 @@ It returns a `TextField`:
 | `caretOn()` | Whether a blinking caret is in its visible phase. |
 | `startEditing(selection?)`, `stopEditing()` | Starts editing (the caret at the end, or the selection) and ends it. |
 | `setValue(value)`, `select(selection?)` | Sets the value as an undoable edit (a clear button), and selects a range or everything. |
-| `onKeyDown`, `onPointerDown`, `onFocusChange` | Handlers for the `Focusable` that holds the field. `onPointerDown` takes the click in the text area's coordinates. |
+| `handles()` | `{ start, end }`, the caret's rectangle at each end of a selection made by touch, in content coordinates, or `null`: where to draw the selection handles. |
+| `onKeyDown`, `onPointerDown`, `onPointerMove`, `onPointerUp`, `onFocusChange` | Handlers for the `Focusable` that holds the field. The pointer handlers take the point in the text area's coordinates (subtract the padding and the prefix). |
 
 ## States
 
@@ -217,11 +219,25 @@ With a keyboard: Shift+arrows, Shift+Home and Shift+End select; Ctrl or Alt with
 With [`usePointer`](/base/pointer) running:
 
 - **Hover** moves focus to the field.
-- **Click** focuses it, starts editing and places the caret at the character under the pointer, scrolled or wrapped.
-- **Shift+click** extends the selection; **double click** selects a word (all of a masked value); **triple click** selects all.
-- **Disabled:** a disabled field ignores hover and click.
+- **Press** focuses it, starts editing and places the caret at the character under the pointer, scrolled or wrapped.
+- **Drag** selects from where the press started to the pointer, either way; past the field's edge it selects to the start or the end, and a one-line field scrolls with it.
+- **Shift+click** extends the selection from its anchor.
+- **Double click** selects a word (all of a masked value), and dragging on from it extends the selection a whole word at a time. **Triple click** selects all.
+- **Disabled:** a disabled field ignores hover, presses and touches.
 
-Dragging to select is not supported.
+While a drag is held, hover does not move focus to other components.
+
+## Touch and selection
+
+On a phone or a touch screen, with [`usePointer`](/base/pointer) running:
+
+- **Tap** focuses the field, starts editing with the caret under the finger, and opens the on-screen keyboard. The field opens the platform's text entry while the tap is being handled, which is when iOS Safari and Android Chrome allow a keyboard to come up. A tap on a field that is already editing moves the caret.
+- **Double tap** selects a word; **triple tap** selects all.
+- **Long press** (half a second, `LONG_PRESS` in milliseconds) selects the word under the finger, the whole value in a masked field, and shows a **selection handle** at each end. Keep the finger down and drag to extend the selection; lifting it starts editing with that selection.
+- **Handles:** drag one to move that end of the selection; the other end stays. A key, typed text or a mouse press hides them. Draw them with `handleColor`, or from `handles()` in a field of your own.
+- **Scrolling:** a finger that moves before the long press is a scroll. The page scrolls and the field changes nothing.
+
+The selection is kept in step with the platform's text entry, so the on-screen keyboard's and the system's copy, cut and paste act on it, and the field's own clipboard keys work as before.
 
 ## Accessibility
 
@@ -229,9 +245,9 @@ On focus the announcer reads the label, the kind of field, the state and the val
 
 ## Adapters
 
-`Input` needs three things from the adapter beyond the host components: `Focusable`'s `onKeyDown` and `onPointerDown`, a `Box`'s `onLayout` (to fit the text between a prefix and a suffix), and `measureText`. With `openTextInput` as well, editing opens the platform's text entry: the field hands it the value and selection, and takes back what the on-screen keyboard, an input method (composing text, such as Vietnamese or Korean) or a paste puts in it. An adapter returns `null` where there is no such thing, and the field takes keys alone, with a clipboard of its own.
+`Input` needs three things from the adapter beyond the host components: `Focusable`'s `onKeyDown` and pointer handlers (`onPointerDown`, then `onPointerMove` and `onPointerUp` for a press it takes), a `Box`'s `onLayout` (to fit the text between a prefix and a suffix), and `measureText`. With `openTextInput` as well, editing opens the platform's text entry: the field hands it the value and selection, and takes back what the on-screen keyboard, an input method (composing text, such as Vietnamese or Korean) or a paste puts in it. An adapter returns `null` where there is no such thing, and the field takes keys alone, with a clipboard of its own.
 
-`@tvui-kit/adapter-solidtv` measures with the renderer's font metrics and opens a hidden, transparent DOM `<input>` (a `<textarea>` for several lines) with the asked-for `inputmode`, which brings up the on-screen keyboard on TVs and phones. It maps the remote's Back keys (webOS `GoBack` 461, Tizen `XF86Back` 10009) to `"Back"`.
+`@tvui-kit/adapter-solidtv` measures with the renderer's font metrics and opens a hidden, transparent DOM `<input>` (a `<textarea>` for several lines) with the asked-for `inputmode`, which brings up the on-screen keyboard on TVs and phones. It maps the remote's Back keys (webOS `GoBack` 461, Tizen `XF86Back` 10009) to `"Back"`. Its pointer hands mouse and touch presses, moves and releases to the field, keeps a selection drag from scrolling the page, and stops the app's canvas from zooming on a double tap or showing the browser's long-press menu.
 
 ## Theme tokens
 

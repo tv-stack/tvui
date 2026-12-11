@@ -2,7 +2,7 @@ import { createEffect, createRoot, getOwner, onCleanup, runWithOwner } from "sol
 import { rootNode, type ElementNode } from "@solidtv/solid";
 import { useMouse } from "@solidtv/solid/primitives";
 import type { PointerOptions } from "@tvui-kit/base";
-
+import { usePresses } from "./press";
 
 // Horizontal wheel steps, throttled as useMouse throttles the vertical ones: the events within
 // 250ms come to one key press, 250ms after the first, in the direction of the last.
@@ -47,7 +47,11 @@ function useHorizontalWheel(): void {
 
 function start(options: PointerOptions): () => void {
   return createRoot((dispose) => {
-    useMouse((options.root as ElementNode | undefined) ?? rootNode, options.throttle ?? 100, { respectClipping: options.respectClipping ?? false });
+    const root = (options.root as ElementNode | undefined) ?? rootNode;
+    const respectClipping = options.respectClipping ?? false;
+    // First, so a press a field takes is the field's before useMouse sees it.
+    usePresses(root, respectClipping);
+    useMouse(root, options.throttle ?? 100, { respectClipping });
     useHorizontalWheel();
     return dispose;
   });
@@ -55,7 +59,8 @@ function start(options: PointerOptions): () => void {
 
 /**
  * The adapter's pointer: @solidtv/solid's `useMouse` (hover focuses, a click presses like Enter,
- * the vertical wheel sends Up/Down) plus a sideways wheel as Left/Right. Apps call the kit's
+ * the vertical wheel sends Up/Down), a sideways wheel as Left/Right, and presses and drags by mouse
+ * and touch for a Focusable with `onPointerDown` (see ./press). Apps call the kit's
  * `usePointer`, which lands here; it needs `useFocusManager` running.
  */
 export function usePointer(options: PointerOptions = {}): void {

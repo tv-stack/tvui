@@ -5,9 +5,9 @@ group: Component
 order: 25
 ---
 
-`Input` là một ô nhập văn bản có khung dành cho biểu mẫu, tìm kiếm và màn hình đăng nhập: nhãn ở trên, văn bản trong một khung có kích thước lấy từ theme, và chữ hướng dẫn, lỗi hoặc bộ đếm ký tự ở dưới. Nó nhận văn bản từ các phím của remote, bàn phím, bàn phím ảo của nền tảng và chuột. Nút xóa, nút Show / Hide cho mật khẩu, chỉ báo đang tải, tiền tố và hậu tố, kiểm tra hợp lệ, định dạng nhập và nhiều dòng đều có sẵn. Nó được xây dựng trên [Input](/base/input) của base.
+`Input` là một ô nhập văn bản có khung dành cho biểu mẫu, tìm kiếm và màn hình đăng nhập: nhãn ở trên, văn bản trong một khung có kích thước lấy từ theme, và chữ hướng dẫn, lỗi hoặc bộ đếm ký tự ở dưới. Nó nhận văn bản từ các phím của remote, bàn phím, bàn phím ảo của nền tảng, chuột và cảm ứng. Nút xóa, nút Show / Hide cho mật khẩu, chỉ báo đang tải, tiền tố và hậu tố, kiểm tra hợp lệ, định dạng nhập và nhiều dòng đều có sẵn. Nó được xây dựng trên [Input](/base/input) của base.
 
-Trên TV, ô nhập trước hết là một điểm dừng focus như mọi điểm khác: các phím D-pad đi qua nó. **Enter** (hoặc một cú click) bắt đầu chỉnh sửa; khung tối đi và con trỏ nhập (caret) hiện ra. **Back** hoặc **Escape** kết thúc chỉnh sửa và trả D-pad lại cho việc điều hướng.
+Trên TV, ô nhập trước hết là một điểm dừng focus như mọi điểm khác: các phím D-pad đi qua nó. **Enter** (hoặc một cú click, hay một cú chạm) bắt đầu chỉnh sửa; khung tối đi và con trỏ nhập (caret) hiện ra. **Back** hoặc **Escape** kết thúc chỉnh sửa và trả D-pad lại cho việc điều hướng.
 
 ## Import
 
@@ -408,12 +408,23 @@ Khi [`usePointer`](/base/pointer) đang chạy:
 
 - **Rê chuột** chuyển focus tới ô nhập và hiện vòng focus.
 - **Click** focus ô nhập, bắt đầu chỉnh sửa và đặt caret dưới con trỏ.
+- **Kéo** chọn từ chỗ nhấn tới con trỏ; ô một dòng cuộn theo khi lần kéo vượt qua mép của nó.
 - **Shift+click** mở rộng vùng chọn tới con trỏ.
-- **Double click** chọn một từ (cả giá trị với ô bị che); **triple click** chọn tất cả.
+- **Double click** chọn một từ (cả giá trị với ô bị che), và kéo từ đó mở rộng theo từng từ trọn vẹn; **triple click** chọn tất cả.
 - **Các nút** (xóa, Show / Hide) nhận hover và click như mọi nút.
-- **Bị vô hiệu hóa:** ô bị vô hiệu hóa bỏ qua hover và click.
+- **Bị vô hiệu hóa:** ô bị vô hiệu hóa bỏ qua hover, click và chạm.
 
-Chưa hỗ trợ chọn bằng cách kéo và tay nắm chọn cảm ứng.
+## Cảm ứng và vùng chọn
+
+Trên điện thoại hoặc màn hình cảm ứng:
+
+- **Chạm** focus ô nhập, bắt đầu chỉnh sửa với caret dưới ngón tay và mở bàn phím ảo, trên cả iOS Safari lẫn Android Chrome. Chạm lần nữa để di chuyển caret.
+- **Chạm hai lần** chọn một từ; **chạm ba lần** chọn tất cả.
+- **Nhấn giữ** chọn từ dưới ngón tay (cả giá trị khi bị che) và hiện một tay nắm màu của vòng focus ở mỗi đầu. Kéo mà không nhấc tay để mở rộng vùng chọn; nhấc tay lên thì bắt đầu chỉnh sửa với vùng chọn đó.
+- **Tay nắm:** kéo một tay nắm để dời đầu đó của vùng chọn. Gõ chữ, một phím hoặc một lần nhấn chuột sẽ ẩn chúng.
+- **Cuộn:** một cú vuốt bắt đầu trên ô nhập vẫn cuộn trang, miễn là ngón tay di chuyển trước khi kịp nhấn giữ.
+
+Vùng chọn được chia sẻ với phần nhập văn bản của nền tảng, nên thao tác sao chép, cắt và dán của hệ thống tác động lên nó.
 
 ## Trợ năng
 

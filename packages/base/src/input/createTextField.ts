@@ -26,7 +26,15 @@ import {
   type TextLine,
   type TextSelection,
 } from "@tvui-kit/core";
-import { useAnnounce, useTextInput, type HostKeyEvent, type HostPointerEvent, type TextInputHandle, type TextInputSession } from "../host";
+import {
+  useAnnounce,
+  useTextInput,
+  type HostKeyEvent,
+  type HostPointerEvent,
+  type HostPointerUpEvent,
+  type TextInputHandle,
+  type TextInputSession,
+} from "../host";
 
 export type { TextSelection, TextFormat, NumberFormat } from "@tvui-kit/core";
 
@@ -118,8 +126,22 @@ export interface TextField {
   select(selection?: TextSelection): void;
   /** The field's key handler: a `Focusable`'s `onKeyDown`. */
   onKeyDown(event: HostKeyEvent): boolean;
-  /** The field's click handler, with the click in viewport coordinates: a `Focusable`'s `onPointerDown`, offset. */
+  /**
+   * Selection handles at the two ends of a selection made by touch, in content coordinates (the
+   * caret's rectangle at each end); `null` when there are none to draw. Drag one to move that end.
+   */
+  handles: Accessor<{ start: TextRect; end: TextRect } | null>;
+  /**
+   * The field's press handler, with the point in viewport coordinates: a `Focusable`'s
+   * `onPointerDown`, offset. A mouse press places the caret (a double press selects a word, a
+   * triple press everything) and starts editing; a touch waits for its release (a tap) or a long
+   * press (selects a word).
+   */
   onPointerDown(event: HostPointerEvent): boolean;
+  /** A press that moves: the mouse or a long-pressed finger drags the selection. A `Focusable`'s `onPointerMove`, offset. */
+  onPointerMove(event: HostPointerEvent): boolean;
+  /** The press ends: a tap places the caret and starts editing (which opens a phone's keyboard). A `Focusable`'s `onPointerUp`, offset. */
+  onPointerUp(event: HostPointerUpEvent): void;
   /** Ends editing when focus leaves: call it from the `Focusable`'s `onFocusChange`. */
   onFocusChange(focused: boolean): void;
 }
@@ -128,6 +150,8 @@ export interface TextField {
 let localClipboard = "";
 
 const BLINK = 500;
+/** How long a finger rests before a long press selects a word, in milliseconds. */
+export const LONG_PRESS = 500;
 
 /**
  * The state and behavior of a text field without any element: the value (controlled or not),
@@ -150,6 +174,8 @@ export function createTextField(props: TextFieldProps, view: TextFieldView, opti
   let handle: TextInputHandle | null = null;
   let goalX: number | null = null;
   const history = createHistory();
+  // Selection handles show after a touch selects, until a key, a mouse or an edit takes over.
+  const [touchHandles, setTouchHandles] = createSignal(false);
 
   const current = (): TextEditState => {
     const value = props.value ?? model.value;
@@ -180,6 +206,7 @@ export function createTextField(props: TextFieldProps, view: TextFieldView, opti
   };
   onCleanup(() => {
     clearInterval(timer);
+    clearTimeout(press?.timer);
     handle?.close();
     handle = null;
   });
@@ -237,6 +264,7 @@ export function createTextField(props: TextFieldProps, view: TextFieldView, opti
       readOnly: !!props.readOnly,
       inputMode: props.inputMode ?? formatInputMode(props.format),
       onInput(value, selectionStart, selectionEnd, composing) {
+        setTouchHandles(false);
         const next = { value, selection: { anchor: selectionStart, focus: selectionEnd } };
         // An input method's text in progress is shown as it is; the filter runs on what it commits.
         if (composing) {
@@ -291,6 +319,7 @@ export function createTextField(props: TextFieldProps, view: TextFieldView, opti
   function onKeyDown(event: HostKeyEvent): boolean {
     if (props.disabled) return false;
     const action = textKeyAction(event, { multiline: props.multiline });
+    if (action) setTouchHandles(false);
     if (!editingNow) {
       // Typing on a focused field starts editing it, as Enter does (Space stays a remote key).
       if (action?.type === "insert" && action.text !== " " && action.text !== "\n" && !props.readOnly) {
@@ -373,21 +402,169 @@ export function createTextField(props: TextFieldProps, view: TextFieldView, opti
     return i;
   }
 
+  /** The selection a press of `clicks` makes at `index`: a caret, a word, or everything. */
+  function selectionFor(index: number, clicks: number): TextSelection {
+    const text = current().value;
+    if (clicks >= 3 || (clicks === 2 && props.masked)) return { anchor: 0, focus: text.length };
+    if (clicks === 2) {
+      const [start, end] = wordAt(text, index);
+      return { anchor: start, focus: end };
+    }
+    return caret(index);
+  }
+
+  /** Shows a selection: while editing at once, else by starting to edit with it. */
+  function place(next: TextSelection) {
+    goalX = null;
+    if (editingNow) commit({ value: current().value, selection: next }, null);
+    else startEditing(next);
+  }
+
+  /** A selection dragged from a word (`[start, end]`) to `index`: the word plus the text up to it. */
+  function dragFrom(word: [number, number], index: number, byWord: boolean): TextSelection {
+    const [start, end] = word;
+    const text = current().value;
+    if (index < start) return { anchor: end, focus: byWord && !props.masked ? wordAt(text, index)[0] : index };
+    if (index > end) return { anchor: start, focus: byWord && !props.masked ? wordAt(text, index - 1)[1] : index };
+    return { anchor: start, focus: end };
+  }
+
+  // The press in progress: how it started and what it does now.
+  // - "drag": a mouse press, extending the selection as it moves;
+  // - "wait": a touch that is not yet a tap, a long press or a scroll;
+  // - "select": a long-pressed touch, extending the word it selected;
+  // - "handle": a touch dragging one end of the selection;
+  // - "scroll": a touch that moved before its long press: the page's, not the field's.
+  interface Press {
+    mode: "drag" | "wait" | "select" | "handle" | "scroll";
+    x: number;
+    y: number;
+    clicks: number;
+    /** What a drag extends from: the word (or the caret) pressed first. */
+    from: [number, number];
+    timer?: ReturnType<typeof setTimeout>;
+  }
+  let press: Press | null = null;
+
+  /** How far a finger may wander and still tap or long-press: half a line, in the field's own scale. */
+  const slop = () => view.lineHeight() / 2;
+
+  /** The handle a touch at (x, y) lands on, if any: the end of the selection it would drag. */
+  function handleAt(x: number, y: number): "start" | "end" | null {
+    const h = handles();
+    if (!h) return null;
+    const s = scroll();
+    const lh = view.lineHeight();
+    const distance = (r: TextRect) => {
+      const dx = Math.abs(x + s.x - r.x);
+      const top = r.y;
+      const bottom = r.y + r.height + lh;
+      const cy = y + s.y;
+      return dx <= lh && cy >= top && cy <= bottom ? dx : Infinity;
+    };
+    const a = distance(h.start);
+    const b = distance(h.end);
+    if (a === Infinity && b === Infinity) return null;
+    return a <= b ? "start" : "end";
+  }
+
   function onPointerDown(event: HostPointerEvent): boolean {
     if (props.disabled) return false;
-    const cur = current();
+    clearTimeout(press?.timer);
+    press = null;
     const index = indexAt(event.x, event.y);
-    let next: TextSelection;
-    if (event.clicks >= 3 || (event.clicks === 2 && props.masked)) next = { anchor: 0, focus: cur.value.length };
-    else if (event.clicks === 2) {
-      const [start, end] = wordAt(cur.value, index);
-      next = { anchor: start, focus: end };
-    } else if (event.shift && editingNow) next = { anchor: cur.selection.anchor, focus: index };
-    else next = caret(index);
-    goalX = null;
-    if (editingNow) commit({ value: cur.value, selection: next }, null);
-    else startEditing(next);
+    if (event.pointerType !== "touch") {
+      setTouchHandles(false);
+      const cur = current();
+      const next = event.shift && editingNow && event.clicks < 2 ? { anchor: cur.selection.anchor, focus: index } : selectionFor(index, event.clicks);
+      const [start, end] = selectionRange(next);
+      press = {
+        mode: "drag",
+        x: event.x,
+        y: event.y,
+        clicks: event.clicks,
+        from: event.shift && event.clicks < 2 ? [cur.selection.anchor, cur.selection.anchor] : [start, end],
+      };
+      place(next);
+      return true;
+    }
+    const grab = editingNow ? handleAt(event.x, event.y) : null;
+    if (grab) {
+      const [start, end] = selectionRange(current().selection);
+      // The other end stays put.
+      const fixed = grab === "start" ? end : start;
+      press = { mode: "handle", x: event.x, y: event.y, clicks: 1, from: [fixed, fixed] };
+      return true;
+    }
+    const at: Press = { mode: "wait", x: event.x, y: event.y, clicks: event.clicks, from: [index, index] };
+    at.timer = setTimeout(() => {
+      if (press !== at || at.mode !== "wait") return;
+      // A long press selects the word under the finger (everything, when masked) and shows handles.
+      at.mode = "select";
+      const next = props.masked ? { anchor: 0, focus: current().value.length } : selectionFor(index, 2);
+      at.from = selectionRange(next);
+      goalX = null;
+      commit({ value: current().value, selection: next }, null);
+      setTouchHandles(true);
+    }, LONG_PRESS);
+    press = at;
     return true;
+  }
+
+  function onPointerMove(event: HostPointerEvent): boolean {
+    const at = press;
+    if (!at || props.disabled) return false;
+    const index = () => indexAt(event.x, event.y);
+    const cur = current();
+    switch (at.mode) {
+      case "wait":
+        if (Math.hypot(event.x - at.x, event.y - at.y) <= slop()) return true;
+        // It moved before a long press: a scroll, which the page takes.
+        clearTimeout(at.timer);
+        at.mode = "scroll";
+        return false;
+      case "scroll":
+        return false;
+      case "drag":
+        if (at.clicks >= 3) return true;
+        commit({ value: cur.value, selection: dragFrom(at.from, index(), at.clicks === 2) }, null);
+        return true;
+      case "select":
+        commit({ value: cur.value, selection: dragFrom(at.from, index(), false) }, null);
+        return true;
+      case "handle": {
+        const focus = index();
+        // The other end stays; the selection never shrinks to nothing under a handle.
+        const fixed = at.from[0];
+        if (focus === fixed) return true;
+        commit({ value: cur.value, selection: { anchor: fixed, focus } }, null);
+        return true;
+      }
+    }
+  }
+
+  function onPointerUp(event: HostPointerUpEvent): void {
+    const at = press;
+    press = null;
+    if (!at) return;
+    clearTimeout(at.timer);
+    if (props.disabled || event.canceled) return;
+    switch (at.mode) {
+      case "wait": {
+        // A tap: the caret, a word or everything, and editing, which a phone opens its keyboard for
+        // only now, inside the tap.
+        const next = selectionFor(indexAt(at.x, at.y), at.clicks);
+        setTouchHandles(selectionRange(next)[0] !== selectionRange(next)[1]);
+        place(next);
+        return;
+      }
+      case "select":
+      case "handle":
+        if (!editingNow) startEditing(current().selection);
+        return;
+      default:
+        return;
+    }
   }
 
   // The geometry the view draws.
@@ -417,6 +594,20 @@ export function createTextField(props: TextFieldProps, view: TextFieldView, opti
       rects.push({ x, y: row * lh, width, height: lh });
     });
     return rects;
+  });
+
+  const handles = createMemo(() => {
+    if (!touchHandles() || !editing()) return null;
+    const [start, end] = selectionRange(selection());
+    if (start === end) return null;
+    const all = lines();
+    const text = value();
+    const rect = (index: number): TextRect => {
+      const d = toDisplay(text, index);
+      const row = lineOf(all, d);
+      return { x: caretX(all[row]!, d, view.measure), y: row * view.lineHeight(), width: 0, height: view.lineHeight() };
+    };
+    return { start: rect(start), end: rect(end) };
   });
 
   const scroll = createMemo((previous?: { x: number; y: number }) => {
@@ -456,14 +647,18 @@ export function createTextField(props: TextFieldProps, view: TextFieldView, opti
     startEditing,
     stopEditing,
     setValue(next) {
+      setTouchHandles(false);
       edit({ value: next, selection: caret(next.length) }, "other");
     },
     select(next) {
       const cur = current();
       commit({ value: cur.value, selection: next ?? { anchor: 0, focus: cur.value.length } }, null);
     },
+    handles,
     onKeyDown,
     onPointerDown,
+    onPointerMove,
+    onPointerUp,
     onFocusChange(focused) {
       if (!focused) stopEditing();
     },

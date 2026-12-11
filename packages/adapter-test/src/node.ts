@@ -95,17 +95,54 @@ export class TestNode {
     if (this.kind === "focusable" && !this.disabled) this.props.onPress?.();
   }
 
+  // The press in progress: its event fields, and whether onPointerDown took it.
+  #press: { base: Omit<HostPointerEvent, "x" | "y">; taken: boolean } | null = null;
+
   /**
-   * A pointer click at (`x`, `y`) in this node's own coordinates, as `usePointer` delivers one:
-   * focuses it, calls `onPointerDown`, then `onPress` unless that returned true. Nothing on a
-   * disabled node.
+   * A pointer press at (`x`, `y`) in this node's own coordinates, as `usePointer` delivers one:
+   * focuses it and calls `onPointerDown`. Returns whether that took the press. Nothing on a disabled
+   * node. Options default to one mouse click without Shift.
    */
-  click(x = 0, y = 0, options: Partial<Pick<HostPointerEvent, "clicks" | "shift">> = {}): void {
-    if (this.kind !== "focusable" || this.disabled) return;
+  pointerDown(x = 0, y = 0, options: Partial<Omit<HostPointerEvent, "x" | "y">> = {}): boolean {
+    if (this.kind !== "focusable" || this.disabled) return false;
     if (this.host.focused() !== this) this.focus();
-    const handled = this.props.onPointerDown?.({ x, y, clicks: 1, shift: false, ...options }) === true;
-    if (!handled) this.press();
+    const base = { clicks: 1, shift: false, pointerType: "mouse" as const, ...options };
+    const taken = this.props.onPointerDown?.({ x, y, ...base }) === true;
+    this.#press = { base, taken };
     flush();
+    return taken;
+  }
+
+  /** The press moves to (`x`, `y`): `onPointerMove`, when the press was taken. Returns what it returned (whether it kept the move). */
+  pointerMove(x: number, y: number): boolean {
+    const press = this.#press;
+    if (!press?.taken) return false;
+    const kept = this.props.onPointerMove?.({ x, y, ...press.base }) === true;
+    flush();
+    return kept;
+  }
+
+  /**
+   * The press ends at (`x`, `y`): `onPointerUp` when the press was taken; otherwise, unless canceled,
+   * the click presses the node (`onPress`).
+   */
+  pointerUp(x: number, y: number, options: { canceled?: boolean } = {}): void {
+    const press = this.#press;
+    this.#press = null;
+    if (!press) return;
+    if (press.taken) this.props.onPointerUp?.({ x, y, ...press.base, ...(options.canceled ? { canceled: true } : {}) });
+    else if (!options.canceled) this.press();
+    flush();
+  }
+
+  /**
+   * A pointer click (or a tap, with `pointerType: "touch"`) at (`x`, `y`): {@link pointerDown}
+   * then {@link pointerUp} at the same point. Without a taken press, it calls `onPress`.
+   */
+  click(x = 0, y = 0, options: Partial<Omit<HostPointerEvent, "x" | "y">> = {}): void {
+    if (this.kind !== "focusable" || this.disabled) return;
+    this.pointerDown(x, y, options);
+    this.pointerUp(x, y);
   }
 
   /**
