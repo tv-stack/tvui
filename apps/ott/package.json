@@ -1,0 +1,24 @@
+{
+  "name": "ott",
+  "private": true,
+  "description": "A demo OTT (streaming) app built from @tvui-kit/block and @tvui-kit/component on @solidtv/solid. Mock data and placeholder images only.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 5174",
+    "build": "vite build",
+    "preview": "vite preview --port 5174",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@solidtv/renderer": "^2.1.0",
+    "@solidtv/solid": "2.0.0-1",
+    "@tvui-kit/adapter-solidtv": "workspace:*",
+    "@tvui-kit/block": "workspace:*",
+    "@tvui-kit/component": "workspace:*",
+    "@tvui-kit/core": "workspace:*",
+    "solid-js": "^2.0.5"
+  },
+  "devDependencies": {
+    "vite": "^8.3.4"
+  }
+}

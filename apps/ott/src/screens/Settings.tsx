@@ -1,0 +1,28 @@
+import { Box } from "@tvui-kit/component";
+import { SettingsList } from "@tvui-kit/block/settings-list";
+import { back, push } from "../router";
+import { audio, autoplay, profile, quality, setAudio, setAutoplay, setQuality, setSubtitles, subtitles } from "../state";
+import { Shell } from "./Shell";
+
+export function Settings() {
+  return (
+    <Shell section="settings">
+      <Box x={64} width={1200}>
+        <SettingsList
+          autofocus
+          width={1200}
+          onBack={back}
+          items={[
+            { kind: "toggle", id: "autoplay", label: "Autoplay next episode", value: autoplay(), onChange: setAutoplay },
+            { kind: "toggle", id: "subtitles", label: "Subtitles", value: subtitles(), onChange: setSubtitles },
+            { kind: "choice", id: "quality", label: "Video quality", description: "Higher quality uses more data", options: ["Auto", "High", "Medium", "Low"], value: quality(), onChange: setQuality },
+            { kind: "choice", id: "audio", label: "Audio language", options: ["English", "Spanish", "French", "Japanese"], value: audio(), onChange: setAudio },
+            { kind: "link", id: "downloads", label: "Downloads", value: "None", onPress: () => push({ name: "message", kind: "downloads" }) },
+            { kind: "link", id: "network", label: "Test connection", description: "Shows the error screen", onPress: () => push({ name: "message", kind: "offline" }) },
+            { kind: "link", id: "profile", label: "Switch profile", value: profile().name, onPress: () => push({ name: "profiles" }) },
+          ]}
+        />
+      </Box>
+    </Shell>
+  );
+}

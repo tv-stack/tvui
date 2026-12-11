@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>tvui-kit OTT demo</title>
+    <style>
+      /* A page like any other: it scrolls when the stage is taller than the window (see src/desktop.ts). */
+      html { overflow-y: scroll; background: #0a0a0a; }
+      body { margin: 0; }
+      canvas { display: block; }
+      /* Key mode hides the cursor; moving the mouse brings it back. */
+      html[data-input="key"] canvas { cursor: none; }
+    </style>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module">
+      // @solidtv/renderer draws with WebGL; without it, its Canvas2D backend (read from this global).
+      const probe = document.createElement("canvas").getContext("webgl");
+      if (probe === null) Object.assign(globalThis, { __renderCanvas__: true });
+      else probe.getExtension("WEBGL_lose_context")?.loseContext();
+      await import("./src/main.tsx");
+    </script>
+  </body>
+</html>

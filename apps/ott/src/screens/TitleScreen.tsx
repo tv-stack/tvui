@@ -1,0 +1,52 @@
+import { Show } from "solid-js";
+import { Button } from "@tvui-kit/component";
+import { TitleDetail } from "@tvui-kit/block/title-detail";
+import { EpisodeList } from "@tvui-kit/block/episodes";
+import { ContentRail } from "@tvui-kit/block/rail";
+import { ErrorState } from "@tvui-kit/block/states";
+import { byId, factsOf, history, similarTo } from "../data";
+import { back, push } from "../router";
+import { inList, toggleList } from "../state";
+
+export function TitleScreen(props: { id: string }) {
+  const title = () => byId(props.id);
+  return (
+    <Show when={title()} fallback={<ErrorState title="Title not found" message="It may have left the catalog." onBack={back} />}>
+      {(t) => {
+        const started = () => history.find((h) => h.titleId === t().id && (h.progress ?? 0) < 1);
+        return (
+          <TitleDetail
+            title={t().title}
+            meta={factsOf(t())}
+            tags={t().genres}
+            description={t().description}
+            credits={t().credits}
+            poster={t().image}
+            backdrop={t().backdrop}
+            actions={
+              <>
+                <Button
+                  label={`${started() ? "Resume" : "Play"} ${t().title}`}
+                  onPress={() => push({ name: "player", id: t().id, episodeId: started()?.episodeId })}
+                >
+                  {started() ? "Resume" : "Play"}
+                </Button>
+                <Button variant="secondary" label={inList(t().id) ? "Remove from my list" : "Add to my list"} onPress={() => toggleList(t().id)}>
+                  {inList(t().id) ? "In my list" : "My list"}
+                </Button>
+                <Button variant="ghost" onPress={() => push({ name: "player", id: t().id, episodeId: "trailer" })}>
+                  Trailer
+                </Button>
+              </>
+            }
+          >
+            <Show when={t().seasons}>
+              {(seasons) => <EpisodeList seasons={seasons()} width={1792} cardWidth={360} onSelect={(e) => push({ name: "player", id: t().id, episodeId: String(e.id) })} />}
+            </Show>
+            <ContentRail title="More like this" width={1792} items={similarTo(t())} onSelect={(o) => push({ name: "title", id: o.id })} />
+          </TitleDetail>
+        );
+      }}
+    </Show>
+  );
+}

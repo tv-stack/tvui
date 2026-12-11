@@ -1,0 +1,21 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "types": ["vite/client"],
+    "paths": {
+      "@tvui-kit/core": ["../../packages/core/src/index.ts"],
+      "@tvui-kit/base": ["../../packages/base/src/index.ts"],
+      "@tvui-kit/base/jsx-runtime": ["../../packages/base/src/jsx-runtime.ts"],
+      "@tvui-kit/component": ["../../packages/component/src/index.ts"],
+      "@tvui-kit/block": ["../../packages/block/src/index.ts"],
+      "@tvui-kit/adapter-solidtv": ["../../packages/adapter-solidtv/src/index.ts"],
+      "@tvui-kit/core/*": ["../../packages/core/src/*/index"],
+      "@tvui-kit/base/*": ["../../packages/base/src/*/index"],
+      "@tvui-kit/component/*": ["../../packages/component/src/*/index"],
+      "@tvui-kit/block/*": ["../../packages/block/src/*/index"],
+      "@tvui-kit/adapter-solidtv/*": ["../../packages/adapter-solidtv/src/*"]
+    }
+  },
+  "include": ["src"]
+}
