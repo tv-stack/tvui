@@ -1,7 +1,9 @@
-import { expect, test } from "vitest";
+import { afterEach, describe, expect, test, vi } from "vitest";
 import { createRoot } from "solid-js";
 import { View, type ElementNode } from "@solidtv/solid";
-import { List } from "./List";
+import { mountWithPointer } from "../../../../test/pointer";
+import { Button } from "../button";
+import { List, VirtualColumn, VirtualRow } from "./List";
 
 const items = () => [<View width={10} height={10} />, <View width={10} height={10} />];
 
@@ -18,4 +20,118 @@ test("vertical list is a Column: Up/Down navigate", () => {
   expect(typeof el.onDown).toBe("function");
   expect(el.onRight).toBeUndefined();
   expect(el.flexDirection).toBe("column");
+});
+
+describe("pointer", () => {
+  let pointer: ReturnType<typeof mountWithPointer>;
+  afterEach(() => pointer.cleanup());
+
+  const cell = (props: { disabled?: boolean; onPress?: () => void } = {}) => <Button width={100} height={100} {...props} />;
+
+  test("hover focuses the item under the pointer and selects it", async () => {
+    let list!: ElementNode;
+    pointer = mountWithPointer(() => (
+      <List ref={list} gap={0} width={300} height={100}>
+        {cell()}
+        {cell()}
+        {cell()}
+      </List>
+    ));
+    await pointer.focus(list);
+    expect(list.selected).toBe(0);
+    await pointer.move(250, 50);
+    expect(list.selected).toBe(2);
+    expect(pointer.active()).toBe(list.children[2]);
+  });
+
+  test("click presses the item under the pointer", async () => {
+    const onPress = vi.fn();
+    pointer = mountWithPointer(() => (
+      <List gap={0} width={300} height={100}>
+        {cell()}
+        {cell({ onPress })}
+      </List>
+    ));
+    await pointer.move(150, 50);
+    await pointer.click(150, 50);
+    expect(onPress).toHaveBeenCalledOnce();
+  });
+
+  test("a disabled item ignores hover and click", async () => {
+    let list!: ElementNode;
+    const onPress = vi.fn();
+    pointer = mountWithPointer(() => (
+      <List ref={list} gap={0} width={300} height={100}>
+        {cell()}
+        {cell({ disabled: true, onPress })}
+      </List>
+    ));
+    await pointer.focus(list);
+    await pointer.move(150, 50);
+    await pointer.click(150, 50);
+    expect(list.selected).toBe(0);
+    expect(onPress).not.toHaveBeenCalled();
+  });
+
+  test("the wheel moves a vertical list like Up/Down", async () => {
+    let list!: ElementNode;
+    pointer = mountWithPointer(() => (
+      <List ref={list} orientation="vertical" gap={0} width={100} height={300}>
+        {cell()}
+        {cell()}
+        {cell()}
+      </List>
+    ));
+    await pointer.focus(list);
+    await pointer.wheel(0, 120);
+    expect(list.selected).toBe(1);
+    await pointer.wheel(0, 120);
+    expect(list.selected).toBe(2);
+    await pointer.wheel(0, -120);
+    expect(list.selected).toBe(1);
+    expect(pointer.active()).toBe(list.children[1]);
+  });
+
+  test("a sideways wheel moves a horizontal list like Left/Right", async () => {
+    let list!: ElementNode;
+    pointer = mountWithPointer(() => (
+      <List ref={list} gap={0} width={300} height={100}>
+        {cell()}
+        {cell()}
+        {cell()}
+      </List>
+    ));
+    await pointer.focus(list);
+    await pointer.wheel(120, 0);
+    expect(list.selected).toBe(1);
+    await pointer.wheel(-120, 0);
+    expect(list.selected).toBe(0);
+  });
+
+  // Every item in the window: without a renderer, a list cannot mount new items as it scrolls.
+  test("the wheel steps a VirtualColumn like Up/Down", async () => {
+    let list!: ElementNode;
+    pointer = mountWithPointer(() => (
+      <VirtualColumn ref={list} each={[0, 1, 2]} displaySize={3} width={100} height={300}>
+        {() => cell()}
+      </VirtualColumn>
+    ));
+    await pointer.focus(list);
+    await pointer.wheel(0, 120);
+    await pointer.wheel(0, 120);
+    expect(list.selected).toBe(2);
+    expect(pointer.active()).toBe(list.children[2]);
+  });
+
+  test("a sideways wheel steps a VirtualRow like Left/Right", async () => {
+    let list!: ElementNode;
+    pointer = mountWithPointer(() => (
+      <VirtualRow ref={list} each={[0, 1, 2]} displaySize={3} width={300} height={100}>
+        {() => cell()}
+      </VirtualRow>
+    ));
+    await pointer.focus(list);
+    await pointer.wheel(120, 0);
+    expect(list.selected).toBe(1);
+  });
 });
