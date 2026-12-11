@@ -15,16 +15,25 @@ import { ThemeProvider, useTheme, type ThemeTokens } from "@tvui-kit/base";
 
 ## Usage
 
+<tv-preview name="base/theme/usage"></tv-preview>
+
 ```tsx
 const myTheme: ThemeTokens = {
   colors: {
-    background: "#000000ff", foreground: "#ffffffff",
-    surface: "#111111ff", surfaceForeground: "#ffffffff",
-    primary: "#e50914ff", primaryForeground: "#ffffffff",
-    secondary: "#222222ff", secondaryForeground: "#ffffffff",
-    muted: "#222222ff", mutedForeground: "#999999ff",
-    destructive: "#dc2626ff", destructiveForeground: "#ffffffff",
-    border: "#333333ff", ring: "#ffffffff",
+    background: "#000000ff",
+    foreground: "#ffffffff",
+    surface: "#111111ff",
+    surfaceForeground: "#ffffffff",
+    primary: "#e50914ff",
+    primaryForeground: "#ffffffff",
+    secondary: "#222222ff",
+    secondaryForeground: "#ffffffff",
+    muted: "#222222ff",
+    mutedForeground: "#999999ff",
+    destructive: "#dc2626ff",
+    destructiveForeground: "#ffffffff",
+    border: "#333333ff",
+    ring: "#ffffffff",
   },
   radius: { sm: 6, md: 10, lg: 16, full: 999 },
   spacing: { xs: 8, sm: 16, md: 24, lg: 40, xl: 64 },
@@ -48,7 +57,14 @@ function App() {
 
 function Tile() {
   const theme = useTheme();
-  return <View width={300} height={170} color={theme.colors.surface} borderRadius={theme.radius.lg} />;
+  return (
+    <View
+      width={300}
+      height={170}
+      color={theme.colors.surface}
+      borderRadius={theme.radius.lg}
+    />
+  );
 }
 ```
 

@@ -15,11 +15,17 @@ import { Button } from "@tvui-kit/component";
 
 ## Usage
 
+<tv-preview name="component/button/usage"></tv-preview>
+
 ```tsx
-<Button autofocus onPress={() => player.play()}>Play</Button>
+<Button autofocus onPress={() => player.play()}>
+  Play
+</Button>;
 ```
 
 ## Variants
+
+<tv-preview name="component/button/variants"></tv-preview>
 
 ```tsx
 <List>
@@ -27,7 +33,7 @@ import { Button } from "@tvui-kit/component";
   <Button variant="secondary">Add to list</Button>
   <Button variant="ghost">Trailer</Button>
   <Button variant="danger">Remove</Button>
-</List>
+</List>;
 ```
 
 | Variant | Background | Text |
@@ -38,6 +44,8 @@ import { Button } from "@tvui-kit/component";
 | `danger` | `colors.destructive` | `colors.destructiveForeground` |
 
 ## Sizes
+
+<tv-preview name="component/button/sizes"></tv-preview>
 
 ```tsx
 <Button size="sm">Skip intro</Button>
@@ -85,8 +93,12 @@ Props you pass override the built-in style, for example `width={320}` for a fixe
 
 On focus the announcer reads `label`, or the button text when there is no `label`:
 
+<tv-preview name="component/button/accessibility"></tv-preview>
+
 ```tsx
-<Button variant="ghost" label="Back to home">Back</Button> // announces "Back to home"
+<Button variant="ghost" label="Back to home">
+  Back
+</Button>; // announces "Back to home"
 ```
 
 ## Theme tokens

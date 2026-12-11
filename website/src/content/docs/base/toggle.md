@@ -17,6 +17,8 @@ import { Toggle, createToggle, type ToggleStateProps } from "@tvui-kit/base";
 
 Uncontrolled, the toggle keeps its own state:
 
+<tv-preview name="base/toggle/uncontrolled"></tv-preview>
+
 ```tsx
 <Toggle
   label="Subtitles"
@@ -24,26 +26,40 @@ Uncontrolled, the toggle keeps its own state:
   onPressedChange={(on) => player.setSubtitles(on)}
   width={80}
   height={40}
-  color="#262626ff"
-  style={{ $pressed: { color: "#3b82f6ff" } }}
-/>
+  style={{ color: "#262626ff", $pressed: { color: "#3b82f6ff" } }}
+/>;
 ```
 
 Controlled, the owner holds the state:
 
+<tv-preview name="base/toggle/controlled"></tv-preview>
+
 ```tsx
 const [hdr, setHdr] = createSignal(true);
 
-<Toggle label="HDR" pressed={hdr()} onPressedChange={setHdr} width={80} height={40} />;
+<Toggle
+  label="HDR"
+  pressed={hdr()}
+  onPressedChange={setHdr}
+  width={80}
+  height={40}
+/>;
 ```
 
 Your own control on `createToggle`:
+
+<tv-preview name="base/toggle/custom"></tv-preview>
 
 ```tsx
 function Star(props: ToggleStateProps & { label: string }) {
   const [on, toggle] = createToggle(props);
   return (
-    <Button label={`${props.label}, ${on() ? "favourite" : "not favourite"}`} onPress={toggle} width={48} height={48}>
+    <Button
+      label={`${props.label}, ${on() ? "favourite" : "not favourite"}`}
+      onPress={toggle}
+      width={48}
+      height={48}
+    >
       <View width={48} height={48} color={on() ? "#facc15ff" : "#404040ff"} />
     </Button>
   );

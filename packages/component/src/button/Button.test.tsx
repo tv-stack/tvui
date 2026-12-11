@@ -29,3 +29,10 @@ test("variants and sizes map to tokens", () => {
   expect(ghost.color).toBe("#00000000");
   expect(ghost.announce).toBe("Back to home");
 });
+
+test("fits its text unless a width is given", () => {
+  const fit = createRoot(() => <Button>Play</Button>) as unknown as ElementNode;
+  expect(fit.style?.justifyContent).toBe("flexStart");
+  const fixed = createRoot(() => <Button width={320}>Play</Button>) as unknown as ElementNode;
+  expect(fixed.style?.justifyContent).toBe("center");
+});

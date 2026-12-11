@@ -17,13 +17,14 @@ export function packageConfig(dir) {
   };
 }
 
-// Compiles .tsx/.jsx for the @solidtv/solid universal renderer; shared by the builds and Vitest.
-export function solidJsx() {
+// Compiles .tsx/.jsx for the @solidtv/solid universal renderer; shared by the builds, Vitest
+// and the website's live previews (which pass a narrower `id` filter).
+export function solidJsx(id = /\.[jt]sx$/) {
   return {
     name: "solid-jsx",
     enforce: "pre",
     transform: {
-      filter: { id: /\.[jt]sx$/ },
+      filter: { id },
       async handler(code, id) {
         const out = await transformAsync(code, {
           filename: id,

@@ -25,6 +25,10 @@ export function Checkbox(props: CheckboxProps) {
         alignItems: "center",
         gap: theme.spacing.sm,
         padding: [theme.spacing.xs, theme.spacing.sm],
+        // Base values for every key a state sets: leaving a state restores them from here.
+        color: "#00000000",
+        border: { width: 0, color: theme.colors.ring },
+        alpha: 1,
         borderRadius: theme.radius.md,
         $focus: { color: theme.colors.surface, border: { width: theme.focus.ringWidth, color: theme.colors.ring } },
         $disabled: { alpha: 0.4 },

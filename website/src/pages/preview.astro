@@ -1,0 +1,20 @@
+---
+// The page each <tv-preview> frames: one live @solidtv/solid app, picked by ?id= (see src/previews).
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="robots" content="noindex" />
+    <title>Preview</title>
+    <style is:global>
+      html, body { margin: 0; height: 100%; overflow: hidden; background: #0a0a0a; }
+    </style>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script>
+      import "../previews/stage";
+    </script>
+  </body>
+</html>

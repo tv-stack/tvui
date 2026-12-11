@@ -15,26 +15,40 @@ import { Switch } from "@tvui-kit/component";
 
 ## Usage
 
+<tv-preview name="component/switch/usage"></tv-preview>
+
 ```tsx
-<Switch label="Autoplay next episode" defaultPressed onPressedChange={(on) => settings.setAutoplay(on)} />
+<Switch
+  label="Autoplay next episode"
+  defaultPressed
+  onPressedChange={(on) => settings.setAutoplay(on)}
+/>;
 ```
 
 Controlled:
 
+<tv-preview name="component/switch/controlled"></tv-preview>
+
 ```tsx
 const [subtitles, setSubtitles] = createSignal(false);
 
-<Switch label="Subtitles" pressed={subtitles()} onPressedChange={setSubtitles} />;
+<Switch
+  label="Subtitles"
+  pressed={subtitles()}
+  onPressedChange={setSubtitles}
+/>;
 ```
 
 A settings column:
+
+<tv-preview name="component/switch/settings"></tv-preview>
 
 ```tsx
 <List orientation="vertical" autofocus>
   <Switch label="Autoplay" defaultPressed />
   <Switch label="Subtitles" />
   <Switch label="Audio description" disabled />
-</List>
+</List>;
 ```
 
 ## Props

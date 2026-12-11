@@ -15,20 +15,31 @@ import { Checkbox } from "@tvui-kit/component";
 
 ## Usage
 
+<tv-preview name="component/checkbox/usage"></tv-preview>
+
 ```tsx
-<Checkbox label="Remember me on this TV" defaultPressed />
+<Checkbox label="Remember me on this TV" defaultPressed />;
 ```
 
 Controlled, for example to collect choices:
 
+<tv-preview name="component/checkbox/controlled"></tv-preview>
+
 ```tsx
 const [genres, setGenres] = createSignal<string[]>([]);
 const has = (g: string) => genres().includes(g);
-const set = (g: string, on: boolean) => setGenres((list) => (on ? [...list, g] : list.filter((x) => x !== g)));
+const set = (g: string, on: boolean) =>
+  setGenres((list) => (on ? [...list, g] : list.filter((x) => x !== g)));
 
 <List orientation="vertical" autofocus>
   <For each={["Drama", "Comedy", "Documentary"]}>
-    {(genre) => <Checkbox label={genre()} pressed={has(genre())} onPressedChange={(on) => set(genre(), on)} />}
+    {(genre) => (
+      <Checkbox
+        label={genre}
+        pressed={has(genre)}
+        onPressedChange={(on) => set(genre, on)}
+      />
+    )}
   </For>
 </List>;
 ```

@@ -10,21 +10,29 @@ order: 20
 ## Import
 
 ```tsx
-import { ThemeProvider, darkTheme, lightTheme, useTheme, type ThemeTokens } from "@tvui-kit/component";
+import {
+  ThemeProvider,
+  darkTheme,
+  lightTheme,
+  useTheme,
+  type ThemeTokens,
+} from "@tvui-kit/component";
 ```
 
 `ThemeProvider` and the token types are the same ones as in [`@tvui-kit/base`](/docs/base/theme).
 
 ## Usage
 
+<tv-preview name="component/theme/usage"></tv-preview>
+
 ```tsx
 // No provider: components use darkTheme.
-<Button>Play</Button>
+<Button>Play</Button>;
 
 // Light theme for the whole app.
 <ThemeProvider theme={lightTheme}>
   <App />
-</ThemeProvider>
+</ThemeProvider>;
 
 // Your brand on top of the default.
 const brand: ThemeTokens = {
@@ -38,11 +46,18 @@ const brand: ThemeTokens = {
 
 Inside your own components, `useTheme()` returns the provided theme or `darkTheme`:
 
+<tv-preview name="component/theme/panel"></tv-preview>
+
 ```tsx
 function Panel(props: { children: Element }) {
   const theme = useTheme();
   return (
-    <View color={theme.colors.surface} borderRadius={theme.radius.lg} padding={theme.spacing.lg} display="flex">
+    <View
+      color={theme.colors.surface}
+      borderRadius={theme.radius.lg}
+      padding={theme.spacing.lg}
+      display="flex"
+    >
       {props.children}
     </View>
   );
