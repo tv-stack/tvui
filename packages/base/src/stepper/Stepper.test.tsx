@@ -10,11 +10,11 @@ const steps: StepItem[] = [
   { label: "Done", icon: "★" },
 ];
 
-test("shows progress: complete steps get a check, then the current step, then numbers; lines join them", async () => {
+test("shows progress: each step its number (or icon); lines join them, colored after a complete step", async () => {
   const { root } = await mount(() => <Stepper steps={steps} defaultCurrent={2} connectorColor="#404040ff" completeConnectorColor="#ffffffff" />);
   const kids = root.children;
   expect(kids).toHaveLength(7);
-  expect(kids.filter((_, i) => i % 2 === 0).map((s) => s.children[0]!.text)).toEqual(["✓", "✓", "3", "★"]);
+  expect(kids.filter((_, i) => i % 2 === 0).map((s) => s.children[0]!.children[0]!.text)).toEqual(["1", "2", "3", "★"]);
   expect(kids[1]!.get("color")).toBe("#ffffffff");
   expect(kids[5]!.get("color")).toBe("#404040ff");
   expect(kids[0]!.children[1]!.children.map((t) => t.text)).toEqual(["Account", "ada@example.com"]);
@@ -45,7 +45,7 @@ test("non-linear: any enabled step; an error step reads as such; vertical", asyn
   host.key("down");
   host.key("down");
   expect(host.focused()?.label).toBe("Step 3 of 4, Payment, needs attention");
-  expect(host.focused()?.children[0]!.text).toBe("!");
+  expect(host.focused()?.children[0]!.children[0]!.text).toBe("!");
   expect(host.key("down")).toBe(false);
-  expect(root.children[1]!.children[0]!.get("width")).toBe(2);
+  expect(root.children[1]!.children[0]!.children[0]!.get("width")).toBe(2);
 });

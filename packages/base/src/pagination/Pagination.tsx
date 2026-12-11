@@ -10,7 +10,7 @@ import {
   type PaginationWords,
 } from "@tvui-kit/core";
 import { Focusable, HostList, Text, useFocus, type HostKeyEvent, type HostNode, type ListProps, type BoxProps, type OmitProps } from "../host";
-import { Inert, styleFor, type StyleFor } from "../navigation";
+import { Inert, FIT, styleFor, type StyleFor } from "../navigation";
 
 export type { PaginationItem, PaginationWords } from "@tvui-kit/core";
 
@@ -189,7 +189,7 @@ export function Pagination(props: PaginationProps) {
     return (
       <Focusable
         ref={(node: HostNode) => void (controls[p.control] = node)}
-        style={styleFor(props.buttonStyle, s())}
+        style={styleFor(props.buttonStyle, s()) ?? FIT}
         transition={props.buttonTransition}
         disabled={s().disabled}
         label={words()[p.control]}
@@ -224,7 +224,7 @@ export function Pagination(props: PaginationProps) {
             return (
               <Focusable
                 ref={(node: HostNode) => void (slots[slot] = node)}
-                style={page() ? styleFor(props.buttonStyle, s()) : undefined}
+                style={styleFor(props.buttonStyle, s()) ?? FIT}
                 transition={props.buttonTransition}
                 states={{ $pressed: s().current }}
                 disabled={s().disabled}

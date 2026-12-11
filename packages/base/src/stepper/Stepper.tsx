@@ -1,6 +1,6 @@
 import { For, Show, createMemo, createSignal, omit, untrack, type Accessor, type Element } from "solid-js";
 import { STEP_WORDS, canSelectStep, stepLabel, stepStatus, type Color, type Orientation, type StepStatus, type StepWords } from "@tvui-kit/core";
-import { Box, Focusable, HostList, Text, type BoxProps, type BoxStyleSheet, type OmitProps } from "../host";
+import { Box, Focusable, HostList, Text, useMeasureText, type BoxProps, type BoxStyleSheet, type OmitProps } from "../host";
 import { Inert, styleFor, type StyleFor } from "../navigation";
 
 export type { StepStatus, StepWords } from "@tvui-kit/core";
@@ -78,7 +78,7 @@ export interface StepperProps extends StepperStateProps, OmitProps<BoxProps, "ch
   stepStyle?: StyleFor<StepState>;
   /** Each step's transitions. */
   stepTransition?: BoxProps["transition"];
-  /** Draws a step's indicator. Default: its number, `"✓"` when complete, `"!"` on error. */
+  /** Draws a step's indicator. Default: its number (or `icon`), `"!"` on error. */
   indicator?: (step: StepItem, state: Accessor<StepState>) => Element;
   /** Draws a step's content beside (or under) its indicator. Default: its label and description. */
   content?: (step: StepItem, state: Accessor<StepState>) => Element;
@@ -93,6 +93,17 @@ export interface StepperProps extends StepperStateProps, OmitProps<BoxProps, "ch
   stepGap?: number;
   /** Lays a step's content under its indicator (`"bottom"`) instead of beside it (`"end"`, default). */
   labelPlacement?: "end" | "bottom";
+  /**
+   * With `labelPlacement="bottom"`, a step's width (the content is centered in it). Default: the
+   * widest of the default label, description and indicator; pass it with a `content` or an
+   * `indicator` of your own.
+   */
+  stepWidth?: number | ((step: StepItem) => number);
+  /**
+   * How far the line sits from the steps' start edge in a vertical stepper, or from their top with
+   * labels below: the middle of the indicator. Default: half the font size.
+   */
+  connectorInset?: number;
   /** The words a step is announced with. Default: English. */
   words?: StepWords;
   fontFamily?: string;
@@ -104,7 +115,7 @@ export interface StepperProps extends StepperStateProps, OmitProps<BoxProps, "ch
 }
 
 const marks: Record<StepStatus, (n: number, icon?: string) => string> = {
-  complete: () => "✓",
+  complete: (n, icon) => icon ?? String(n),
   error: () => "!",
   current: (n, icon) => icon ?? String(n),
   upcoming: (n, icon) => icon ?? String(n),
@@ -120,6 +131,9 @@ export function Stepper(props: StepperProps) {
   const stepper = createStepper(props);
   const [focused, setFocused] = createSignal(-1);
   const vertical = () => props.orientation === "vertical";
+  const below = () => props.labelPlacement === "bottom";
+  // A vertical stepper lines its steps up on the start edge; labels below hang from the top.
+  const align = () => props.align ?? (vertical() || below() ? "start" : "center");
   const rest = omit(
     props,
     "steps",
@@ -141,6 +155,8 @@ export function Stepper(props: StepperProps) {
     "completeConnectorColor",
     "stepGap",
     "labelPlacement",
+    "stepWidth",
+    "connectorInset",
     "words",
     "fontFamily",
     "fontSize",
@@ -148,11 +164,28 @@ export function Stepper(props: StepperProps) {
     "descriptionColor",
   );
   const font = () => props.fontSize ?? 30;
+  const measure = useMeasureText();
+  // A column has no width of its own on every adapter: the default content's is its widest text.
+  const textWidth = (text: string, size: number) => Math.ceil(measure(text, { fontFamily: props.fontFamily, fontSize: size }));
+  const contentWidth = (step: StepItem) =>
+    Math.max(textWidth(step.label, font()), step.description ? textWidth(step.description, Math.round(font() * 0.8)) : 0);
+  const stepWidth = (step: StepItem) =>
+    typeof props.stepWidth === "function"
+      ? props.stepWidth(step)
+      : (props.stepWidth ?? Math.max(contentWidth(step), textWidth(step.icon ?? "00", font())));
 
   const line = (complete: boolean) => {
     const length = props.connectorLength ?? 48;
     const color = complete ? (props.completeConnectorColor ?? props.connectorColor) : props.connectorColor;
-    return <Box width={vertical() ? 2 : length} height={vertical() ? length : 2} color={color} />;
+    const bar = <Box width={vertical() ? 2 : length} height={vertical() ? length : 2} color={color} />;
+    if (!vertical() && !below()) return bar;
+    // Level with the middle of the indicators: from the start edge, or from the top over labels below.
+    const inset = Math.max(0, (props.connectorInset ?? Math.round(font() / 2)) - 1);
+    return (
+      <Box direction="row" align="start" padding={vertical() ? [0, 0, 0, inset] : [inset, 0, 0, 0]}>
+        {bar}
+      </Box>
+    );
   };
 
   const Step = (p: { step: StepItem; index: Accessor<number> }) => {
@@ -169,14 +202,16 @@ export function Stepper(props: StepperProps) {
         {props.indicator ? (
           props.indicator(p.step, state)
         ) : (
-          <Text fontFamily={props.fontFamily} fontSize={font()} color={props.textColor}>
-            {marks[state().status](p.index() + 1, p.step.icon)}
-          </Text>
+          <Box width={font()} direction="row" justify="center">
+            <Text fontFamily={props.fontFamily} fontSize={font()} color={props.textColor}>
+              {marks[state().status](p.index() + 1, p.step.icon)}
+            </Text>
+          </Box>
         )}
         {props.content ? (
           props.content(p.step, state)
         ) : (
-          <Box direction="column" align={props.labelPlacement === "bottom" ? "center" : "start"}>
+          <Box direction="column" align={props.labelPlacement === "bottom" ? "center" : "start"} width={contentWidth(p.step)}>
             <Text fontFamily={props.fontFamily} fontSize={font()} color={props.textColor}>
               {p.step.label}
             </Text>
@@ -194,6 +229,9 @@ export function Stepper(props: StepperProps) {
     const layout = {
       get direction() {
         return props.labelPlacement === "bottom" ? ("column" as const) : ("row" as const);
+      },
+      get width() {
+        return props.labelPlacement === "bottom" ? stepWidth(p.step) : undefined;
       },
       align: "center" as const,
       get gap() {
@@ -238,11 +276,11 @@ export function Stepper(props: StepperProps) {
   );
 
   return props.interactive ? (
-    <HostList {...rest} orientation={vertical() ? "vertical" : "horizontal"} align={rest.align ?? "center"} selected={stepper.current() * 2} autofocus={props.autofocus}>
+    <HostList {...rest} orientation={vertical() ? "vertical" : "horizontal"} align={align()} gap={rest.gap ?? props.stepGap ?? 12} scroll="none" selected={stepper.current() * 2} autofocus={props.autofocus}>
       {steps()}
     </HostList>
   ) : (
-    <Box {...rest} direction={vertical() ? "column" : "row"} align={rest.align ?? "center"}>
+    <Box {...rest} direction={vertical() ? "column" : "row"} align={align()} gap={rest.gap ?? props.stepGap ?? 12}>
       {steps()}
     </Box>
   );

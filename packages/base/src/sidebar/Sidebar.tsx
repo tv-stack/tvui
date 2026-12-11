@@ -1,7 +1,7 @@
 import { For, Match, Show, Switch, createEffect, createMemo, createSignal, omit, untrack, type Accessor, type Element } from "solid-js";
 import { TREE_WORDS, edgeIndex, edgeKey, flattenTree, treeItemLabel, treePath, type Color, type TreeRow, type TreeWords } from "@tvui-kit/core";
 import { Box, Focusable, HostList, Text, useFocus, type BoxProps, type HostKeyEvent, type HostNode, type OmitProps } from "../host";
-import { Inert, createFocusWithin, styleFor, type StyleFor } from "../navigation";
+import { Inert, createFocusWithin, FIT, styleFor, type StyleFor } from "../navigation";
 
 export type { TreeWords } from "@tvui-kit/core";
 
@@ -250,16 +250,17 @@ export function Sidebar(props: SidebarProps) {
         width={props.width ?? 360}
         height={props.height ?? props.style?.height}
         gap={0}
+        scroll="edge"
         selected={activeRow() + offset()}
         autofocus={props.autofocus}
       >
-        {props.header && <Box>{props.header({ collapsed, onFocusChange: onWithin })}</Box>}
+        {props.header && <Box style={FIT}>{props.header({ collapsed, onFocusChange: onWithin })}</Box>}
         <For each={rows()} keyed={(r) => (r.kind === "group" ? `#${r.label}` : r.item.value)}>
           {(row) => (
             <Switch>
               <Match when={row().kind === "group"}>
                 <Inert height={Math.round(fontSize() * 1.4)} direction="row" align="center" padding={[0, Math.round((iconWidth() - fontSize()) / 2)]}>
-                  <Box alpha={collapsed() ? 0 : 1} transition={{ alpha: motion() }}>
+                  <Box direction="row" alpha={collapsed() ? 0 : 1} transition={{ alpha: motion() }}>
                     {text((row() as { label: string }).label, props.mutedTextColor ?? props.textColor, Math.round(fontSize() * 0.8))}
                   </Box>
                 </Inert>
@@ -309,7 +310,7 @@ export function Sidebar(props: SidebarProps) {
                           <Box direction="row" align="center" gap={16} alpha={collapsed() ? 0 : 1} transition={{ alpha: motion() }}>
                             {text(r().item.label, color())}
                             <Show when={r().item.badge !== undefined}>{text(String(r().item.badge), props.mutedTextColor ?? props.textColor, Math.round(fontSize() * 0.8))}</Show>
-                            <Show when={r().hasChildren}>{text(r().expanded ? "▾" : "▸", color())}</Show>
+                            <Show when={r().hasChildren}>{text(r().expanded ? "–" : "+", color())}</Show>
                           </Box>
                         </>
                       )}
@@ -320,7 +321,7 @@ export function Sidebar(props: SidebarProps) {
             </Switch>
           )}
         </For>
-        {props.footer && <Box>{props.footer({ collapsed, onFocusChange: onWithin })}</Box>}
+        {props.footer && <Box style={FIT}>{props.footer({ collapsed, onFocusChange: onWithin })}</Box>}
       </HostList>
     </Box>
   );

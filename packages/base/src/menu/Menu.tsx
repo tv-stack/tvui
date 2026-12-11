@@ -1,4 +1,4 @@
-import { For, Match, Show, Switch, createMemo, createSignal, flush, untrack, type Accessor, type Element } from "solid-js";
+import { For, Match, Show, Switch, createMemo, createSignal, flush, onCleanup, untrack, type Accessor, type Element } from "solid-js";
 import {
   MENU_WORDS,
   edgeIndex,
@@ -29,6 +29,11 @@ import {
 import { Inert } from "../navigation";
 
 export type { MenuWords, PopupPlacement } from "@tvui-kit/core";
+
+const sameRect = (a: Rect, b: Rect) => a.x === b.x && a.y === b.y && a.width === b.width && a.height === b.height;
+
+/** A menu's mark: a glyph, or a drawing in the given color. */
+export type MenuMark = string | ((color: Color) => Element);
 
 interface MenuItemBase {
   label: string;
@@ -128,10 +133,13 @@ export interface MenuLook {
   itemPadding?: number;
   /** A separator's line. Default `"#404040ff"`. */
   separatorColor?: Color;
-  /** The marks of a checked checkbox, a chosen option and a submenu. Default `"✓"`, `"●"`, `"›"`. */
-  checkMark?: string;
-  radioMark?: string;
-  submenuMark?: string;
+  /**
+   * The marks of a checked checkbox, a chosen option and a submenu: a glyph of the font, or a
+   * drawing in the item's text color. Default `"✓"`, `"●"`, `"›"`.
+   */
+  checkMark?: MenuMark;
+  radioMark?: MenuMark;
+  submenuMark?: MenuMark;
 }
 
 export interface MenuProps {
@@ -229,6 +237,15 @@ function OpenMenu(props: MenuProps): Element {
     e.type === "separator" ? sepHeight() : e.type === "label" ? headHeight() : itemHeight() + (e.description ? descHeight() : 0);
   const hasMarks = (entries: readonly MenuEntry[]) => entries.some((e) => isItem(e) && (e.icon || e.type === "checkbox" || e.type === "radio"));
   const markWidth = () => Math.round(fontSize() * 1.2);
+  const markSize = (m: MenuMark) => (typeof m === "string" ? textWidth(m) : markWidth());
+  const drawMark = (m: MenuMark, color: Color | undefined) =>
+    typeof m === "string" ? (
+      <Text fontFamily={look().fontFamily} fontSize={fontSize()} color={color}>
+        {m}
+      </Text>
+    ) : (
+      m(color ?? "#fafafaff")
+    );
   const size = (entries: readonly MenuEntry[]) => {
     const lead = hasMarks(entries) ? markWidth() + gap() : 0;
     const content = Math.max(
@@ -237,7 +254,7 @@ function OpenMenu(props: MenuProps): Element {
         if (e.type === "separator") return 0;
         if (e.type === "label") return textWidth(e.label, smallSize());
         const main = Math.max(textWidth(e.label), e.description ? textWidth(e.description, smallSize()) : 0);
-        const end = (e.hint ? gap() + textWidth(e.hint, smallSize()) : 0) + (e.type === "submenu" ? gap() + textWidth(marks().submenu) : 0);
+        const end = (e.hint ? gap() + textWidth(e.hint, smallSize()) : 0) + (e.type === "submenu" ? gap() + markSize(marks().submenu) : 0);
         return lead + main + end;
       }),
     );
@@ -254,11 +271,16 @@ function OpenMenu(props: MenuProps): Element {
     const b = props.anchor && props.x === undefined ? bounds(props.anchor) : null;
     return b ?? { x: props.x ?? 0, y: props.y ?? 0, width: 0, height: 0 };
   };
+  // A menu opened with its anchor (open as the screen mounts) may come before the anchor's first
+  // layout: its place is read again once the renderer has had a frame or two.
+  const [anchorBox, setAnchorBox] = createSignal<Rect>(untrack(anchorRect), { equals: sameRect });
+  const remeasure = [0, 100].map((ms) => setTimeout(() => setAnchorBox(anchorRect()), ms));
+  onCleanup(() => remeasure.forEach(clearTimeout));
   const rects = createMemo<Rect[]>(() => {
     const out: Rect[] = [];
     panels().forEach((panel, level) => {
       const s = size(panel.entries);
-      const anchor = level === 0 ? untrack(anchorRect) : (opened[level] ?? out[level - 1]!);
+      const anchor = level === 0 ? anchorBox() : (opened[level] ?? out[level - 1]!);
       const placed = placePopup({
         anchor,
         size: s,
@@ -462,13 +484,14 @@ function OpenMenu(props: MenuProps): Element {
                             ) : (
                               <>
                                 <Show when={lead()}>
-                                  <Box width={markWidth()} direction="row" justify="center">
-                                    <Text fontFamily={look().fontFamily} fontSize={fontSize()} color={color()}>
-                                      {mark()}
-                                    </Text>
+                                  <Box width={markWidth()} direction="row" justify="center" align="center">
+                                    {drawMark(mark(), color())}
                                   </Box>
                                 </Show>
-                                <Box direction="column" grow={1}>
+                                <Box
+                                  direction="column"
+                                  width={Math.max(textWidth(item().label), item().description ? textWidth(item().description!, smallSize()) : 0)}
+                                >
                                   <Text fontFamily={look().fontFamily} fontSize={fontSize()} color={color()}>
                                     {item().label}
                                   </Text>
@@ -478,16 +501,14 @@ function OpenMenu(props: MenuProps): Element {
                                     </Text>
                                   </Show>
                                 </Box>
+                                {/* Pushes the hint and the submenu mark to the end. */}
+                                <Box grow={1} height={1} />
                                 <Show when={item().hint}>
                                   <Text fontFamily={look().fontFamily} fontSize={smallSize()} color={muted()}>
                                     {item().hint!}
                                   </Text>
                                 </Show>
-                                <Show when={item().type === "submenu"}>
-                                  <Text fontFamily={look().fontFamily} fontSize={fontSize()} color={color()}>
-                                    {marks().submenu}
-                                  </Text>
-                                </Show>
+                                <Show when={item().type === "submenu"}>{drawMark(marks().submenu, color())}</Show>
                               </>
                             )}
                           </Focusable>

@@ -1,5 +1,5 @@
 import { omit, type Element } from "solid-js";
-import { Menu as BaseMenu, createMenuTrigger, type MenuEntry, type MenuLook, type MenuProps as BaseMenuProps, type MenuTriggerOptions, type OmitProps, type PopupPlacement } from "@tvui-kit/base";
+import { Box, Menu as BaseMenu, createMenuTrigger, type MenuEntry, type MenuLook, type MenuProps as BaseMenuProps, type MenuTriggerOptions, type OmitProps, type PopupPlacement } from "@tvui-kit/base";
 import type { ThemeTokens } from "@tvui-kit/core";
 import { Button, type ButtonProps } from "../button";
 import { useTheme } from "../theme";
@@ -14,6 +14,7 @@ export {
   type MenuItemState,
   type MenuLabel,
   type MenuLook,
+  type MenuMark,
   type MenuRadio,
   type MenuSeparator,
   type MenuSubmenu,
@@ -23,6 +24,8 @@ export {
   type MenuWords,
   type PopupPlacement,
 } from "@tvui-kit/base";
+
+const MARK = 14;
 
 /** A menu's look in `theme`: a surface card with the theme's border, the focused item in the ring color. */
 export function menuLook(theme: ThemeTokens): MenuLook {
@@ -42,6 +45,10 @@ export function menuLook(theme: ThemeTokens): MenuLook {
     itemHeight: theme.typography.md.lineHeight + theme.spacing.md,
     itemPadding: theme.spacing.md,
     separatorColor: c.border,
+    // Drawn, so they do not depend on the font having the glyphs.
+    checkMark: (color) => <Box width={MARK} height={MARK} radius={theme.radius.sm} color={color} />,
+    radioMark: (color) => <Box width={MARK} height={MARK} radius={theme.radius.full} color={color} />,
+    submenuMark: ">",
   };
 }
 

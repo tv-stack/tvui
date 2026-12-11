@@ -1,7 +1,7 @@
 import { For, createMemo, createSignal, omit, onSettled, untrack, type Accessor, type Element } from "solid-js";
 import { TAB_WORDS, edgeIndex, edgeKey, tabLabel, type Color, type TabWords, type TabsActivation } from "@tvui-kit/core";
 import { Focusable, HostList, Text, useFocus, type HostKeyEvent, type HostNode, type ListProps, type BoxProps, type OmitProps } from "../host";
-import { createFocusWithin, styleFor, type StyleFor } from "../navigation";
+import { createFocusWithin, FIT, styleFor, type StyleFor } from "../navigation";
 
 export type { TabWords, TabsActivation } from "@tvui-kit/core";
 
@@ -150,7 +150,7 @@ export function Tabs(props: TabsProps) {
   };
 
   return (
-    <HostList {...rest} selected={selectedIndex()}>
+    <HostList scroll="edge" {...rest} selected={selectedIndex()}>
       {props.prefix}
       <For each={props.items}>
         {(item, index) => {
@@ -163,7 +163,7 @@ export function Tabs(props: TabsProps) {
           return (
             <Focusable
               ref={(node: HostNode) => void nodes.set(item.value, node)}
-              style={styleFor(props.tabStyle, state())}
+              style={styleFor(props.tabStyle, state()) ?? FIT}
               transition={props.tabTransition}
               states={{ $pressed: state().selected }}
               disabled={state().disabled}

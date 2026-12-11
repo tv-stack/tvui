@@ -3,6 +3,7 @@ import {
   Box,
   Pagination as BasePagination,
   Text,
+  useMeasureText,
   type BoxStyleSheet,
   type OmitProps,
   type PaginationButtonState,
@@ -29,7 +30,8 @@ export interface PaginationProps
 }
 
 const CLEAR: Color = "#00000000";
-const GLYPHS: Record<PaginationControl, string> = { first: "«", previous: "‹", next: "›", last: "»" };
+// ASCII, so any font has them.
+const GLYPHS: Record<PaginationControl, string> = { first: "|<", previous: "<", next: ">", last: ">|" };
 
 /**
  * A styled pagination: round buttons in the type scale, the current page filled with `primary`,
@@ -38,16 +40,24 @@ const GLYPHS: Record<PaginationControl, string> = { first: "«", previous: "‹"
 export function Pagination(props: PaginationProps) {
   const theme = useTheme();
   const c = theme.colors;
+  const measure = useMeasureText();
   const text = () => theme.typography[props.size ?? "md"];
   const side = () => text().lineHeight + 2 * theme.spacing.xs;
   const dots = () => props.variant === "dots";
   const motion = () => ({ duration: theme.motion.duration, easing: theme.motion.easing });
+  // A row centers what it holds only with a width of its own: at least a square, wider for a long number.
+  const buttonWidth = (s: PaginationButtonState) => {
+    if (dots()) return side() * 0.9 + 2 * theme.spacing.xs;
+    if (!s.page) return side();
+    const number = measure(String(s.page), { fontFamily: theme.typography.fontFamily, fontSize: text().fontSize });
+    return Math.max(side(), Math.ceil(number) + 2 * theme.spacing.sm);
+  };
   const buttonStyle = (s: PaginationButtonState): BoxStyleSheet => ({
     direction: "row",
     justify: "center",
     align: "center",
+    width: buttonWidth(s),
     height: dots() ? side() * 0.75 : side(),
-    padding: [0, dots() ? theme.spacing.xs : theme.spacing.sm],
     color: s.current && !dots() ? c.primary : CLEAR,
     radius: theme.radius.full,
     scale: 1,
@@ -88,11 +98,11 @@ export function Pagination(props: PaginationProps) {
           ))
       }
       renderControl={props.renderControl ?? ((control) => label(GLYPHS[control], c.foreground))}
-      renderEllipsis={props.renderEllipsis ?? (() => <Box width={side()} direction="row" justify="center">{label("…", c.mutedForeground)}</Box>)}
+      renderEllipsis={props.renderEllipsis ?? (() => label("…", c.mutedForeground))}
       renderStatus={
         props.renderStatus ??
         ((page, total) => (
-          <Box padding={[0, theme.spacing.sm]}>{label(`${page} / ${total}`, c.mutedForeground)}</Box>
+          <Box direction="row" padding={[0, theme.spacing.sm]}>{label(`${page} / ${total}`, c.mutedForeground)}</Box>
         ))
       }
     />

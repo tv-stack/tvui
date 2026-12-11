@@ -3,6 +3,10 @@
 import { createComponent, createSignal, merge, type Accessor, type Element } from "solid-js";
 import { Focusable, type BoxStyleSheet, type FocusableProps } from "../host";
 
+/** A row that fits what it holds: on every adapter a box without a size of its own may fill its parent. */
+export const FIT: BoxStyleSheet = { direction: "row", align: "center" };
+const FITS = { style: FIT };
+
 /** A part's look: a fixed style sheet, or one made from the part's state. */
 export type StyleFor<S> = BoxStyleSheet | ((state: S) => BoxStyleSheet);
 
@@ -31,8 +35,9 @@ export function createFocusWithin(): [within: Accessor<boolean>, onFocusChange: 
 
 /**
  * A slot of a focus list that never takes focus (a gap, a heading, a line): the arrows and the
- * pointer pass over it on every adapter, while it lays out like the list's other children.
+ * pointer pass over it on every adapter, while it lays out like the list's other children. Without
+ * a `style` it is a row that fits what it holds.
  */
 export function Inert(props: Omit<FocusableProps, "disabled" | "label" | "onPress">): Element {
-  return createComponent(Focusable, merge(props, { disabled: true }) as FocusableProps);
+  return createComponent(Focusable, merge(FITS, props, { disabled: true }) as FocusableProps);
 }

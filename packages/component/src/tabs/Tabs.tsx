@@ -43,9 +43,10 @@ export function Tabs(props: TabsProps) {
     if (variant() === "pill" && s.selected) return c.primaryForeground;
     return s.selected || s.focused ? c.foreground : c.mutedForeground;
   };
+  // A row without a width fits what it holds (the padding centers it): the label's column below has
+  // the width of its text, which the underline under it takes as well.
   const tabStyle = (s: TabState): BoxStyleSheet => ({
-    direction: "column",
-    justify: "center",
+    direction: "row",
     align: "center",
     height: height(),
     padding: [0, padX()],
@@ -59,17 +60,20 @@ export function Tabs(props: TabsProps) {
   });
   const label = (item: TabItem, s: () => TabState) => {
     const max = () => (props.maxTabWidth === undefined ? undefined : props.maxTabWidth - 2 * padX() - badgeWidth(item));
-    const width = () => Math.min(measure(item.label, { fontFamily: theme.typography.fontFamily, fontSize: text().fontSize }), max() ?? Infinity);
+    const full = () => Math.ceil(measure(item.label, { fontFamily: theme.typography.fontFamily, fontSize: text().fontSize }));
+    const width = () => Math.min(full(), max() ?? Infinity);
+    // Only a label that does not fit is given a width (and cut short): a wider text box would sit off center.
+    const cut = () => (max() !== undefined && full() > max()! ? max() : undefined);
     return (
-      <>
+      <Box direction="column" align="center" gap={variant() === "underline" ? theme.spacing.xs / 2 : 0} width={width() + badgeWidth(item)}>
         <Box direction="row" align="center" gap={theme.spacing.xs}>
           <Text
             fontFamily={theme.typography.fontFamily}
             fontSize={text().fontSize}
             lineHeight={text().lineHeight}
             color={ink(s())}
-            width={max()}
-            maxLines={max() === undefined ? undefined : 1}
+            width={cut()}
+            maxLines={cut() === undefined ? undefined : 1}
           >
             {item.label}
           </Text>
@@ -82,15 +86,9 @@ export function Tabs(props: TabsProps) {
           )}
         </Box>
         {variant() === "underline" && (
-          <Box
-            width={width() + (item.badge !== undefined ? badgeWidth(item) : 0)}
-            height={4}
-            radius={2}
-            color={s().selected ? c.primary : CLEAR}
-            transition={{ color: motion() }}
-          />
+          <Box width={width() + badgeWidth(item)} height={4} radius={2} color={s().selected ? c.primary : CLEAR} transition={{ color: motion() }} />
         )}
-      </>
+      </Box>
     );
   };
   const badgeWidth = (item: TabItem) =>

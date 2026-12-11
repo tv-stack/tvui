@@ -20,7 +20,7 @@ const texts = (n: TestNode) => [...n.walk()].filter((x) => x.kind === "text").ma
 test("Tabs: underline marks the selected tab with primary; focus gets the ring and the focus scale", async () => {
   const { root } = await mount(() => <Tabs items={[{ value: "a", label: "Home" }, { value: "b", label: "Movies", badge: 3 }]} />);
   const [home, movies] = root.children as [TestNode, TestNode];
-  const line = (t: TestNode) => t.children[1]!;
+  const line = (t: TestNode) => t.children[0]!.children[1]!;
   expect(line(home).get("color")).toBe(c.primary);
   expect(line(movies).get("color")).toBe("#00000000");
   expect(texts(movies)).toEqual(["Movies", "3"]);
@@ -51,21 +51,21 @@ test("Pagination: the current page is filled; compact shows a status; dots draw 
   const { root } = await mount(() => <Pagination total={10} defaultPage={2} />);
   const current = root.children.find((n) => n.label === "Page 2 of 10, current")!;
   expect(current.get("color")).toBe(c.primary);
-  expect(texts(root)).toEqual(["‹", "1", "2", "3", "4", "5", "…", "10", "›"]);
+  expect(texts(root)).toEqual(["<", "1", "2", "3", "4", "5", "…", "10", ">"]);
   const compact = await mount(() => <Pagination variant="compact" total={10} defaultPage={4} />);
-  expect(texts(compact.root)).toEqual(["‹", "4 / 10", "›"]);
+  expect(texts(compact.root)).toEqual(["<", "4 / 10", ">"]);
   const dots = await mount(() => <Pagination variant="dots" total={4} />);
   expect(dots.root.children).toHaveLength(4);
   expect(dots.root.children[0]!.children[0]!.get("color")).toBe(c.primary);
   expect(dots.root.children[1]!.children[0]!.get("color")).toBe(c.mutedForeground);
 });
 
-test("Stepper: complete and current steps are primary, upcoming outlined, errors destructive; lines fill in", async () => {
+test("Stepper: complete steps on secondary, the current one primary, upcoming outlined, errors destructive; lines fill in", async () => {
   const { root } = await mount(() => <Stepper defaultCurrent={1} steps={[{ label: "Account" }, { label: "Plan" }, { label: "Pay", error: true }, { label: "Done" }]} />);
   const steps = root.children.filter((_, i) => i % 2 === 0);
   const dot = (s: TestNode) => s.children[0]!;
-  expect(steps.map((s) => dot(s).get("color"))).toEqual([c.primary, c.primary, c.destructive, "#00000000"]);
-  expect(steps.map((s) => dot(s).children[0]!.text)).toEqual(["✓", "2", "!", "4"]);
+  expect(steps.map((s) => dot(s).get("color"))).toEqual([c.secondary, c.primary, c.destructive, "#00000000"]);
+  expect(steps.map((s) => dot(s).children[0]!.text)).toEqual(["1", "2", "!", "4"]);
   expect(root.children[1]!.get("color")).toBe(c.primary);
   expect(root.children[3]!.get("color")).toBe(c.border);
 });

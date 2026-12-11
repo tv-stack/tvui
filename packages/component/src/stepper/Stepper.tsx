@@ -1,5 +1,5 @@
 import { Show, omit } from "solid-js";
-import { Box, Stepper as BaseStepper, Text, type BoxStyleSheet, type OmitProps, type StepItem, type StepState, type StepperProps as BaseStepperProps } from "@tvui-kit/base";
+import { Box, Stepper as BaseStepper, Text, useMeasureText, type BoxStyleSheet, type OmitProps, type StepItem, type StepState, type StepperProps as BaseStepperProps } from "@tvui-kit/base";
 import type { Color } from "@tvui-kit/core";
 import { useTheme } from "../theme";
 
@@ -29,9 +29,17 @@ export function Stepper(props: StepperProps) {
   const text = () => theme.typography[props.size ?? "md"];
   const dot = () => text().lineHeight + theme.spacing.xs;
   const motion = () => ({ duration: theme.motion.duration, easing: theme.motion.easing });
-  const fill = (s: StepState): Color => (s.status === "error" ? c.destructive : s.status === "upcoming" ? CLEAR : c.primary);
+  // Done steps sit back on `secondary`, the current one stands out on `primary`, the ones ahead are outlined.
+  const fill = (s: StepState): Color =>
+    s.status === "complete" ? c.secondary : s.status === "current" ? c.primary : s.status === "error" ? c.destructive : CLEAR;
   const ink = (s: StepState): Color =>
-    s.status === "error" ? c.destructiveForeground : s.status === "upcoming" ? c.mutedForeground : c.primaryForeground;
+    s.status === "complete"
+      ? c.secondaryForeground
+      : s.status === "current"
+        ? c.primaryForeground
+        : s.status === "error"
+          ? c.destructiveForeground
+          : c.mutedForeground;
   const stepStyle = (s: StepState): BoxStyleSheet => ({
     padding: props.interactive ? [theme.spacing.xs, theme.spacing.sm] : 0,
     radius: theme.radius.md,
@@ -42,11 +50,23 @@ export function Stepper(props: StepperProps) {
     $focus: { color: c.surface, scale: theme.focus.scale, border: { width: theme.focus.ringWidth, color: c.ring } },
     $disabled: { alpha: props.disabled ? 0.4 : 1 },
   });
+  const measure = useMeasureText();
+  const pad = () => (props.interactive ? theme.spacing.sm : 0);
+  // The content's column is as wide as its widest text; under the indicator, the step is as well.
+  const contentWidth = (step: StepItem) =>
+    Math.ceil(
+      Math.max(
+        measure(step.label, { fontFamily: theme.typography.fontFamily, fontSize: text().fontSize }),
+        step.description ? measure(step.description, { fontFamily: theme.typography.fontFamily, fontSize: theme.typography.sm.fontSize }) : 0,
+      ),
+    );
   const rest = omit(props, "size");
   return (
     <BaseStepper
       {...rest}
       stepGap={props.stepGap ?? theme.spacing.sm}
+      stepWidth={props.stepWidth ?? ((step) => Math.max(contentWidth(step), dot()) + 2 * pad())}
+      connectorInset={props.connectorInset ?? Math.round(dot() / 2) + pad()}
       connectorLength={props.connectorLength ?? theme.spacing.xl}
       connectorColor={c.border}
       completeConnectorColor={c.primary}
@@ -67,7 +87,7 @@ export function Stepper(props: StepperProps) {
             transition={{ color: motion() }}
           >
             <Text fontFamily={theme.typography.fontFamily} fontSize={theme.typography.sm.fontSize} color={ink(s())}>
-              {s().status === "complete" ? "✓" : s().status === "error" ? "!" : (step.icon ?? String(s().index + 1))}
+              {s().status === "error" ? "!" : (step.icon ?? String(s().index + 1))}
             </Text>
           </Box>
         ))
@@ -75,7 +95,7 @@ export function Stepper(props: StepperProps) {
       content={
         props.content ??
         ((step, s) => (
-          <Box direction="column" align={props.labelPlacement === "bottom" ? "center" : "start"}>
+          <Box direction="column" align={props.labelPlacement === "bottom" ? "center" : "start"} width={contentWidth(step)}>
             <Text
               fontFamily={theme.typography.fontFamily}
               fontSize={text().fontSize}
