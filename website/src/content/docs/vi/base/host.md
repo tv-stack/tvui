@@ -116,7 +116,23 @@ Một `Box` có thể nhận focus: Enter, hoặc một cú click bằng con tr�
 | `useClipboard()` | Clipboard của adapter (`writeText(text)` và `read()`, đều bất đồng bộ), hoặc `null` khi không có. |
 | `extendAdapter(adapter, ...extensions)` | Adapter kèm các extension tùy chọn, dùng cho `HostProvider`: `extendAdapter(solidtv, overlay, clipboard)`. |
 
-`Overlay` vẽ các con của nó phía trên toàn bộ ứng dụng theo tọa độ stage (`x`, `y`, `width`, `height`), và gọi `onPressOutside` khi có lần nhấn ở bất kỳ chỗ nào khác; `anchor` (một node) cho biết nó thuộc ứng dụng nào. Nó không vẽ gì khi adapter không có overlay. Các [menu chỉnh sửa](/base/input#menu-chuột-phải) của Input được vẽ trong đó.
+`Overlay` và `FocusScope` được mô tả trong phần [Overlay](#overlay).
+
+## Overlay
+
+Hai host component tùy chọn vẽ những gì nằm phía trên ứng dụng: dialog, sheet, popover, tooltip, toast và các [menu chỉnh sửa](/base/input#menu-chuột-phải) của Input.
+
+`Overlay` vẽ các con của nó phía trên toàn bộ ứng dụng theo tọa độ stage (`x`, `y`, `width`, `height`), và gọi `onPressOutside` khi có lần nhấn ở bất kỳ chỗ nào khác; `anchor` (một node) cho biết nó thuộc ứng dụng nào. `layer` xếp chồng các overlay (lớp cao hơn nằm trên; cùng lớp thì cái mở sau nằm trên), `inert` cho con trỏ đi xuyên qua nó (một tooltip), và `onMount` được gọi khi nó đã lên stage và có thể nhận focus. Nó không vẽ gì khi adapter không có overlay.
+
+`FocusScope` là một [Box](#box) đồng thời là một phần của cây focus: các phím mà không gì bên trong tiêu thụ sẽ tới `onKeyDown(e)` của nó (trả về `true` để tiêu thụ, chẳng hạn Back để đóng dialog), `trap` giữ các phím mũi tên bên trong nó, và `onFocusWithin(focused)` báo focus đi vào và rời khỏi nó. Khi adapter không có `FocusScope`, nó là một Box thường.
+
+| Hàm | Mô tả |
+| --- | --- |
+| `useViewport()` | Trả về `() => { width, height }`, kích thước stage (1920 × 1080 khi adapter không biết). |
+| `useActiveNode()` | Trả về `() => node \| null`, node đang có focus, để trả focus lại sau. |
+| `useHasFocusable()` | Trả về `(node) => boolean`: việc cho node đó focus có rơi vào thứ nhận focus được không (chính nó, hoặc một node bên trong), mà không di chuyển focus. `true` khi adapter không biết. |
+
+Trong `@tvui-kit/adapter-solidtv` chúng đến từ các module tùy chọn `overlay` và `focusScope`; xem [Dialog](/base/dialog#adapter).
 
 ## Props riêng của adapter
 

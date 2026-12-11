@@ -1,0 +1,280 @@
+---
+title: Sheet
+description: Một bảng có style trượt vào từ một cạnh màn hình, cho cài đặt, bộ lọc và menu.
+group: Component
+order: 28
+---
+
+`Sheet` là một bảng dọc theo một cạnh của màn hình, suốt chiều cao (hoặc chiều rộng) của cạnh đó, phía trên ứng dụng đã được làm tối: một ngăn kéo. Dùng nó cho nội dung đi kèm màn hình phía sau thay vì thay thế màn hình đó: cài đặt phát video bên cạnh video, bộ lọc cho một lưới, menu điều hướng, trợ giúp. Nó có phần đầu với tiêu đề, phần thân và phần chân tùy chọn, giống một [Dialog](/components/dialog), và được xây dựng trên [Sheet](/base/sheet) của base.
+
+Trên TV, remote ở lại trong sheet khi nó đang mở, **Back** đóng nó, và focus quay về nút đã mở nó.
+
+## Import
+
+```tsx
+import { Sheet, useOverlay } from "@tvui-kit/component";
+```
+
+## Cách dùng
+
+<tv-preview name="component/sheet/usage"></tv-preview>
+
+```tsx
+<Sheet
+  title="Playback settings"
+  description="Applies to this TV only."
+  trigger={(d) => <Button onPress={d.open}>Settings</Button>}
+>
+  <List orientation="vertical" gap={16}>
+    <Switch label="Autoplay next episode" defaultPressed />
+    <Switch label="Autoplay previews" />
+    <Switch label="Skip intros" defaultPressed />
+  </List>
+</Sheet>;
+```
+
+### Vị trí
+
+`side` là cạnh mà nó trượt vào: `"right"` (mặc định), `"left"`, `"top"` hoặc `"bottom"`:
+
+<tv-preview name="component/sheet/placement"></tv-preview>
+
+```tsx
+<List gap={24}>
+  {(["left", "right", "top", "bottom"] as const).map((side) => (
+    <Sheet
+      side={side}
+      title={`From the ${side}`}
+      trigger={(d) => <Button onPress={d.open}>{side}</Button>}
+    >
+      <Close variant="primary">Close</Close>
+    </Sheet>
+  ))}
+</List>;
+```
+
+### Kích thước
+
+`size` là chiều rộng khi ở bên trái hoặc phải (mặc định 640) và chiều cao khi ở trên hoặc dưới (400):
+
+<tv-preview name="component/sheet/size"></tv-preview>
+
+```tsx
+<List gap={24}>
+  <Sheet
+    size={480}
+    title="Narrow"
+    trigger={(d) => <Button onPress={d.open}>480</Button>}
+  />
+  <Sheet
+    size={960}
+    title="Wide"
+    trigger={(d) => <Button onPress={d.open}>960</Button>}
+  />
+  <Sheet
+    side="bottom"
+    size={280}
+    title="Short"
+    trigger={(d) => <Button onPress={d.open}>Bottom 280</Button>}
+  />
+</List>;
+```
+
+### Bộ lọc
+
+Phần chân chứa các hành động; phím mũi tên đi xuống từ mục cuối cùng tới nó:
+
+<tv-preview name="component/sheet/filters"></tv-preview>
+
+```tsx
+const [genres, setGenres] = createSignal<string[]>([]);
+
+<Sheet
+  title="Filter"
+  trigger={(d) => <Button onPress={d.open}>Filter</Button>}
+  footer={
+    <>
+      <Close>Cancel</Close>
+      <Button onPress={() => applyFilter(genres())}>Apply</Button>
+    </>
+  }
+>
+  <List orientation="vertical" gap={8}>
+    {["Drama", "Comedy", "Documentary", "Kids"].map((g) => (
+      <Checkbox
+        label={g}
+        onPressedChange={(on) =>
+          setGenres((list) => (on ? [...list, g] : list.filter((x) => x !== g)))
+        }
+      />
+    ))}
+  </List>
+</Sheet>;
+```
+
+### Menu điều hướng
+
+Một sheet từ bên trái làm thành menu cho cả ứng dụng. Một mục đóng nó bằng `useOverlay()`:
+
+<tv-preview name="component/sheet/navigation"></tv-preview>
+
+```tsx
+function Item(props: { children: string }) {
+  const sheet = useOverlay();
+  return (
+    <Button
+      variant="ghost"
+      width={480}
+      onPress={() => (navigate(props.children), sheet.close())}
+    >
+      {props.children}
+    </Button>
+  );
+}
+
+<Sheet
+  side="left"
+  size={560}
+  title="Menu"
+  closeButton={false}
+  trigger={(d) => <Button onPress={d.open}>Menu</Button>}
+>
+  <List orientation="vertical" gap={8}>
+    {["Home", "Movies", "Series", "My list", "Settings"].map((p) => (
+      <Item>{p}</Item>
+    ))}
+  </List>
+</Sheet>;
+```
+
+### Nội dung dài
+
+Với `bodyHeight`, phần thân cuộn bằng **Up** và **Down**, con lăn và thao tác kéo:
+
+<tv-preview name="component/sheet/help"></tv-preview>
+
+```tsx
+<Sheet
+  title="Remote control help"
+  bodyHeight={720}
+  trigger={(d) => <Button onPress={d.open}>Help</Button>}
+>
+  <Box direction="column" gap={24}>
+    {keys.map(([key, text]) => (
+      <Box direction="column" gap={4}>
+        <Text>{key}</Text>
+        <Text width={540}>{text}</Text>
+      </Box>
+    ))}
+  </Box>
+</Sheet>;
+```
+
+### Một biểu mẫu
+
+<tv-preview name="component/sheet/form"></tv-preview>
+
+```tsx
+<Sheet
+  size={760}
+  title="Add a profile"
+  trigger={(d) => <Button onPress={d.open}>Add profile</Button>}
+  footer={
+    <>
+      <Close>Cancel</Close>
+      <Close variant="primary">Add</Close>
+    </>
+  }
+>
+  <List orientation="vertical" gap={24}>
+    <Input label="Name" placeholder="Who is watching?" width={680} />
+    <Switch label="Kids profile" />
+  </List>
+</Sheet>;
+```
+
+### Tùy chọn
+
+`scrim={false}` để ứng dụng không bị làm tối (nó vẫn không nhận con trỏ), `closeOnPressOutside={false}` bỏ qua lần nhấn bên ngoài, `animated={false}` hiện nó mà không trượt:
+
+<tv-preview name="component/sheet/options"></tv-preview>
+
+```tsx
+<List gap={24}>
+  <Sheet
+    scrim={false}
+    title="No scrim"
+    trigger={(d) => <Button onPress={d.open}>No scrim</Button>}
+  />
+  <Sheet
+    closeOnPressOutside={false}
+    title="Outside press ignored"
+    trigger={(d) => <Button onPress={d.open}>Keep on outside press</Button>}
+  />
+  <Sheet
+    animated={false}
+    title="No slide"
+    trigger={(d) => <Button onPress={d.open}>No animation</Button>}
+  />
+</List>;
+```
+
+## Props
+
+Mọi prop của [Sheet base](/base/sheet#props) đều được nhận (`side`, `size`, `open`, `defaultOpen`, `onOpenChange`, `trigger`, `closeOnBack`, `closeOnPressOutside`, `onBeforeClose`, `onClose`, `trap`, `restoreFocus` và các prop box của bảng), với những bổ sung sau:
+
+| Prop | Kiểu | Mặc định | Mô tả |
+| --- | --- | --- | --- |
+| `side` | `"left" \| "right" \| "top" \| "bottom"` | `"right"` | Cạnh mà nó trượt vào. |
+| `size` | `number` | `640`, `400` | Chiều rộng (trái, phải) hoặc chiều cao (trên, dưới). |
+| `title` | `string` | | Tiêu đề; cũng được đọc lên. |
+| `description` | `string` | | Văn bản dưới tiêu đề; cũng được đọc lên. |
+| `icon` | `Element` | | Trước tiêu đề. |
+| `children` | `Element` | | Phần thân. |
+| `footer` | `Element` | | Các nút ở dưới cùng. |
+| `footerAlign` | `"start" \| "center" \| "end"` | `"end"` | Vị trí các nút của phần chân. |
+| `closeButton` | `boolean` | `true` | Một nút × ở phần đầu. |
+| `closeLabel` | `string` | `"Close"` | Điều nút × đọc lên. |
+| `bodyHeight` | `number` | | Biến phần thân thành vùng cuộn có chiều cao này. |
+| `bodyLabel` | `string` | `title` | Điều phần thân cuộn đọc lên. |
+| `scrim` | `boolean` | `true` | Làm tối ứng dụng phía sau. |
+| `animated` | `boolean` | `true` | `false`: không trượt. |
+
+## Trạng thái
+
+| Trạng thái | Giao diện |
+| --- | --- |
+| đang mở | Trượt vào từ cạnh của nó trong `motion.duration` của theme, lớp phủ mờ dần vào. |
+| mở | Một bảng tô `colors.surface`, cạnh viền 2px `colors.border`, đệm `spacing.lg`, phía trên ứng dụng được làm tối bằng `colors.overlay`. |
+| đang đóng | Trượt ra; trong lúc đó nó không nhận phím hay lần nhấn nào. |
+
+## Focus và phím remote
+
+| Phím | Hành động |
+| --- | --- |
+| **OK** / **Enter** | Nhấn mục đang có focus. |
+| **Up** / **Down** | Di chuyển qua phần đầu, phần thân và phần chân. |
+| **Left** / **Right** | Di chuyển trong một hàng (phần chân), không bao giờ ra khỏi sheet. |
+| **Back** / **Escape** | Đóng nó, trừ khi `closeOnBack` là `false` hoặc `onBeforeClose` từ chối. |
+
+Khi nó mở, focus đi tới mục đầu tiên của nó; khi nó đóng, quay về trigger.
+
+## Chuột và con trỏ
+
+Khi [`usePointer`](/base/pointer) đang chạy, rê chuột chuyển focus bên trong sheet, click để nhấn, con lăn và kéo cuộn một phần thân cuộn, và một cú click lên phần ứng dụng bị làm tối sẽ đóng nó (trừ khi `closeOnPressOutside` là `false`). Ứng dụng không nhận rê chuột hay lần nhấn nào khi nó đang mở.
+
+## Cảm ứng
+
+Một cú chạm để nhấn, chạm bên ngoài để đóng, vuốt để cuộn một phần thân cuộn.
+
+## Trợ năng
+
+Khi mở, tiêu đề và mô tả được đọc lên, rồi mục đang có focus tự đọc tên mình. Phần còn lại của ứng dụng nằm ngoài tầm với cho tới khi nó đóng.
+
+## Adapter
+
+Như [Dialog](/components/dialog#adapter): `Overlay` và `FocusScope`, các module `overlay` và `focusScope` của `@tvui-kit/adapter-solidtv`.
+
+## Theme token
+
+`colors.surface`, `surfaceForeground`, `mutedForeground`, `border`, `ring`, `muted`, `overlay` (tùy chọn); `typography.fontFamily`, `sm`, `md`, `lg`; `spacing.xs`, `sm`, `md`, `lg`; `radius.sm`, `full`; `focus.ringWidth`, `scale`; `motion.duration`, `easing`.
