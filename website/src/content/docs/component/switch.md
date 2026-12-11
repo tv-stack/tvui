@@ -5,7 +5,7 @@ group: Component
 order: 22
 ---
 
-`Switch` is a labelled on/off control for settings screens: the label, then a pill-shaped track whose knob slides right when the switch is on. It is built on the base [`createToggle`](/docs/base/toggle) and [Button](/docs/base/button).
+`Switch` is a labelled on/off control for settings screens: the label, then a pill-shaped track whose knob slides right when the switch is on. It is built on the base [`createToggle`](/base/toggle) and [Button](/base/button).
 
 ## Import
 
@@ -53,7 +53,7 @@ A settings column:
 
 ## Props
 
-Every [base Button](/docs/base/button) prop except `children`, `onPress` and `label` is accepted, plus:
+Every [base Button](/base/button) prop except `children`, `onPress` and `label` is accepted, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -75,16 +75,16 @@ Every [base Button](/docs/base/button) prop except `children`, `onPress` and `la
 ## Focus and remote keys
 
 - **Enter** flips the switch and calls `onPressedChange`.
-- Use a vertical [List](/docs/component/list) to move between switches with Up and Down.
+- Use a vertical [List](/components/list) to move between switches with Up and Down.
 
 ## Mouse and pointer
 
-With [`usePointer`](/docs/base/pointer) running:
+With [`usePointer`](/base/pointer) running:
 
 - **Hover** moves focus to the switch, which shows its focus background and ring.
 - **Click** flips it and calls `onPressedChange`, the same path as Enter.
 - **Disabled:** a disabled switch ignores hover and click.
-- **Turning it off:** the pointer is off until the app calls [`usePointer`](/docs/base/pointer); `usePointer({ enabled: false })` or an `enabled` accessor turns it off app-wide. There is no per-component switch: only a disabled component is out of the pointer's reach.
+- **Turning it off:** the pointer is off until the app calls [`usePointer`](/base/pointer); `usePointer({ enabled: false })` or an `enabled` accessor turns it off app-wide. There is no per-component switch: only a disabled component is out of the pointer's reach.
 
 ## Accessibility
 

@@ -5,7 +5,7 @@ group: Base
 order: 12
 ---
 
-`Toggle` is an unstyled two-state button: Enter flips it between pressed and not pressed. `createToggle` is the same state without any element, for building your own switch or checkbox on top of [Button](/docs/base/button).
+`Toggle` is an unstyled two-state button: Enter flips it between pressed and not pressed. `createToggle` is the same state without any element, for building your own switch or checkbox on top of [Button](/base/button).
 
 ## Import
 
@@ -68,7 +68,7 @@ function Star(props: ToggleStateProps & { label: string }) {
 
 ## Props
 
-`Toggle` accepts every [Button](/docs/base/button) prop except `onPress`, plus:
+`Toggle` accepts every [Button](/base/button) prop except `onPress`, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -93,17 +93,17 @@ Takes `ToggleStateProps` (`pressed`, `defaultPressed`, `onPressedChange`) and re
 ## Focus and remote keys
 
 - **Enter** flips the state and calls `onPressedChange`.
-- Arrow keys move focus only inside a [List](/docs/base/list) or another Row or Column.
+- Arrow keys move focus only inside a [List](/base/list) or another Row or Column.
 - A disabled toggle is skipped by navigation.
 
 ## Mouse and pointer
 
-With [`usePointer`](/docs/base/pointer) running:
+With [`usePointer`](/base/pointer) running:
 
 - **Hover** moves focus to the toggle.
 - **Click** flips it and calls `onPressedChange`, the same path as Enter.
 - **Disabled:** a disabled toggle ignores hover and click.
-- **Turning it off:** the pointer is off until the app calls [`usePointer`](/docs/base/pointer); `usePointer({ enabled: false })` or an `enabled` accessor turns it off app-wide. There is no per-component switch: only a disabled component is out of the pointer's reach.
+- **Turning it off:** the pointer is off until the app calls [`usePointer`](/base/pointer); `usePointer({ enabled: false })` or an `enabled` accessor turns it off app-wide. There is no per-component switch: only a disabled component is out of the pointer's reach.
 
 ## Accessibility
 

@@ -5,7 +5,7 @@ group: Base
 order: 10
 ---
 
-The base theme module defines **what a theme is**, not what it looks like. It gives you the `ThemeTokens` type, a `ThemeProvider` to put a theme in context and `useTheme` to read it. Base components ship no default theme: bring your own, or use the ready-made themes in [`@tvui-kit/component`](/docs/component/theme).
+The base theme module defines **what a theme is**, not what it looks like. It gives you the `ThemeTokens` type, a `ThemeProvider` to put a theme in context and `useTheme` to read it. Base components ship no default theme: bring your own, or use the ready-made themes in [`@tvui-kit/component`](/components/theme).
 
 ## Import
 

@@ -1,28 +1,30 @@
 ---
-import { sidebar, docHref } from "../lib";
+import { SECTIONS, docHref, docSlug, section, type Group } from "../lib";
 
-const groups = await sidebar();
+interface Props {
+  group: Group;
+}
+const { group } = Astro.props;
+const items = await section(group);
 // Built pages are files (button.html); compare without the extension or a trailing slash.
 const path = Astro.url.pathname.replace(/(\.html|\/)$/, "");
 ---
-<aside class="sidebar" aria-label="Documentation">
-  {groups.map(({ group, items }) => (
-    <div class="sidebar__group">
-      <div class="kicker">{group}</div>
-      <ul>
-        {items.map((doc) => (
-          <li>
-            <a
-              href={docHref(doc)}
-              class:list={["sidebar__item", { active: docHref(doc) === path }]}
-              aria-current={docHref(doc) === path ? "page" : undefined}
-            >
-              {doc.data.title}
-              {doc.data.status === "coming-soon" && <span class="badge">Soon</span>}
-            </a>
-          </li>
-        ))}
-      </ul>
-    </div>
-  ))}
+<aside class="sidebar" aria-label={SECTIONS[group].label}>
+  <div class="sidebar__group">
+    <div class="kicker">{group === "Guide" ? "Guide" : `@tvui-kit/${group.toLowerCase()}`}</div>
+    <ul>
+      {items.map((doc) => (
+        <li>
+          <a
+            href={docHref(doc)}
+            class:list={["sidebar__item", { active: docHref(doc) === path }]}
+            aria-current={docHref(doc) === path ? "page" : undefined}
+          >
+            {group !== "Guide" && docSlug(doc) === "" ? "Overview" : doc.data.title}
+            {doc.data.status === "coming-soon" && <span class="badge">Soon</span>}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
 </aside>

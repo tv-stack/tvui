@@ -5,7 +5,7 @@ group: Component
 order: 24
 ---
 
-The styled `List` is the base [List](/docs/base/list) with the theme's `spacing.md` between items, so rows and columns of styled components line up with the rest of the UI. Everything else, including focus navigation and scrolling, is the base List.
+The styled `List` is the base [List](/base/list) with the theme's `spacing.md` between items, so rows and columns of styled components line up with the rest of the UI. Everything else, including focus navigation and scrolling, is the base List.
 
 ## Import
 
@@ -38,7 +38,7 @@ A settings column with a custom gap:
 
 ## Props
 
-The same props as the [base List](/docs/base/list) (`orientation`, `selected`, `scroll`, `wrap`, `onSelectedChanged` and every Row and Column prop). The only difference:
+The same props as the [base List](/base/list) (`orientation`, `selected`, `scroll`, `wrap`, `onSelectedChanged` and every Row and Column prop). The only difference:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -52,13 +52,13 @@ The same props as the [base List](/docs/base/list) (`orientation`, `selected`, `
 
 ## Mouse and pointer
 
-As the [base List](/docs/base/list#mouse-and-pointer), with [`usePointer`](/docs/base/pointer) running:
+As the [base List](/base/list#mouse-and-pointer), with [`usePointer`](/base/pointer) running:
 
 - **Hover** focuses and selects the item under the pointer.
 - **Click** presses it.
 - **Wheel** steps the focused list as the arrow keys do: down and up are Down and Up; a sideways wheel or trackpad swipe is Right and Left.
 - **Disabled** items ignore hover and click, and the wheel passes over them.
-- **Turning it off:** the pointer is off until the app calls [`usePointer`](/docs/base/pointer); `usePointer({ enabled: false })` or an `enabled` accessor turns it off app-wide. There is no per-component switch: only a disabled component is out of the pointer's reach.
+- **Turning it off:** the pointer is off until the app calls [`usePointer`](/base/pointer); `usePointer({ enabled: false })` or an `enabled` accessor turns it off app-wide. There is no per-component switch: only a disabled component is out of the pointer's reach.
 
 ## Accessibility
 

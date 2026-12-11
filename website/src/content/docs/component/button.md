@@ -5,7 +5,7 @@ group: Component
 order: 21
 ---
 
-The styled `Button` is the base [Button](/docs/base/button) with a complete look: theme colors per variant, a height and padding from the type scale, rounded corners, and a scale-up with a focus ring when focused. Its text is its `children`, which is also what the announcer reads.
+The styled `Button` is the base [Button](/base/button) with a complete look: theme colors per variant, a height and padding from the type scale, rounded corners, and a scale-up with a focus ring when focused. Its text is its `children`, which is also what the announcer reads.
 
 ## Import
 
@@ -63,7 +63,7 @@ Numbers in brackets are for the default themes.
 
 ## Props
 
-Every [base Button](/docs/base/button) prop (`onPress`, `disabled`, `label` and all `View` props) is accepted, plus:
+Every [base Button](/base/button) prop (`onPress`, `disabled`, `label` and all `View` props) is accepted, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -86,17 +86,17 @@ Props you pass override the built-in style, for example `width={320}` for a fixe
 ## Focus and remote keys
 
 - **Enter** calls `onPress`.
-- Put buttons in a [List](/docs/component/list) to move between them with the arrow keys.
+- Put buttons in a [List](/components/list) to move between them with the arrow keys.
 - A disabled button is skipped by navigation and ignores Enter.
 
 ## Mouse and pointer
 
-With [`usePointer`](/docs/base/pointer) running:
+With [`usePointer`](/base/pointer) running:
 
 - **Hover** moves focus to the button, so it shows the focus scale and ring; there is no separate hover look.
 - **Click** calls `onPress`, the same path as Enter.
 - **Disabled:** a disabled button ignores hover and click.
-- **Turning it off:** the pointer is off until the app calls [`usePointer`](/docs/base/pointer); `usePointer({ enabled: false })` or an `enabled` accessor turns it off app-wide. There is no per-component switch: only a disabled component is out of the pointer's reach.
+- **Turning it off:** the pointer is off until the app calls [`usePointer`](/base/pointer); `usePointer({ enabled: false })` or an `enabled` accessor turns it off app-wide. There is no per-component switch: only a disabled component is out of the pointer's reach.
 
 ## Accessibility
 

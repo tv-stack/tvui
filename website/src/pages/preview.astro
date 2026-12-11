@@ -9,12 +9,18 @@
     <title>Preview</title>
     <style is:global>
       html, body { margin: 0; height: 100%; overflow: hidden; background: #0a0a0a; }
+      canvas { display: block; }
     </style>
   </head>
   <body>
     <div id="app"></div>
     <script>
-      import "../previews/stage";
+      // @solidtv/renderer draws with WebGL. Without it, its Canvas2D backend: the bundle leaves the
+      // __renderCanvas__ build flag undefined, so the renderer reads it as a global when it loads.
+      const probe = document.createElement("canvas").getContext("webgl");
+      if (probe === null) Object.assign(globalThis, { __renderCanvas__: true });
+      else probe.getExtension("WEBGL_lose_context")?.loseContext();
+      await import("../previews/stage");
     </script>
   </body>
 </html>

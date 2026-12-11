@@ -1,10 +1,16 @@
 ---
 import { Code } from "astro:components";
 import Base from "../layouts/Base.astro";
-import { href, sidebar, docHref } from "../lib";
+import { href, section, docHref, docSlug } from "../lib";
 
 const install = `pnpm add @tvui-kit/component @solidtv/solid solid-js`;
-const planned = (await sidebar()).filter((g) => g.group !== "Guide");
+const packages = await Promise.all(
+  (["Component", "Base"] as const).map(async (group) => ({
+    group,
+    landing: group === "Base" ? href("/base") : href("/components"),
+    items: (await section(group)).filter((doc) => docSlug(doc) !== ""),
+  })),
+);
 ---
 <Base>
   <main class="home">
@@ -37,11 +43,11 @@ const planned = (await sidebar()).filter((g) => g.group !== "Guide");
         <div class="kicker">Two packages</div>
         <h2 class="section-title">Use the styled kit, or own your design system.</h2>
         <div class="cards">
-          <a class="card" href={href("/docs/getting-started")}>
+          <a class="card" href={href("/components")}>
             <code>@tvui-kit/component</code>
             <p>The complete styled UI system, built on top of base. Install this to get ready-to-use components.</p>
           </a>
-          <a class="card" href={href("/docs/getting-started")}>
+          <a class="card" href={href("/base")}>
             <code>@tvui-kit/base</code>
             <p>
               Unstyled behavior, state and infrastructure: interaction, focus management, accessibility semantics,
@@ -58,9 +64,9 @@ const planned = (await sidebar()).filter((g) => g.group !== "Guide");
         <h2 class="section-title">The first components.</h2>
         <p class="lead">Each one is documented with its props, remote keys, announcements and theme tokens.</p>
         <div class="cards">
-          {planned.map(({ group, items }) => (
+          {packages.map(({ group, landing, items }) => (
             <div class="card card--list">
-              <code>@tvui-kit/{group.toLowerCase()}</code>
+              <a href={landing}><code>@tvui-kit/{group.toLowerCase()}</code></a>
               <ul>
                 {items.map((doc) => (
                   <li><a href={docHref(doc)}>{doc.data.title}</a> {doc.data.status === "coming-soon" && <span class="badge">Soon</span>}</li>

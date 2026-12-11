@@ -52,8 +52,8 @@ usePointer({ enabled: pointerOn });
 
 ## What the pointer does
 
-- **Hover** moves focus to the focusable component under the pointer: the same focus the remote moves, with the same `$focus` style and announcement. Focus and hover never disagree. In a [List](/docs/base/list), hovering an item also makes it the list's `selected` item.
-- **Click** presses the component under the pointer, through the same path as Enter: a [Button](/docs/base/button) calls `onPress`, a [Toggle](/docs/base/toggle), [Switch](/docs/component/switch) or [Checkbox](/docs/component/checkbox) flips.
+- **Hover** moves focus to the focusable component under the pointer: the same focus the remote moves, with the same `$focus` style and announcement. Focus and hover never disagree. In a [List](/base/list), hovering an item also makes it the list's `selected` item.
+- **Click** presses the component under the pointer, through the same path as Enter: a [Button](/base/button) calls `onPress`, a [Toggle](/base/toggle), [Switch](/components/switch) or [Checkbox](/components/checkbox) flips.
 - **Wheel** sends arrow keys to whatever has focus, so it scrolls a list exactly as the remote does. Wheel down and up are Down and Up; a sideways wheel or trackpad swipe is Right and Left. Wheel events within 250 ms come to one step.
 - **Disabled** components (`disabled`, which sets `skipFocus`) are not hit by the pointer: hovering one leaves focus where it was, and clicking one does nothing.
 - A node with `alpha` 0 is not hit either.
@@ -69,4 +69,4 @@ The pointer changes nothing for the announcer: hovering a component focuses it, 
 
 ## Theme tokens
 
-None. Hover shows the focus style, so the `focus` tokens of the [theme](/docs/component/theme) style hover too.
+None. Hover shows the focus style, so the `focus` tokens of the [theme](/components/theme) style hover too.
