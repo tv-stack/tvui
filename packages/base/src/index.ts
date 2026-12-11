@@ -6,3 +6,6 @@ export * from "./button";
 export * from "./toggle";
 export * from "./list";
 export * from "./input";
+export * from "./radio";
+export * from "./slider";
+export * from "./rating";

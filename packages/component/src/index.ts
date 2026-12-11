@@ -6,3 +6,6 @@ export * from "./switch";
 export * from "./checkbox";
 export * from "./list";
 export * from "./input";
+export * from "./radio";
+export * from "./slider";
+export * from "./rating";

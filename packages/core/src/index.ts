@@ -9,3 +9,6 @@ export * from "./a11y";
 export * from "./text";
 export * from "./text-format";
 export * from "./text-layout";
+export * from "./range";
+export * from "./slider";
+export * from "./choice";

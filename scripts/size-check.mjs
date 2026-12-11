@@ -1,10 +1,11 @@
-// Bundle-size check for the opt-in Input modules. Each app in scripts/size is bundled the way an
+// Bundle-size check for the opt-in Input modules and the components an app may leave out. Each app in scripts/size is bundled the way an
 // app would be (rolldown, minified, the built packages' dist), and gzipped. Solid and the renderer
 // are left out (external): every app pays the same for them, and the check is about the kit.
 //
 // - The plain apps (plain-*.tsx: an Input and nothing else) must not contain any module of an
-//   opt-in feature, and must not grow past scripts/size-baseline.json by more than noise.
-// - Every other app shows what one feature costs on top of the plain styled Input.
+//   opt-in feature or of a component they do not use, and must not grow past
+//   scripts/size-baseline.json by more than noise.
+// - Every other app shows what one feature (or one more component) costs on top of the plain styled Input.
 //
 // Run `pnpm build` first. `--write` records the current plain sizes as the baseline.
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
@@ -18,6 +19,8 @@ const baselineFile = fileURLToPath(new URL("./size-baseline.json", import.meta.u
 const write = process.argv.includes("--write");
 // Paths of the opt-in feature modules, in the packages' dist.
 const FEATURE = /\/(input\/(context-menu|touch-menu|edit-menu|tokens)|edit-commands|text-tokens)\//;
+// Paths of components a plain app does not use: their modules must be shaken out.
+const UNUSED = /\/(radio|slider|rating)\/|\/core\/dist\/(range|slider|choice)\.js$/;
 // Growth of a plain app that still counts as noise: 1% of its baseline. The plain Input carries the
 // extension point itself (the `extensions` loop, the props an extension adds to the focusable, the
 // paste data argument, a caret blink that follows its prop); every feature lives in its own module.
@@ -58,8 +61,8 @@ for (const file of apps) {
   const r = await measure(file);
   results[name] = r;
   if (name.startsWith("plain-")) {
-    const leaked = r.modules.filter((m) => FEATURE.test(m.replaceAll("\\", "/")));
-    if (leaked.length) errors.push(`${name} contains opt-in feature modules:\n    ${leaked.join("\n    ")}`);
+    const leaked = r.modules.filter((m) => FEATURE.test(m.replaceAll("\\", "/")) || UNUSED.test(m.replaceAll("\\", "/")));
+    if (leaked.length) errors.push(`${name} contains opt-in feature or unused component modules:\n    ${leaked.join("\n    ")}`);
     const base = baseline[name];
     const budget = base && Math.round(base.gzip * NOISE);
     if (base && !write && r.gzip > base.gzip + budget) errors.push(`${name} grew from ${base.gzip} to ${r.gzip} bytes gzipped (noise is ${budget})`);

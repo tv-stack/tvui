@@ -1,4 +1,4 @@
-import { children as resolveChildren, createSignal, flush, type Accessor } from "solid-js";
+import { children as resolveChildren, createRenderEffect, createSignal, flush, untrack, type Accessor } from "solid-js";
 import { listStep, nextListIndex, type Direction, type Orientation } from "@tvui-kit/core";
 import type { BoxStyle, HostLayout, HostPointerEvent, StateName } from "@tvui-kit/base";
 import type { TestHost } from "./adapter";
@@ -24,9 +24,17 @@ export class TestNode {
     children: () => unknown,
   ) {
     this.#children = resolveChildren(children as () => any);
-    const [selected, setSelected] = createSignal<number>((props.selected as number | undefined) ?? 0);
+    const [selected, setSelected] = createSignal<number>(untrack(() => props.selected as number | undefined) ?? 0, { ownedWrite: true });
     this.#selected = selected;
     this.#setSelected = setSelected;
+    // A list's `selected` follows its prop when the prop changes, as a renderer's node property does.
+    if (kind === "list" || kind === "virtual")
+      createRenderEffect(
+        () => props.selected as number | undefined,
+        (index) => {
+          if (index !== undefined) setSelected(index);
+        },
+      );
   }
 
   /** Child nodes, in order. Strings and numbers (text content) are left out; see {@link text}. */
