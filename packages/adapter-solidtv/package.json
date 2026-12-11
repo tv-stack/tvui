@@ -33,6 +33,10 @@
     "./paste-files": {
       "types": "./dist/paste-files.d.ts",
       "import": "./dist/paste-files.js"
+    },
+    "./image": {
+      "types": "./dist/image.d.ts",
+      "import": "./dist/image.js"
     }
   },
   "scripts": {

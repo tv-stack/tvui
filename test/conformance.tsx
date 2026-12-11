@@ -7,6 +7,8 @@ import type { Direction } from "@tvui-kit/core";
 import {
   Box,
   Button,
+  Image,
+  Icon,
   Focusable,
   Input,
   Overlay,
@@ -28,7 +30,15 @@ import {
 import { Switch, darkTheme, Button as StyledButton } from "@tvui-kit/component";
 
 /** A style property as the probe reports it: colors as lowercase `#rrggbbaa`. */
-export type ProbeStyleKey = "x" | "y" | "width" | "height" | "gap" | "color" | "radius" | "alpha" | "scale" | "border";
+export type ProbeStyleKey = "x" | "y" | "width" | "height" | "gap" | "color" | "radius" | "alpha" | "scale" | "border" | "rotation";
+
+/** An image node as the probe reads it: its source, fit and tint (lowercase `#rrggbbaa`). */
+export interface ProbeImage {
+  src: string | undefined;
+  fit: "fill" | "contain" | "cover";
+  tint: string;
+  svg: boolean;
+}
 
 /** A node the adapter rendered, read back in kit terms. */
 export interface ProbeNode {
@@ -39,6 +49,8 @@ export interface ProbeNode {
   /** What the announcer reads when it takes focus. */
   label(): string | undefined;
   has(state: StateName): boolean;
+  /** The node as an image, or `null` when it is not one. */
+  image(): ProbeImage | null;
 }
 
 export interface ProbeApp {
@@ -69,6 +81,10 @@ export interface ProbeApp {
   pressOutside(): Promise<void>;
   /** The content of the overlays mounted now, each overlay's box. */
   overlays(): ProbeNode[];
+  /** The image `node` draws arrives, `width` by `height`, as the platform's loader reports it. */
+  loadImage(node: ProbeNode, width: number, height: number): Promise<void>;
+  /** The image `node` draws cannot load. */
+  failImage(node: ProbeNode): Promise<void>;
   /** Lets pending updates and microtasks run (an overlay attaches itself a microtask after it mounts). */
   settle(): Promise<void>;
   dispose(): void;
@@ -128,6 +144,41 @@ export function runConformance(name: string, probe: Probe): void {
       const [text, box] = root.children();
       expect(text!.text()).toBe("Hello");
       expect(box!.style("width")).toBe(10);
+    });
+
+    test("rotation is drawn", async () => {
+      const { root } = await mount(() => <Box width={100} height={100} rotation={Math.PI / 2} />);
+      expect(root.style("rotation")).toBeCloseTo(Math.PI / 2);
+    });
+
+    test("an Image draws its source fitted and tinted, and reports its load and its failure", async () => {
+      const onLoad = vi.fn();
+      const onError = vi.fn();
+      const { root, loadImage, failImage, settle } = await mount(() => (
+        <Box width={800} height={200} direction="row">
+          <Image src="https://example.com/poster.png" fit="contain" tint="#ff0000ff" width={320} height={180} onLoad={onLoad} />
+          <Image src="missing.png" width={100} height={100} onError={onError} fallback={<Text>Missing</Text>} />
+        </Box>
+      ));
+      const [first, second] = root.children();
+      const picture = first!.children()[0]!;
+      expect(picture.image()).toEqual({ src: "https://example.com/poster.png", fit: "contain", tint: "#ff0000ff", svg: false });
+      expect(picture.style("width")).toBe(320);
+      await loadImage(picture, 640, 360);
+      expect(onLoad).toHaveBeenCalledWith({ width: 640, height: 360 });
+      await failImage(second!.children()[0]!);
+      await settle();
+      expect(onError).toHaveBeenCalledOnce();
+      expect(second!.children().some((c) => c.text() === "Missing")).toBe(true);
+    });
+
+    test("an Icon is an SVG image, white and tinted", async () => {
+      const { root } = await mount(() => <Icon icon={{ body: '<path d="M4 12h16"/>' }} size={48} color="#22c55eff" />);
+      const image = root.image()!;
+      expect(image.svg).toBe(true);
+      expect(image.tint).toBe("#22c55eff");
+      expect(decodeURIComponent(image.src!)).toContain('<path d="M4 12h16"/>');
+      expect(root.style("width")).toBe(48);
     });
 
     test("a $focus style applies while focused", async () => {

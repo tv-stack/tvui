@@ -26,6 +26,17 @@ export interface ThemeTokens {
     border: Color;
     /** Focus ring. */
     ring: Color;
+    /**
+     * Status colors, for badges, tags and icons that say something went well, needs care, or is
+     * news. Optional: without them (the built-in dark and light themes leave them unset) those
+     * components use a green (`#16a34a`), an amber (`#f59e0b`) and a blue (`#2563eb`) that read on both.
+     */
+    success?: Color;
+    successForeground?: Color;
+    warning?: Color;
+    warningForeground?: Color;
+    info?: Color;
+    infoForeground?: Color;
   };
   radius: { sm: number; md: number; lg: number; full: number };
   spacing: { xs: number; sm: number; md: number; lg: number; xl: number };

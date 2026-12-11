@@ -9,6 +9,7 @@ import type {
   HostAdapterExtension,
   HostClipboard,
   HostLayout,
+  HostImageProps,
   ListProps,
   OverlayProps,
   PointerOptions,
@@ -104,6 +105,20 @@ export function Overlay(props: OverlayProps): Element {
 export function useBounds(): (node: HostNode) => HostLayout | null {
   const host = useHost();
   return (node) => host.bounds?.(node) ?? null;
+}
+
+/**
+ * Draws an image in a box (see {@link HostImageProps}). Nothing when the adapter has no images: check
+ * with {@link useHasImages} to draw a fallback instead.
+ */
+export function HostImage(props: HostImageProps): Element {
+  const host = useHost();
+  return host.Image ? createComponent(host.Image, props) : null;
+}
+
+/** Whether the adapter draws images. Call it during setup. */
+export function useHasImages(): boolean {
+  return !!useHost().Image;
 }
 
 /** The adapter's clipboard, or `null` when it has none. Call it during setup. */

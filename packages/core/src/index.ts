@@ -9,3 +9,7 @@ export * from "./a11y";
 export * from "./text";
 export * from "./text-format";
 export * from "./text-layout";
+export * from "./icon";
+export * from "./avatar";
+export * from "./badge";
+export * from "./highlight";
