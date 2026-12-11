@@ -1,0 +1,38 @@
+/** @jsxImportSource @solidtv/solid */
+// The solidtv stage factory: @solidtv/solid on @solidtv/renderer, drawing on a WebGL canvas (Canvas2D
+// where WebGL is missing), as on a TV. The 1920x1080 stage is drawn at the frame's size
+// (deviceLogicalPixelRatio, with the screen's own pixel ratio on top) so text stays crisp.
+import { Config, loadFonts } from "@solidtv/solid";
+import { useFocusManager } from "@solidtv/solid/primitives";
+import { registerDefaultShaders } from "@solidtv/solid/shaders";
+import { createRenderer } from "@tvui-kit/adapter-solidtv";
+import { usePointer } from "@tvui-kit/component";
+import { Frame, type StageFactory } from "../frame";
+
+export const start: StageFactory = async ({ Preview, theme, target }) => {
+  // useMouse reads the ratio from here to map pointer positions onto the stage.
+  Config.rendererOptions = { appWidth: 1920, appHeight: 1080, deviceLogicalPixelRatio: innerWidth / 1920 };
+  // Unstyled (base) text uses the app font, as in an app that sets it once.
+  Config.fontSettings.fontFamily = theme.typography.fontFamily;
+
+  const { render, renderer } = createRenderer(undefined, target);
+  // borderRadius, border and shadow draw through these shader types, as an app registers them at startup.
+  registerDefaultShaders(renderer as Parameters<typeof registerDefaultShaders>[0]);
+
+  // The theme's font, from public/fonts (see FONTS.md): an MSDF atlas for WebGL, the web font for Canvas2D.
+  const fonts = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/fonts/Roboto-Regular`;
+  const family = theme.typography.fontFamily;
+  if ("getCapabilities" in renderer && renderer.getCapabilities().renderMode === "canvas") {
+    await renderer.loadFont("canvas", { fontFamily: family, fontUrl: `${fonts}.woff` });
+  } else {
+    await loadFonts([{ type: "msdf", fontFamily: family, atlasUrl: `${fonts}.png`, atlasDataUrl: `${fonts}.json` }]);
+  }
+
+  render(() => {
+    useFocusManager();
+    // Hover focuses, click presses, the wheel steps lists: as in an app with a mouse or Magic Remote.
+    usePointer();
+    // flexBoundary is @solidtv/solid's own: the frame keeps its size whatever its content.
+    return <Frame tokens={theme} Preview={Preview} flexBoundary="fixed" />;
+  });
+};

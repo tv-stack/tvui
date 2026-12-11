@@ -13,7 +13,7 @@ export const variants = () => (
 );
 
 export const sizes = () => (
-  <List autofocus alignItems="center">
+  <List autofocus align="center">
     <Button size="sm">Skip intro</Button>
     <Button size="md">Play</Button>
     <Button size="lg">Start watching</Button>

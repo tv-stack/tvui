@@ -11,6 +11,8 @@ The base theme module defines **what a theme is**, not what it looks like. It gi
 
 ```tsx
 import { ThemeProvider, useTheme, type ThemeTokens } from "@tvui-kit/base";
+// The token types and helpers, without Solid, for adapters and tools:
+import { type Easing, easingToCss, colorToNumber } from "@tvui-kit/core";
 ```
 
 ## Usage
@@ -58,11 +60,11 @@ function App() {
 function Tile() {
   const theme = useTheme();
   return (
-    <View
+    <Box
       width={300}
       height={170}
       color={theme.colors.surface}
-      borderRadius={theme.radius.lg}
+      radius={theme.radius.lg}
     />
   );
 }
@@ -91,16 +93,30 @@ Tokens are semantic: components ask for a meaning such as `primary` or `surface`
 
 | Group | Keys | Notes |
 | --- | --- | --- |
-| `colors` | `background`, `foreground`, `surface`, `surfaceForeground`, `primary`, `primaryForeground`, `secondary`, `secondaryForeground`, `muted`, `mutedForeground`, `destructive`, `destructiveForeground`, `border`, `ring` | Each is a `Color`: an 8-digit hex string with alpha, as @solidtv/solid expects. `ring` is the focus ring. |
+| `colors` | `background`, `foreground`, `surface`, `surfaceForeground`, `primary`, `primaryForeground`, `secondary`, `secondaryForeground`, `muted`, `mutedForeground`, `destructive`, `destructiveForeground`, `border`, `ring` | Each is a `Color`: an 8-digit `#rrggbbaa` string. The adapter converts it to what its renderer takes. `ring` is the focus ring. |
 | `radius` | `sm`, `md`, `lg`, `full` | Corner radii in pixels. |
 | `spacing` | `xs`, `sm`, `md`, `lg`, `xl` | Gaps and padding in pixels. |
 | `typography` | `fontFamily`, `sm`, `md`, `lg` | Each size is a `TextStyleToken`: `{ fontSize, lineHeight }`. |
 | `focus` | `ringWidth`, `scale` | Ring width in pixels and the scale of a focused control. |
-| `motion` | `duration`, `easing` | Default transition, in milliseconds and a renderer easing name. |
+| `motion` | `duration`, `easing` | Default transition: milliseconds and an [`Easing`](#easing). |
+
+### Easing
+
+`Easing` is a named curve, `"linear"`, `"ease"`, `"ease-in"`, `"ease-out"` or `"ease-in-out"`, or the control points of a cubic Bézier, `[x1, y1, x2, y2]` as in CSS `cubic-bezier()`. Every adapter supports all of them: `@tvui-kit/adapter-solidtv` passes the CSS form (`easingToCss`), and a renderer that tweens in JavaScript uses `easingToFunction`. Both are in `@tvui-kit/core`.
+
+```ts
+const motion = { duration: 250, easing: [0.2, 0, 0, 1] } as const;
+```
+
+The token types, `Color` helpers (`isColor`, `colorToNumber`, `numberToColor`, `colorToRgba`) and easing helpers live in `@tvui-kit/core`, which has no dependencies; `@tvui-kit/base` re-exports the types.
 
 ## Focus and remote keys
 
 The theme takes no focus and handles no keys.
+
+## Adapters
+
+The theme is plain data and works on every adapter.
 
 ## Accessibility
 

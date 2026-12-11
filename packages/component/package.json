@@ -1,7 +1,7 @@
 {
   "name": "@tvui-kit/component",
   "version": "0.0.0",
-  "description": "TVUI Component: the complete styled UI system",
+  "description": "TVUI Component: the complete styled UI system for TV apps, on any TV UI library through an adapter (such as @tvui-kit/adapter-solidtv).",
   "type": "module",
   "sideEffects": false,
   "files": [
@@ -20,10 +20,10 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@tvui-kit/base": "workspace:*"
+    "@tvui-kit/base": "workspace:*",
+    "@tvui-kit/core": "workspace:*"
   },
   "peerDependencies": {
-    "@solidtv/solid": "^2.0.0-1",
     "solid-js": "^2.0.5"
   }
 }

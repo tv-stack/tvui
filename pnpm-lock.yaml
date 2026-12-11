@@ -20,6 +20,15 @@ importers:
       '@solidtv/solid':
         specifier: 2.0.0-1
         version: 2.0.0-1(@solidjs/router@2.0.1(@solidjs/web@2.0.5(solid-js@2.0.5))(solid-js@2.0.5))(@solidtv/renderer@2.1.0)(solid-js@2.0.5)
+      '@tvui-kit/base':
+        specifier: workspace:*
+        version: link:packages/base
+      '@tvui-kit/component':
+        specifier: workspace:*
+        version: link:packages/component
+      '@tvui-kit/core':
+        specifier: workspace:*
+        version: link:packages/core
       prettier:
         specifier: ^3.10.2
         version: 3.10.2
@@ -36,26 +45,69 @@ importers:
         specifier: ^3.2.0
         version: 3.2.7(lightningcss@1.33.0)(yaml@2.9.1)
 
-  packages/base:
+  packages/adapter-solidtv:
     dependencies:
-      '@solidtv/solid':
-        specifier: ^2.0.0-1
-        version: 2.0.0-1(@solidjs/router@2.0.1(@solidjs/web@2.0.5(solid-js@2.0.5))(solid-js@2.0.5))(@solidtv/renderer@2.1.0)(solid-js@2.0.5)
-      solid-js:
-        specifier: ^2.0.5
-        version: 2.0.5
-
-  packages/component:
-    dependencies:
+      '@solidtv/renderer':
+        specifier: ^2.1.0
+        version: 2.1.0
       '@solidtv/solid':
         specifier: ^2.0.0-1
         version: 2.0.0-1(@solidjs/router@2.0.1(@solidjs/web@2.0.5(solid-js@2.0.5))(solid-js@2.0.5))(@solidtv/renderer@2.1.0)(solid-js@2.0.5)
       '@tvui-kit/base':
         specifier: workspace:*
         version: link:../base
+      '@tvui-kit/core':
+        specifier: workspace:*
+        version: link:../core
       solid-js:
         specifier: ^2.0.5
         version: 2.0.5
+    devDependencies:
+      '@tvui-kit/adapter-test':
+        specifier: workspace:*
+        version: link:../adapter-test
+      '@tvui-kit/component':
+        specifier: workspace:*
+        version: link:../component
+
+  packages/adapter-test:
+    dependencies:
+      '@tvui-kit/base':
+        specifier: workspace:*
+        version: link:../base
+      '@tvui-kit/core':
+        specifier: workspace:*
+        version: link:../core
+      solid-js:
+        specifier: ^2.0.5
+        version: 2.0.5
+    devDependencies:
+      '@tvui-kit/component':
+        specifier: workspace:*
+        version: link:../component
+
+  packages/base:
+    dependencies:
+      '@tvui-kit/core':
+        specifier: workspace:*
+        version: link:../core
+      solid-js:
+        specifier: ^2.0.5
+        version: 2.0.5
+
+  packages/component:
+    dependencies:
+      '@tvui-kit/base':
+        specifier: workspace:*
+        version: link:../base
+      '@tvui-kit/core':
+        specifier: workspace:*
+        version: link:../core
+      solid-js:
+        specifier: ^2.0.5
+        version: 2.0.5
+
+  packages/core: {}
 
   website:
     dependencies:
@@ -71,12 +123,18 @@ importers:
       '@solidtv/solid':
         specifier: 2.0.0-1
         version: 2.0.0-1(@solidjs/router@2.0.1(@solidjs/web@2.0.5(solid-js@2.0.5))(solid-js@2.0.5))(@solidtv/renderer@2.1.0)(solid-js@2.0.5)
+      '@tvui-kit/adapter-solidtv':
+        specifier: workspace:*
+        version: link:../packages/adapter-solidtv
       '@tvui-kit/base':
         specifier: workspace:*
         version: link:../packages/base
       '@tvui-kit/component':
         specifier: workspace:*
         version: link:../packages/component
+      '@tvui-kit/core':
+        specifier: workspace:*
+        version: link:../packages/core
       astro:
         specifier: 7.4.1
         version: 7.4.1(esbuild@0.28.2)(yaml@2.9.1)

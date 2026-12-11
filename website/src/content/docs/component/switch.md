@@ -90,6 +90,10 @@ With [`usePointer`](/base/pointer) running:
 
 On focus the announcer reads the label and the state, for example `"Autoplay, on"` or `"Autoplay, off"`.
 
+## Adapters
+
+Works on every adapter: it is built only from [host components](/base/host) and theme tokens. Under `@tvui-kit/adapter-solidtv`, the rounded corners and border draw through @solidtv/solid's default shaders, which the app registers at startup (`registerDefaultShaders`).
+
 ## Theme tokens
 
 `colors.foreground`, `primary`, `primaryForeground`, `muted`, `mutedForeground`, `surface`, `ring`; `typography.fontFamily`, `md` (the track height is `md.lineHeight`, its width twice that); `spacing.xs`, `sm`, `md`; `radius.md`, `full`; `focus.ringWidth`; `motion.duration`, `motion.easing`.

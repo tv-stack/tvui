@@ -5,7 +5,7 @@ group: Base
 order: 14
 ---
 
-`usePointer` turns on pointer input for the whole app: an LG Magic Remote, a desktop mouse, a trackpad or touch. It runs @solidtv/solid's `useMouse`, which hit-tests the node tree, and every tvui component is built to work with it. The remote keeps working exactly as before; the pointer is another way to move the same focus.
+`usePointer` turns on pointer input for the whole app: an LG Magic Remote, a desktop mouse, a trackpad or touch. The adapter supplies it: `@tvui-kit/adapter-solidtv` runs @solidtv/solid's `useMouse`, which hit-tests the node tree, and every tvui component is built to work with it. The remote keeps working exactly as before; the pointer is another way to move the same focus.
 
 ## Import
 
@@ -17,10 +17,10 @@ import { usePointer } from "@tvui-kit/component";
 
 ## Usage
 
-Call it once, near the root of the app, after `useFocusManager`:
+Call it once, near the root of the app. With `@tvui-kit/adapter-solidtv`, call it after @solidtv/solid's `useFocusManager`:
 
 ```tsx
-import { createRenderer } from "@solidtv/solid";
+import { createRenderer } from "@tvui-kit/adapter-solidtv";
 import { useFocusManager } from "@solidtv/solid/primitives";
 import { usePointer } from "@tvui-kit/component";
 
@@ -46,22 +46,26 @@ usePointer({ enabled: pointerOn });
 | Option | Type | Default | Description |
 | --- | --- | --- | --- |
 | `enabled` | `boolean \| () => boolean` | `true` | `false` turns the pointer off for the whole app. An accessor turns it on and off as it changes; while it is off no pointer listener is attached. |
-| `root` | `ElementNode` | the app's root node | The node whose subtree the pointer hit-tests. |
+| `root` | `HostNode` | the app's root node | The node whose subtree the pointer hit-tests, from a `ref` (an `ElementNode` under adapter-solidtv). |
 | `throttle` | `number` | `100` | While the pointer moves, at most one hover per this many milliseconds. |
-| `respectClipping` | `boolean` | `false` | Hit-test children drawn outside their parent's bounds. Only a node with `clipping` cuts its subtree off. |
+| `respectClipping` | `boolean` | `false` | Hit-test children drawn outside their parent's bounds. Only a box with `clip` cuts its subtree off. |
 
 ## What the pointer does
 
 - **Hover** moves focus to the focusable component under the pointer: the same focus the remote moves, with the same `$focus` style and announcement. Focus and hover never disagree. In a [List](/base/list), hovering an item also makes it the list's `selected` item.
 - **Click** presses the component under the pointer, through the same path as Enter: a [Button](/base/button) calls `onPress`, a [Toggle](/base/toggle), [Switch](/components/switch) or [Checkbox](/components/checkbox) flips.
 - **Wheel** sends arrow keys to whatever has focus, so it scrolls a list exactly as the remote does. Wheel down and up are Down and Up; a sideways wheel or trackpad swipe is Right and Left. Wheel events within 250 ms come to one step.
-- **Disabled** components (`disabled`, which sets `skipFocus`) are not hit by the pointer: hovering one leaves focus where it was, and clicking one does nothing.
+- **Disabled** components are not hit by the pointer: hovering one leaves focus where it was, and clicking one does nothing.
 - A node with `alpha` 0 is not hit either.
 
 ## Turning it off
 
 - **App-wide:** do not call `usePointer`, or pass `enabled: false` (or an accessor that returns `false`).
-- **Per component:** there is no per-component switch. Hover focus comes from `useMouse`, which focuses any focusable node under the pointer; a component leaves the pointer's reach only when it is disabled.
+- **Per component:** there is no per-component switch. Hover focuses any focusable component under the pointer; a component leaves the pointer's reach only when it is disabled.
+
+## Adapters
+
+`usePointer` calls the adapter's `usePointer`. Under `@tvui-kit/adapter-solidtv` it is @solidtv/solid's `useMouse` plus a sideways wheel as Left and Right, and needs `useFocusManager` running. The test adapter records the options and does nothing else.
 
 ## Accessibility
 

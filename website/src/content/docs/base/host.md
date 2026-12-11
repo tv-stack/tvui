@@ -1,0 +1,118 @@
+---
+title: Host components
+description: Box, Text and Focusable, the parts every component is built from, drawn by the adapter you choose.
+group: Base
+order: 9
+---
+
+tvui-kit does not draw anything itself. Every component is built from a few **host components**, and an **adapter** draws them with a TV UI library: `@tvui-kit/adapter-solidtv` draws them with @solidtv/solid and @solidtv/renderer. Use the host components for your own layouts too, and the same screen runs on any adapter. See [Adapters](/docs/adapters) for the contract and for writing one.
+
+## Import
+
+```tsx
+import {
+  Box,
+  Text,
+  Focusable,
+  HostProvider,
+  useHost,
+  useAnnounce,
+  useFocus,
+} from "@tvui-kit/base";
+```
+
+`@tvui-kit/component` re-exports them, so the styled kit alone is enough.
+
+## Usage
+
+```tsx
+<Box direction="row" align="center" gap={24} padding={[16, 24]}>
+  <Box width={64} height={64} radius={12} color="#3b82f6ff" />
+  <Text fontSize={30} color="#fafafaff">
+    Now playing
+  </Text>
+</Box>;
+```
+
+An adapter is set once, at the root. `createRenderer` from `@tvui-kit/adapter-solidtv` does it for you; to do it by hand, wrap the app in `HostProvider`:
+
+```tsx
+import { solidtv } from "@tvui-kit/adapter-solidtv";
+
+<HostProvider adapter={solidtv}>
+  <App />
+</HostProvider>;
+```
+
+## Box
+
+A rectangle: layout, fill, border, opacity, scale, state styles and transitions.
+
+| Prop | Type | Description |
+| --- | --- | --- |
+| `x`, `y` | `number` | Position in the parent, in stage pixels (1920x1080). Ignored on the main axis inside a `direction` parent. |
+| `width`, `height` | `number` | Size in pixels. |
+| `direction` | `"row" \| "column"` | Lays the children out in one line along this axis. Without it, children sit at their own `x` and `y`. Read once. |
+| `gap` | `number` | Space between children in the line. |
+| `padding` | `number \| [vertical, horizontal] \| [top, right, bottom, left]` | Space inside the box. |
+| `justify` | `"start" \| "center" \| "end" \| "space-between"` | Placement of the children along the line. |
+| `align` | `"start" \| "center" \| "end"` | Placement of the children across the line. |
+| `grow` | `number` | Share of the parent line's free space; 0 keeps the box's own size. |
+| `color` | `Color` | Fill, an 8-digit `#rrggbbaa` string. |
+| `radius` | `number` | Corner radius in pixels. |
+| `border` | `{ width, color }` | Border inside the box. |
+| `alpha` | `number` | Opacity, 0 to 1. |
+| `scale` | `number` | Uniform scale about the center. |
+| `clip` | `boolean` | Cuts the children off at the box's bounds. |
+| `hidden` | `boolean` | Hides the box and its children. |
+| `style` | `BoxStyle` plus `$focus`, `$pressed`, `$disabled` | The base look and one override per state. |
+| `states` | `{ $pressed?, $disabled? }` | States set from outside. `$focus` belongs to the focus engine. |
+| `transition` | `{ x?, y?, width?, height?, scale?, alpha?, color?: { duration, easing? } }` | Animates a property when it changes. `easing` is a [named curve or a cubic](/base/theme#easing). |
+| `ref` | variable or `(node) => void` | Receives the adapter's node (an `ElementNode` under adapter-solidtv). |
+
+A value resolves in this order, the last one that is set winning: the base `style`, then props set directly, then the override of each state the box is in (`$focus`, `$pressed`, `$disabled`). Give every key a state sets a base value in `style`: leaving the state restores the key from there.
+
+The layout is the subset every TV renderer shares: one line per box (no wrapping), no percentages, translate and uniform scale only, rectangular clips.
+
+## Text
+
+One run of text.
+
+| Prop | Type | Description |
+| --- | --- | --- |
+| `x`, `y` | `number` | Position in the parent. |
+| `width` | `number` | Wraps the text at this width. |
+| `maxLines` | `number` | With `width`, at most this many lines; the last one is cut short. |
+| `fontFamily`, `fontSize`, `lineHeight` | `string`, `number`, `number` | Load the font as your adapter requires. |
+| `color` | `Color` | Text color. |
+| `alpha` | `number` | Opacity. |
+| `children` | `string` | The text. |
+
+## Focusable
+
+A `Box` that takes focus: Enter, or a pointer click, calls `onPress`. [Button](/base/button) is a `Focusable`; its page documents the props (`onPress`, `disabled`, `label`, `autofocus`, `onFocusChange`).
+
+## Services
+
+| Function | Description |
+| --- | --- |
+| `useAnnounce()` | Returns `(message, { interrupt? }) => void`, which speaks through the platform's screen reader when one is on. Call it during setup and keep the function. |
+| `useFocus()` | Returns `(node) => void`, which moves focus to a node from a `ref`. |
+| `usePointer(options?)` | Turns on pointer input; see [Pointer](/base/pointer). |
+| `useHost()` | The active `HostAdapter`. Throws when no adapter is set. |
+
+## Adapter-only props
+
+An adapter may accept props of its own library through TypeScript declaration merging: with `@tvui-kit/adapter-solidtv` imported, a `Box` also takes every @solidtv/solid node prop (shaders, effects, `flexBoundary`, key handlers and so on) and passes it straight through. Such props are **not portable**: another adapter ignores them, or its types reject them. Keep them out of components you want to run everywhere.
+
+## Focus and remote keys
+
+`Box` and `Text` take no focus. `Focusable` takes focus; see [Button](/base/button).
+
+## Accessibility
+
+`Focusable` announces its `label` when it receives focus. `useAnnounce` speaks anything else, such as a screen title when the screen opens.
+
+## Theme tokens
+
+None. The host components read no theme.

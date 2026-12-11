@@ -1,14 +1,11 @@
-// NewOmit, not Omit: ElementNode has a string index signature that Omit collapses every prop into.
-import type { NewOmit } from "@solidtv/solid";
 import { omit } from "solid-js";
-import { Text } from "@solidtv/solid";
-import { Button as BaseButton, type ButtonProps as BaseButtonProps } from "@tvui-kit/base";
+import { Button as BaseButton, Text, type ButtonProps as BaseButtonProps, type OmitProps } from "@tvui-kit/base";
 import { useTheme } from "../theme";
 
 export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
 export type ButtonSize = "sm" | "md" | "lg";
 
-export interface ButtonProps extends NewOmit<BaseButtonProps, "children"> {
+export interface ButtonProps extends OmitProps<BaseButtonProps, "children"> {
   /** Text shown on the button. Also announced, unless `label` is set. */
   children: string;
   variant?: ButtonVariant;
@@ -23,13 +20,13 @@ export function Button(props: ButtonProps) {
     const c = theme.colors;
     switch (props.variant ?? "primary") {
       case "secondary":
-        return [c.secondary, c.secondaryForeground];
+        return [c.secondary, c.secondaryForeground] as const;
       case "ghost":
-        return ["#00000000", c.foreground];
+        return ["#00000000", c.foreground] as const;
       case "danger":
-        return [c.destructive, c.destructiveForeground];
+        return [c.destructive, c.destructiveForeground] as const;
       default:
-        return [c.primary, c.primaryForeground];
+        return [c.primary, c.primaryForeground] as const;
     }
   };
   const size = () => props.size ?? "md";
@@ -38,11 +35,10 @@ export function Button(props: ButtonProps) {
   return (
     <BaseButton
       style={{
-        display: "flex",
-        // Without a width the button fits its text (the padding centers it). "center" would make
-        // @solidtv/solid fill the parent instead, which is zero wide inside a List.
-        justifyContent: props.width === undefined ? "flexStart" : "center",
-        alignItems: "center",
+        direction: "row",
+        // Without a width the button fits its text (the padding centers it); with one, the text is centered.
+        justify: props.width === undefined ? "start" : "center",
+        align: "center",
         height: text().lineHeight + 2 * theme.spacing.xs,
         padding: [0, paddingX()],
         color: colors()[0],
@@ -50,11 +46,11 @@ export function Button(props: ButtonProps) {
         scale: 1,
         border: { width: 0, color: theme.colors.ring },
         alpha: 1,
-        borderRadius: theme.radius.md,
-        transition: { scale: { duration: theme.motion.duration, easing: theme.motion.easing } },
+        radius: theme.radius.md,
         $focus: { scale: theme.focus.scale, border: { width: theme.focus.ringWidth, color: theme.colors.ring } },
         $disabled: { alpha: 0.4 },
       }}
+      transition={{ scale: { duration: theme.motion.duration, easing: theme.motion.easing } }}
       label={props.label ?? props.children}
       {...rest}
     >

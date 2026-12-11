@@ -1,6 +1,5 @@
 // Live version of the example on docs/base/theme.
-import { View } from "@solidtv/solid";
-import { List, ThemeProvider, useTheme, type ThemeTokens } from "@tvui-kit/base";
+import { Box, List, ThemeProvider, useTheme, type ThemeTokens } from "@tvui-kit/base";
 
 const myTheme: ThemeTokens = {
   colors: {
@@ -28,11 +27,11 @@ const myTheme: ThemeTokens = {
 function Tile() {
   const theme = useTheme();
   return (
-    <View
+    <Box
       width={300}
       height={170}
       color={theme.colors.surface}
-      borderRadius={theme.radius.lg}
+      radius={theme.radius.lg}
       style={{ scale: 1, border: { width: 0, color: theme.colors.ring }, $focus: { scale: theme.focus.scale, border: { width: theme.focus.ringWidth, color: theme.colors.ring } } }}
     />
   );

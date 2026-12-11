@@ -1,82 +1,35 @@
-import { afterEach, describe, expect, test, vi } from "vitest";
-import { createRoot, createSignal, flush } from "solid-js";
-import { View, type ElementNode } from "@solidtv/solid";
-import { mountWithPointer } from "../../../../test/pointer";
+import { expect, test, vi } from "vitest";
+import { createSignal, flush } from "solid-js";
+import { mount } from "@tvui-kit/adapter-test";
 import { darkTheme } from "../theme";
 import { Checkbox } from "./Checkbox";
 
-const enter = (el: ElementNode) => (el.onEnter as Function).call(el, {}, el, el);
 const c = darkTheme.colors;
 
-test("uncontrolled checkbox checks on Enter", () => {
-  const el = createRoot(() => <Checkbox label="Remember me" />) as unknown as ElementNode;
-  const box = el.children[0] as ElementNode;
-  const mark = box.children[0] as ElementNode;
-  expect(el.announce).toBe("Remember me, not checked");
-  expect(mark.alpha).toBe(0);
-  enter(el);
+test("uncontrolled checkbox checks on Enter", async () => {
+  const { root } = await mount(() => <Checkbox label="Remember me" />);
+  const box = root.children[0]!;
+  const mark = box.children[0]!;
+  expect(root.label).toBe("Remember me, not checked");
+  expect(box.get("border")).toEqual({ width: 3, color: c.border });
+  expect(mark.get("alpha")).toBe(0);
+  root.press();
   flush();
-  expect(el.announce).toBe("Remember me, checked");
-  expect(box.color).toBe(c.primary);
-  expect(mark.alpha).toBe(1);
+  expect(root.label).toBe("Remember me, checked");
+  expect(box.get("color")).toBe(c.primary);
+  expect(mark.get("alpha")).toBe(1);
+  expect(root.children[1]!.text).toBe("Remember me");
 });
 
-test("controlled checkbox follows its owner", () => {
+test("controlled checkbox follows its owner", async () => {
   const [checked, setChecked] = createSignal(true);
   const onPressedChange = vi.fn();
-  const el = createRoot(() => (
-    <Checkbox label="HDR" pressed={checked()} onPressedChange={onPressedChange} />
-  )) as unknown as ElementNode;
-  enter(el);
+  const { root } = await mount(() => <Checkbox label="HDR" pressed={checked()} onPressedChange={onPressedChange} />);
+  root.press();
   flush();
   expect(onPressedChange).toHaveBeenLastCalledWith(false);
-  expect(el.announce).toBe("HDR, checked");
+  expect(root.label).toBe("HDR, checked");
   setChecked(false);
   flush();
-  expect(el.announce).toBe("HDR, not checked");
-});
-
-describe("pointer", () => {
-  let pointer: ReturnType<typeof mountWithPointer>;
-  afterEach(() => pointer.cleanup());
-
-  const mount = (props: { disabled?: boolean; onPressedChange?: (v: boolean) => void }) => {
-    const refs: ElementNode[] = [];
-    pointer = mountWithPointer(() => (
-      <View width={800} height={100}>
-        <Checkbox ref={(el) => (refs[0] = el)} label="Subtitles" width={300} height={60} />
-        <Checkbox ref={(el) => (refs[1] = el)} label="HDR" x={400} width={300} height={60} {...props} />
-      </View>
-    ));
-    return refs as [ElementNode, ElementNode];
-  };
-
-  test("hover gives it focus", async () => {
-    const [first, second] = mount({});
-    await pointer.focus(first);
-    await pointer.move(500, 30);
-    expect(pointer.active()).toBe(second);
-  });
-
-  test("click flips it, as Enter does", async () => {
-    const onPressedChange = vi.fn();
-    const [, second] = mount({ onPressedChange });
-    await pointer.move(500, 30);
-    await pointer.click(500, 30);
-    expect(onPressedChange).toHaveBeenLastCalledWith(true);
-    expect(second.announce).toBe("HDR, checked");
-    await pointer.click(500, 30);
-    expect(second.announce).toBe("HDR, not checked");
-  });
-
-  test("a disabled one ignores hover and click", async () => {
-    const onPressedChange = vi.fn();
-    const [first, second] = mount({ disabled: true, onPressedChange });
-    await pointer.focus(first);
-    await pointer.move(500, 30);
-    await pointer.click(500, 30);
-    expect(pointer.active()).toBe(first);
-    expect(onPressedChange).not.toHaveBeenCalled();
-    expect(second.states.has("$pressed")).toBe(false);
-  });
+  expect(root.label).toBe("HDR, not checked");
 });

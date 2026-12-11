@@ -1,6 +1,5 @@
 // Live version of the example on docs/base/button.
-import { Text } from "@solidtv/solid";
-import { Button } from "@tvui-kit/base";
+import { Button, Text } from "@tvui-kit/base";
 
 export const usage = () => (
   <Button
@@ -9,11 +8,13 @@ export const usage = () => (
     onPress={() => console.log("play")}
     width={240}
     height={64}
-    display="flex"
-    justifyContent="center"
-    alignItems="center"
+    direction="row"
+    justify="center"
+    align="center"
     style={{ color: "#262626ff", alpha: 1, $focus: { color: "#3b82f6ff" }, $disabled: { alpha: 0.4 } }}
   >
-    <Text fontSize={30} color="#fafafaff">Play</Text>
+    <Text fontSize={30} color="#fafafaff">
+      Play
+    </Text>
   </Button>
 );

@@ -1,0 +1,53 @@
+import { createComponent, type Element } from "solid-js";
+import { useHost } from "./context";
+import type { AnnounceOptions, BoxProps, FocusableProps, HostNode, ListProps, PointerOptions, TextProps, VirtualListProps } from "./types";
+
+/** A rectangle, drawn by the active adapter. See {@link BoxProps}. */
+export function Box(props: BoxProps): Element {
+  return createComponent(useHost().Box, props);
+}
+
+/** One run of text, drawn by the active adapter. */
+export function Text(props: TextProps): Element {
+  return createComponent(useHost().Text, props);
+}
+
+/** A box that takes focus and is pressed with Enter or a pointer click. */
+export function Focusable(props: FocusableProps): Element {
+  return createComponent(useHost().Focusable, props);
+}
+
+/** The adapter's focus group, laid out in one line. Exported from the kit as `List`. */
+export function HostList(props: ListProps): Element {
+  return createComponent(useHost().List, props);
+}
+
+/** The adapter's virtualised focus group. Exported from the kit as `VirtualList`. */
+export function HostVirtualList<T>(props: VirtualListProps<T>): Element {
+  return createComponent(useHost().VirtualList as (p: VirtualListProps<T>) => Element, props);
+}
+
+/**
+ * Speaks `message` through the platform's screen reader, when one is on. Call it during
+ * setup (it reads the adapter from context) and keep the function: `const say = useAnnounce()`.
+ */
+export function useAnnounce(): (message: string, options?: AnnounceOptions) => void {
+  const host = useHost();
+  return (message, options) => host.announce(message, options);
+}
+
+/** Moves focus to a node from a `ref`. Call during setup and keep the function, like {@link useAnnounce}. */
+export function useFocus(): (node: HostNode) => void {
+  const host = useHost();
+  return (node) => host.focus(node);
+}
+
+/**
+ * Turns on mouse and pointer input (an LG Magic Remote, a desktop mouse, touch) for the app:
+ * hovering a component moves focus to it, a click presses it like Enter, and the wheel moves
+ * lists like the arrow keys. Call it once, inside the app, under the adapter's focus manager.
+ * Components keep working with the remote alone when it is never called.
+ */
+export function usePointer(options: PointerOptions = {}): void {
+  useHost().usePointer(options);
+}

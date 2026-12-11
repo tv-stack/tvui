@@ -1,47 +1,7 @@
 import { createContext, useContext, type Element } from "solid-js";
+import type { ThemeTokens } from "@tvui-kit/core";
 
-/** A color as a full hex string with alpha, e.g. `"#3b82f6ff"`. */
-export type Color = `#${string}`;
-
-export interface TextStyleToken {
-  fontSize: number;
-  lineHeight: number;
-}
-
-/** Semantic design tokens. Components read meanings (`primary`, `surface`), never their own fields. */
-export interface ThemeTokens {
-  colors: {
-    background: Color;
-    foreground: Color;
-    surface: Color;
-    surfaceForeground: Color;
-    primary: Color;
-    primaryForeground: Color;
-    secondary: Color;
-    secondaryForeground: Color;
-    muted: Color;
-    mutedForeground: Color;
-    destructive: Color;
-    destructiveForeground: Color;
-    border: Color;
-    /** Focus ring. */
-    ring: Color;
-  };
-  radius: { sm: number; md: number; lg: number; full: number };
-  spacing: { xs: number; sm: number; md: number; lg: number; xl: number };
-  typography: { fontFamily: string; sm: TextStyleToken; md: TextStyleToken; lg: TextStyleToken };
-  focus: {
-    /** Width of the focus ring, in pixels. */
-    ringWidth: number;
-    /** Scale applied to a focused control. */
-    scale: number;
-  };
-  motion: {
-    /** Default transition duration, in milliseconds. */
-    duration: number;
-    easing: string;
-  };
-}
+export type { Color, TextStyleToken, ThemeTokens, Easing, EasingName } from "@tvui-kit/core";
 
 const ThemeContext = createContext<ThemeTokens | null>(null);
 

@@ -1,0 +1,158 @@
+import { children as resolveChildren, createSignal, type Accessor } from "solid-js";
+import { listStep, nextListIndex, type Direction, type Orientation } from "@tvui-kit/core";
+import type { BoxStyle, StateName } from "@tvui-kit/base";
+import type { TestHost } from "./adapter";
+
+export type TestNodeKind = "box" | "text" | "focusable" | "list" | "virtual";
+
+const STATE_ORDER: StateName[] = ["$focus", "$pressed", "$disabled"];
+
+/**
+ * What a host component of the test adapter renders: its kind, its live props, its resolved
+ * children and, for focusables and lists, a place in the test focus engine.
+ */
+export class TestNode {
+  parent: TestNode | null = null;
+  readonly #children: Accessor<unknown>;
+  readonly #selected: Accessor<number>;
+  readonly #setSelected: (index: number) => void;
+
+  constructor(
+    readonly kind: TestNodeKind,
+    readonly props: Record<string, any>,
+    readonly host: TestHost,
+    children: () => unknown,
+  ) {
+    this.#children = resolveChildren(children as () => any);
+    const [selected, setSelected] = createSignal<number>((props.selected as number | undefined) ?? 0);
+    this.#selected = selected;
+    this.#setSelected = setSelected;
+  }
+
+  /** Child nodes, in order. Strings and numbers (text content) are left out; see {@link text}. */
+  get children(): TestNode[] {
+    const out = this.#flat().filter((c): c is TestNode => c instanceof TestNode);
+    for (const child of out) child.parent = this;
+    return out;
+  }
+
+  /** The text of a text node: its children joined. */
+  get text(): string {
+    return this.#flat()
+      .filter((c) => typeof c === "string" || typeof c === "number")
+      .join("");
+  }
+
+  #flat(): unknown[] {
+    const value = this.#children();
+    return (Array.isArray(value) ? value.flat(Infinity) : [value]).filter((c) => c != null && c !== false && c !== true);
+  }
+
+  /** The states the node is in now: `$focus` from the focus engine, the rest from props. */
+  get states(): Set<StateName> {
+    const states = new Set<StateName>();
+    if (this.host.focused() === this) states.add("$focus");
+    if (this.props.states?.$pressed) states.add("$pressed");
+    if (this.disabled) states.add("$disabled");
+    return states;
+  }
+
+  /**
+   * A style property as the node shows it now: the base `style`, then props set directly,
+   * then the `style` override of each state the node is in ($focus, $pressed, $disabled).
+   */
+  get<K extends keyof BoxStyle>(key: K): BoxStyle[K] {
+    const style = this.props.style ?? {};
+    let value = this.props[key] !== undefined ? this.props[key] : style[key];
+    const states = this.states;
+    for (const state of STATE_ORDER) if (states.has(state) && style[state]?.[key] !== undefined) value = style[state][key];
+    return value;
+  }
+
+  get label(): string | undefined {
+    return this.props.label;
+  }
+
+  get disabled(): boolean {
+    return !!this.props.disabled || !!this.props.states?.$disabled;
+  }
+
+  get focusable(): boolean {
+    return this.kind === "focusable" && !this.disabled;
+  }
+
+  get orientation(): Orientation | undefined {
+    return this.kind === "list" || this.kind === "virtual" ? ((this.props.orientation as Orientation | undefined) ?? "horizontal") : undefined;
+  }
+
+  /** The selected child of a list. */
+  get selected(): number {
+    return this.#selected();
+  }
+
+  /** Enter: calls `onPress` unless disabled, as every adapter's Focusable does. */
+  press(): void {
+    if (this.kind === "focusable" && !this.disabled) this.props.onPress?.();
+  }
+
+  /** Gives this node focus; a list hands it to its selected child, a box to its first focusable. */
+  focus(): boolean {
+    const target = this.#entry();
+    if (!target) return false;
+    this.host.setFocused(target);
+    return true;
+  }
+
+  #entry(): TestNode | null {
+    if (this.kind === "focusable") return this;
+    const kids = this.children;
+    if (this.orientation) {
+      const selected = kids[this.selected];
+      const first = selected ? selected.#entry() : null;
+      if (first) return first;
+    }
+    for (const child of kids) {
+      const target = child.#entry();
+      if (target) return target;
+    }
+    return null;
+  }
+
+  #canTakeFocus(): boolean {
+    if (this.kind === "focusable") return !this.disabled;
+    return this.children.some((c) => c.#canTakeFocus());
+  }
+
+  /** Moves focus inside this list one step in `direction`. False when the list does not move. */
+  move(direction: Direction): boolean {
+    const orientation = this.orientation;
+    if (!orientation) return false;
+    const step = listStep(orientation, direction);
+    if (step === 0) return false;
+    const kids = this.children;
+    const focused = this.host.focused();
+    const from = focused ? kids.findIndex((k) => k.contains(focused)) : this.selected;
+    const next = nextListIndex({ count: kids.length, from, step, wrap: !!this.props.wrap, enabled: (i) => kids[i]!.#canTakeFocus() });
+    if (next === null) return false;
+    this.#setSelected(next);
+    this.props.onSelectedChange?.(next);
+    return kids[next]!.focus();
+  }
+
+  contains(node: TestNode): boolean {
+    for (let n: TestNode | null = node; n; n = n.parent) if (n === this) return true;
+    return false;
+  }
+
+  /** The nodes below this one, depth first, this one included. */
+  *walk(): Generator<TestNode> {
+    yield this;
+    for (const child of this.children) yield* child.walk();
+  }
+
+  /** The first node below this one (or this one) that matches. */
+  find(match: (node: TestNode) => boolean): TestNode | undefined {
+    for (const node of this.walk()) if (match(node)) return node;
+    return undefined;
+  }
+}

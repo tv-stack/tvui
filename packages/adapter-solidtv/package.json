@@ -1,0 +1,35 @@
+{
+  "name": "@tvui-kit/adapter-solidtv",
+  "version": "0.0.0",
+  "description": "Runs tvui-kit on @solidtv/solid and @solidtv/renderer: the host components (Box, Text, Focusable, List, VirtualList), focus, pointer and announcer for @tvui-kit/base and @tvui-kit/component.",
+  "type": "module",
+  "sideEffects": false,
+  "files": [
+    "dist"
+  ],
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "rolldown -c rolldown.config.js && tsc -p tsconfig.build.json --emitDeclarationOnly",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@tvui-kit/base": "workspace:*",
+    "@tvui-kit/core": "workspace:*"
+  },
+  "peerDependencies": {
+    "@solidtv/renderer": "^2.1.0",
+    "@solidtv/solid": "^2.0.0-1",
+    "solid-js": "^2.0.5"
+  },
+  "devDependencies": {
+    "@tvui-kit/component": "workspace:*",
+    "@tvui-kit/adapter-test": "workspace:*"
+  }
+}

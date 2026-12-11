@@ -1,10 +1,13 @@
-// Test harness for pointer input: runs the real useMouse (through usePointer) and the focus
+// Test harness for the adapter. `host` renders kit components with the solidtv adapter and returns
+// the ElementNode they made. `mountWithPointer`, for pointer input, runs the real useMouse (through usePointer) and the focus
 // manager against a stubbed window and document, on a tree laid out here instead of by a renderer.
 import { vi } from "vitest";
-import { createRoot, flush, type Element } from "solid-js";
-import { ElementNode, activeElement, type KeyEventTarget } from "@solidtv/solid";
+import { children, createComponent, createRenderEffect, createRoot, flush, type Element } from "solid-js";
+import { Config, ElementNode, activeElement, type KeyEventTarget } from "@solidtv/solid";
 import { useFocusManager } from "@solidtv/solid/primitives";
-import { usePointer, type PointerOptions } from "../packages/base/src/pointer";
+import { HostProvider, type PointerOptions } from "@tvui-kit/base";
+import { solidtv } from "../src";
+import { usePointer } from "../src/pointer";
 
 class KeyboardEventStub extends Event {
   key: string;
@@ -37,6 +40,29 @@ function layout(node: ElementNode, absX: number, absY: number): void {
 const at = (type: string, x: number, y: number, extra: object = {}) =>
   Object.assign(new Event(type), { pageX: x, pageY: y, clientX: x, clientY: y }, extra);
 
+/**
+ * Renders `app` under the solidtv adapter (call it inside a root) and returns what it rendered.
+ * The provider renders its children in a lazy memo; a renderer's insert observes it, and so does
+ * the effect here, or Solid 2 would not update what is inside.
+ */
+function withHost(app: () => Element): unknown {
+  const resolved = children(() =>
+    createComponent(HostProvider, {
+      adapter: solidtv,
+      get children() {
+        return app();
+      },
+    }),
+  );
+  createRenderEffect(resolved, () => {});
+  return resolved();
+}
+
+/** Renders `app` under the solidtv adapter, in a root of its own, and returns its ElementNode. */
+export function host(app: () => Element): ElementNode {
+  return createRoot(() => withHost(app)) as ElementNode;
+}
+
 /** Mounts `app` with the focus manager and `usePointer`, and returns ways to drive the pointer. */
 export function mountWithPointer(app: () => Element, options: Omit<PointerOptions, "root"> = {}) {
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
@@ -47,11 +73,15 @@ export function mountWithPointer(app: () => Element, options: Omit<PointerOption
   vi.stubGlobal("document", doc);
   vi.stubGlobal("KeyboardEvent", KeyboardEventStub);
 
+  // Transitions jump to their end values: the stubbed renderer nodes run no animations.
+  const animations = Config.animationsEnabled;
+  Config.animationsEnabled = false;
+
   let dispose!: () => void;
   const root = createRoot((d) => {
     dispose = d;
     useFocusManager(undefined, doc as unknown as KeyEventTarget);
-    const node = app() as unknown as ElementNode;
+    const node = withHost(app) as unknown as ElementNode;
     usePointer({ ...options, root: node });
     return node;
   });
@@ -88,6 +118,7 @@ export function mountWithPointer(app: () => Element, options: Omit<PointerOption
     },
     cleanup: () => {
       dispose();
+      Config.animationsEnabled = animations;
       vi.useRealTimers();
       vi.unstubAllGlobals();
     },

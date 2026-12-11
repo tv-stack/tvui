@@ -1,0 +1,25 @@
+{
+  "name": "@tvui-kit/adapter-test",
+  "version": "0.0.0",
+  "private": true,
+  "description": "A headless tvui-kit adapter for unit tests: host components become plain records with resolved styles, and a small focus engine drives Enter and the arrow keys. Not published.",
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@tvui-kit/base": "workspace:*",
+    "@tvui-kit/core": "workspace:*"
+  },
+  "peerDependencies": {
+    "solid-js": "^2.0.5"
+  },
+  "devDependencies": {
+    "@tvui-kit/component": "workspace:*"
+  }
+}
