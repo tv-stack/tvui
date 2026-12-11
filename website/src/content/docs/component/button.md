@@ -1,0 +1,94 @@
+---
+title: Button
+description: The styled button for TV screens.
+group: Component
+order: 21
+---
+
+The styled `Button` is the base [Button](/docs/base/button) with a complete look: theme colors per variant, a height and padding from the type scale, rounded corners, and a scale-up with a focus ring when focused. Its text is its `children`, which is also what the announcer reads.
+
+## Import
+
+```tsx
+import { Button } from "@tvui-kit/component";
+```
+
+## Usage
+
+```tsx
+<Button autofocus onPress={() => player.play()}>Play</Button>
+```
+
+## Variants
+
+```tsx
+<List>
+  <Button variant="primary">Play</Button>
+  <Button variant="secondary">Add to list</Button>
+  <Button variant="ghost">Trailer</Button>
+  <Button variant="danger">Remove</Button>
+</List>
+```
+
+| Variant | Background | Text |
+| --- | --- | --- |
+| `primary` (default) | `colors.primary` | `colors.primaryForeground` |
+| `secondary` | `colors.secondary` | `colors.secondaryForeground` |
+| `ghost` | transparent | `colors.foreground` |
+| `danger` | `colors.destructive` | `colors.destructiveForeground` |
+
+## Sizes
+
+```tsx
+<Button size="sm">Skip intro</Button>
+<Button size="md">Play</Button>
+<Button size="lg">Start watching</Button>
+```
+
+| Size | Text | Height | Horizontal padding |
+| --- | --- | --- | --- |
+| `sm` | `typography.sm` | `sm.lineHeight + 2 × spacing.xs` (48) | `spacing.sm` (16) |
+| `md` (default) | `typography.md` | `md.lineHeight + 2 × spacing.xs` (56) | `spacing.md` (24) |
+| `lg` | `typography.lg` | `lg.lineHeight + 2 × spacing.xs` (68) | `spacing.lg` (40) |
+
+Numbers in brackets are for the default themes.
+
+## Props
+
+Every [base Button](/docs/base/button) prop (`onPress`, `disabled`, `label` and all `View` props) is accepted, plus:
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `children` | `string` | required | The text on the button. |
+| `variant` | `"primary" \| "secondary" \| "ghost" \| "danger"` | `"primary"` | Color scheme, see above. |
+| `size` | `"sm" \| "md" \| "lg"` | `"md"` | Text size, height and padding, see above. |
+| `label` | `string` | `children` | What the announcer reads, when it should differ from the text. |
+| `onPress` | `() => void` | | Called on Enter. |
+| `disabled` | `boolean` | `false` | Dims the button to 40% and removes it from navigation. |
+
+Props you pass override the built-in style, for example `width={320}` for a fixed width.
+
+## States
+
+| State | Look |
+| --- | --- |
+| `$focus` | Scales to `focus.scale` (animated over `motion.duration` with `motion.easing`) and draws a `focus.ringWidth` border in `colors.ring`. |
+| `$disabled` | 40% opacity. |
+
+## Focus and remote keys
+
+- **Enter** calls `onPress`.
+- Put buttons in a [List](/docs/component/list) to move between them with the arrow keys.
+- A disabled button is skipped by navigation and ignores Enter.
+
+## Accessibility
+
+On focus the announcer reads `label`, or the button text when there is no `label`:
+
+```tsx
+<Button variant="ghost" label="Back to home">Back</Button> // announces "Back to home"
+```
+
+## Theme tokens
+
+`colors.primary`, `primaryForeground`, `secondary`, `secondaryForeground`, `foreground`, `destructive`, `destructiveForeground`, `ring`; `typography.fontFamily`, `sm`, `md`, `lg`; `spacing.xs`, `sm`, `md`, `lg`; `radius.md`; `focus.scale`, `focus.ringWidth`; `motion.duration`, `motion.easing`.

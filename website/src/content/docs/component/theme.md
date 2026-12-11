@@ -1,0 +1,97 @@
+---
+title: Theme
+description: The default dark and light TV themes.
+group: Component
+order: 20
+---
+
+`@tvui-kit/component` ships two complete themes sized for a 1920×1080 stage viewed from about three metres: `darkTheme` (the default) and `lightTheme`. Every styled component reads them through `useTheme`, which falls back to `darkTheme` when no `ThemeProvider` is mounted, so the components work without any setup.
+
+## Import
+
+```tsx
+import { ThemeProvider, darkTheme, lightTheme, useTheme, type ThemeTokens } from "@tvui-kit/component";
+```
+
+`ThemeProvider` and the token types are the same ones as in [`@tvui-kit/base`](/docs/base/theme).
+
+## Usage
+
+```tsx
+// No provider: components use darkTheme.
+<Button>Play</Button>
+
+// Light theme for the whole app.
+<ThemeProvider theme={lightTheme}>
+  <App />
+</ThemeProvider>
+
+// Your brand on top of the default.
+const brand: ThemeTokens = {
+  ...darkTheme,
+  colors: { ...darkTheme.colors, primary: "#e50914ff", ring: "#ffffffff" },
+};
+<ThemeProvider theme={brand}>
+  <App />
+</ThemeProvider>;
+```
+
+Inside your own components, `useTheme()` returns the provided theme or `darkTheme`:
+
+```tsx
+function Panel(props: { children: Element }) {
+  const theme = useTheme();
+  return (
+    <View color={theme.colors.surface} borderRadius={theme.radius.lg} padding={theme.spacing.lg} display="flex">
+      {props.children}
+    </View>
+  );
+}
+```
+
+## Exports
+
+| Export | Type | Description |
+| --- | --- | --- |
+| `darkTheme` | `ThemeTokens` | Light text on a near-black stage. The default. |
+| `lightTheme` | `ThemeTokens` | Dark text on white. |
+| `useTheme` | `() => ThemeTokens` | The nearest provided theme, else `darkTheme`. |
+| `ThemeProvider` | component | Re-exported from base: `theme` and `children` props. |
+
+## Token values
+
+Both themes share everything except colors.
+
+| Token | Value |
+| --- | --- |
+| `radius` | `sm` 8, `md` 12, `lg` 20, `full` 999 |
+| `spacing` | `xs` 8, `sm` 16, `md` 24, `lg` 40, `xl` 64 |
+| `typography.fontFamily` | `"Roboto"` (load it in your app with @solidtv/solid's font loading) |
+| `typography.sm` / `md` / `lg` | 24/32, 30/40, 40/52 (font size / line height) |
+| `focus` | `ringWidth` 4, `scale` 1.08 |
+| `motion` | `duration` 200 ms, `easing` `"ease-out"` |
+
+| Color | `darkTheme` | `lightTheme` |
+| --- | --- | --- |
+| `background` | `#0a0a0aff` | `#ffffffff` |
+| `foreground` | `#fafafaff` | `#0a0a0aff` |
+| `surface` | `#171717ff` | `#f5f5f5ff` |
+| `surfaceForeground` | `#fafafaff` | `#0a0a0aff` |
+| `primary` | `#fafafaff` | `#171717ff` |
+| `primaryForeground` | `#171717ff` | `#fafafaff` |
+| `secondary` | `#262626ff` | `#e5e5e5ff` |
+| `secondaryForeground` | `#fafafaff` | `#171717ff` |
+| `muted` | `#262626ff` | `#f5f5f5ff` |
+| `mutedForeground` | `#a3a3a3ff` | `#737373ff` |
+| `destructive` | `#dc2626ff` | `#dc2626ff` |
+| `destructiveForeground` | `#fafafaff` | `#fafafaff` |
+| `border` | `#404040ff` | `#d4d4d4ff` |
+| `ring` | `#3b82f6ff` | `#2563ebff` |
+
+## Focus and remote keys
+
+The theme handles no keys. `focus.scale` and `focus.ringWidth` with `colors.ring` define how every styled component looks when focused.
+
+## Accessibility
+
+Nothing is announced. Primary and foreground colors are near-white on near-black (and the reverse) for contrast at a distance; keep that when you override them.

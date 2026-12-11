@@ -1,0 +1,26 @@
+{
+  "name": "@tvui-kit/base",
+  "version": "0.0.0",
+  "description": "Unstyled behavior, state, and infrastructure, built on @solidtv/solid. Intended for applications that want to build and own their own design systems. Provides interaction behavior, focus management, accessibility semantics, animation, virtual lists, theme tokens, and other foundational capabilities without imposing a visual style.",
+  "type": "module",
+  "sideEffects": false,
+  "files": [
+    "dist"
+  ],
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "rolldown -c rolldown.config.js && tsc -p tsconfig.build.json --emitDeclarationOnly",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "peerDependencies": {
+    "@solidtv/solid": "^2.0.0-1",
+    "solid-js": "^2.0.5"
+  }
+}

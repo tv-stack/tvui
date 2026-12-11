@@ -1,0 +1,29 @@
+{
+  "name": "@tvui-kit/component",
+  "version": "0.0.0",
+  "description": "TVUI Component: the complete styled UI system",
+  "type": "module",
+  "sideEffects": false,
+  "files": [
+    "dist"
+  ],
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "rolldown -c rolldown.config.js && tsc -p tsconfig.build.json --emitDeclarationOnly",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@tvui-kit/base": "workspace:*"
+  },
+  "peerDependencies": {
+    "@solidtv/solid": "^2.0.0-1",
+    "solid-js": "^2.0.5"
+  }
+}

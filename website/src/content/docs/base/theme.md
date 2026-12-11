@@ -1,0 +1,91 @@
+---
+title: Theme
+description: Semantic theme tokens and the context that provides them.
+group: Base
+order: 10
+---
+
+The base theme module defines **what a theme is**, not what it looks like. It gives you the `ThemeTokens` type, a `ThemeProvider` to put a theme in context and `useTheme` to read it. Base components ship no default theme: bring your own, or use the ready-made themes in [`@tvui-kit/component`](/docs/component/theme).
+
+## Import
+
+```tsx
+import { ThemeProvider, useTheme, type ThemeTokens } from "@tvui-kit/base";
+```
+
+## Usage
+
+```tsx
+const myTheme: ThemeTokens = {
+  colors: {
+    background: "#000000ff", foreground: "#ffffffff",
+    surface: "#111111ff", surfaceForeground: "#ffffffff",
+    primary: "#e50914ff", primaryForeground: "#ffffffff",
+    secondary: "#222222ff", secondaryForeground: "#ffffffff",
+    muted: "#222222ff", mutedForeground: "#999999ff",
+    destructive: "#dc2626ff", destructiveForeground: "#ffffffff",
+    border: "#333333ff", ring: "#ffffffff",
+  },
+  radius: { sm: 6, md: 10, lg: 16, full: 999 },
+  spacing: { xs: 8, sm: 16, md: 24, lg: 40, xl: 64 },
+  typography: {
+    fontFamily: "Roboto",
+    sm: { fontSize: 24, lineHeight: 32 },
+    md: { fontSize: 30, lineHeight: 40 },
+    lg: { fontSize: 40, lineHeight: 52 },
+  },
+  focus: { ringWidth: 4, scale: 1.1 },
+  motion: { duration: 200, easing: "ease-out" },
+};
+
+function App() {
+  return (
+    <ThemeProvider theme={myTheme}>
+      <HomePage />
+    </ThemeProvider>
+  );
+}
+
+function Tile() {
+  const theme = useTheme();
+  return <View width={300} height={170} color={theme.colors.surface} borderRadius={theme.radius.lg} />;
+}
+```
+
+## API
+
+### `ThemeProvider`
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `theme` | `ThemeTokens` | required | The tokens every component below reads. |
+| `children` | `Element` | | The subtree that receives the theme. |
+
+### `useTheme(fallback?)`
+
+Returns the nearest provided `ThemeTokens`. When no provider is above the caller it returns `fallback`, and when there is no fallback either it throws `useTheme: no ThemeProvider above this component and no fallback theme given`.
+
+| Argument | Type | Description |
+| --- | --- | --- |
+| `fallback` | `ThemeTokens` (optional) | Returned when no `ThemeProvider` is mounted above. |
+
+### `ThemeTokens`
+
+Tokens are semantic: components ask for a meaning such as `primary` or `surface`, never a per-component field.
+
+| Group | Keys | Notes |
+| --- | --- | --- |
+| `colors` | `background`, `foreground`, `surface`, `surfaceForeground`, `primary`, `primaryForeground`, `secondary`, `secondaryForeground`, `muted`, `mutedForeground`, `destructive`, `destructiveForeground`, `border`, `ring` | Each is a `Color`: an 8-digit hex string with alpha, as @solidtv/solid expects. `ring` is the focus ring. |
+| `radius` | `sm`, `md`, `lg`, `full` | Corner radii in pixels. |
+| `spacing` | `xs`, `sm`, `md`, `lg`, `xl` | Gaps and padding in pixels. |
+| `typography` | `fontFamily`, `sm`, `md`, `lg` | Each size is a `TextStyleToken`: `{ fontSize, lineHeight }`. |
+| `focus` | `ringWidth`, `scale` | Ring width in pixels and the scale of a focused control. |
+| `motion` | `duration`, `easing` | Default transition, in milliseconds and a renderer easing name. |
+
+## Focus and remote keys
+
+The theme takes no focus and handles no keys.
+
+## Accessibility
+
+Nothing is announced. Keep `foreground` on `background` (and each `*Foreground` on its pair) at a readable contrast for a TV viewed from across the room.

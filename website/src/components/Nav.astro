@@ -1,0 +1,27 @@
+---
+import ThemeToggle from "./ThemeToggle";
+import { href } from "../lib";
+
+const path = Astro.url.pathname;
+const links = [
+  { text: "Docs", link: href("/docs") },
+  { text: "Getting started", link: href("/docs/getting-started") },
+  { text: "Components", link: href("/docs/component/button") },
+];
+const current = (link: string) => path === link || (link.endsWith("/docs") ? false : path.startsWith(link));
+---
+<header class="nav">
+  <div class="nav__inner">
+    <a class="nav__brand" href={href("/")}>
+      <img src={href("/favicon.svg")} alt="" width="22" height="22" />
+      tvui-kit
+    </a>
+    <span class="nav__divider" aria-hidden="true"></span>
+    <nav class="nav__links" aria-label="Main">
+      {links.map((l) => <a href={l.link} aria-current={current(l.link) ? "page" : undefined}>{l.text}</a>)}
+    </nav>
+    <div class="nav__actions">
+      <ThemeToggle client:only="solid-js" />
+    </div>
+  </div>
+</header>

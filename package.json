@@ -1,0 +1,21 @@
+{
+  "name": "tvui",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.10.0",
+  "scripts": {
+    "build": "pnpm -r build",
+    "typecheck": "pnpm -r typecheck",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@solidjs/compiler": "^2.0.4",
+    "@solidjs/router": "^2.0.1",
+    "@solidtv/renderer": "^2.1.0",
+    "@solidtv/solid": "2.0.0-1",
+    "rolldown": "^1.5.0",
+    "solid-js": "^2.0.5",
+    "typescript": "^5.9.0",
+    "vitest": "^3.2.0"
+  }
+}

@@ -1,0 +1,72 @@
+---
+title: Switch
+description: A styled on and off switch.
+group: Component
+order: 22
+---
+
+`Switch` is a labelled on/off control for settings screens: the label, then a pill-shaped track whose knob slides right when the switch is on. It is built on the base [`createToggle`](/docs/base/toggle) and [Button](/docs/base/button).
+
+## Import
+
+```tsx
+import { Switch } from "@tvui-kit/component";
+```
+
+## Usage
+
+```tsx
+<Switch label="Autoplay next episode" defaultPressed onPressedChange={(on) => settings.setAutoplay(on)} />
+```
+
+Controlled:
+
+```tsx
+const [subtitles, setSubtitles] = createSignal(false);
+
+<Switch label="Subtitles" pressed={subtitles()} onPressedChange={setSubtitles} />;
+```
+
+A settings column:
+
+```tsx
+<List orientation="vertical" autofocus>
+  <Switch label="Autoplay" defaultPressed />
+  <Switch label="Subtitles" />
+  <Switch label="Audio description" disabled />
+</List>
+```
+
+## Props
+
+Every [base Button](/docs/base/button) prop except `children`, `onPress` and `label` is accepted, plus:
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `label` | `string` | required | Text beside the track, also announced with the state. |
+| `pressed` | `boolean` | | Controlled state: on when true. |
+| `defaultPressed` | `boolean` | `false` | Initial state when uncontrolled. |
+| `onPressedChange` | `(pressed: boolean) => void` | | Called with the next state on every press. |
+| `disabled` | `boolean` | `false` | 40% opacity, ignores Enter, skipped by navigation. |
+
+## States
+
+| State | Look |
+| --- | --- |
+| off | Track `colors.muted`, knob `colors.mutedForeground` on the left. |
+| on (`$pressed`) | Track `colors.primary`, knob `colors.primaryForeground` on the right. The knob slides and the track color fades over `motion.duration`. |
+| `$focus` | The row gets a `colors.surface` background and a `focus.ringWidth` ring in `colors.ring`. |
+| `$disabled` | 40% opacity. |
+
+## Focus and remote keys
+
+- **Enter** flips the switch and calls `onPressedChange`.
+- Use a vertical [List](/docs/component/list) to move between switches with Up and Down.
+
+## Accessibility
+
+On focus the announcer reads the label and the state, for example `"Autoplay, on"` or `"Autoplay, off"`.
+
+## Theme tokens
+
+`colors.foreground`, `primary`, `primaryForeground`, `muted`, `mutedForeground`, `surface`, `ring`; `typography.fontFamily`, `md` (the track height is `md.lineHeight`, its width twice that); `spacing.xs`, `sm`, `md`; `radius.md`, `full`; `focus.ringWidth`; `motion.duration`, `motion.easing`.
