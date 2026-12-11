@@ -31,6 +31,8 @@ export const preview = stylex.create({
     display: "flex",
     alignItems: "center",
     justifyContent: "space-between",
+    // On a narrow screen the theme switch goes under the hint.
+    flexWrap: "wrap",
     gap: "0.75rem",
     padding: "0.5rem 0.5rem 0.5rem 0.75rem",
     borderTopWidth: 1,

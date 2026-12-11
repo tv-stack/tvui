@@ -1,5 +1,5 @@
 import { getCollection, type CollectionEntry } from "astro:content";
-import { DEFAULT_LOCALE, localeHref, type Locale } from "./i18n";
+import { DEFAULT_LOCALE, localeHref, useT, type Locale } from "./i18n";
 
 export type Doc = CollectionEntry<"docs">;
 export type Group = Doc["data"]["group"];
@@ -60,6 +60,27 @@ export async function section(group: Group, locale: Locale = DEFAULT_LOCALE) {
     .filter((d) => d.data.group === group)
     .sort((a, b) => a.data.order - b.data.order);
 }
+
+/** A section's sidebar links in a language, the page at `path` ("/tvui/base/button") marked current. */
+export async function sidebarItems(group: Group, locale: Locale, path: string) {
+  const t = useT(locale);
+  return (await section(group, locale)).map((doc) => ({
+    text: group !== "Guide" && docSlug(doc) === "" ? t("sidebar.overview") : doc.data.title,
+    href: docHref(doc, locale),
+    current: docHref(doc, locale) === path,
+    badge: doc.data.status === "coming-soon" ? t("sidebar.soon") : undefined,
+  }));
+}
+
+/** A page's table of contents: its h2 and h3 headings. */
+export const tocItems = (headings: { depth: number; slug: string; text: string }[]) =>
+  headings
+    .filter((h) => h.depth === 2 || h.depth === 3)
+    .map((h) => ({ text: h.text, href: `#${h.slug}`, depth: h.depth }));
+
+/** The label above a section's sidebar. */
+export const sidebarLabel = (group: Group, locale: Locale) =>
+  group === "Guide" ? useT(locale)("sidebar.guide") : `@tvui-kit/${group.toLowerCase()}`;
 
 /** getStaticPaths of the doc pages in one language: /docs/<page>, /base/<page>, /components/<page>. */
 export async function docStaticPaths(locale: Locale) {

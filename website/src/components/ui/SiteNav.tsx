@@ -11,6 +11,7 @@ import { For } from "solid-js";
 import { colorScheme } from "./color-scheme";
 import ThemeButton from "./ThemeButton";
 import LanguageMenu, { type LanguageLink } from "./LanguageMenu";
+import MenuDrawer, { type PageMenu } from "./MenuDrawer";
 import { icon } from "./icon";
 import { useT, type Locale } from "../../i18n";
 import { breakpoints, colors, layout } from "../../styles/tokens.stylex";
@@ -22,6 +23,8 @@ interface Props {
   links: { text: string; href: string; current: boolean }[];
   locale: Locale;
   languages: LanguageLink[];
+  /** A doc page's sidebar and table of contents, for the menu drawer. */
+  menu?: PageMenu;
 }
 
 const styles = stylex.create({
@@ -52,8 +55,8 @@ const styles = stylex.create({
     display: { default: null, [breakpoints.mobile]: "none" },
   },
   list: { display: "flex", gap: "1.5rem", margin: 0, padding: 0, listStyle: "none" },
-  // On a phone only the current section's link stays.
-  other: { display: { default: null, [breakpoints.mobile]: "none" } },
+  // On a phone the sections move into the menu drawer.
+  sections: { display: { default: null, [breakpoints.mobile]: "none" } },
   link: {
     height: "2rem",
     padding: 0,
@@ -64,10 +67,16 @@ const styles = stylex.create({
     fontWeight: 400,
   },
   current: { color: colors.foreground },
-  actions: { marginLeft: "auto", display: "flex", gap: "0.5rem" },
+  brandText: { whiteSpace: "nowrap" },
+  actions: { marginLeft: "auto", display: "flex", flexShrink: 0, gap: "0.5rem" },
+  // The Menu button shows where the drawer has something the page hides: below the tablet
+  // breakpoint on a doc page (no table of contents), on a phone elsewhere (no section links).
+  menuOnDoc: { display: { default: "none", [breakpoints.tablet]: "inline-flex" } },
+  menuElsewhere: { display: { default: "none", [breakpoints.mobile]: "inline-flex" } },
 });
 
-// The top bar: brand, the three sections, the language switcher and the theme button. Its text
+// The top bar: brand, the three sections, the language switcher, the theme button and, on narrow
+// screens, the Menu button with its drawer (MenuDrawer). Its text
 // comes from i18next in the page's language, on the server and when the island hydrates.
 // Preferences keeps data-color-scheme on <html> in step with the theme choice.
 export default function SiteNav(props: Props) {
@@ -77,14 +86,14 @@ export default function SiteNav(props: Props) {
       <div class={cx(styles.inner)}>
         <a class={cx(styles.brand)} href={props.home} aria-label={t("nav.home")}>
           <span class={cx(styles.logo)} aria-hidden="true" innerHTML={icon(props.logo, 22)} />
-          tvui-kit
+          <span class={cx(styles.brandText)}>tvui-kit</span>
         </a>
         <Separator class={cx(styles.divider)} orientation="vertical" decorative />
-        <NavigationMenu aria-label={t("nav.main")}>
+        <NavigationMenu class={cx(styles.sections)} aria-label={t("nav.main")}>
           <NavigationMenuList class={cx(styles.list)}>
             <For each={props.links}>
               {(link) => (
-                <NavigationMenuItem class={cx(!link.current && styles.other)}>
+                <NavigationMenuItem>
                   <NavigationMenuLink class={cx(styles.link, link.current && styles.current)} href={link.href} current={link.current}>
                     {link.text}
                   </NavigationMenuLink>
@@ -96,6 +105,18 @@ export default function SiteNav(props: Props) {
         <div class={cx(styles.actions)}>
           <LanguageMenu locale={props.locale} label={t("language.change")} languages={props.languages} />
           <ThemeButton toLight={t("theme.toLight")} toDark={t("theme.toDark")} />
+          <MenuDrawer
+            sections={props.links}
+            page={props.menu}
+            labels={{
+              open: t("menu.open"),
+              close: t("menu.close"),
+              title: t("menu.title"),
+              sections: t("nav.main"),
+              toc: t("toc.title"),
+            }}
+            triggerClass={cx(props.menu ? styles.menuOnDoc : styles.menuElsewhere)}
+          />
         </div>
       </div>
     </Preferences>
