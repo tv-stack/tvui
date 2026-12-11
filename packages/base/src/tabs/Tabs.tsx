@@ -1,6 +1,6 @@
 import { For, createMemo, createSignal, omit, onSettled, untrack, type Accessor, type Element } from "solid-js";
 import { TAB_WORDS, edgeIndex, edgeKey, tabLabel, type Color, type TabWords, type TabsActivation } from "@tvui-kit/core";
-import { Focusable, HostList, Text, useFocus, type HostKeyEvent, type HostNode, type ListProps, type OmitProps } from "../host";
+import { Focusable, HostList, Text, useFocus, type HostKeyEvent, type HostNode, type ListProps, type BoxProps, type OmitProps } from "../host";
 import { createFocusWithin, styleFor, type StyleFor } from "../navigation";
 
 export type { TabWords, TabsActivation } from "@tvui-kit/core";
@@ -65,6 +65,8 @@ export interface TabsProps extends TabsStateProps, OmitProps<ListProps, "childre
   disabled?: boolean;
   /** Each tab's box: a style sheet (`$pressed` is the selected tab), or one per state. */
   tabStyle?: StyleFor<TabState>;
+  /** Each tab's transitions (its scale on focus, its fill). */
+  tabTransition?: BoxProps["transition"];
   /** Draws a tab's content. Default: its label. */
   tab?: (item: TabItem, state: Accessor<TabState>) => Element;
   /** Focus stops before and after the tabs, in the same row (a back button, a search button). */
@@ -110,6 +112,7 @@ export function Tabs(props: TabsProps) {
     "activationDelay",
     "disabled",
     "tabStyle",
+    "tabTransition",
     "tab",
     "prefix",
     "suffix",
@@ -161,6 +164,7 @@ export function Tabs(props: TabsProps) {
             <Focusable
               ref={(node: HostNode) => void nodes.set(item.value, node)}
               style={styleFor(props.tabStyle, state())}
+              transition={props.tabTransition}
               states={{ $pressed: state().selected }}
               disabled={state().disabled}
               label={tabLabel(item.label, { index: index(), count: props.items.length, selected: state().selected, badge: item.badge }, props.words ?? TAB_WORDS)}

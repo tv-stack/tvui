@@ -62,26 +62,8 @@ function relayoutOnResize(props: BoxProps): (node: ElementNode) => void {
 
 /** A kit box as a @solidtv/solid `<view>`. */
 export function Box(props: BoxProps): Element {
-  const relayout = relayoutOnResize(props);
-  const ref = (node: ElementNode) => {
-    passOverWhenEmpty(node);
-    relayout(node);
-  };
+  const ref = relayoutOnResize(props);
   return <view forwardFocus={boxForwardFocus} {...toNodeProps(props, ["ref"])} ref={ref} />;
-}
-
-/**
- * A box with no focus stop inside is passed over by list navigation and the pointer, as in the
- * kit's other adapters: a heading or a gap between the stops of a List never takes focus. A
- * `skipFocus` set on the node wins.
- */
-function passOverWhenEmpty(node: ElementNode): void {
-  let own: boolean | undefined;
-  Object.defineProperty(node, "skipFocus", {
-    configurable: true,
-    get: () => own ?? !firstFocusable(node),
-    set: (value: boolean | undefined) => void (own = value),
-  });
 }
 
 /**

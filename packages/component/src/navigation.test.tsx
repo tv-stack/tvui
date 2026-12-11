@@ -1,0 +1,105 @@
+import { expect, test, vi } from "vitest";
+import { flush } from "solid-js";
+import { mount, type TestNode } from "@tvui-kit/adapter-test";
+import { darkTheme } from "./theme";
+import { Tabs } from "./tabs";
+import { Pagination } from "./pagination";
+import { Stepper } from "./stepper";
+import { Menu, MenuButton, menuLook } from "./menu";
+import { Sidebar } from "./sidebar";
+
+const c = darkTheme.colors;
+const settle = async () => {
+  for (let i = 0; i < 4; i++) {
+    await Promise.resolve();
+    flush();
+  }
+};
+const texts = (n: TestNode) => [...n.walk()].filter((x) => x.kind === "text").map((x) => x.text);
+
+test("Tabs: underline marks the selected tab with primary; focus gets the ring and the focus scale", async () => {
+  const { root } = await mount(() => <Tabs items={[{ value: "a", label: "Home" }, { value: "b", label: "Movies", badge: 3 }]} />);
+  const [home, movies] = root.children as [TestNode, TestNode];
+  const line = (t: TestNode) => t.children[1]!;
+  expect(line(home).get("color")).toBe(c.primary);
+  expect(line(movies).get("color")).toBe("#00000000");
+  expect(texts(movies)).toEqual(["Movies", "3"]);
+  movies.focus();
+  expect(movies.get("scale")).toBe(darkTheme.focus.scale);
+  expect(movies.get("border")).toEqual({ width: darkTheme.focus.ringWidth, color: c.ring });
+  expect(movies.props.transition.scale.duration).toBe(darkTheme.motion.duration);
+});
+
+test("Tabs: pill fills the selected tab; segmented draws a track; sizes follow the type scale", async () => {
+  const pill = await mount(() => <Tabs variant="pill" size="lg" items={[{ value: "a", label: "Home" }, { value: "b", label: "Movies" }]} />);
+  expect(pill.root.children[0]!.get("color")).toBe(c.primary);
+  expect(pill.root.children[0]!.get("radius")).toBe(darkTheme.radius.full);
+  expect(pill.root.children[0]!.find((n) => n.kind === "text")!.props.fontSize).toBe(darkTheme.typography.lg.fontSize);
+  const seg = await mount(() => <Tabs variant="segmented" items={[{ value: "a", label: "Home" }]} />);
+  expect(seg.root.get("color")).toBe(c.secondary);
+  expect(seg.root.children[0]!.get("color")).toBe(c.background);
+});
+
+test("Tabs: maxTabWidth cuts a long label to one line", async () => {
+  const { root } = await mount(() => <Tabs maxTabWidth={200} items={[{ value: "a", label: "A very long tab label indeed" }]} />);
+  const text = root.find((n) => n.kind === "text")!;
+  expect(text.props.maxLines).toBe(1);
+  expect(text.props.width).toBe(200 - 2 * darkTheme.spacing.md);
+});
+
+test("Pagination: the current page is filled; compact shows a status; dots draw a dot per page", async () => {
+  const { root } = await mount(() => <Pagination total={10} defaultPage={2} />);
+  const current = root.children.find((n) => n.label === "Page 2 of 10, current")!;
+  expect(current.get("color")).toBe(c.primary);
+  expect(texts(root)).toEqual(["‹", "1", "2", "3", "4", "5", "…", "10", "›"]);
+  const compact = await mount(() => <Pagination variant="compact" total={10} defaultPage={4} />);
+  expect(texts(compact.root)).toEqual(["‹", "4 / 10", "›"]);
+  const dots = await mount(() => <Pagination variant="dots" total={4} />);
+  expect(dots.root.children).toHaveLength(4);
+  expect(dots.root.children[0]!.children[0]!.get("color")).toBe(c.primary);
+  expect(dots.root.children[1]!.children[0]!.get("color")).toBe(c.mutedForeground);
+});
+
+test("Stepper: complete and current steps are primary, upcoming outlined, errors destructive; lines fill in", async () => {
+  const { root } = await mount(() => <Stepper defaultCurrent={1} steps={[{ label: "Account" }, { label: "Plan" }, { label: "Pay", error: true }, { label: "Done" }]} />);
+  const steps = root.children.filter((_, i) => i % 2 === 0);
+  const dot = (s: TestNode) => s.children[0]!;
+  expect(steps.map((s) => dot(s).get("color"))).toEqual([c.primary, c.primary, c.destructive, "#00000000"]);
+  expect(steps.map((s) => dot(s).children[0]!.text)).toEqual(["✓", "2", "!", "4"]);
+  expect(root.children[1]!.get("color")).toBe(c.primary);
+  expect(root.children[3]!.get("color")).toBe(c.border);
+});
+
+test("Menu: the theme's look; MenuButton opens it and focus comes back on close", async () => {
+  expect(menuLook(darkTheme)).toMatchObject({ color: c.surface, focusColor: c.ring, destructiveColor: c.destructive });
+  const onSelect = vi.fn();
+  const { host } = await mount(() => <MenuButton autofocus items={[{ label: "Rename", onSelect }, { label: "Delete", destructive: true }]}>More</MenuButton>);
+  host.key("enter");
+  await settle();
+  const overlay = host.overlays[0]!;
+  expect(overlay.children[0]!.get("color")).toBe(c.surface);
+  expect(host.spoken).toContain("More, menu");
+  expect(host.focused()?.label).toBe("Rename");
+  expect(host.focused()?.get("color")).toBe(c.ring);
+  const del = overlay.find((n) => n.label === "Delete")!;
+  expect(del.find((n) => n.kind === "text" && n.text === "Delete")!.props.color).toBe(c.destructive);
+  host.key("enter");
+  await settle();
+  expect(onSelect).toHaveBeenCalledOnce();
+  expect(host.focused()?.label).toBe("More");
+  const plain = await mount(() => <Menu open items={[{ label: "A" }]} onClose={() => {}} look={{ color: "#ff0000ff" }} />);
+  await settle();
+  expect(plain.host.overlays[0]!.children[0]!.get("color")).toBe("#ff0000ff");
+});
+
+test("Sidebar: a surface panel; the current page on secondary with the foreground text", async () => {
+  const { root } = await mount(() => <Sidebar items={[{ value: "home", label: "Home", icon: "⌂" }, { value: "tv", label: "TV" }]} value="tv" />);
+  expect(root.get("color")).toBe(c.surface);
+  const [home, tv] = root.children[0]!.children as [TestNode, TestNode];
+  expect(tv.get("color")).toBe(c.secondary);
+  expect(home.get("color")).toBe("#00000000");
+  expect(tv.find((n) => n.kind === "text" && n.text === "TV")!.props.color).toBe(c.foreground);
+  expect(home.find((n) => n.kind === "text" && n.text === "Home")!.props.color).toBe(c.mutedForeground);
+  home.focus();
+  expect(home.get("border")).toEqual({ width: darkTheme.focus.ringWidth, color: c.ring });
+});

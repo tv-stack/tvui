@@ -9,7 +9,7 @@ import {
   type PaginationItem,
   type PaginationWords,
 } from "@tvui-kit/core";
-import { Focusable, HostList, Text, useFocus, type HostKeyEvent, type HostNode, type ListProps, type OmitProps } from "../host";
+import { Focusable, HostList, Text, useFocus, type HostKeyEvent, type HostNode, type ListProps, type BoxProps, type OmitProps } from "../host";
 import { Inert, styleFor, type StyleFor } from "../navigation";
 
 export type { PaginationItem, PaginationWords } from "@tvui-kit/core";
@@ -77,6 +77,8 @@ export interface PaginationProps extends PaginationStateProps, OmitProps<ListPro
   disabled?: boolean;
   /** Each button's box: a style sheet (`$pressed` is the current page), or one per state. */
   buttonStyle?: StyleFor<PaginationButtonState>;
+  /** Each button's transitions. */
+  buttonTransition?: BoxProps["transition"];
   /** Draws a page button's content. Default: its number. */
   renderPage?: (page: number, state: Accessor<PaginationButtonState>) => Element;
   /** Draws a control's content. Default: its word (`words.previous`…). */
@@ -125,6 +127,7 @@ export function Pagination(props: PaginationProps) {
     "firstLast",
     "disabled",
     "buttonStyle",
+    "buttonTransition",
     "renderPage",
     "renderControl",
     "renderEllipsis",
@@ -187,6 +190,7 @@ export function Pagination(props: PaginationProps) {
       <Focusable
         ref={(node: HostNode) => void (controls[p.control] = node)}
         style={styleFor(props.buttonStyle, s())}
+        transition={props.buttonTransition}
         disabled={s().disabled}
         label={words()[p.control]}
         onPress={() => go(target(p.control), p.control)}
@@ -221,6 +225,7 @@ export function Pagination(props: PaginationProps) {
               <Focusable
                 ref={(node: HostNode) => void (slots[slot] = node)}
                 style={page() ? styleFor(props.buttonStyle, s()) : undefined}
+                transition={props.buttonTransition}
                 states={{ $pressed: s().current }}
                 disabled={s().disabled}
                 label={page() ? pageLabel(page(), props.total, s().current, words()) : undefined}

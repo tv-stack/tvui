@@ -6,3 +6,8 @@ export * from "./switch";
 export * from "./checkbox";
 export * from "./list";
 export * from "./input";
+export * from "./tabs";
+export * from "./pagination";
+export * from "./stepper";
+export * from "./menu";
+export * from "./sidebar";

@@ -162,26 +162,6 @@ export function runConformance(name: string, probe: Probe): void {
       expect(focused()).toBe("One");
     });
 
-    test("a List passes over a Box with no focus stop in it (a heading, a gap)", async () => {
-      const { root, key, focus, focused } = await mount(() => (
-        <List orientation="vertical" gap={0} width={300} height={300}>
-          <Button label="One" width={300} height={100} />
-          <Box width={300} height={100}>
-            <Text>Heading</Text>
-          </Box>
-          <Box width={300} height={100}>
-            <Button label="Two" width={300} height={100} />
-          </Box>
-        </List>
-      ));
-      await focus(root);
-      expect(focused()).toBe("One");
-      await key("down");
-      expect(focused()).toBe("Two");
-      await key("up");
-      expect(focused()).toBe("One");
-    });
-
     test("a change of a List's `selected` is where focus enters it next", async () => {
       const [selected, setSelected] = createSignal(0);
       const { root, key, focus, focused } = await mount(() => (

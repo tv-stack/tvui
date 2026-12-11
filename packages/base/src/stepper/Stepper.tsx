@@ -76,6 +76,8 @@ export interface StepperProps extends StepperStateProps, OmitProps<BoxProps, "ch
   disabled?: boolean;
   /** Each step's box: a style sheet, or one per state. */
   stepStyle?: StyleFor<StepState>;
+  /** Each step's transitions. */
+  stepTransition?: BoxProps["transition"];
   /** Draws a step's indicator. Default: its number, `"✓"` when complete, `"!"` on error. */
   indicator?: (step: StepItem, state: Accessor<StepState>) => Element;
   /** Draws a step's content beside (or under) its indicator. Default: its label and description. */
@@ -130,6 +132,7 @@ export function Stepper(props: StepperProps) {
     "autofocus",
     "disabled",
     "stepStyle",
+    "stepTransition",
     "indicator",
     "content",
     "connector",
@@ -201,6 +204,7 @@ export function Stepper(props: StepperProps) {
       <Focusable
         {...layout}
         style={look()}
+        transition={props.stepTransition}
         states={{ $pressed: state().status === "current" }}
         disabled={!state().selectable}
         label={label()}
@@ -210,7 +214,7 @@ export function Stepper(props: StepperProps) {
         {body()}
       </Focusable>
     ) : (
-      <Box {...layout} style={look()}>
+      <Box {...layout} style={look()} transition={props.stepTransition}>
         {body()}
       </Box>
     );

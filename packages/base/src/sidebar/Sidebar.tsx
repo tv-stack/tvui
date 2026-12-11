@@ -76,8 +76,10 @@ export interface SidebarProps extends OmitProps<BoxProps, "children" | "directio
   /** The edge of the screen it sits on: Right opens a branch on the left, Left on the right. Default `"left"`. */
   side?: "left" | "right";
   /**
-   * Above the items (a logo, a profile). Focus stops in it are part of the sidebar's column: give
-   * them the context's `onFocusChange`, so an `"auto"` sidebar stays open while they have focus.
+   * Above the items (a profile, a search button): part of the sidebar's column, so Up from the
+   * first item reaches its focus stops. Give them the context's `onFocusChange`, so an `"auto"`
+   * sidebar stays open while they have focus. Content with no focus stop (a logo) goes in an
+   * {@link Inert}, so the arrows pass over it on every adapter.
    */
   header?: (context: SidebarSlotContext) => Element;
   /** Below the items (settings, sign out), like `header`. */
@@ -86,6 +88,8 @@ export interface SidebarProps extends OmitProps<BoxProps, "children" | "directio
   autofocus?: boolean;
   /** Each item's box: a style sheet (`$pressed` is the current page), or one per state. */
   itemStyle?: StyleFor<SidebarItemState>;
+  /** Each item's transitions. */
+  itemTransition?: BoxProps["transition"];
   /** Draws an item's content. Default: icon, label, badge and a branch mark. */
   item?: (item: SidebarItem, state: Accessor<SidebarItemState>) => Element;
   /** The words an item is announced with. Default: English. */
@@ -100,6 +104,8 @@ export interface SidebarProps extends OmitProps<BoxProps, "children" | "directio
   mutedTextColor?: Color;
   /** An item's height. Default `fontSize * 2`. */
   itemHeight?: number;
+  /** The width of an item's icon column: what shows while collapsed. Default `collapsedWidth`. */
+  iconWidth?: number;
   /** How far a sub-item is set in. Default 32. */
   indent?: number;
   /** Milliseconds the width takes to change. Default 200. */
@@ -213,6 +219,7 @@ export function Sidebar(props: SidebarProps) {
     "footer",
     "autofocus",
     "itemStyle",
+    "itemTransition",
     "item",
     "words",
     "fontFamily",
@@ -222,12 +229,13 @@ export function Sidebar(props: SidebarProps) {
     "mutedTextColor",
     "itemHeight",
     "indent",
+    "iconWidth",
     "duration",
   );
   const fontSize = () => props.fontSize ?? 30;
   const itemHeight = () => props.itemHeight ?? fontSize() * 2;
   const width = () => (collapsed() ? (props.collapsedWidth ?? 96) : (props.width ?? 360));
-  const iconWidth = () => props.collapsedWidth ?? 96;
+  const iconWidth = () => props.iconWidth ?? props.collapsedWidth ?? 96;
   const motion = () => ({ duration: props.duration ?? 200 });
   const text = (content: string, color: Color | undefined, size = fontSize()) => (
     <Text fontFamily={props.fontFamily} fontSize={size} color={color}>
@@ -276,6 +284,7 @@ export function Sidebar(props: SidebarProps) {
                       direction="row"
                       align="center"
                       style={styleFor(props.itemStyle, state())}
+                      transition={props.itemTransition}
                       states={{ $pressed: state().active }}
                       disabled={state().disabled}
                       label={treeItemLabel(

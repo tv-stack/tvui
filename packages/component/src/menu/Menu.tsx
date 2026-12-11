@@ -1,0 +1,101 @@
+import { omit, type Element } from "solid-js";
+import { Menu as BaseMenu, createMenuTrigger, type MenuEntry, type MenuLook, type MenuProps as BaseMenuProps, type MenuTriggerOptions, type OmitProps, type PopupPlacement } from "@tvui-kit/base";
+import type { ThemeTokens } from "@tvui-kit/core";
+import { Button, type ButtonProps } from "../button";
+import { useTheme } from "../theme";
+
+export {
+  createMenuTrigger,
+  MENU_LONG_PRESS,
+  type MenuAction,
+  type MenuCheckbox,
+  type MenuEntry,
+  type MenuItem,
+  type MenuItemState,
+  type MenuLabel,
+  type MenuLook,
+  type MenuRadio,
+  type MenuSeparator,
+  type MenuSubmenu,
+  type MenuTrigger,
+  type MenuTriggerOptions,
+  type MenuTriggerProps,
+  type MenuWords,
+  type PopupPlacement,
+} from "@tvui-kit/base";
+
+/** A menu's look in `theme`: a surface card with the theme's border, the focused item in the ring color. */
+export function menuLook(theme: ThemeTokens): MenuLook {
+  const c = theme.colors;
+  return {
+    fontFamily: theme.typography.fontFamily,
+    fontSize: theme.typography.md.fontSize,
+    textColor: c.surfaceForeground,
+    mutedTextColor: c.mutedForeground,
+    destructiveColor: c.destructive,
+    color: c.surface,
+    focusColor: c.ring,
+    focusTextColor: "#ffffffff",
+    border: { width: 2, color: c.border },
+    radius: theme.radius.lg,
+    padding: theme.spacing.xs,
+    itemHeight: theme.typography.md.lineHeight + theme.spacing.md,
+    itemPadding: theme.spacing.md,
+    separatorColor: c.border,
+  };
+}
+
+export interface MenuProps extends BaseMenuProps {}
+
+/** The base Menu in the theme's look; `look` overrides parts of it. */
+export function Menu(props: MenuProps): Element {
+  const theme = useTheme();
+  const rest = omit(props, "look");
+  return <BaseMenu {...rest} look={{ ...menuLook(theme), ...props.look }} />;
+}
+
+export interface MenuButtonProps extends OmitProps<ButtonProps, "onPress"> {
+  items: readonly MenuEntry[];
+  /** Default `"bottom-start"`. */
+  placement?: PopupPlacement;
+  /** The menu's least width. Default: the button's width. */
+  menuWidth?: number;
+  maxHeight?: number;
+  /** The menu's name, announced when it opens. Default: the button's text. */
+  menuLabel?: string;
+  /** Called when the menu opens or closes. */
+  onOpenChange?: (open: boolean) => void;
+  keys?: MenuTriggerOptions["keys"];
+  look?: MenuLook;
+}
+
+/** A styled Button that opens a Menu beside it: OK, a click or a tap. Back closes the menu and focus comes back. */
+export function MenuButton(props: MenuButtonProps): Element {
+  const menu = createMenuTrigger({ keys: props.keys });
+  const rest = omit(props, "items", "placement", "menuWidth", "maxHeight", "menuLabel", "onOpenChange", "keys", "look");
+  return (
+    <>
+      <Button
+        {...rest}
+        {...menu.button}
+        onPress={() => {
+          menu.show();
+          props.onOpenChange?.(true);
+        }}
+      />
+      <Menu
+        {...menu.menu}
+        onClose={() => {
+          menu.close();
+          props.onOpenChange?.(false);
+        }}
+        items={props.items}
+        placement={props.placement}
+        width={props.menuWidth ?? props.width}
+        maxHeight={props.maxHeight}
+        label={props.menuLabel ?? props.children}
+        look={props.look}
+      />
+    </>
+  );
+}
