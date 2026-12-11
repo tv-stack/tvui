@@ -52,15 +52,8 @@ export const docs = stylex.create({
     paddingInline: 0,
     scrollbarWidth: "thin",
   },
-  // On a phone the sidebar sits above the page.
-  sidebar: {
-    position: { default: null, [breakpoints.mobile]: "static" },
-    maxHeight: { default: null, [breakpoints.mobile]: "none" },
-    paddingBottom: { default: null, [breakpoints.mobile]: "1.5rem" },
-    borderBottomWidth: { default: null, [breakpoints.mobile]: 1 },
-    borderBottomStyle: { default: null, [breakpoints.mobile]: "solid" },
-    borderBottomColor: { default: null, [breakpoints.mobile]: colors.border },
-  },
+  // On a phone the sidebar is in the header's menu drawer (components/ui/MenuDrawer.tsx).
+  sidebar: { display: { default: null, [breakpoints.mobile]: "none" } },
   toc: { display: { default: null, [breakpoints.tablet]: "none" } },
   columnLabel: { marginBottom: "0.625rem" },
   main: { paddingTop: "2.5rem", paddingBottom: "4rem", paddingInline: 0, minWidth: 0 },

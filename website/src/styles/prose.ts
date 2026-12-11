@@ -9,7 +9,8 @@ import { cx } from "./site";
 const anchorOffset = `calc(${layout.navHeight} + 1rem)`;
 
 export const prose = stylex.create({
-  article: { maxWidth: "46rem", color: colors.subtle },
+  // A word longer than the line (a long inline code path on a phone) breaks rather than widen the page.
+  article: { maxWidth: "46rem", color: colors.subtle, overflowWrap: "break-word" },
   h1: {
     color: colors.foreground,
     fontSize: "2rem",
@@ -73,6 +74,13 @@ export const prose = stylex.create({
     fontSize: "0.85em",
     borderRadius: 0,
   },
+  // Tables scroll sideways inside this frame when they are wider than the column, as on a phone.
+  tableScroll: {
+    maxWidth: "100%",
+    overflowX: "auto",
+    scrollbarWidth: "thin",
+    scrollbarColor: `${colors.border} transparent`,
+  },
   // Tables: a framed panel, a quiet header row, hairlines between rows.
   table: {
     width: "100%",
@@ -134,6 +142,7 @@ export interface ProseClasses {
   pre?: string;
   preCode?: string;
   table?: string;
+  tableScroll?: string;
   th?: string;
   td?: string;
   preview?: string;
@@ -149,6 +158,7 @@ export const proseClasses: ProseClasses = {
   pre: cx(prose.pre),
   preCode: cx(prose.preCode),
   table: cx(prose.table),
+  tableScroll: cx(prose.tableScroll),
   th: cx(prose.cell, prose.th),
   td: cx(prose.cell, prose.td),
   preview: cx(prose.preview),
@@ -169,6 +179,8 @@ export function styleHtml(html: string, classes: ProseClasses = proseClasses): s
       )
       // Links inside table cells are quieter than links in running text.
       .replace(/<td\b[^>]*>[\s\S]*?<\/td>/g, (cell) => cell.replace(/<a\b[^>]*>/g, (a) => addClass(a, classes.cellLink)))
+      // Each table in a frame that scrolls it sideways.
+      .replace(/<table\b[\s\S]*?<\/table>/g, (table) => `<div class="${classes.tableScroll ?? ""}">${table}</div>`)
       .replace(/<(h2|h3|strong|table|th|td|tv-preview)\b[^>]*>/g, (tag, name: string) =>
         addClass(tag, classes[name === "tv-preview" ? "preview" : (name as keyof ProseClasses)]),
       )

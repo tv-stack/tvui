@@ -1,6 +1,7 @@
 ---
 import { Tv } from "lucide-static";
 import SiteNav from "./ui/SiteNav";
+import type { PageMenu } from "./ui/MenuDrawer";
 import { LOCALES, localeHref, useT, type Locale } from "../i18n";
 import { chrome } from "../styles/layout";
 import { sx } from "../styles/site";
@@ -9,8 +10,10 @@ interface Props {
   locale: Locale;
   /** The page's site path ("/base/button"), to link the same page in each language. */
   path: string;
+  /** A doc page's sidebar and table of contents, for the menu drawer. */
+  menu?: PageMenu;
 }
-const { locale, path: pagePath } = Astro.props;
+const { locale, path: pagePath, menu } = Astro.props;
 const t = useT(locale);
 const path = Astro.url.pathname.replace(/(\.html|\/)$/, "");
 const current = (link: string) => path === link || path.startsWith(`${link}/`);
@@ -23,5 +26,5 @@ const links = [
 const languages = LOCALES.map((l) => ({ locale: l, name: useT(l)("language.name"), href: localeHref(l, pagePath) }));
 ---
 <header {...sx(chrome.nav)}>
-  <SiteNav client:load home={localeHref(locale, "/")} logo={Tv} links={links} locale={locale} languages={languages} />
+  <SiteNav client:load home={localeHref(locale, "/")} logo={Tv} links={links} locale={locale} languages={languages} menu={menu} />
 </header>

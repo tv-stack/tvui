@@ -26,6 +26,11 @@
   "toc": {
     "title": "On this page"
   },
+  "menu": {
+    "open": "Open the menu",
+    "close": "Close the menu",
+    "title": "Menu"
+  },
   "doc": {
     "comingSoon": "Coming soon",
     "components": "Components",

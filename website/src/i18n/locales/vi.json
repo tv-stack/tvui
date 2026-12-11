@@ -26,6 +26,11 @@
   "toc": {
     "title": "Trong trang này"
   },
+  "menu": {
+    "open": "Mở menu",
+    "close": "Đóng menu",
+    "title": "Menu"
+  },
   "doc": {
     "comingSoon": "Sắp ra mắt",
     "components": "Các component",

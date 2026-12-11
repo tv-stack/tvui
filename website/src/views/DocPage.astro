@@ -4,7 +4,7 @@ import Base from "../layouts/Base.astro";
 import Sidebar from "../components/Sidebar.astro";
 import Toc from "../components/Toc.astro";
 import Localized from "../components/Localized.astro";
-import { SECTIONS, docHref, docPath, docSlug, section, type Doc } from "../lib";
+import { SECTIONS, docHref, docPath, docSlug, section, sidebarItems, sidebarLabel, tocItems, type Doc } from "../lib";
 import { DEFAULT_LOCALE, useT, type Locale } from "../i18n";
 import { docs } from "../styles/layout";
 import { prose, proseClasses } from "../styles/prose";
@@ -26,11 +26,16 @@ const group = doc.data.group;
 // A package's landing page ends with its pages, from their own titles and descriptions.
 const pages =
   group !== "Guide" && docSlug(doc) === "" ? (await section(group, locale)).filter((d) => docSlug(d) !== "") : [];
-const toc = pages.length > 0 ? [...headings, { depth: 2, slug: "components", text: t("doc.components") }] : headings;
+const toc = tocItems(pages.length > 0 ? [...headings, { depth: 2, slug: "components", text: t("doc.components") }] : headings);
+// Built pages are files (button.html); compare without the extension or a trailing slash.
+const sidebar = await sidebarItems(group, locale, Astro.url.pathname.replace(/(\.html|\/)$/, ""));
+const label = sidebarLabel(group, locale);
+// The same links, for the header's menu drawer on narrow screens.
+const menu = { section: { label, name: t(SECTIONS[group].label), items: sidebar }, toc };
 ---
-<Base title={doc.data.title} description={doc.data.description} locale={locale} path={docPath(doc)} translated={translated}>
+<Base title={doc.data.title} description={doc.data.description} locale={locale} path={docPath(doc)} translated={translated} menu={menu}>
   <div {...sx(docs.grid)}>
-    <Sidebar group={group} locale={locale} />
+    <Sidebar group={group} locale={locale} label={label} items={sidebar} />
     <main {...sx(docs.main)}>
       <article {...sx(prose.article)}>
         <div {...sx(text.kicker)}>{t(SECTIONS[group].label)}</div>
@@ -46,7 +51,7 @@ const toc = pages.length > 0 ? [...headings, { depth: 2, slug: "components", tex
         {pages.length > 0 && (
           <>
             <h2 class={proseClasses.h2} id="components">{t("doc.components")}</h2>
-            <table class={proseClasses.table}>
+            <div class={proseClasses.tableScroll}><table class={proseClasses.table}>
               <tbody>
                 {pages.map((d) => (
                   <tr>
@@ -55,12 +60,12 @@ const toc = pages.length > 0 ? [...headings, { depth: 2, slug: "components", tex
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </table></div>
           </>
         )}
       </article>
     </main>
-    <Toc headings={toc} locale={locale} />
+    <Toc items={toc} locale={locale} />
   </div>
 </Base>
 <script>
