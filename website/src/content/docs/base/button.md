@@ -15,17 +15,25 @@ import { Button } from "@tvui-kit/base";
 
 ## Usage
 
+<tv-preview name="base/button/usage"></tv-preview>
+
 ```tsx
 <Button
   label="Play"
   onPress={() => player.play()}
   width={240}
   height={64}
-  color="#262626ff"
-  style={{ $focus: { color: "#fafafaff" }, $disabled: { alpha: 0.4 } }}
+  style={{
+    color: "#262626ff",
+    alpha: 1,
+    $focus: { color: "#3b82f6ff" },
+    $disabled: { alpha: 0.4 },
+  }}
 >
-  <Text fontSize={30} color="#fafafaff">Play</Text>
-</Button>
+  <Text fontSize={30} color="#fafafaff">
+    Play
+  </Text>
+</Button>;
 ```
 
 ## Props
@@ -47,7 +55,7 @@ import { Button } from "@tvui-kit/base";
 | `$focus` | The button has focus (set by @solidtv/solid). |
 | `$disabled` | `disabled` is true. |
 
-Style a state with a `$`-key in `style`, for example `style={{ $focus: { scale: 1.1 } }}`.
+Style a state with a `$`-key in `style`, for example `style={{ scale: 1, $focus: { scale: 1.1 } }}`. Give every key a state sets a base value in the same `style` (here `scale: 1`): leaving the state restores the key from there, and a key without one keeps the state's value.
 
 ## Focus and remote keys
 

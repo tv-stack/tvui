@@ -15,6 +15,8 @@ import { List, VirtualRow, VirtualColumn } from "@tvui-kit/base";
 
 ## Usage
 
+<tv-preview name="base/list/usage"></tv-preview>
+
 ```tsx
 <List gap={24} scroll="auto" autofocus>
   <Button label="Home" width={200} height={64} />
@@ -30,10 +32,18 @@ import { List, VirtualRow, VirtualColumn } from "@tvui-kit/base";
 
 A virtual row over a large catalogue:
 
+<tv-preview name="base/list/virtual"></tv-preview>
+
 ```tsx
-<VirtualRow each={movies()} displaySize={6} bufferSize={2} gap={24} onEndReached={loadMore}>
+<VirtualRow
+  each={movies()}
+  displaySize={6}
+  bufferSize={2}
+  gap={24}
+  onEndReached={loadMore}
+>
   {(movie) => <Button label={movie().title} width={240} height={360} />}
-</VirtualRow>
+</VirtualRow>;
 ```
 
 ## Props

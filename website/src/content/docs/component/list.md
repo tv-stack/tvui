@@ -15,21 +15,25 @@ import { List } from "@tvui-kit/component";
 
 ## Usage
 
+<tv-preview name="component/list/usage"></tv-preview>
+
 ```tsx
 <List autofocus>
   <Button>Play</Button>
   <Button variant="secondary">Add to list</Button>
   <Button variant="ghost">Trailer</Button>
-</List>
+</List>;
 ```
 
 A settings column with a custom gap:
+
+<tv-preview name="component/list/settings"></tv-preview>
 
 ```tsx
 <List orientation="vertical" gap={8} wrap>
   <Switch label="Autoplay" />
   <Switch label="Subtitles" />
-</List>
+</List>;
 ```
 
 ## Props

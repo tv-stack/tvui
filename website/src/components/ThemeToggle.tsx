@@ -1,4 +1,5 @@
 import { createSignal } from "solid-js";
+import { Moon, Sun } from "lucide-static";
 
 // Island: flips the `dark` class that the inline head script set before paint.
 export default function ThemeToggle() {
@@ -16,8 +17,7 @@ export default function ThemeToggle() {
       aria-label={dark() ? "Switch to light theme" : "Switch to dark theme"}
       aria-pressed={dark()}
       onClick={toggle}
-    >
-      {dark() ? "☀" : "☾"}
-    </button>
+      innerHTML={dark() ? Sun : Moon}
+    />
   );
 }

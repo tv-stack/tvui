@@ -39,11 +39,17 @@ export function Button(props: ButtonProps) {
     <BaseButton
       style={{
         display: "flex",
-        justifyContent: "center",
+        // Without a width the button fits its text (the padding centers it). "center" would make
+        // @solidtv/solid fill the parent instead, which is zero wide inside a List.
+        justifyContent: props.width === undefined ? "flexStart" : "center",
         alignItems: "center",
         height: text().lineHeight + 2 * theme.spacing.xs,
         padding: [0, paddingX()],
         color: colors()[0],
+        // Base values for every key a state sets: leaving a state restores them from here.
+        scale: 1,
+        border: { width: 0, color: theme.colors.ring },
+        alpha: 1,
         borderRadius: theme.radius.md,
         transition: { scale: { duration: theme.motion.duration, easing: theme.motion.easing } },
         $focus: { scale: theme.focus.scale, border: { width: theme.focus.ringWidth, color: theme.colors.ring } },

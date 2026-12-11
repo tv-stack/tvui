@@ -4,13 +4,21 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
-    "preview": "astro preview"
+    "build": "node scripts/format-docs.mjs --check && astro build",
+    "format:docs": "node scripts/format-docs.mjs",
+    "preview": "astro preview",
+    "typecheck": "tsc -p src/previews"
   },
   "dependencies": {
     "@astrojs/solid-js": "^8.0.1",
+    "@fontsource/roboto": "^5.3.1",
     "@solidjs/web": "^2.0.5",
+    "@solidtv/renderer": "^2.1.0",
+    "@solidtv/solid": "2.0.0-1",
+    "@tvui-kit/base": "workspace:*",
+    "@tvui-kit/component": "workspace:*",
     "astro": "7.4.1",
+    "lucide-static": "^1.90.0",
     "solid-js": "^2.0.5"
   },
   "devDependencies": {
