@@ -1,9 +1,10 @@
-import { createComponent, type Element } from "solid-js";
+import { createComponent, type Component, type Element } from "solid-js";
 import { useHost } from "./context";
 import type {
   AnnounceOptions,
   BoxProps,
   FocusableProps,
+  FocusScopeProps,
   HostNode,
   HostAdapter,
   HostAdapterExtension,
@@ -104,6 +105,27 @@ export function Overlay(props: OverlayProps): Element {
 export function useBounds(): (node: HostNode) => HostLayout | null {
   const host = useHost();
   return (node) => host.bounds?.(node) ?? null;
+}
+
+/**
+ * A box that holds focus for a layer (see {@link FocusScopeProps}). A plain {@link Box} when the
+ * adapter has no focus scope: no keys, no trap.
+ */
+export function FocusScope(props: FocusScopeProps): Element {
+  const host = useHost();
+  return createComponent((host.FocusScope ?? host.Box) as Component<FocusScopeProps>, props);
+}
+
+/** The stage's size: returns `() => { width, height }` (1920x1080 when the adapter cannot tell). Call it during setup. */
+export function useViewport(): () => { width: number; height: number } {
+  const host = useHost();
+  return () => host.viewport?.() ?? { width: 1920, height: 1080 };
+}
+
+/** The node that has focus now: returns `() => node | null`. Call it during setup and keep the function. */
+export function useActiveNode(): () => HostNode | null {
+  const host = useHost();
+  return () => host.activeNode?.() ?? null;
 }
 
 /** The adapter's clipboard, or `null` when it has none. Call it during setup. */

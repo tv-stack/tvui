@@ -3,7 +3,7 @@ import { listStep, nextListIndex, type Direction, type Orientation } from "@tvui
 import type { BoxStyle, HostLayout, HostPointerEvent, StateName } from "@tvui-kit/base";
 import type { TestHost } from "./adapter";
 
-export type TestNodeKind = "box" | "text" | "focusable" | "list" | "virtual" | "overlay";
+export type TestNodeKind = "box" | "text" | "focusable" | "list" | "virtual" | "overlay" | "scope";
 
 const STATE_ORDER: StateName[] = ["$focus", "$pressed", "$disabled"];
 
@@ -218,9 +218,10 @@ export class TestNode {
 
   #entry(): TestNode | null {
     if (this.kind === "focusable") return this;
-    const kids = this.children;
+    const all = this.children;
+    const kids = all.filter((c) => c.kind !== "overlay");
     if (this.orientation) {
-      const selected = kids[this.selected];
+      const selected = all[this.selected];
       const first = selected ? selected.#entry() : null;
       if (first) return first;
     }
@@ -228,11 +229,14 @@ export class TestNode {
       const target = child.#entry();
       if (target) return target;
     }
-    return null;
+    // A focus scope with nothing focusable inside takes the focus itself, to hear Back.
+    return this.kind === "scope" ? this : null;
   }
 
   #canTakeFocus(): boolean {
     if (this.kind === "focusable") return !this.disabled;
+    // An overlay is not part of its parent's navigation: it is drawn above the app.
+    if (this.kind === "overlay") return false;
     return this.children.some((c) => c.#canTakeFocus());
   }
 

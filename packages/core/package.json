@@ -21,6 +21,14 @@
     "./text-tokens": {
       "types": "./dist/text-tokens/index.d.ts",
       "import": "./dist/text-tokens/index.js"
+    },
+    "./overlay": {
+      "types": "./dist/overlay/index.d.ts",
+      "import": "./dist/overlay/index.js"
+    },
+    "./toast": {
+      "types": "./dist/toast/index.d.ts",
+      "import": "./dist/toast/index.js"
     }
   },
   "scripts": {

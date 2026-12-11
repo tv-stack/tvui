@@ -320,6 +320,31 @@ export interface OverlayProps {
    * tree, by code. Default: the overlay's own place in the tree.
    */
   anchor?: HostNode;
+  /**
+   * Stacking among overlays: a higher layer is drawn above (and hit before) a lower one. Overlays on
+   * the same layer stack in the order they open. Default 0.
+   */
+  layer?: number;
+  /** The pointer goes through it to what is under it: a tooltip, a notice that is only read. */
+  inert?: boolean;
+  /** Called once its content is on the stage and can take focus. */
+  onMount?: () => void;
+}
+
+/**
+ * A box that holds focus for a layer (a dialog, a popover): keys its focused descendants do not
+ * consume reach it on their way out, and with `trap` the arrows cannot move focus out of it.
+ */
+export interface FocusScopeProps extends BoxProps {
+  /** The arrow keys never move focus out of it: past its edges they do nothing. */
+  trap?: boolean;
+  /**
+   * Called for a key a focused node inside it did not consume (Back, Escape, an arrow at a list's
+   * end), or that it got while focused itself. Return `true` to consume it.
+   */
+  onKeyDown?: (event: HostKeyEvent) => boolean | void;
+  /** Called with `true` when focus enters it (or a node inside it), `false` when focus leaves it. */
+  onFocusWithin?: (focused: boolean) => void;
 }
 
 /** What the platform's text entry is asked to edit. */
@@ -398,6 +423,15 @@ export interface HostAdapter {
   bounds?(node: HostNode): HostLayout;
   /** The platform clipboard. Optional: without it, menus use the kit's own clipboard. */
   clipboard?: HostClipboard;
+  /**
+   * A box that holds focus for a layer: hears the keys left over inside it and keeps the arrows in.
+   * Optional, with `Overlay`: dialogs, sheets and popovers close with Back through it.
+   */
+  FocusScope?: Component<FocusScopeProps>;
+  /** The stage's size, in stage pixels. Optional, with `Overlay`; default 1920x1080. */
+  viewport?(): { width: number; height: number };
+  /** The node that has focus now, to give it back when a layer closes. Optional, with `Overlay`. */
+  activeNode?(): HostNode | null;
 }
 
 /**
