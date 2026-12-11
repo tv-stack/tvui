@@ -1,7 +1,10 @@
-import { createSignal, omit, untrack, type Element } from "solid-js";
+import { For, createSignal, omit, untrack, type Element } from "solid-js";
 import { pulse, sweepBand, type Color } from "@tvui-kit/core";
 import { Box, Focusable, type FocusableProps, type HostLayout } from "../host";
 import { createLoop, useReducedMotion } from "../motion";
+
+/** Insets of the shimmer band's strips, as a share of its width. */
+const STRIPS = [0, 0.1, 0.2, 0.3, 0.4];
 
 export type SkeletonAnimation = "pulse" | "shimmer" | "none";
 
@@ -46,9 +49,11 @@ export function Skeleton(props: SkeletonProps): Element {
   const content = () => (
     <>
       {kind() === "shimmer" ? (
-        <Box x={band().x} y={0} width={band().width} height={height()} color={highlight()}>
-          <Box x={band().width * 0.2} y={0} width={band().width * 0.6} height={height()} color={highlight()} />
-          <Box x={band().width * 0.38} y={0} width={band().width * 0.24} height={height()} color={highlight()} />
+        <Box x={band().x} y={0} width={band().width} height={height()}>
+          {/* Nested strips, each a faint coat of the highlight: brighter towards the middle, soft at the edges. */}
+          <For each={STRIPS}>
+            {(inset) => <Box x={band().width * inset} y={0} width={band().width * (1 - 2 * inset)} height={height()} color={highlight()} alpha={0.4} />}
+          </For>
         </Box>
       ) : null}
       {props.children}

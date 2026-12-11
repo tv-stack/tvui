@@ -53,6 +53,10 @@ runConformance("solidtv", {
     // The async Clipboard API, as a browser on a secure page has it.
     let clip = "";
     vi.stubGlobal("navigator", { clipboard: { writeText: async (t: string) => void (clip = t), readText: async () => clip } });
+    // Animation frames, as a browser has them: every 16 ms of the harness's fake timers, with that time.
+    let frameTime = 0;
+    vi.stubGlobal("requestAnimationFrame", (cb: (t: number) => void) => setTimeout(() => cb((frameTime += 16)), 16));
+    vi.stubGlobal("cancelAnimationFrame", (h: ReturnType<typeof setTimeout>) => clearTimeout(h));
     const pointer = mountWithPointer(ui, {}, adapter);
     const abs = (node: unknown, x: number, y: number) => {
       const el = (node as ReturnType<typeof probeNode>).el;

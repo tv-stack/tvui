@@ -465,9 +465,11 @@ export function runConformance(name: string, probe: Probe): void {
       expect(typeof reduced).toBe("boolean");
       const dots = () => root.children()[0]!.children().map((d) => d.children()[0]!.style("alpha"));
       const lead = () => dots().indexOf(1);
+      // Read the clock once it ticks; two steps later (one per 100 ms) the lead is two dots on.
+      await wait(50);
       const first = lead();
-      await wait(150);
-      expect(lead()).not.toBe(first);
+      await wait(200);
+      expect(lead()).toBe((first + 2) % 4);
     });
 
     test("an Input: Enter starts editing, keys type and delete, Escape stops; the label follows", async () => {

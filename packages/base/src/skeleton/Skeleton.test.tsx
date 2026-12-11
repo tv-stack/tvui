@@ -16,7 +16,8 @@ test("a shimmer sweeps a clipped band across the block", async () => {
   const { root, host } = await mount(() => <Skeleton animation="shimmer" width={400} height={200} color="#262626ff" highlight="#ffffff22" />);
   expect(root.get("clip")).toBe(true);
   const band = root.children[0]!;
-  expect(band.get("color")).toBe("#ffffff22");
+  expect(band.children).toHaveLength(5);
+  expect(band.children[0]!.get("color")).toBe("#ffffff22");
   const start = band.get("x")!;
   host.advance(800);
   expect(band.get("x")).toBeGreaterThan(start);
