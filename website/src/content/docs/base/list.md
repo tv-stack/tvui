@@ -70,6 +70,16 @@ A virtual row over a large catalogue:
 - A key the list cannot use (Left on the first item without `wrap`, or Up in a horizontal list) bubbles to the parent, so nested lists navigate naturally.
 - `onLeft`, `onRight`, `onUp` and `onDown` you pass run before the list's own navigation; return `true` from one to stop the list from moving.
 
+## Mouse and pointer
+
+With [`usePointer`](/docs/base/pointer) running:
+
+- **Hover** over an item focuses it and makes it the list's `selected` item, so `onSelectedChanged` and scrolling follow the pointer as they follow the remote.
+- **Click** presses the item under the pointer (a [Button](/docs/base/button) calls `onPress`).
+- **Wheel** steps the focused list as the arrow keys do: wheel down and up are Down and Up, a sideways wheel or trackpad swipe is Right and Left. A vertical wheel over a horizontal list moves the list around it, as Up and Down would. `VirtualRow` and `VirtualColumn` step and load items the same way.
+- **Disabled** items (`skipFocus`) ignore hover and click, and the wheel passes over them as the keys do.
+- **Turning it off:** the pointer is off until the app calls [`usePointer`](/docs/base/pointer); `usePointer({ enabled: false })` or an `enabled` accessor turns it off app-wide. There is no per-component switch: only a disabled component is out of the pointer's reach.
+
 ## Accessibility
 
 The list announces nothing itself; each child announces its own label when it takes focus.

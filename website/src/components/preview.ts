@@ -8,7 +8,7 @@ class TvPreview extends HTMLElement {
     let theme = document.documentElement.classList.contains("dark") ? "dark" : "light";
     this.innerHTML = `<div class="tv-preview__screen"><iframe title="Live preview: ${name}" loading="lazy"></iframe></div>
       <div class="tv-preview__bar">
-        <span class="tv-preview__hint">${Keyboard}Click, then use the arrow keys and Enter</span>
+        <span class="tv-preview__hint">${Keyboard}Use the mouse, or click and then the arrow keys and Enter</span>
         <button type="button" class="icon-button"></button>
       </div>`;
     const frame = this.querySelector("iframe")!;
