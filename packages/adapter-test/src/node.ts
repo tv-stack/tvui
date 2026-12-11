@@ -216,21 +216,21 @@ export class TestNode {
     return true;
   }
 
-  #entry(): TestNode | null {
+  #entry(top = true): TestNode | null {
     if (this.kind === "focusable") return this;
     const all = this.children;
     const kids = all.filter((c) => c.kind !== "overlay");
     if (this.orientation) {
       const selected = all[this.selected];
-      const first = selected ? selected.#entry() : null;
+      const first = selected ? selected.#entry(false) : null;
       if (first) return first;
     }
     for (const child of kids) {
-      const target = child.#entry();
+      const target = child.#entry(false);
       if (target) return target;
     }
-    // A focus scope with nothing focusable inside takes the focus itself, to hear Back.
-    return this.kind === "scope" ? this : null;
+    // A focus scope given focus with nothing focusable inside takes it itself, to hear Back.
+    return top && this.kind === "scope" ? this : null;
   }
 
   #canTakeFocus(): boolean {

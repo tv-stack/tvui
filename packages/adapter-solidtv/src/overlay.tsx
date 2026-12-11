@@ -1,11 +1,9 @@
 /** @jsxImportSource @solidtv/solid */
 // The overlay extension: content drawn above the whole app (menus, popovers), and where a node is
 // on the stage. Opt-in: `createRendererWith([overlay], options, target)`.
-import { omit, onCleanup, runWithOwner, type Element } from "solid-js";
-import { Config, ElementNode, activeElement, insertNode, rootNode } from "@solidtv/solid";
-import type { FocusScopeProps, HostAdapterExtension, HostLayout, OverlayProps } from "@tvui-kit/base";
-import { Box } from "./host";
-import { toHostKey, type KeyLike } from "./text";
+import { onCleanup, runWithOwner, type Element } from "solid-js";
+import { Config, ElementNode, insertNode } from "@solidtv/solid";
+import type { HostAdapterExtension, HostLayout, OverlayProps } from "@tvui-kit/base";
 
 const ratio = () => Config.rendererOptions?.deviceLogicalPixelRatio || 1;
 
@@ -93,50 +91,5 @@ export function Overlay(props: OverlayProps): Element {
   return (<view ref={(n: ElementNode) => (anchor = n)} width={0} height={0} skipFocus />) as unknown as Element;
 }
 
-const ARROWS = new Set(["Left", "Right", "Up", "Down"]);
-
-/**
- * A box that holds focus for a layer: the focus manager bubbles a key up the focus path, so its
- * `onKeyPress` hears every key the nodes inside it left, and with `trap` it keeps the arrows (a
- * list at its end would otherwise hand them on). Focus entering or leaving it reaches
- * `onFocusChanged`, as on every node of the focus path.
- */
-export function FocusScope(props: FocusScopeProps): Element {
-  const rest = omit(props, "trap", "onKeyDown", "onFocusWithin", "onKeyPress", "onFocusChanged");
-  return (
-    <Box
-      {...rest}
-      onKeyPress={function (this: ElementNode, e: unknown, mapped?: string, ...args: unknown[]) {
-        if ((props.onKeyPress as Function | undefined)?.call(this, e, mapped, ...args)) return true;
-        if (props.onKeyDown && e && runWithOwner(null, () => props.onKeyDown!(toHostKey(e as KeyLike))) === true) {
-          (e as { preventDefault?: () => void }).preventDefault?.();
-          return true;
-        }
-        return !!props.trap && ARROWS.has(mapped ?? "");
-      }}
-      onFocusChanged={function (this: ElementNode, hasFocus: boolean, ...args: unknown[]) {
-        (props.onFocusChanged as Function | undefined)?.call(this, hasFocus, ...args);
-        if (props.onFocusWithin) runWithOwner(null, () => props.onFocusWithin!(hasFocus));
-      }}
-    />
-  );
-}
-
-/** The stage's size: the app's top node, else the renderer's options. */
-export function viewport(): { width: number; height: number } {
-  const options = Config.rendererOptions as { appWidth?: number; appHeight?: number } | undefined;
-  return {
-    width: rootNode?.width || options?.appWidth || 1920,
-    height: rootNode?.height || options?.appHeight || 1080,
-  };
-}
-
-/** The focused node, or null. */
-export const activeNode = () => activeElement() ?? null;
-
-/**
- * Adds `Overlay` and `bounds` (what an Input's menus and token previews draw with), and
- * `FocusScope`, `viewport` and `activeNode` (what dialogs, sheets, popovers, tooltips and
- * notifications add to them).
- */
-export const overlay: HostAdapterExtension = (adapter) => ({ ...adapter, Overlay, bounds, FocusScope, viewport, activeNode });
+/** Adds `Overlay` and `bounds`: what an Input's menus and token previews draw with. */
+export const overlay: HostAdapterExtension = (adapter) => ({ ...adapter, Overlay, bounds });

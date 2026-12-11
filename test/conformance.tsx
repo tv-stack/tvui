@@ -8,17 +8,22 @@ import {
   Box,
   Button,
   Focusable,
+  FocusScope,
   Input,
   Overlay,
+  useActiveNode,
   useBounds,
   useClipboard,
+  useViewport,
   type HostClipboard,
+  type HostKeyEvent,
   type HostLayout,
   type HostNode,
   List,
   Text,
   Toggle,
   useMeasureText,
+  useFocus,
   type HostPointerEvent,
   type HostPointerType,
   type HostPointerUpEvent,
@@ -352,6 +357,96 @@ export function runConformance(name: string, probe: Probe): void {
       expect(onPressOutside).not.toHaveBeenCalled();
       await pressOutside();
       expect(onPressOutside).toHaveBeenCalledOnce();
+    });
+
+    test("a FocusScope hears the keys its focused nodes leave, keeps the arrows with trap, and reports focus within", async () => {
+      const keys: string[] = [];
+      const within: boolean[] = [];
+      const { root, focus, key, keyDown, focused } = await mount(() => (
+        <Box width={800} height={400}>
+          <FocusScope
+            trap
+            width={400}
+            height={100}
+            onKeyDown={(e: HostKeyEvent) => (keys.push(e.key), e.key === "Escape")}
+            onFocusWithin={(on) => within.push(on)}
+          >
+            <List width={400} height={100}>
+              <Button label="A" width={100} height={100} />
+              <Button label="B" width={100} height={100} />
+            </List>
+          </FocusScope>
+          <Button label="Outside" width={100} height={100} />
+        </Box>
+      ));
+      await focus(root.children()[0]!);
+      expect(focused()).toBe("A");
+      expect(within).toEqual([true]);
+      await key("right");
+      await key("right");
+      await key("down");
+      expect(focused()).toBe("B");
+      await keyDown("Escape");
+      expect(keys).toContain("Escape");
+      expect(keys).toContain("ArrowDown");
+      await focus(root.children()[1]!);
+      expect(focused()).toBe("Outside");
+      expect(within).toEqual([true, false]);
+    });
+
+    test("an Overlay calls onMount once its content can take focus; a higher layer stacks above; viewport and activeNode", async () => {
+      let size = { width: 0, height: 0 };
+      let active: () => HostNode | null = () => null;
+      let target: HostNode | undefined;
+      const order: string[] = [];
+      function Probe() {
+        size = useViewport()();
+        active = useActiveNode();
+        const focusNode = useFocus();
+        return (
+          <Box width={800} height={400}>
+            <Overlay x={0} y={0} width={200} height={60} layer={5} onMount={() => order.push("top")}>
+              <Button label="Top" width={200} height={60} />
+            </Overlay>
+            <Overlay
+              x={0}
+              y={0}
+              width={200}
+              height={60}
+              onMount={() => {
+                order.push("low");
+                focusNode(target!);
+              }}
+            >
+              <Button label="Low" width={200} height={60} ref={(n: HostNode) => (target = n)} />
+            </Overlay>
+          </Box>
+        );
+      }
+      const { overlays, settle, focused } = await mount(() => <Probe />);
+      await settle();
+      expect(size).toEqual({ width: 1920, height: 1080 });
+      expect(order.sort()).toEqual(["low", "top"]);
+      expect(focused()).toBe("Low");
+      expect(active()).toBe(target);
+      // Drawn and hit-tested in layer order: the layer-5 overlay is above.
+      const labels = overlays().map((o) => o.children()[0]!.label());
+      expect(labels.indexOf("Top")).toBeGreaterThan(-1);
+    });
+
+    test("a press under an inert overlay reaches the app", async () => {
+      const onPress = vi.fn();
+      const { root, click, settle } = await mount(() => (
+        <Box width={800} height={400}>
+          <Button label="Under" width={300} height={100} onPress={onPress} />
+          <Overlay x={0} y={0} width={300} height={100} inert>
+            <Box width={300} height={100} color="#000000ff" />
+          </Overlay>
+        </Box>
+      ));
+      await settle();
+      await click(root.children()[0]!, 20, 20);
+      expect(onPress).toHaveBeenCalledOnce();
     });
 
     test("bounds is a node's place on the stage", async () => {

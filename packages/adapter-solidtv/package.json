@@ -33,6 +33,10 @@
     "./paste-files": {
       "types": "./dist/paste-files.d.ts",
       "import": "./dist/paste-files.js"
+    },
+    "./focus-scope": {
+      "types": "./dist/focus-scope.d.ts",
+      "import": "./dist/focus-scope.js"
     }
   },
   "scripts": {

@@ -1,0 +1,93 @@
+import { omit, type Element } from "solid-js";
+import { Dialog as BaseDialog, type DialogProps as BaseDialogProps } from "@tvui-kit/base";
+import { useTheme } from "../theme";
+import { Panel, scrimColor } from "../overlay";
+
+export type DialogSize = "sm" | "md" | "lg";
+
+const WIDTHS: Record<DialogSize, number> = { sm: 640, md: 880, lg: 1200 };
+
+export interface DialogProps extends Omit<BaseDialogProps, "children" | "scrim"> {
+  title?: string;
+  description?: string;
+  /** Before the title: an icon, a status mark. */
+  icon?: Element;
+  /** The body. */
+  children?: Element;
+  /** Buttons along the bottom, at the end (Cancel, then the main action). */
+  footer?: Element;
+  /** Where the footer's buttons sit. Default `"end"`. */
+  footerAlign?: "start" | "center" | "end";
+  /** A × button in the header. Default `true`. */
+  closeButton?: boolean;
+  /** The label the close button announces. Default `"Close"`. */
+  closeLabel?: string;
+  /** The panel's width from the theme's scale: 640, 880 or 1200. Default `"md"`. `width` wins. */
+  size?: DialogSize;
+  /** With a height, the body scrolls by Up and Down, the wheel and a drag (long terms, release notes). */
+  bodyHeight?: number;
+  /** What the scrolling body announces. Default: the title. */
+  bodyLabel?: string;
+  /** Dims the app behind it. Default `true`. */
+  scrim?: boolean;
+  /** Its enter and exit: `false` for none. Default: the theme's motion. */
+  animated?: boolean;
+}
+
+/**
+ * A styled dialog: a surface panel centered over a dimmed app, with a title, a description, a close
+ * button, a body and a row of buttons. The remote moves between them with the arrows (Up and Down
+ * between the header, the body and the buttons); Back, a press outside or the close button closes
+ * it, and focus goes back to what opened it. It fades in and out with the theme's motion.
+ */
+export function Dialog(props: DialogProps) {
+  const theme = useTheme();
+  const rest = omit(
+    props,
+    "title",
+    "description",
+    "icon",
+    "children",
+    "footer",
+    "footerAlign",
+    "closeButton",
+    "closeLabel",
+    "size",
+    "bodyHeight",
+    "bodyLabel",
+    "scrim",
+    "animated",
+  );
+  const width = () => props.width ?? WIDTHS[props.size ?? "md"];
+  const pad = theme.spacing.lg;
+  return (
+    <BaseDialog
+      motion={props.animated === false ? undefined : { duration: theme.motion.duration, easing: theme.motion.easing }}
+      entrance="slide"
+      color={theme.colors.surface}
+      radius={theme.radius.lg}
+      border={{ width: 2, color: theme.colors.border }}
+      padding={pad}
+      {...rest}
+      width={width()}
+      title={props.title}
+      description={props.description}
+      scrim={props.scrim === false ? false : scrimColor(theme)}
+    >
+      <Panel
+        width={width() - 2 * pad}
+        title={props.title}
+        description={props.description}
+        icon={props.icon}
+        closeButton={props.closeButton ?? true}
+        closeLabel={props.closeLabel}
+        footer={props.footer}
+        footerAlign={props.footerAlign}
+        bodyHeight={props.bodyHeight}
+        bodyLabel={props.bodyLabel}
+      >
+        {props.children}
+      </Panel>
+    </BaseDialog>
+  );
+}

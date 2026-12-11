@@ -26,6 +26,12 @@ export interface ThemeTokens {
     border: Color;
     /** Focus ring. */
     ring: Color;
+    /** Status colors of notifications. Optional: unset, a notification uses its own blue, green and amber (and `destructive` for errors). */
+    info?: Color;
+    success?: Color;
+    warning?: Color;
+    /** The scrim drawn over the app behind a dialog or a sheet. Optional: default black at 70%. */
+    overlay?: Color;
   };
   radius: { sm: number; md: number; lg: number; full: number };
   spacing: { xs: number; sm: number; md: number; lg: number; xl: number };

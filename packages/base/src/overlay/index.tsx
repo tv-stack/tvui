@@ -172,10 +172,14 @@ export function Layer(props: LayerProps): Element {
   const onMount = () => {
     if (props.announce) announce(props.announce, { interrupt: !!props.urgent });
     const auto = props.autofocus ?? true;
-    if (!auto || within) return;
-    const target = typeof auto === "function" ? auto() : null;
-    if (target) focus(target);
-    else if (scope) focus(scope);
+    if (!auto) return;
+    // After the content's own autofocus, which wins.
+    queueMicrotask(() => {
+      if (within || !active()) return;
+      const target = typeof auto === "function" ? auto() : null;
+      if (target) focus(target);
+      else if (scope) focus(scope);
+    });
   };
   const onKeyDown = (e: HostKeyEvent) => {
     if (!active()) return true;

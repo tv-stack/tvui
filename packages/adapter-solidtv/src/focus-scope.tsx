@@ -1,0 +1,55 @@
+/** @jsxImportSource @solidtv/solid */
+// The focus-scope extension: what dialogs, sheets, popovers, tooltips and notifications need on top
+// of the overlay: a box that hears the keys its focused nodes leave (Back closes a layer) and keeps
+// the arrows in, the stage's size, and the focused node (to give focus back). Opt-in:
+// `createRendererWith([overlay, focusScope], options, target)`, from
+// `@tvui-kit/adapter-solidtv/focus-scope`.
+import { omit, runWithOwner, type Element } from "solid-js";
+import { Config, ElementNode, activeElement, rootNode } from "@solidtv/solid";
+import type { FocusScopeProps, HostAdapterExtension } from "@tvui-kit/base";
+import { Box } from "./host";
+import { toHostKey, type KeyLike } from "./text";
+
+const ARROWS = new Set(["Left", "Right", "Up", "Down"]);
+
+/**
+ * A box that holds focus for a layer: the focus manager bubbles a key up the focus path, so its
+ * `onKeyPress` hears every key the nodes inside it left, and with `trap` it keeps the arrows (a
+ * list at its end would otherwise hand them on). Focus entering or leaving it reaches
+ * `onFocusChanged`, as on every node of the focus path.
+ */
+export function FocusScope(props: FocusScopeProps): Element {
+  const rest = omit(props, "trap", "onKeyDown", "onFocusWithin", "onKeyPress", "onFocusChanged");
+  return (
+    <Box
+      {...rest}
+      onKeyPress={function (this: ElementNode, e: unknown, mapped?: string, ...args: unknown[]) {
+        if ((props.onKeyPress as Function | undefined)?.call(this, e, mapped, ...args)) return true;
+        if (props.onKeyDown && e && runWithOwner(null, () => props.onKeyDown!(toHostKey(e as KeyLike))) === true) {
+          (e as { preventDefault?: () => void }).preventDefault?.();
+          return true;
+        }
+        return !!props.trap && ARROWS.has(mapped ?? "");
+      }}
+      onFocusChanged={function (this: ElementNode, hasFocus: boolean, ...args: unknown[]) {
+        (props.onFocusChanged as Function | undefined)?.call(this, hasFocus, ...args);
+        if (props.onFocusWithin) runWithOwner(null, () => props.onFocusWithin!(hasFocus));
+      }}
+    />
+  );
+}
+
+/** The stage's size: the app's top node, else the renderer's options. */
+export function viewport(): { width: number; height: number } {
+  const options = Config.rendererOptions as { appWidth?: number; appHeight?: number } | undefined;
+  return {
+    width: rootNode?.width || options?.appWidth || 1920,
+    height: rootNode?.height || options?.appHeight || 1080,
+  };
+}
+
+/** The focused node, or null. */
+export const activeNode = () => activeElement() ?? null;
+
+/** Adds `FocusScope`, `viewport` and `activeNode`. */
+export const focusScope: HostAdapterExtension = (adapter) => ({ ...adapter, FocusScope, viewport, activeNode });

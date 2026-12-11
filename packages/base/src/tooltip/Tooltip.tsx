@@ -38,8 +38,10 @@ export interface TooltipProps extends DisclosureProps, Omit<FocusScopeProps, "ch
   height?: number;
   /** The bubble's look: fill, radius, padding. */
   bubble?: Omit<BoxProps, "children" | "x" | "y" | "width" | "height">;
-  /** Speaks a string `content` when it shows. Default `true`. */
+  /** Speaks a string `content` (or `announcement`) when it shows. Default `true`. */
   announce?: boolean;
+  /** What is spoken when it shows, for a `content` that is not a string. */
+  announcement?: string;
   /** Never shows. */
   disabled?: boolean;
   /** Its fade in and out. Default: none. */
@@ -76,7 +78,8 @@ export function Tooltip(props: TooltipProps): Element {
     const target = activeNode() ?? node;
     if (target) setAnchor(bounds(target) ?? anchor());
     disclosure.set(true);
-    if (props.announce !== false && typeof props.content === "string") say(props.content);
+    const text = props.announcement ?? (typeof props.content === "string" ? props.content : undefined);
+    if (props.announce !== false && text) say(text);
   };
   const hide = () => {
     if (!untrack(disclosure.open)) return;
@@ -133,6 +136,7 @@ export function Tooltip(props: TooltipProps): Element {
     "height",
     "bubble",
     "announce",
+    "announcement",
     "disabled",
     "motion",
     "onPlacement",
