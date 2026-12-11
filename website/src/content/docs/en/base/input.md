@@ -26,6 +26,7 @@ The menus are opt-in modules: an app that does not import them does not ship the
 ```tsx
 import { contextMenu } from "@tvui-kit/base/input/context-menu";
 import { touchMenu } from "@tvui-kit/base/input/touch-menu";
+import { tokens, createTokenTable } from "@tvui-kit/base/input/tokens";
 // The menu both share, to draw or reuse on its own:
 import { EditMenu, createEditMenu } from "@tvui-kit/base/input/edit-menu";
 ```
@@ -241,6 +242,120 @@ const [files, setFiles] = createSignal(
 </List>;
 ```
 
+### Inline tokens
+
+`tokens()` from `@tvui-kit/base/input/tokens` puts atomic tokens in the text: a person after `@`, a document, a tag, each drawn as a chip. A token is one character of the value (from Unicode's private use area), and a **token table** from `createTokenTable()` says which token each character stands for. Being one character, a token is atomic: the caret steps over it, a selection takes all of it or none, and Backspace deletes it whole. The field makes room for the chip in the text and draws it there, scrolled and clipped with the text.
+
+- **Inserting:** a trigger (`char`, default `"@"`) offers tokens from `suggest(query)` as the query is typed (a promise works too). Up and Down move through them, Enter or Tab inserts one (with a space after it), Escape closes them. A click or a tap inserts one too.
+- **Activating:** the arrows select a token before they step past it. With the token selected, OK or Enter calls `onActivate(token, index)`, and so does a click or a tap on its chip.
+- **Preview:** `preview(token)` returns a text or an element, shown above the chip while the pointer is on it or the token is selected.
+- **Appearance:** `look` (`fontSize`, `textColor`, `color`, `selectedColor`, `radius`, `padding`, and `menuColor`, `activeColor`, `menuTextColor`, `border` for the suggestions and the preview), or `render` to draw the chip yourself with the props of `TokenChip` (`token`, `width`, `height`, `selected`).
+
+<tv-preview name="base/input/tokensUsage"></tv-preview>
+
+```tsx
+import {
+  createTokenTable,
+  tokens,
+  type TextToken,
+} from "@tvui-kit/base/input/tokens";
+
+const people: TextToken[] = [
+  { id: "1", label: "Ada Lovelace", kind: "person" },
+  { id: "2", label: "Alan Turing", kind: "person" },
+  { id: "3", label: "Grace Hopper", kind: "person" },
+];
+const table = createTokenTable();
+const [opened, setOpened] = createSignal("Type @ and a name");
+
+<List orientation="vertical" gap={24}>
+  <Input
+    label="Message"
+    defaultValue={`Ask ${table.charFor(people[0]!)} `}
+    extensions={[
+      tokens({
+        table,
+        triggers: [
+          {
+            char: "@",
+            suggest: (q) =>
+              people.filter((p) =>
+                p.label.toLowerCase().includes(q.toLowerCase()),
+              ),
+          },
+        ],
+        onActivate: (token) => setOpened(`Opened ${token.label}`),
+        preview: (token) => `${token.label}, person ${token.id}`,
+      }),
+    ]}
+    style={{ ...field, width: 900 }}
+  />
+  <Text>{opened()}</Text>
+</List>;
+```
+
+`derive` turns typed text into tokens: each rule has a `pattern` and returns a `token(match)`, or `null` to leave the text. A match becomes a token once the next character is typed (a space, a punctuation mark), so it never changes under the caret. Text pasted or restored elsewhere is converted at once. `TokenText` shows a value with its tokens outside a field, on one line:
+
+<tv-preview name="base/input/tokensDerive"></tv-preview>
+
+```tsx
+import {
+  TokenText,
+  createTokenTable,
+  toMarkup,
+  tokens,
+} from "@tvui-kit/base/input/tokens";
+
+const table = createTokenTable();
+const [value, setValue] = createSignal("");
+
+<List orientation="vertical" gap={24}>
+  <Input
+    label="Post"
+    placeholder="Type #news and a space"
+    onValueChange={setValue}
+    extensions={[
+      tokens({
+        table,
+        derive: [
+          {
+            pattern: /#(\w+)/,
+            token: (m) => ({ id: m[1]!, label: `#${m[1]}`, kind: "tag" }),
+          },
+        ],
+      }),
+    ]}
+    style={{ ...field, width: 900 }}
+  />
+  <Text>{toMarkup(value(), table) || "Saved as: (empty)"}</Text>
+  <TokenText value={value()} table={table} fontSize={30} />
+</List>;
+```
+
+**Saving, restoring and submitting.** The value holds private-use characters that only mean something with its table, so save it through the functions of `@tvui-kit/core/text-tokens`, with no Solid in them:
+
+```ts
+import {
+  fromMarkup,
+  fromSegments,
+  toMarkup,
+  toSegments,
+  tokensToText,
+} from "@tvui-kit/core/text-tokens";
+
+toSegments(value, table); // ["Ask ", { id: "1", label: "Ada Lovelace", kind: "person" }, " "]
+fromSegments(saved, table); // the value again, its tokens added to table
+toMarkup(value, table); // "Ask @[Ada Lovelace](person:1) "
+fromMarkup(markup, table, (t) => directory.get(t.id) ?? null);
+tokensToText(value, table); // "Ask Ada Lovelace "
+```
+
+`toSegments` keeps each token's `data` (JSON when your data is); `toMarkup` writes `@[label](kind:id)`, escaping `]` and `)`. `fromMarkup` can look each token up again, or return `null` to keep its label as text. Share one table between the fields and views that show the same tokens: a copy and a paste between them keeps the tokens, while a token character the table does not know (from another app) is dropped, so text from outside cannot forge a token.
+
+**Which fields can hold tokens.** `tokenSupport(props)` says why a field cannot, or `null`: a masked field (its value is hidden), a field with a `format` or a `pattern` (they reshape or test every character, which a token is not), and a field whose `inputMode` is not `"text"` or `"search"`. `tokens()` on such a field does nothing but warn in the console. A token counts as one character for `maxLength`.
+
+The suggestions and the preview are drawn in the adapter's overlay, and the preview on hover needs `onHover`: with `@tvui-kit/adapter-solidtv`, add `overlay` and `hover` (see [Adapters](#adapters)). Without them, tokens still insert from the keyboard, draw and edit.
+
 ### Your own field on `createTextField`
 
 A four-digit PIN drawn as boxes. The field state handles the keys, the platform keyboard, the filter and the value; the view only draws:
@@ -331,7 +446,7 @@ The state and behavior of a text field, without any element. Call it inside a co
 | `onSubmit` | `(value) => void` | Enter while editing one line (Ctrl+Enter with several); editing then ends. |
 | `onEditingChange` | `(editing) => void` | Editing starts or ends. |
 | `onPaste` | `(text, data?) => boolean \| void` | Pasted text before it is inserted; return `true` to insert nothing. `data.files` holds pasted images and files, where the adapter passes them (see [Pasting images and files](#pasting-images-and-files)). |
-| `extensions` | `TextFieldExtension[]` | Opt-in features: `contextMenu()`, `touchMenu()`. Read once, when the field is created. |
+| `extensions` | `TextFieldExtension[]` | Opt-in features: `contextMenu()`, `touchMenu()`, `tokens()`. Read once, when the field is created. |
 
 `view` (`TextFieldView`) tells the field how its text is laid out: `measure(text)` the width of a run of text in the field's font (from [`useMeasureText`](/base/host#services)), `width()` the width of the text area (0 when it never scrolls), `lineHeight()`, `rows()` lines shown at once, `maskChar()` and an optional `margin()` kept between the caret and the edge when it scrolls. `options.caretBlink` is an accessor for the blink phase in milliseconds, or `false`. `options.origin` is an accessor for where the text area starts in the node (the padding and the prefix): the menus place themselves with it.
 
@@ -350,12 +465,13 @@ It returns a `TextField`:
 | `handles()` | `{ start, end }`, the caret's rectangle at each end of a selection made by touch, in content coordinates, or `null`: where to draw the selection handles. |
 | `onKeyDown`, `onPointerDown`, `onPointerMove`, `onPointerUp`, `onFocusChange` | Handlers for the `Focusable` that holds the field. The pointer handlers take the point in the text area's coordinates (subtract the padding and the prefix). |
 | `focusable` | More props for that `Focusable`, which extensions fill in (a `ref`, `onContextMenu`): spread them on it. |
+| `layer` | What an extension draws with the text (inline tokens' chips): draw it in the text area, scrolled with the text, under the caret. |
 | `indexAt(x, y)` | The value index nearest a point in the text area's coordinates. |
 | `insert(text, data?)` | Inserts text at the selection as a paste would, through `onPaste` and the filters. |
 
 #### Extensions
 
-A `TextFieldExtension` is a function `(field, props, place) => void` that the field calls once, when it is created. It may wrap the field's handlers (`field.onKeyDown = …`, calling the one it replaced), add props for the node to `field.focusable`, and draw anything of its own (in an `Overlay`). `contextMenu` and `touchMenu` are built this way, and `createEditMenu(field, props, place, options)` from `@tvui-kit/base/input/edit-menu` gives your own extension the same menu, its commands and its placement.
+A `TextFieldExtension` is a function `(field, props, place, view) => void` that the field calls once, when it is created. It may wrap the field's handlers (`field.onKeyDown = …`, calling the one it replaced), add props for the node to `field.focusable`, and draw anything of its own (in an `Overlay`, or with the text in `field.layer`). It may wrap `view.measure` to make room in the text, as `tokens` does. `contextMenu`, `touchMenu` and `tokens` are built this way, and `createEditMenu(field, props, place, options)` from `@tvui-kit/base/input/edit-menu` gives your own extension the same menu, its commands and its placement.
 
 ## States
 
@@ -410,7 +526,7 @@ The selection is kept in step with the platform's text entry, so the on-screen k
 
 ## Accessibility
 
-The edit menu's items are focus stops that announce their labels (`"Copy"`); focus goes to the first one when the right-click menu opens and back to the field when it closes. The touch menu does not take focus.
+The edit menu's items are focus stops that announce their labels (`"Copy"`); focus goes to the first one when the right-click menu opens and back to the field when it closes. The touch menu does not take focus. A suggestion announces its label when the pointer moves focus to it. The field's own announcement reads its value as it is, so a token is read as an unknown character: to read the people and documents in it, announce `tokensToText(value, table)` with [`useAnnounce`](/base/host#services) when it matters, or put it in the `description`.
 
 On focus the announcer reads the label, the kind of field, the state and the value, then `invalid` and the `description`: `"Name, text field, Ada"`, `"Password, password field, 11 characters"` (a masked value is never read), `"Notes, text area, read only, empty"`. An empty field reads its placeholder. Starting to edit announces `"Editing"`.
 
@@ -438,6 +554,7 @@ const { render } = createRendererWith([
 ```
 
 - `overlay` draws the menus on a layer above the app's root node.
+- `hover` reports a pointer over the field to `onHover`, for the tokens' preview.
 - `rightClick` turns the browser's `contextmenu` event into `onContextMenu` on the field under the pointer and keeps the browser's own menu away from a field that took it. A long press by touch is left to the touch menu.
 - `clipboard` copies with `navigator.clipboard.writeText` and pastes with `navigator.clipboard.read` (or `readText`). Browsers allow these only on a secure page (HTTPS or localhost) and may ask the user first; when refused, the menus fall back to their own clipboard, inside the app.
 - `pasteFiles` hands the files of a DOM `paste` event (`clipboardData.files`) to `onPaste`. Desktop browsers pass copied images and files. On phones, a paste comes from the system's paste menu or keyboard, and the browser passes an image only where it supports pasting one. TV browsers (webOS, Tizen) have no file clipboard: `data.files` stays empty there. A browser never reveals a file's path, and some leave `name` empty for a copied image.

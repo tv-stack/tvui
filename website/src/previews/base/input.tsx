@@ -3,6 +3,7 @@ import { Repeat, createSignal, merge } from "solid-js";
 import { Box, Focusable, Input, List, Text, createTextField, useMeasureText, type InputProps, type TextFieldProps } from "@tvui-kit/base";
 import { contextMenu } from "@tvui-kit/base/input/context-menu";
 import { touchMenu } from "@tvui-kit/base/input/touch-menu";
+import { TokenText, createTokenTable, toMarkup, tokens, type TextToken } from "@tvui-kit/base/input/tokens";
 
 // The docs' base examples are unstyled; previews add this one look so the field and its focus show.
 const field = {
@@ -180,3 +181,58 @@ export const caretBlink = () => (
     <Input label="Slow" caretBlink={1000} defaultValue="A second per phase" style={field} {...text} />
   </List>
 );
+
+const people: TextToken[] = [
+  { id: "1", label: "Ada Lovelace", kind: "person" },
+  { id: "2", label: "Alan Turing", kind: "person" },
+  { id: "3", label: "Grace Hopper", kind: "person" },
+];
+
+export const tokensUsage = () => {
+  const table = createTokenTable();
+  const [opened, setOpened] = createSignal("Type @ and a name");
+  return (
+    <List orientation="vertical" gap={24}>
+      <Input
+        autofocus
+        label="Message"
+        defaultValue={`Ask ${table.charFor(people[0]!)} `}
+        extensions={[
+          tokens({
+            table,
+            triggers: [{ char: "@", suggest: (q) => people.filter((p) => p.label.toLowerCase().includes(q.toLowerCase())) }],
+            onActivate: (token) => setOpened(`Opened ${token.label}`),
+            preview: (token) => `${token.label}, person ${token.id}`,
+          }),
+        ]}
+        style={{ ...field, width: 900 }}
+        {...text}
+      />
+      <Text fontSize={30} color="#a3a3a3ff">
+        {opened()}
+      </Text>
+    </List>
+  );
+};
+
+export const tokensDerive = () => {
+  const table = createTokenTable();
+  const [value, setValue] = createSignal("");
+  return (
+    <List orientation="vertical" gap={24}>
+      <Input
+        autofocus
+        label="Post"
+        placeholder="Type #news and a space"
+        onValueChange={setValue}
+        extensions={[tokens({ table, derive: [{ pattern: /#(\w+)/, token: (m) => ({ id: m[1]!, label: `#${m[1]}`, kind: "tag" }) }] })]}
+        style={{ ...field, width: 900 }}
+        {...text}
+      />
+      <Text fontSize={24} color="#a3a3a3ff">
+        {toMarkup(value(), table) || "Saved as: (empty)"}
+      </Text>
+      <TokenText value={value()} table={table} fontSize={30} textColor="#fafafaff" />
+    </List>
+  );
+};

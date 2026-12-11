@@ -1,4 +1,4 @@
-import { createEffect, createMemo, createSignal, onCleanup, untrack, type Accessor } from "solid-js";
+import { createEffect, createMemo, createSignal, onCleanup, untrack, type Accessor, type Element } from "solid-js";
 import {
   applyFormat,
   caret,
@@ -96,9 +96,10 @@ export interface TextFieldPlace {
  * An opt-in feature of a text field, called once when the field is made, inside its component. It
  * wraps the field's handlers (`onKeyDown`, `onPointerDown`, `onFocusChange`…) with its own, adds
  * props to its focusable through `focusable` (a `ref`, `onContextMenu`), and draws what it needs
- * in the adapter's overlay.
+ * in the adapter's overlay, or with the text through `layer`. `view` is the field's view: an
+ * extension may wrap its `measure`, to make room in the text (inline tokens do).
  */
-export type TextFieldExtension = (field: TextField, props: TextFieldProps, place: TextFieldPlace) => void;
+export type TextFieldExtension = (field: TextField, props: TextFieldProps, place: TextFieldPlace, view: TextFieldView) => void;
 
 /** What the field needs from its view to place the caret: the font's measure and the viewport's size. */
 export interface TextFieldView {
@@ -174,6 +175,8 @@ export interface TextField {
    * it, after your own. A `ref` an extension sets calls the one it replaces.
    */
   focusable: Partial<FocusableProps>;
+  /** What an extension draws with the text, in content coordinates: under the caret, scrolled and clipped with the text. */
+  layer?: Element;
   /** The value index under a point of the viewport. */
   indexAt(x: number, y: number): number;
   /**
@@ -709,6 +712,6 @@ export function createTextField(
     insert,
     focusable: {},
   };
-  for (const extension of untrack(() => props.extensions) ?? []) extension(field, props, options);
+  for (const extension of untrack(() => props.extensions) ?? []) extension(field, props, options, view);
   return field;
 }

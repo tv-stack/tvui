@@ -17,6 +17,10 @@
     "./edit-commands": {
       "types": "./dist/edit-commands/index.d.ts",
       "import": "./dist/edit-commands/index.js"
+    },
+    "./text-tokens": {
+      "types": "./dist/text-tokens/index.d.ts",
+      "import": "./dist/text-tokens/index.js"
     }
   },
   "scripts": {

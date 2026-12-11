@@ -20,6 +20,7 @@ The edit menus are opt-in modules, in the theme's look; an app that does not imp
 ```tsx
 import { contextMenu } from "@tvui-kit/component/input/context-menu";
 import { touchMenu } from "@tvui-kit/component/input/touch-menu";
+import { tokens, TokenText } from "@tvui-kit/component/input/tokens";
 // The theme's look for a menu of your own built on the base EditMenu:
 import { editMenuLook } from "@tvui-kit/component/input/edit-menu";
 ```
@@ -372,6 +373,93 @@ const theme = useTheme();
 </ThemeProvider>;
 ```
 
+### Inline tokens
+
+`tokens()` from `@tvui-kit/component/input/tokens` puts atomic tokens in the text, drawn as chips in the theme: a person after `@`, a document after `#`. A token is one unit for the caret, the selection and Backspace. Suggestions open as the query is typed (Up, Down, Enter; a click or a tap). The arrows select a chip before they step past it: OK then activates it (`onActivate`), and so does a click. Its `preview` shows above it while it is selected or under the pointer. See the [base Input](/base/input#inline-tokens) for every option, `derive` (tokens from typed text) and which fields can hold tokens (not masked, formatted or patterned fields):
+
+<tv-preview name="component/input/tokensUsage"></tv-preview>
+
+```tsx
+import {
+  createTokenTable,
+  tokens,
+  type TextToken,
+} from "@tvui-kit/component/input/tokens";
+
+const find = (list: TextToken[]) => (q: string) =>
+  list.filter((t) => t.label.toLowerCase().includes(q.toLowerCase()));
+const table = createTokenTable();
+const [opened, setOpened] = createSignal("");
+
+<Box direction="column" gap={24}>
+  <Input
+    width={900}
+    label="Message"
+    description="@ for a person, # for a document"
+    defaultValue={`Ask ${table.charFor(team[2]!)} about ${table.charFor(docs[0]!)} `}
+    extensions={[
+      tokens({
+        table,
+        triggers: [
+          { char: "@", suggest: find(team) },
+          { char: "#", suggest: find(docs) },
+        ],
+        onActivate: (token) => setOpened(token.label),
+        preview: (token) =>
+          token.kind === "doc"
+            ? `Document: ${token.label}`
+            : `${token.label}, engineer`,
+      }),
+    ]}
+  />
+  <Text>
+    {opened()
+      ? `Opened ${opened()}`
+      : "Select a chip with the arrows and press OK, or click it"}
+  </Text>
+</Box>;
+```
+
+Save a draft with `toMarkup` (or `toSegments`, which keeps each token's `data`) and restore it with `fromMarkup`. A submitted value keeps its tokens with the same table, and `TokenText` shows it outside a field, in the theme's type (`size`, like the Input's):
+
+<tv-preview name="component/input/tokensSaved"></tv-preview>
+
+```tsx
+import {
+  TokenText,
+  createTokenTable,
+  fromMarkup,
+  toMarkup,
+  tokens,
+} from "@tvui-kit/component/input/tokens";
+
+const table = createTokenTable();
+const [draft, setDraft] = createSignal(
+  fromMarkup("Thanks @[Alan Turing](person:2)! ", table),
+);
+const [sent, setSent] = createSignal<string[]>([]);
+
+<Box direction="column" gap={24}>
+  <Input
+    width={900}
+    label="Reply"
+    value={draft()}
+    onValueChange={setDraft}
+    onSubmit={(value) => {
+      setSent((list) => [...list, value]);
+      setDraft("");
+    }}
+    extensions={[tokens({ table, triggers: [{ suggest: find(team) }] })]}
+  />
+  <Text>{`Saved: ${toMarkup(draft(), table) || "(empty)"}`}</Text>
+  <For each={sent()}>
+    {(message) => <TokenText value={message} table={table} size="sm" />}
+  </For>
+</Box>;
+```
+
+`tokenLook(theme)` gives the theme's look for chips of your own: `colors.secondary` and `secondaryForeground` for a chip, `colors.ring` when selected, and the surface card of the menus for the suggestions and the preview.
+
 ### Several lines
 
 `multiline` makes a text area: Enter breaks the line, Up and Down move between lines, and the text wraps at the field's width. It shows `rows` lines and grows with its text up to `maxRows`, then scrolls. Ctrl+Enter submits.
@@ -537,7 +625,7 @@ Every [base Input](/base/input) prop is accepted except the look ones (`fontFami
 | `onEditingChange` | `(editing: boolean) => void` | | Editing starts or ends. |
 | `onPaste` | `(text: string, data?: HostPasteData) => boolean \| void` | | Pasted text, before it is inserted; return `true` to insert nothing. `data.files` holds pasted images and files; see [Pasting images and files](#pasting-images-and-files). |
 | `caretBlink` | `number \| false` | theme's `caret.blink`, else `500` | Milliseconds per caret blink phase, or `false` for a steady caret. |
-| `extensions` | `TextFieldExtension[]` | | Opt-in features: `contextMenu()`, `touchMenu()`. |
+| `extensions` | `TextFieldExtension[]` | | Opt-in features: `contextMenu()`, `touchMenu()`, `tokens()`. |
 | `fieldRef` | `(field: TextField) => void` | | The field's state and actions; see [`createTextField`](/base/input#createtextfieldprops-view-options). |
 
 `NumberFormat` is `{ type: "number", separator?: string, decimal?: string, decimals?: number, negative?: boolean }`, by default `","` between thousands, `"."` before decimals, no decimals and no minus sign.
@@ -625,7 +713,7 @@ const { render } = createRendererWith([
 ]);
 ```
 
-`overlay` is needed by both menus, `rightClick` by the right-click menu, `clipboard` for the system clipboard (on a secure page; otherwise the menus keep a clipboard inside the app), and `pasteFiles` for `data.files`. The [base Input](/base/input#adapters) page lists what each does and the platforms' limits.
+`overlay` is needed by both menus and by the tokens' suggestions and preview, `hover` by the preview under the pointer, `rightClick` by the right-click menu, `clipboard` for the system clipboard (on a secure page; otherwise the menus keep a clipboard inside the app), and `pasteFiles` for `data.files`. The [base Input](/base/input#adapters) page lists what each does and the platforms' limits.
 
 ## Theme tokens
 

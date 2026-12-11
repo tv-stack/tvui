@@ -20,6 +20,7 @@ Các menu chỉnh sửa là module tùy chọn, theo giao diện của theme; �
 ```tsx
 import { contextMenu } from "@tvui-kit/component/input/context-menu";
 import { touchMenu } from "@tvui-kit/component/input/touch-menu";
+import { tokens, TokenText } from "@tvui-kit/component/input/tokens";
 // The theme's look for a menu of your own built on the base EditMenu:
 import { editMenuLook } from "@tvui-kit/component/input/edit-menu";
 ```
@@ -372,6 +373,93 @@ const theme = useTheme();
 </ThemeProvider>;
 ```
 
+### Token nội dòng
+
+`tokens()` từ `@tvui-kit/component/input/tokens` đặt các token nguyên khối vào văn bản, vẽ thành chip theo theme: một người sau `@`, một tài liệu sau `#`. Với caret, vùng chọn và Backspace, mỗi token là một khối. Gợi ý mở ra khi truy vấn được gõ (Lên, Xuống, Enter; nhấp hoặc chạm). Các phím mũi tên chọn một chip trước khi bước qua nó: OK khi đó kích hoạt nó (`onActivate`), và nhấp vào chip cũng vậy. `preview` của nó hiện phía trên khi nó đang được chọn hoặc nằm dưới con trỏ. Xem [Input base](/base/input#token-nội-dòng) để biết mọi tùy chọn, `derive` (tạo token từ văn bản được gõ) và những ô nào chứa được token (không phải ô bị che, có định dạng hoặc có pattern):
+
+<tv-preview name="component/input/tokensUsage"></tv-preview>
+
+```tsx
+import {
+  createTokenTable,
+  tokens,
+  type TextToken,
+} from "@tvui-kit/component/input/tokens";
+
+const find = (list: TextToken[]) => (q: string) =>
+  list.filter((t) => t.label.toLowerCase().includes(q.toLowerCase()));
+const table = createTokenTable();
+const [opened, setOpened] = createSignal("");
+
+<Box direction="column" gap={24}>
+  <Input
+    width={900}
+    label="Message"
+    description="@ for a person, # for a document"
+    defaultValue={`Ask ${table.charFor(team[2]!)} about ${table.charFor(docs[0]!)} `}
+    extensions={[
+      tokens({
+        table,
+        triggers: [
+          { char: "@", suggest: find(team) },
+          { char: "#", suggest: find(docs) },
+        ],
+        onActivate: (token) => setOpened(token.label),
+        preview: (token) =>
+          token.kind === "doc"
+            ? `Document: ${token.label}`
+            : `${token.label}, engineer`,
+      }),
+    ]}
+  />
+  <Text>
+    {opened()
+      ? `Opened ${opened()}`
+      : "Select a chip with the arrows and press OK, or click it"}
+  </Text>
+</Box>;
+```
+
+Lưu bản nháp bằng `toMarkup` (hoặc `toSegments`, giữ cả `data` của mỗi token) và khôi phục bằng `fromMarkup`. Giá trị đã gửi giữ nguyên token khi dùng cùng bảng, và `TokenText` hiển thị nó bên ngoài ô nhập, theo kiểu chữ của theme (`size`, như của Input):
+
+<tv-preview name="component/input/tokensSaved"></tv-preview>
+
+```tsx
+import {
+  TokenText,
+  createTokenTable,
+  fromMarkup,
+  toMarkup,
+  tokens,
+} from "@tvui-kit/component/input/tokens";
+
+const table = createTokenTable();
+const [draft, setDraft] = createSignal(
+  fromMarkup("Thanks @[Alan Turing](person:2)! ", table),
+);
+const [sent, setSent] = createSignal<string[]>([]);
+
+<Box direction="column" gap={24}>
+  <Input
+    width={900}
+    label="Reply"
+    value={draft()}
+    onValueChange={setDraft}
+    onSubmit={(value) => {
+      setSent((list) => [...list, value]);
+      setDraft("");
+    }}
+    extensions={[tokens({ table, triggers: [{ suggest: find(team) }] })]}
+  />
+  <Text>{`Saved: ${toMarkup(draft(), table) || "(empty)"}`}</Text>
+  <For each={sent()}>
+    {(message) => <TokenText value={message} table={table} size="sm" />}
+  </For>
+</Box>;
+```
+
+`tokenLook(theme)` cho giao diện theo theme để bạn tự vẽ chip: `colors.secondary` và `secondaryForeground` cho chip, `colors.ring` khi được chọn, và thẻ nền surface của các menu cho phần gợi ý và phần xem trước.
+
 ### Nhiều dòng
 
 `multiline` tạo một vùng văn bản: Enter xuống dòng, Up và Down di chuyển giữa các dòng, và văn bản tự ngắt dòng theo độ rộng của ô. Nó hiện `rows` dòng và lớn dần theo văn bản tới `maxRows`, sau đó cuộn. Ctrl+Enter gửi đi.
@@ -537,7 +625,7 @@ Nhận mọi prop của [Input của base](/base/input) trừ các prop về gia
 | `onEditingChange` | `(editing: boolean) => void` | | Bắt đầu hoặc kết thúc chỉnh sửa. |
 | `onPaste` | `(text: string, data?: HostPasteData) => boolean \| void` | | Văn bản được dán, trước khi chèn; trả về `true` để không chèn gì. `data.files` chứa ảnh và tệp được dán; xem [Dán ảnh và tệp](#dán-ảnh-và-tệp). |
 | `caretBlink` | `number \| false` | `caret.blink` của theme, nếu không thì `500` | Số mili giây mỗi pha nhấp nháy của con trỏ, hoặc `false` để con trỏ đứng yên. |
-| `extensions` | `TextFieldExtension[]` | | Tính năng tùy chọn: `contextMenu()`, `touchMenu()`. |
+| `extensions` | `TextFieldExtension[]` | | Tính năng tùy chọn: `contextMenu()`, `touchMenu()`, `tokens()`. |
 | `fieldRef` | `(field: TextField) => void` | | Trạng thái và thao tác của ô nhập; xem [`createTextField`](/base/input#createtextfieldprops-view-options). |
 
 `NumberFormat` là `{ type: "number", separator?: string, decimal?: string, decimals?: number, negative?: boolean }`, mặc định là `","` giữa các hàng nghìn, `"."` trước phần thập phân, không có phần thập phân và không có dấu trừ.
@@ -625,7 +713,7 @@ const { render } = createRendererWith([
 ]);
 ```
 
-`overlay` cần cho cả hai menu, `rightClick` cho menu chuột phải, `clipboard` cho clipboard của hệ thống (trên trang an toàn; nếu không, các menu giữ một clipboard bên trong ứng dụng), và `pasteFiles` cho `data.files`. Trang [Input base](/base/input#adapter) liệt kê việc mỗi module làm và giới hạn của các nền tảng.
+`overlay` cần cho cả hai menu và cho phần gợi ý, phần xem trước của token, `hover` cho phần xem trước dưới con trỏ, `rightClick` cho menu chuột phải, `clipboard` cho clipboard của hệ thống (trên trang an toàn; nếu không, các menu giữ một clipboard bên trong ứng dụng), và `pasteFiles` cho `data.files`. Trang [Input base](/base/input#adapter) liệt kê việc mỗi module làm và giới hạn của các nền tảng.
 
 ## Theme token
 
