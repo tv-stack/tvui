@@ -60,7 +60,7 @@ function Star(props: ToggleStateProps & { label: string }) {
 | `defaultPressed` | `boolean` | `false` | Initial state when uncontrolled. |
 | `onPressedChange` | `(pressed: boolean) => void` | | Called with the next state on every press. |
 | `label` | `string` | | Announced together with the state. |
-| `disabled` | `boolean` | `false` | As on Button: ignores Enter and is skipped by navigation. |
+| `disabled` | `boolean` | `false` | As on Button: ignores Enter, hover and click, and is skipped by navigation. |
 
 ### `createToggle(props)`
 
@@ -79,6 +79,15 @@ Takes `ToggleStateProps` (`pressed`, `defaultPressed`, `onPressedChange`) and re
 - **Enter** flips the state and calls `onPressedChange`.
 - Arrow keys move focus only inside a [List](/docs/base/list) or another Row or Column.
 - A disabled toggle is skipped by navigation.
+
+## Mouse and pointer
+
+With [`usePointer`](/docs/base/pointer) running:
+
+- **Hover** moves focus to the toggle.
+- **Click** flips it and calls `onPressedChange`, the same path as Enter.
+- **Disabled:** a disabled toggle ignores hover and click.
+- **Turning it off:** the pointer is off until the app calls [`usePointer`](/docs/base/pointer); `usePointer({ enabled: false })` or an `enabled` accessor turns it off app-wide. There is no per-component switch: only a disabled component is out of the pointer's reach.
 
 ## Accessibility
 

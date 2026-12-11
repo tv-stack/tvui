@@ -1,6 +1,7 @@
-import { expect, test, vi } from "vitest";
+import { afterEach, describe, expect, test, vi } from "vitest";
 import { createRoot } from "solid-js";
-import type { ElementNode } from "@solidtv/solid";
+import { View, type ElementNode } from "@solidtv/solid";
+import { mountWithPointer } from "../../../../test/pointer";
 import { darkTheme } from "../theme";
 import { Button } from "./Button";
 
@@ -28,4 +29,47 @@ test("variants and sizes map to tokens", () => {
   const ghost = createRoot(() => <Button variant="ghost" label="Back to home">Back</Button>) as unknown as ElementNode;
   expect(ghost.color).toBe("#00000000");
   expect(ghost.announce).toBe("Back to home");
+});
+
+describe("pointer", () => {
+  let pointer: ReturnType<typeof mountWithPointer>;
+  afterEach(() => pointer.cleanup());
+
+  const mount = (props: { disabled?: boolean; onPress?: () => void }) => {
+    const refs: ElementNode[] = [];
+    pointer = mountWithPointer(() => (
+      <View width={600} height={100}>
+        <Button ref={(el) => (refs[0] = el)} width={200}>Back</Button>
+        <Button ref={(el) => (refs[1] = el)} x={300} width={200} {...props}>Play</Button>
+      </View>
+    ));
+    return refs as [ElementNode, ElementNode];
+  };
+
+  test("hover gives the button focus and its focus style", async () => {
+    const [back, play] = mount({});
+    await pointer.focus(back);
+    await pointer.move(400, 20);
+    expect(pointer.active()).toBe(play);
+    expect(play.states.has("$focus")).toBe(true);
+    expect(back.states.has("$focus")).toBe(false);
+  });
+
+  test("click presses it", async () => {
+    const onPress = vi.fn();
+    mount({ onPress });
+    await pointer.move(400, 20);
+    await pointer.click(400, 20);
+    expect(onPress).toHaveBeenCalledOnce();
+  });
+
+  test("a disabled button ignores hover and click", async () => {
+    const onPress = vi.fn();
+    const [back] = mount({ disabled: true, onPress });
+    await pointer.focus(back);
+    await pointer.move(400, 20);
+    await pointer.click(400, 20);
+    expect(pointer.active()).toBe(back);
+    expect(onPress).not.toHaveBeenCalled();
+  });
 });

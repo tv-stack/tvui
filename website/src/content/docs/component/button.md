@@ -63,8 +63,8 @@ Every [base Button](/docs/base/button) prop (`onPress`, `disabled`, `label` and 
 | `variant` | `"primary" \| "secondary" \| "ghost" \| "danger"` | `"primary"` | Color scheme, see above. |
 | `size` | `"sm" \| "md" \| "lg"` | `"md"` | Text size, height and padding, see above. |
 | `label` | `string` | `children` | What the announcer reads, when it should differ from the text. |
-| `onPress` | `() => void` | | Called on Enter. |
-| `disabled` | `boolean` | `false` | Dims the button to 40% and removes it from navigation. |
+| `onPress` | `() => void` | | Called on Enter and on a pointer click. |
+| `disabled` | `boolean` | `false` | Dims the button to 40% and removes it from navigation; it ignores Enter, hover and click. |
 
 Props you pass override the built-in style, for example `width={320}` for a fixed width.
 
@@ -80,6 +80,15 @@ Props you pass override the built-in style, for example `width={320}` for a fixe
 - **Enter** calls `onPress`.
 - Put buttons in a [List](/docs/component/list) to move between them with the arrow keys.
 - A disabled button is skipped by navigation and ignores Enter.
+
+## Mouse and pointer
+
+With [`usePointer`](/docs/base/pointer) running:
+
+- **Hover** moves focus to the button, so it shows the focus scale and ring; there is no separate hover look.
+- **Click** calls `onPress`, the same path as Enter.
+- **Disabled:** a disabled button ignores hover and click.
+- **Turning it off:** the pointer is off until the app calls [`usePointer`](/docs/base/pointer); `usePointer({ enabled: false })` or an `enabled` accessor turns it off app-wide. There is no per-component switch: only a disabled component is out of the pointer's reach.
 
 ## Accessibility
 
