@@ -93,7 +93,7 @@ Token mang tính ngữ nghĩa: component hỏi một ý nghĩa như `primary` ha
 
 | Nhóm | Key | Ghi chú |
 | --- | --- | --- |
-| `colors` | `background`, `foreground`, `surface`, `surfaceForeground`, `primary`, `primaryForeground`, `secondary`, `secondaryForeground`, `muted`, `mutedForeground`, `destructive`, `destructiveForeground`, `border`, `ring` | Mỗi màu là một `Color`: chuỗi `#rrggbbaa` 8 chữ số. Adapter chuyển nó sang dạng mà renderer của nó nhận. `ring` là vòng focus. |
+| `colors` | `background`, `foreground`, `surface`, `surfaceForeground`, `primary`, `primaryForeground`, `secondary`, `secondaryForeground`, `muted`, `mutedForeground`, `destructive`, `destructiveForeground`, `border`, `ring`, `info`?, `success`?, `warning`? | Mỗi màu là một `Color`: chuỗi `#rrggbbaa` 8 chữ số. Adapter chuyển nó sang dạng mà renderer của nó nhận. `ring` là vòng focus. `info`, `success` và `warning` là tùy chọn, cho các màu trạng thái (Alert có style có màu dự phòng riêng). |
 | `radius` | `sm`, `md`, `lg`, `full` | Bán kính bo góc tính bằng pixel. |
 | `spacing` | `xs`, `sm`, `md`, `lg`, `xl` | Khoảng cách và padding tính bằng pixel. |
 | `typography` | `fontFamily`, `sm`, `md`, `lg` | Mỗi cỡ chữ là một `TextStyleToken`: `{ fontSize, lineHeight }`. |

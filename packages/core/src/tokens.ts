@@ -26,6 +26,12 @@ export interface ThemeTokens {
     border: Color;
     /** Focus ring. */
     ring: Color;
+    /** Accent of an informational message (an Alert). Optional: components fall back on `ring`. */
+    info?: Color;
+    /** Accent of a success message. Optional: components fall back on a green of their own. */
+    success?: Color;
+    /** Accent of a warning. Optional: components fall back on an amber of their own. */
+    warning?: Color;
   };
   radius: { sm: number; md: number; lg: number; full: number };
   spacing: { xs: number; sm: number; md: number; lg: number; xl: number };
