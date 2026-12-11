@@ -1,7 +1,32 @@
 import { createSignal, flush, mapArray, onCleanup, type Accessor, type Element } from "solid-js";
 import type { Direction } from "@tvui-kit/core";
-import type { HostAdapter, PointerOptions } from "@tvui-kit/base";
+import type { HostAdapter, HostKeyEvent, PointerOptions, TextFont, TextInputHandle, TextInputSession } from "@tvui-kit/base";
 import { TestNode, type TestNodeKind } from "./node";
+
+/** A platform text entry the test adapter opened: what a field asked for, and what it holds now. */
+export interface TestTextInput {
+  session: TextInputSession;
+  value: string;
+  selectionStart: number;
+  selectionEnd: number;
+  masked: boolean;
+  open: boolean;
+  /** Types `text` as an on-screen keyboard or an input method would: over the selection, through `onInput`. */
+  input(text: string, options?: { composing?: boolean }): void;
+  /** Pastes `text` as the platform would: `onPaste` first, then `onInput` unless it was handled. */
+  paste(text: string): void;
+  /** Closes it from the platform's side, as dismissing an on-screen keyboard does. */
+  dismiss(): void;
+}
+
+/** Modifiers of a key sent with {@link TestHost.keyDown}. */
+export type TestKeyModifiers = Partial<Pick<HostKeyEvent, "shift" | "ctrl" | "alt" | "meta" | "repeat">>;
+
+/**
+ * The test adapter's text measurement: half the font size per character (code point). Simple to
+ * reason about in a test: "abc" at fontSize 20 is 30 wide.
+ */
+export const testMeasureText = (text: string, font: TextFont) => [...text].length * (font.fontSize ?? 30) * 0.5;
 
 /** The test adapter plus what a test reads and drives: focus, keys, speech and pointer calls. */
 export interface TestHost extends HostAdapter {
@@ -11,9 +36,26 @@ export interface TestHost extends HostAdapter {
   spoken: string[];
   /** The options of every `usePointer` call. */
   pointers: PointerOptions[];
-  /** A remote key: Enter presses the focused node; an arrow moves focus in the nearest list along it. */
+  /**
+   * A remote key: the focused node's `onKeyDown` sees it first; unless it consumes it, Enter presses
+   * the focused node and an arrow moves focus in the nearest list along it.
+   */
   key(key: "enter" | Direction): boolean;
+  /**
+   * Any key, by its keyboard `key` ("a", "Backspace", "ArrowLeft", "Back"…), to the focused node's
+   * `onKeyDown`; an unconsumed Enter or arrow then acts as {@link key}. Settles updates after it.
+   */
+  keyDown(key: string, modifiers?: TestKeyModifiers): boolean;
+  /** Each character of `text` as a {@link keyDown}. */
+  type(text: string): void;
+  /** Every text entry `openTextInput` opened, in order; the last one is the current one. */
+  textInputs: TestTextInput[];
+  /** The text entry open now, or undefined. */
+  readonly textInput: TestTextInput | undefined;
 }
+
+const KEY_NAMES: Record<"enter" | Direction, string> = { enter: "Enter", up: "ArrowUp", down: "ArrowDown", left: "ArrowLeft", right: "ArrowRight" };
+const DIRECTIONS: Record<string, Direction> = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right" };
 
 /** A fresh test adapter; each test gets its own focus and speech. */
 export function createTestHost(): TestHost {
@@ -26,17 +68,22 @@ export function createTestHost(): TestHost {
     flush();
     previous?.props.onFocusChange?.(false);
     node?.props.onFocusChange?.(true);
+    flush();
   };
 
   const node = (kind: TestNodeKind) => (props: Record<string, any>) => {
     const created = new TestNode(kind, props, host, () => props.children);
     if (typeof props.ref === "function") props.ref(created);
     if (props.autofocus) queueMicrotask(() => created.focus());
+    // There is no layout pass: a box with onLayout hears its own position and size, once.
+    if (props.onLayout) queueMicrotask(() => created.layout({}));
     // A focused node that unmounts drops focus, after the cleanup: Solid refuses writes inside one.
-    onCleanup(() => queueMicrotask(() => {
-      const current = focused();
-      if (current && created.contains(current)) setFocused(null);
-    }));
+    onCleanup(() =>
+      queueMicrotask(() => {
+        const current = focused();
+        if (current && created.contains(current)) setFocused(null);
+      }),
+    );
     return created as unknown as Element;
   };
 
@@ -66,19 +113,74 @@ export function createTestHost(): TestHost {
     focus(target) {
       (target as TestNode).focus();
     },
+    measureText: testMeasureText,
+    openTextInput(session) {
+      const entry: TestTextInput = {
+        session,
+        value: session.value,
+        selectionStart: session.selectionStart,
+        selectionEnd: session.selectionEnd,
+        masked: !!session.masked,
+        open: true,
+        input(text, options = {}) {
+          if (!entry.open || session.readOnly) return;
+          entry.value = entry.value.slice(0, entry.selectionStart) + text + entry.value.slice(entry.selectionEnd);
+          entry.selectionStart = entry.selectionEnd = entry.selectionStart + text.length;
+          session.onInput(entry.value, entry.selectionStart, entry.selectionEnd, !!options.composing);
+          flush();
+        },
+        paste(text) {
+          if (session.onPaste?.(text) === true) return;
+          entry.input(text);
+        },
+        dismiss() {
+          entry.open = false;
+          session.onClose?.();
+          flush();
+        },
+      };
+      host.textInputs.push(entry);
+      const handle: TextInputHandle = {
+        update(value, selectionStart, selectionEnd, options) {
+          Object.assign(entry, { value, selectionStart, selectionEnd, masked: options?.masked ?? entry.masked });
+        },
+        close() {
+          entry.open = false;
+        },
+      };
+      return handle;
+    },
     focused,
     setFocused,
     spoken: [],
     pointers: [],
+    textInputs: [],
+    get textInput() {
+      const last = host.textInputs[host.textInputs.length - 1];
+      return last?.open ? last : undefined;
+    },
     key(key) {
+      return host.keyDown(KEY_NAMES[key]);
+    },
+    keyDown(key, modifiers = {}) {
       const current = focused();
       if (!current) return false;
-      if (key === "enter") {
-        current.press();
-        return true;
+      const event: HostKeyEvent = { key, shift: false, ctrl: false, alt: false, meta: false, repeat: false, ...modifiers };
+      let handled = current.disabled ? false : current.props.onKeyDown?.(event) === true;
+      if (!handled) {
+        if (key === "Enter") {
+          current.press();
+          handled = true;
+        } else {
+          const direction = DIRECTIONS[key];
+          if (direction) for (let n = current.parent; n && !handled; n = n.parent) handled = n.move(direction);
+        }
       }
-      for (let n = current.parent; n; n = n.parent) if (n.move(key)) return true;
-      return false;
+      flush();
+      return handled;
+    },
+    type(text) {
+      for (const ch of text) host.keyDown(ch);
     },
   };
   return host;

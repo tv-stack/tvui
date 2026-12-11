@@ -1,6 +1,6 @@
-import { children as resolveChildren, createSignal, type Accessor } from "solid-js";
+import { children as resolveChildren, createSignal, flush, type Accessor } from "solid-js";
 import { listStep, nextListIndex, type Direction, type Orientation } from "@tvui-kit/core";
-import type { BoxStyle, StateName } from "@tvui-kit/base";
+import type { BoxStyle, HostLayout, HostPointerEvent, StateName } from "@tvui-kit/base";
 import type { TestHost } from "./adapter";
 
 export type TestNodeKind = "box" | "text" | "focusable" | "list" | "virtual";
@@ -93,6 +93,40 @@ export class TestNode {
   /** Enter: calls `onPress` unless disabled, as every adapter's Focusable does. */
   press(): void {
     if (this.kind === "focusable" && !this.disabled) this.props.onPress?.();
+  }
+
+  /**
+   * A pointer click at (`x`, `y`) in this node's own coordinates, as `usePointer` delivers one:
+   * focuses it, calls `onPointerDown`, then `onPress` unless that returned true. Nothing on a
+   * disabled node.
+   */
+  click(x = 0, y = 0, options: Partial<Pick<HostPointerEvent, "clicks" | "shift">> = {}): void {
+    if (this.kind !== "focusable" || this.disabled) return;
+    if (this.host.focused() !== this) this.focus();
+    const handled = this.props.onPointerDown?.({ x, y, clicks: 1, shift: false, ...options }) === true;
+    if (!handled) this.press();
+    flush();
+  }
+
+  /**
+   * Reports a layout to the node's `onLayout`, as an adapter's layout pass would. The test adapter
+   * lays nothing out itself: at mount it reports the node's own `x`, `y`, `width` and `height`.
+   */
+  layout(layout: Partial<HostLayout>): void {
+    const own = this.#ownLayout();
+    this.props.onLayout?.({ ...own, ...layout });
+    flush();
+  }
+
+  #ownLayout(): HostLayout {
+    const n = (v: unknown) => (typeof v === "number" ? v : 0);
+    const style = this.props.style ?? {};
+    return {
+      x: n(this.props.x ?? style.x),
+      y: n(this.props.y ?? style.y),
+      width: n(this.props.width ?? style.width),
+      height: n(this.props.height ?? style.height),
+    };
   }
 
   /** Gives this node focus; a list hands it to its selected child, a box to its first focusable. */

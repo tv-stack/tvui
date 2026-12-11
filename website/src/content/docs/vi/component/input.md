@@ -1,0 +1,430 @@
+---
+title: Input
+description: Ô nhập văn bản có style, với nhãn, chữ hướng dẫn và báo lỗi, các nút và định dạng.
+group: Component
+order: 25
+---
+
+`Input` là một ô nhập văn bản có khung dành cho biểu mẫu, tìm kiếm và màn hình đăng nhập: nhãn ở trên, văn bản trong một khung có kích thước lấy từ theme, và chữ hướng dẫn, lỗi hoặc bộ đếm ký tự ở dưới. Nó nhận văn bản từ các phím của remote, bàn phím, bàn phím ảo của nền tảng và chuột. Nút xóa, nút Show / Hide cho mật khẩu, chỉ báo đang tải, tiền tố và hậu tố, kiểm tra hợp lệ, định dạng nhập và nhiều dòng đều có sẵn. Nó được xây dựng trên [Input](/base/input) của base.
+
+Trên TV, ô nhập trước hết là một điểm dừng focus như mọi điểm khác: các phím D-pad đi qua nó. **Enter** (hoặc một cú click) bắt đầu chỉnh sửa; khung tối đi và con trỏ nhập (caret) hiện ra. **Back** hoặc **Escape** kết thúc chỉnh sửa và trả D-pad lại cho việc điều hướng.
+
+## Import
+
+```tsx
+import { Input } from "@tvui-kit/component";
+```
+
+## Cách dùng
+
+<tv-preview name="component/input/usage"></tv-preview>
+
+```tsx
+<Input autofocus label="Name" placeholder="Enter your name" />;
+```
+
+### Giá trị mặc định
+
+Ở dạng uncontrolled, ô nhập tự giữ giá trị của nó và bắt đầu từ `defaultValue`:
+
+<tv-preview name="component/input/defaultValue"></tv-preview>
+
+```tsx
+<Input label="Name" defaultValue="Ada Lovelace" />;
+```
+
+### Controlled
+
+Nơi sở hữu giữ giá trị và cập nhật nó từ `onValueChange`:
+
+<tv-preview name="component/input/controlled"></tv-preview>
+
+```tsx
+const [name, setName] = createSignal("Grace");
+
+<Box direction="column" gap={24}>
+  <Input label="Profile name" value={name()} onValueChange={setName} />
+  <Text>{`Hello, ${name() || "stranger"}!`}</Text>
+</Box>;
+```
+
+### Kích thước
+
+`size` chọn cỡ chữ và chiều cao ô nhập từ thang chữ `sm`, `md` và `lg` của theme:
+
+<tv-preview name="component/input/sizes"></tv-preview>
+
+```tsx
+<List orientation="vertical" gap={24}>
+  <Input size="sm" width={560} placeholder="Small" />
+  <Input size="md" width={560} placeholder="Medium (default)" />
+  <Input size="lg" width={560} placeholder="Large" />
+</List>;
+```
+
+### Tiền tố và hậu tố
+
+`prefix` và `suffix` nằm trong khung, trước và sau văn bản. Một chuỗi được vẽ bằng màu nhạt (một giao thức, một đơn vị); phần tử bất kỳ cũng dùng được, ví dụ một biểu tượng:
+
+<tv-preview name="component/input/adornments"></tv-preview>
+
+```tsx
+<List orientation="vertical" gap={24}>
+  <Input placeholder="Search movies and shows" prefix={<SearchIcon />} />
+  <Input label="Website" prefix="https://" placeholder="example.com" />
+  <Input label="Weight" defaultValue="72" suffix="kg" width={360} />
+</List>;
+```
+
+### Nút xóa
+
+`clearable` thêm một nút × khi ô nhập có giá trị. Remote tới được nút này bằng Right từ ô nhập; bấm nó sẽ xóa trống ô nhập và trả focus lại cho ô:
+
+<tv-preview name="component/input/clearable"></tv-preview>
+
+```tsx
+<Input
+  clearable
+  label="Search"
+  defaultValue="The Expanse"
+  prefix={<SearchIcon />}
+/>;
+```
+
+Để xóa bằng remote mà không rời ô nhập, dùng `clearOnEscape`: khi đang chỉnh sửa, Back hoặc Escape lần đầu xóa giá trị, lần bấm thứ hai kết thúc chỉnh sửa.
+
+<tv-preview name="component/input/clearOnEscape"></tv-preview>
+
+```tsx
+<Input clearOnEscape label="Search" defaultValue="Press Enter, then Escape" />;
+```
+
+### Mật khẩu
+
+`masked` vẽ mọi ký tự thành dấu chấm và yêu cầu nền tảng hiện bàn phím mật khẩu. Sao chép và cắt bị từ chối. `revealable` thêm nút Show / Hide sau văn bản:
+
+<tv-preview name="component/input/password"></tv-preview>
+
+```tsx
+<List orientation="vertical" gap={24}>
+  <Input label="Wi-Fi password" masked revealable defaultValue="password123" />
+  <Input
+    label="PIN"
+    masked
+    placeholder="4 digits"
+    maxLength={4}
+    pattern={/^\d*$/}
+    width={360}
+  />
+</List>;
+```
+
+### Chỉ đọc và vô hiệu hóa
+
+Ô chỉ đọc vẫn nhận focus, caret và vùng chọn, có thể sao chép, nhưng từ chối mọi chỉnh sửa. Ô bị vô hiệu hóa bị làm mờ và bị bỏ qua khi điều hướng và với con trỏ:
+
+<tv-preview name="component/input/states"></tv-preview>
+
+```tsx
+<List orientation="vertical" gap={24}>
+  <Input label="Account ID (read-only)" readOnly defaultValue="TV-4821-0093" />
+  <Input label="Email (disabled)" disabled defaultValue="ada@example.com" />
+</List>;
+```
+
+### Kiểm tra hợp lệ
+
+`error` tô khung bằng màu destructive; nếu là chuỗi, nó hiện ở dưới thay cho `description` và được đọc lên. `pattern` và `allow` từ chối một chỉnh sửa làm giá trị không hợp lệ, nên chỉnh sửa đó không bao giờ tới `onValueChange`:
+
+<tv-preview name="component/input/validation"></tv-preview>
+
+```tsx
+const [email, setEmail] = createSignal("ada@");
+const valid = () => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email());
+
+<List orientation="vertical" gap={24}>
+  <Input
+    label="Email"
+    value={email()}
+    onValueChange={setEmail}
+    error={valid() ? undefined : "Enter an email like name@example.com"}
+  />
+  <Input
+    label="Amount"
+    description="Numbers only: other keys are refused"
+    allow={(v) => v === "" || /^\d*\.?\d*$/.test(v)}
+  />
+  <Input
+    label="Username"
+    description="Letters and digits"
+    pattern={/^[a-zA-Z0-9]*$/}
+  />
+</List>;
+```
+
+### Độ dài tối đa và bộ đếm
+
+`maxLength` cắt văn bản gõ vào và dán vào cho vừa. `showCount` hiện số ký tự ở dưới, `12/20` khi có giới hạn, và đổi sang màu destructive khi chạm giới hạn:
+
+<tv-preview name="component/input/maxLength"></tv-preview>
+
+```tsx
+<Input
+  label="Profile name"
+  maxLength={20}
+  showCount
+  defaultValue="Living room TV"
+/>;
+```
+
+### Định dạng nhập
+
+`format` định hình giá trị ngay khi gõ. Một chuỗi mẫu đặt một chữ số ở mỗi `9`, một chữ cái ở mỗi `A` (viết hoa) và một chữ cái hoặc chữ số ở mỗi `*`; các ký tự khác được chèn sẵn cho bạn. Định dạng số nhóm hàng nghìn và giới hạn số chữ số thập phân. `onValueChange` nhận giá trị như đang hiển thị và, ở tham số thứ hai, giá trị không có định dạng:
+
+<tv-preview name="component/input/formats"></tv-preview>
+
+```tsx
+const [amount, setAmount] = createSignal("");
+
+<List orientation="vertical" gap={24}>
+  <Input label="Phone" format="(999) 999-9999" placeholder="(555) 123-4567" />
+  <Input
+    label="Activation code"
+    format="AAA-999"
+    placeholder="ABC-123"
+    width={360}
+  />
+  <Input
+    label="Amount"
+    format={{ type: "number", decimals: 2 }}
+    prefix="$"
+    onValueChange={(_, raw) => setAmount(raw)}
+    description={`Number(value): ${amount() ? Number(amount()) : "-"}`}
+  />
+</List>;
+```
+
+Định dạng cũng chọn bàn phím ảo: bàn phím số cho mẫu gồm các `9`, bàn phím thập phân cho số có phần thập phân. Đặt `inputMode` để tự chọn.
+
+### Nhiều dòng
+
+`multiline` tạo một vùng văn bản: Enter xuống dòng, Up và Down di chuyển giữa các dòng, và văn bản tự ngắt dòng theo độ rộng của ô. Nó hiện `rows` dòng và lớn dần theo văn bản tới `maxRows`, sau đó cuộn. Ctrl+Enter gửi đi.
+
+<tv-preview name="component/input/multiline"></tv-preview>
+
+```tsx
+<Input
+  multiline
+  rows={2}
+  maxRows={4}
+  width={900}
+  label="Message"
+  description="Grows to four lines, then scrolls"
+  defaultValue="Enter breaks the line. Back or Escape ends editing."
+/>;
+```
+
+### Đang tải
+
+`loading` hiện các chấm nhấp nháy sau văn bản và thêm "loading" vào lời đọc, ví dụ khi kết quả tìm kiếm đang tải:
+
+<tv-preview name="component/input/loading"></tv-preview>
+
+```tsx
+<Input loading label="Search" defaultValue="Star" prefix={<SearchIcon />} />;
+```
+
+### Sự kiện
+
+`onFocusChange`, `onEditingChange`, `onValueChange` và `onSubmit` báo những gì ô nhập làm:
+
+<tv-preview name="component/input/events"></tv-preview>
+
+```tsx
+<Input
+  label="Events"
+  placeholder="Type, then press Enter"
+  onFocusChange={(f) => add(f ? "focus" : "blur")}
+  onEditingChange={(e) => add(e ? "editing started" : "editing ended")}
+  onValueChange={(v) => add(`change: ${v}`)}
+  onSubmit={(v) => add(`submit: ${v}`)}
+/>;
+```
+
+### Tìm kiếm có gợi ý
+
+Đặt ô nhập và các gợi ý trong một [List](/components/list) dọc: khi đã kết thúc chỉnh sửa, Down chuyển từ ô nhập tới gợi ý đầu tiên. Bấm một gợi ý sẽ điền nó vào ô và trả focus lại cho ô bằng [`useFocus`](/base/host#dịch-vụ):
+
+<tv-preview name="component/input/suggestions"></tv-preview>
+
+```tsx
+const focus = useFocus();
+let input!: HostNode;
+const [query, setQuery] = createSignal("");
+const matches = () =>
+  titles
+    .filter((t) => query() && t.toLowerCase().includes(query().toLowerCase()))
+    .slice(0, 4);
+
+<List orientation="vertical" gap={8}>
+  <Input
+    ref={(node) => (input = node)}
+    label="Search titles"
+    value={query()}
+    onValueChange={setQuery}
+    prefix={<SearchIcon />}
+  />
+  <For each={matches()}>
+    {(title) => (
+      <Button
+        variant="ghost"
+        size="sm"
+        onPress={() => {
+          setQuery(title);
+          focus(input);
+        }}
+      >
+        {title}
+      </Button>
+    )}
+  </For>
+</List>;
+```
+
+### Một biểu mẫu
+
+Các ô nhập trong một List dọc: Up và Down di chuyển giữa chúng khi không chỉnh sửa, và Enter ở nút cuối gửi biểu mẫu:
+
+<tv-preview name="component/input/form"></tv-preview>
+
+```tsx
+<List orientation="vertical" gap={24}>
+  <Input label="Name" value={name()} onValueChange={setName} />
+  <Input
+    label="Email"
+    value={email()}
+    onValueChange={setEmail}
+    inputMode="email"
+  />
+  <Button onPress={send}>Send</Button>
+</List>;
+```
+
+### Khung của riêng bạn
+
+`appearance={false}` bỏ nền, viền và padding của khung, để bạn tự tạo giao diện quanh ô nhập:
+
+<tv-preview name="component/input/appearance"></tv-preview>
+
+```tsx
+const [focused, setFocused] = createSignal(false);
+
+<Box direction="column" width={640}>
+  <Input
+    appearance={false}
+    placeholder="A field with no frame"
+    onFocusChange={setFocused}
+  />
+  <Box
+    width={640}
+    height={focused() ? 4 : 2}
+    color={focused() ? theme.colors.ring : theme.colors.border}
+  />
+</Box>;
+```
+
+## Props
+
+Nhận mọi prop của [Input của base](/base/input) trừ các prop về giao diện (`fontFamily`, `fontSize`, `lineHeight`, các màu, `caretWidth`, `maskChar`, `style`, `padding`, `height` và `invalid`), vốn lấy từ theme. Các prop chính và phần bổ sung có style:
+
+| Prop | Kiểu | Mặc định | Mô tả |
+| --- | --- | --- | --- |
+| `label` | `string` | | Chữ phía trên ô nhập, cũng được đọc lên. |
+| `placeholder` | `string` | | Hiện bằng màu nhạt khi giá trị trống. |
+| `value` | `string` | | Giá trị controlled. |
+| `defaultValue` | `string` | `""` | Giá trị ban đầu khi uncontrolled. |
+| `onValueChange` | `(value: string, unformatted: string) => void` | | Được gọi mỗi lần chỉnh sửa; khi có `format`, tham số thứ hai là giá trị không có định dạng. |
+| `onSubmit` | `(value: string) => void` | | Enter khi đang chỉnh sửa một dòng; sau đó kết thúc chỉnh sửa. |
+| `size` | `"sm" \| "md" \| "lg"` | `"md"` | Cỡ chữ và chiều cao ô nhập từ theme. |
+| `width` | `number` | `640` | Độ rộng của ô nhập và phần chữ quanh nó. |
+| `description` | `string` | | Chữ hướng dẫn dưới ô nhập, cũng được đọc lên. |
+| `error` | `string \| boolean` | | Đánh dấu giá trị không hợp lệ: khung màu destructive, và thông báo (khi là chuỗi) ở dưới thay cho `description`. |
+| `prefix`, `suffix` | `Element \| string` | | Trong khung, trước và sau văn bản. Chuỗi được vẽ bằng màu nhạt. |
+| `clearable` | `boolean` | `false` | Nút xóa khi có giá trị. |
+| `masked` | `boolean` | `false` | Vẽ dấu chấm thay cho các ký tự (mật khẩu). |
+| `revealable` | `boolean` | `false` | Cùng với `masked`: nút Show / Hide. |
+| `loading` | `boolean` | `false` | Các chấm nhấp nháy sau văn bản, được đọc là "loading". |
+| `showCount` | `boolean` | `false` | Số ký tự ở dưới: `n/maxLength`, hoặc `n`. |
+| `maxLength` | `number` | | Tối đa bấy nhiêu ký tự. |
+| `pattern` | `RegExp` | | Mọi giá trị phải khớp với nó; hãy kiểm tra cả giá trị: `/^\d*$/`. |
+| `allow` | `(value: string) => boolean` | | Một chỉnh sửa làm nó trả về false sẽ bị từ chối. |
+| `format` | `string \| NumberFormat` | | Định hình giá trị khi gõ; xem [Định dạng nhập](#định-dạng-nhập). |
+| `inputMode` | `"text" \| "numeric" \| "decimal" \| "email" \| "tel" \| "url" \| "search"` | theo `format` | Bàn phím ảo cần yêu cầu. |
+| `multiline` | `boolean` | `false` | Nhiều dòng. |
+| `rows`, `maxRows` | `number` | `3`, `rows` | Số dòng một ô nhiều dòng hiện, và nó lớn tới đâu. |
+| `readOnly` | `boolean` | `false` | Có focus, caret và vùng chọn, không chỉnh sửa. |
+| `disabled` | `boolean` | `false` | Độ mờ đục 40%, không focus, không chỉnh sửa, ngoài tầm với của con trỏ. |
+| `clearOnEscape` | `boolean` | `false` | Back hoặc Escape xóa giá trị trước khi kết thúc chỉnh sửa. |
+| `appearance` | `boolean` | `true` | `false` bỏ khung. |
+| `autofocus` | `boolean` | `false` | Nhận focus khi được mount. |
+| `onFocusChange` | `(focused: boolean) => void` | | Focus vào hoặc rời ô nhập. |
+| `onEditingChange` | `(editing: boolean) => void` | | Bắt đầu hoặc kết thúc chỉnh sửa. |
+| `onPaste` | `(text: string) => boolean \| void` | | Văn bản được dán, trước khi chèn; trả về `true` để không chèn gì. |
+| `fieldRef` | `(field: TextField) => void` | | Trạng thái và thao tác của ô nhập; xem [`createTextField`](/base/input#createtextfieldprops-view-options). |
+
+`NumberFormat` là `{ type: "number", separator?: string, decimal?: string, decimals?: number, negative?: boolean }`, mặc định là `","` giữa các hàng nghìn, `"."` trước phần thập phân, không có phần thập phân và không có dấu trừ.
+
+## Trạng thái
+
+| Trạng thái | Giao diện |
+| --- | --- |
+| bình thường | Khung nền `colors.surface`, viền 2px `colors.border`. |
+| có focus | Viền dày `focus.ringWidth` màu `colors.ring`, kể cả khi một trong các nút của ô nhập đang có focus. |
+| đang chỉnh sửa | Khung nền `colors.background`, caret nhấp nháy màu `colors.ring`, vùng chọn được tô `colors.ring` ở mức 40%. |
+| lỗi | Viền `colors.destructive`, thông báo bên dưới màu `colors.destructive`. |
+| chỉ đọc | Như bình thường; khi chỉnh sửa có caret và vùng chọn nhưng từ chối thay đổi. |
+| vô hiệu hóa | Độ mờ đục 40%. |
+
+## Focus và phím remote
+
+Khi ô nhập có focus nhưng chưa chỉnh sửa, các phím mũi tên di chuyển focus như thường.
+
+| Phím | Không chỉnh sửa | Đang chỉnh sửa |
+| --- | --- | --- |
+| **Enter** / OK | Bắt đầu chỉnh sửa, caret ở cuối. | Một dòng: gọi `onSubmit` và kết thúc chỉnh sửa. Nhiều dòng: xuống dòng (Ctrl+Enter gửi đi). |
+| **Back** / **Escape** | Chuyển cho ứng dụng (đóng một màn hình). | Kết thúc chỉnh sửa và giữ giá trị; với `clearOnEscape`, xóa giá trị trước. |
+| **Left** / **Right** | Di chuyển focus. | Di chuyển caret; ở đầu hoặc cuối thì đứng yên. |
+| **Up** / **Down** | Di chuyển focus. | Một dòng: di chuyển focus (kết thúc chỉnh sửa). Nhiều dòng: di chuyển giữa các dòng, và vượt qua dòng đầu hoặc cuối thì di chuyển focus. |
+| Một ký tự | Bắt đầu chỉnh sửa và gõ ký tự đó. | Gõ ký tự đó thay cho vùng chọn. |
+| **Backspace** / **Delete** | | Xóa trước / sau caret, hoặc xóa vùng chọn. |
+
+Bàn phím có thêm các phím chỉnh sửa quen thuộc: Shift với các mũi tên để chọn; Ctrl (hoặc Alt) để di chuyển và xóa theo từ; Home và End tới hai đầu dòng, Ctrl+Home và Ctrl+End tới hai đầu giá trị; Ctrl+A chọn tất cả; Ctrl+Z hoàn tác, Ctrl+Y hoặc Ctrl+Shift+Z làm lại; Ctrl+C, Ctrl+X và Ctrl+V sao chép, cắt và dán. Trên Mac, Cmd thay cho Ctrl và Cmd với các mũi tên tới hai đầu.
+
+Chỉnh sửa sẽ mở phần nhập văn bản của nền tảng, nên bàn phím ảo của TV hay điện thoại hiện lên, và bộ gõ cho các ngôn ngữ như tiếng Việt, tiếng Trung hay tiếng Hàn soạn chữ ngay trong ô nhập.
+
+## Chuột và con trỏ
+
+Khi [`usePointer`](/base/pointer) đang chạy:
+
+- **Rê chuột** chuyển focus tới ô nhập và hiện vòng focus.
+- **Click** focus ô nhập, bắt đầu chỉnh sửa và đặt caret dưới con trỏ.
+- **Shift+click** mở rộng vùng chọn tới con trỏ.
+- **Double click** chọn một từ (cả giá trị với ô bị che); **triple click** chọn tất cả.
+- **Các nút** (xóa, Show / Hide) nhận hover và click như mọi nút.
+- **Bị vô hiệu hóa:** ô bị vô hiệu hóa bỏ qua hover và click.
+
+Chưa hỗ trợ chọn bằng cách kéo và tay nắm chọn cảm ứng.
+
+## Trợ năng
+
+Khi nhận focus, trình đọc màn hình đọc nhãn, loại ô, trạng thái và giá trị, rồi đến mô tả hoặc lỗi, ví dụ `"Email, text field, ada@example.com"`, `"Wi-Fi password, password field, 11 characters"` (giá trị bị che không bao giờ được đọc ra), `"Notes, text area, read only, empty"` (ô trống có placeholder thì đọc placeholder) hoặc `"Email, text field, ada@, invalid, Enter an email like name@example.com"`. Khi bắt đầu chỉnh sửa, nó đọc `"Editing"`. Các nút đọc `"Clear"`, `"Show password"` và `"Hide password"`.
+
+Ô input ẩn của nền tảng, nơi nhận bàn phím ảo, được ẩn khỏi trình đọc màn hình: trình đọc của ứng dụng nói thay cho ô nhập.
+
+## Adapter
+
+Chạy được trên mọi adapter có đo văn bản và phần nhập văn bản của nền tảng (xem [Adapter](/docs/adapters)); adapter không có phần nhập văn bản vẫn chỉnh sửa được bằng phím. Với `@tvui-kit/adapter-solidtv`, văn bản được đo bằng số đo font của renderer và việc chỉnh sửa mở một DOM input ẩn, giúp hiện bàn phím ảo trên webOS, Tizen, Android TV và điện thoại. Các phím Back của remote (webOS `GoBack`, Tizen `XF86Back`) hoạt động như Escape.
+
+## Theme token
+
+`colors.foreground`, `mutedForeground`, `surface`, `background`, `border`, `ring`, `destructive`, `muted`; `typography.fontFamily`, `sm` (nhãn, hướng dẫn, bộ đếm, các nút), `sm`, `md`, `lg` (ô nhập theo `size`); `spacing.xs`, `sm`, `md`; `radius.sm`, `md`; `focus.ringWidth`.

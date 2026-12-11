@@ -17,6 +17,8 @@ runConformance("test adapter", {
       root: probeNode(root),
       focused: () => host.focused()?.label,
       key: async (key) => void host.key(key),
+      keyDown: async (name) => void host.keyDown(name),
+      click: async (node, x, y) => void (node as ReturnType<typeof probeNode>).node.click(x, y),
       focus: async (node) => void (node as ReturnType<typeof probeNode>).node.focus(),
       dispose,
     };

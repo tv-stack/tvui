@@ -32,6 +32,7 @@ const probeNode = (el: ElementNode): ProbeNode & { el: ElementNode } => ({
   has: (state) => el.states.has(state),
 });
 
+const CODES: Record<string, number> = { Enter: 13, Escape: 27, Backspace: 8, ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39, ArrowDown: 40 };
 const KEYS = { enter: ["Enter", 13], left: ["ArrowLeft", 37], up: ["ArrowUp", 38], right: ["ArrowRight", 39], down: ["ArrowDown", 40] } as const;
 
 runConformance("solidtv", {
@@ -43,6 +44,13 @@ runConformance("solidtv", {
       key: (key) => {
         const [name, code] = KEYS[key];
         return pointer.key(name, code);
+      },
+      keyDown: (name) => pointer.key(name, CODES[name] ?? name.toUpperCase().charCodeAt(0)),
+      click: async (node, x, y) => {
+        const el = (node as ReturnType<typeof probeNode>).el;
+        const at = [(el.lng.absX ?? 0) + x, (el.lng.absY ?? 0) + y] as const;
+        await pointer.move(...at);
+        await pointer.click(...at);
       },
       focus: (node) => pointer.focus((node as ReturnType<typeof probeNode>).el),
       dispose: pointer.cleanup,

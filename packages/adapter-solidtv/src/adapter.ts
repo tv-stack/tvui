@@ -3,6 +3,7 @@ import { Announcer } from "@solidtv/solid/primitives";
 import type { HostAdapter } from "@tvui-kit/base";
 import { Box, Focusable, List, Text, VirtualList } from "./host";
 import { usePointer } from "./pointer";
+import { measureText, openTextInput } from "./text";
 
 /** tvui-kit on @solidtv/solid. Hand it to `<HostProvider adapter={solidtv}>`, or use this package's `createRenderer`. */
 export const solidtv: HostAdapter = {
@@ -19,4 +20,6 @@ export const solidtv: HostAdapter = {
   focus(node) {
     (node as ElementNode).setFocus();
   },
+  measureText,
+  openTextInput,
 };

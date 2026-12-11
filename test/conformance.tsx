@@ -4,7 +4,7 @@
 import { describe, expect, test, vi } from "vitest";
 import { createSignal, flush, type Element } from "solid-js";
 import type { Direction } from "@tvui-kit/core";
-import { Box, Button, List, Text, Toggle, type StateName } from "@tvui-kit/base";
+import { Box, Button, Focusable, Input, List, Text, Toggle, useMeasureText, type HostPointerEvent, type StateName, type TextField } from "@tvui-kit/base";
 import { Switch, darkTheme, Button as StyledButton } from "@tvui-kit/component";
 
 /** A style property as the probe reports it: colors as lowercase `#rrggbbaa`. */
@@ -27,6 +27,10 @@ export interface ProbeApp {
   focused(): string | undefined;
   /** A remote key through the adapter's focus engine. */
   key(key: "enter" | Direction): Promise<void>;
+  /** Any key by its name (`"a"`, `"Backspace"`, `"Escape"`), through the adapter's focus engine. */
+  keyDown(name: string): Promise<void>;
+  /** A pointer click at (x, y) inside `node`, in its own coordinates. */
+  click(node: ProbeNode, x: number, y: number): Promise<void>;
   /** Gives `node` focus (a focusable, or a list, which hands it on). */
   focus(node: ProbeNode): Promise<void>;
   dispose(): void;
@@ -165,6 +169,91 @@ export function runConformance(name: string, probe: Probe): void {
       await key("enter");
       expect(root.label()).toBe("Autoplay, on");
       expect(track.style("color")).toBe(darkTheme.colors.primary);
+    });
+
+    test("onKeyDown sees a key before the adapter; true consumes it", async () => {
+      const onPress = vi.fn();
+      const seen: string[] = [];
+      const { root, key, keyDown, focus } = await mount(() => (
+        <Focusable
+          label="Field"
+          width={200}
+          height={50}
+          onPress={onPress}
+          onKeyDown={(e) => {
+            seen.push(e.key);
+            return e.key === "Enter";
+          }}
+        />
+      ));
+      await focus(root);
+      await key("enter");
+      await keyDown("a");
+      expect(seen).toEqual(["Enter", "a"]);
+      expect(onPress).not.toHaveBeenCalled();
+    });
+
+    test("a click reaches onPointerDown in the node's own coordinates; true skips onPress", async () => {
+      const onPress = vi.fn();
+      const points: HostPointerEvent[] = [];
+      const [consume, setConsume] = createSignal(true);
+      const { root, click } = await mount(() => (
+        <Focusable
+          label="Field"
+          width={200}
+          height={50}
+          onPress={onPress}
+          onPointerDown={(e) => {
+            points.push(e);
+            return consume();
+          }}
+        />
+      ));
+      await click(root, 30, 20);
+      expect(points[0]).toMatchObject({ x: 30, y: 20, clicks: 1 });
+      expect(onPress).not.toHaveBeenCalled();
+      setConsume(false);
+      flush();
+      await click(root, 40, 20);
+      expect(onPress).toHaveBeenCalledOnce();
+    });
+
+    test("a Box hands focus to its first focusable", async () => {
+      const { root, focus, focused } = await mount(() => (
+        <Box direction="row" width={300} height={50}>
+          <Box width={10} height={10} />
+          <Button label="A" width={100} height={50} />
+          <Button label="B" width={100} height={50} />
+        </Box>
+      ));
+      await focus(root);
+      expect(focused()).toBe("A");
+    });
+
+    test("measureText grows with the text and the font size", async () => {
+      let widths: number[] = [];
+      function Measure() {
+        const measure = useMeasureText();
+        widths = [measure("a", { fontSize: 20 }), measure("aaaa", { fontSize: 20 }), measure("aaaa", { fontSize: 40 })];
+        return <Box width={10} height={10} />;
+      }
+      await mount(() => <Measure />);
+      expect(widths[0]).toBeGreaterThan(0);
+      expect(widths[1]).toBeGreaterThan(widths[0]!);
+      expect(widths[2]).toBeGreaterThan(widths[1]!);
+    });
+
+    test("an Input: Enter starts editing, keys type and delete, Escape stops; the label follows", async () => {
+      let field!: TextField;
+      const { root, key, keyDown, focus, focused } = await mount(() => <Input label="Name" width={300} fieldRef={(f) => (field = f)} />);
+      await focus(root);
+      await key("enter");
+      expect(field.editing()).toBe(true);
+      for (const name of ["A", "d", "a", "m", "Backspace"]) await keyDown(name);
+      expect(field.value()).toBe("Ada");
+      await keyDown("Escape");
+      expect(field.editing()).toBe(false);
+      expect(focused()).toBe("Name, text field, Ada");
     });
   });
 }

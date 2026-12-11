@@ -1,0 +1,418 @@
+import { describe, expect, test, vi } from "vitest";
+import { createSignal, flush } from "solid-js";
+import { mount, type TestNode } from "@tvui-kit/adapter-test";
+import { Input, type InputProps } from "./Input";
+import type { TextField } from "./createTextField";
+
+// fontSize 20 in the test adapter: 10 pixels per character.
+async function setup(props: Partial<InputProps> = {}) {
+  let field!: TextField;
+  const mounted = await mount(() => <Input label="Name" width={200} fontSize={20} lineHeight={30} fieldRef={(f) => (field = f)} {...props} />);
+  const { root, host } = mounted;
+  const viewport = root.find((n) => n.kind === "box" && !!n.props.clip)!;
+  root.focus();
+  return { ...mounted, field, viewport, lines: () => texts(viewport), caretBox: () => viewport.children.at(-1)! };
+}
+
+const texts = (node: TestNode) => [...node.walk()].filter((n) => n.kind === "text").map((n) => n.text);
+
+describe("editing", () => {
+  test("Enter starts editing, keys type, Enter submits and ends editing", async () => {
+    const onValueChange = vi.fn();
+    const onSubmit = vi.fn();
+    const onEditingChange = vi.fn();
+    const { root, host, field } = await setup({ onValueChange, onSubmit, onEditingChange });
+    expect(root.kind).toBe("focusable");
+    expect(field.editing()).toBe(false);
+    host.key("enter");
+    expect(field.editing()).toBe(true);
+    expect(onEditingChange).toHaveBeenLastCalledWith(true);
+    host.type("Ada");
+    expect(onValueChange).toHaveBeenLastCalledWith("Ada", "Ada");
+    expect(field.value()).toBe("Ada");
+    host.keyDown("Enter");
+    expect(onSubmit).toHaveBeenCalledWith("Ada");
+    expect(field.editing()).toBe(false);
+    expect(onEditingChange).toHaveBeenLastCalledWith(false);
+  });
+
+  test("Back and Escape end editing and keep the value; when not editing they are not consumed", async () => {
+    const { host, field } = await setup({ defaultValue: "Ada" });
+    host.key("enter");
+    host.type("m");
+    expect(host.keyDown("Back")).toBe(true);
+    expect(field.editing()).toBe(false);
+    expect(field.value()).toBe("Adam");
+    expect(host.keyDown("Back")).toBe(false);
+    host.key("enter");
+    expect(host.keyDown("Escape")).toBe(true);
+    expect(field.editing()).toBe(false);
+  });
+
+  test("typing on a focused field starts editing at the end", async () => {
+    const { host, field } = await setup({ defaultValue: "Ad" });
+    host.type("a");
+    expect(field.editing()).toBe(true);
+    expect(field.value()).toBe("Ada");
+  });
+
+  test("the caret moves, Shift selects, Backspace deletes the selection", async () => {
+    const { host, field } = await setup({ defaultValue: "hello" });
+    host.key("enter");
+    host.keyDown("ArrowLeft");
+    host.keyDown("ArrowLeft", { shift: true });
+    host.keyDown("ArrowLeft", { shift: true });
+    expect(field.selection()).toEqual({ anchor: 4, focus: 2 });
+    host.keyDown("Backspace");
+    expect(field.value()).toBe("heo");
+    host.keyDown("Home");
+    host.keyDown("Delete");
+    expect(field.value()).toBe("eo");
+    host.keyDown("a", { ctrl: true });
+    host.type("x");
+    expect(field.value()).toBe("x");
+  });
+
+  test("Left and Right are consumed while editing, and move focus when not", async () => {
+    const { host } = await setup({ defaultValue: "hi" });
+    host.key("enter");
+    expect(host.keyDown("ArrowLeft")).toBe(true);
+    host.keyDown("Escape");
+    expect(host.keyDown("ArrowLeft")).toBe(false);
+  });
+
+  test("one line leaves Up and Down to the remote", async () => {
+    const { host } = await setup();
+    host.key("enter");
+    expect(host.keyDown("ArrowDown")).toBe(false);
+  });
+
+  test("undo and redo", async () => {
+    const { host, field } = await setup();
+    host.key("enter");
+    host.type("abc");
+    host.keyDown("z", { ctrl: true });
+    expect(field.value()).toBe("");
+    host.keyDown("z", { ctrl: true, shift: true });
+    expect(field.value()).toBe("abc");
+  });
+
+  test("losing focus ends editing", async () => {
+    const { host, field } = await setup();
+    host.key("enter");
+    host.setFocused(null);
+    expect(field.editing()).toBe(false);
+  });
+
+  test("the caret blinks only while editing", async () => {
+    vi.useFakeTimers();
+    try {
+      const { host, caretBox } = await setup({ defaultValue: "ab" });
+      expect(caretBox().get("alpha")).toBe(0);
+      host.key("enter");
+      expect(caretBox().get("alpha")).toBe(1);
+      expect(caretBox().get("x")).toBe(20);
+      vi.advanceTimersByTime(500);
+      flush();
+      expect(caretBox().get("alpha")).toBe(0);
+      host.type("c");
+      expect(caretBox().get("alpha")).toBe(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  test("caretBlink={false} keeps a steady caret", async () => {
+    vi.useFakeTimers();
+    try {
+      const { host, caretBox } = await setup({ caretBlink: false });
+      host.key("enter");
+      vi.advanceTimersByTime(2000);
+      flush();
+      expect(caretBox().get("alpha")).toBe(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
+
+describe("value", () => {
+  test("controlled: shows the value prop and reports edits", async () => {
+    const [value, setValue] = createSignal("one");
+    const onValueChange = vi.fn((v: string) => setValue(v));
+    const { host, field, lines } = await setup({
+      onValueChange,
+      get value() {
+        return value();
+      },
+    } as Partial<InputProps>);
+    expect(lines()).toContain("one");
+    host.key("enter");
+    host.type("!");
+    expect(onValueChange).toHaveBeenLastCalledWith("one!", "one!");
+    expect(field.value()).toBe("one!");
+    setValue("reset");
+    flush();
+    expect(lines()).toContain("reset");
+    expect(host.textInput?.value).toBe("reset");
+  });
+
+  test("controlled without updates: the value stays", async () => {
+    const { host, field } = await setup({ value: "fixed" });
+    host.key("enter");
+    host.type("x");
+    expect(field.value()).toBe("fixed");
+  });
+
+  test("placeholder shows while empty", async () => {
+    const { host, lines } = await setup({ placeholder: "Your name" });
+    expect(lines()).toContain("Your name");
+    host.type("A");
+    expect(lines()).not.toContain("Your name");
+  });
+
+  test("readOnly takes a caret and a selection but no edits", async () => {
+    const onValueChange = vi.fn();
+    const { host, field, root } = await setup({ defaultValue: "fixed", readOnly: true, onValueChange });
+    host.type("x");
+    expect(field.editing()).toBe(false);
+    host.key("enter");
+    expect(field.editing()).toBe(true);
+    host.type("x");
+    host.keyDown("Backspace");
+    host.keyDown("ArrowLeft", { shift: true });
+    expect(field.value()).toBe("fixed");
+    expect(field.selection()).toEqual({ anchor: 5, focus: 4 });
+    expect(onValueChange).not.toHaveBeenCalled();
+    expect(root.label).toBe("Name, text field, read only, fixed");
+  });
+
+  test("disabled: no focus, no editing", async () => {
+    const { root, host, field } = await setup({ disabled: true });
+    expect(root.focusable).toBe(false);
+    host.key("enter");
+    host.type("a");
+    field.startEditing();
+    expect(field.editing()).toBe(false);
+    expect(field.value()).toBe("");
+  });
+
+  test("clearOnEscape clears first, then leaves", async () => {
+    const { host, field } = await setup({ defaultValue: "abc", clearOnEscape: true });
+    host.key("enter");
+    host.keyDown("Escape");
+    expect(field.value()).toBe("");
+    expect(field.editing()).toBe(true);
+    host.keyDown("Escape");
+    expect(field.editing()).toBe(false);
+  });
+
+  test("setValue edits programmatically, and undo restores", async () => {
+    const { host, field } = await setup({ defaultValue: "abc" });
+    field.setValue("");
+    flush();
+    expect(field.value()).toBe("");
+    host.key("enter");
+    host.keyDown("z", { ctrl: true });
+    expect(field.value()).toBe("abc");
+  });
+});
+
+describe("filters and formats", () => {
+  test("maxLength cuts typed and pasted text", async () => {
+    const { host, field } = await setup({ maxLength: 4 });
+    host.key("enter");
+    host.type("abcdef");
+    expect(field.value()).toBe("abcd");
+    host.keyDown("a", { ctrl: true });
+    host.textInput!.paste("123456");
+    expect(field.value()).toBe("1234");
+  });
+
+  test("pattern and allow refuse edits", async () => {
+    const { host, field } = await setup({ pattern: /^\d*$/ });
+    host.key("enter");
+    host.type("1a2");
+    expect(field.value()).toBe("12");
+  });
+
+  test("format: a phone pattern types its literals", async () => {
+    const onValueChange = vi.fn();
+    const { host, field } = await setup({ format: "(999) 999-9999", onValueChange });
+    host.key("enter");
+    host.type("5551234567");
+    expect(field.value()).toBe("(555) 123-4567");
+    expect(onValueChange).toHaveBeenLastCalledWith("(555) 123-4567", "5551234567");
+    expect(host.textInput!.session.inputMode).toBe("numeric");
+    host.keyDown("Backspace");
+    host.keyDown("Backspace");
+    host.keyDown("Backspace");
+    host.keyDown("Backspace");
+    host.keyDown("Backspace");
+    expect(field.value()).toBe("(555) 12");
+  });
+
+  test("format: a number groups thousands", async () => {
+    const { host, field } = await setup({ format: { type: "number", decimals: 2 } });
+    host.key("enter");
+    host.type("1234567.891");
+    expect(field.value()).toBe("1,234,567.89");
+  });
+
+  test("onPaste can take pasted text", async () => {
+    const onPaste = vi.fn(() => true);
+    const { host, field } = await setup({ onPaste });
+    host.key("enter");
+    host.textInput!.paste("hello");
+    expect(onPaste).toHaveBeenCalledWith("hello");
+    expect(field.value()).toBe("");
+  });
+});
+
+describe("masked", () => {
+  test("draws mask characters, announces the length, never the value", async () => {
+    const { root, lines } = await setup({ label: "Password", masked: true, defaultValue: "abc" });
+    expect(lines()).toContain("•••");
+    expect(lines().join()).not.toContain("abc");
+    expect(root.label).toBe("Password, password field, 3 characters");
+  });
+
+  test("copy and cut are refused without a platform clipboard; word delete takes everything before the caret", async () => {
+    const { host, field } = await setup({ masked: true, defaultValue: "secret pass" });
+    host.key("enter");
+    // Copy and cut with the platform's text entry open go to the platform (here: nothing).
+    expect(host.keyDown("c", { ctrl: true })).toBe(false);
+    host.keyDown("Backspace", { ctrl: true });
+    expect(field.value()).toBe("");
+  });
+
+  test("the platform text entry is told the value is masked", async () => {
+    const { host } = await setup({ masked: true });
+    host.key("enter");
+    expect(host.textInput!.session.masked).toBe(true);
+  });
+});
+
+describe("platform text entry", () => {
+  test("opens when editing starts, follows the field, closes when it ends", async () => {
+    const { host } = await setup({ defaultValue: "ab" });
+    expect(host.textInput).toBeUndefined();
+    host.key("enter");
+    const entry = host.textInput!;
+    expect(entry.value).toBe("ab");
+    expect(entry.selectionStart).toBe(2);
+    host.keyDown("ArrowLeft");
+    expect(entry.selectionStart).toBe(1);
+    host.type("x");
+    expect(entry.value).toBe("axb");
+    host.keyDown("Enter");
+    expect(entry.open).toBe(false);
+  });
+
+  test("text from an on-screen keyboard or input method is applied; composing text is shown", async () => {
+    const { host, field, lines } = await setup();
+    host.key("enter");
+    host.textInput!.input("việ", { composing: true });
+    expect(lines()).toContain("việ");
+    host.textInput!.selectionStart = host.textInput!.selectionEnd = 0;
+    host.textInput!.value = "";
+    host.textInput!.input("việt");
+    expect(field.value()).toBe("việt");
+  });
+
+  test("dismissing the platform keyboard ends editing", async () => {
+    const { host, field } = await setup();
+    host.key("enter");
+    host.textInput!.dismiss();
+    expect(field.editing()).toBe(false);
+  });
+});
+
+describe("pointer", () => {
+  test("a click places the caret and starts editing; a double click selects a word", async () => {
+    const { root, field } = await setup({ defaultValue: "hello big world" });
+    root.click(73, 10);
+    expect(field.editing()).toBe(true);
+    expect(field.selection()).toEqual({ anchor: 7, focus: 7 });
+    root.click(73, 10, { clicks: 2 });
+    expect(field.selection()).toEqual({ anchor: 6, focus: 9 });
+    root.click(13, 10, { shift: true });
+    expect(field.selection()).toEqual({ anchor: 6, focus: 1 });
+    root.click(13, 10, { clicks: 3 });
+    expect(field.selection()).toEqual({ anchor: 0, focus: 15 });
+  });
+
+  test("the click is in text coordinates: padding and a prefix shift it", async () => {
+    const { root, field } = await setup({ defaultValue: "hello", width: 300, padding: [5, 10], gap: 8, prefix: <></> });
+    const prefix = root.children[0]!;
+    prefix.layout({ width: 32 });
+    expect(field.lines()[0]!.text).toBe("hello");
+    root.click(10 + 32 + 8 + 21, 10);
+    expect(field.selection().focus).toBe(2);
+  });
+
+  test("the text area gets the field's width less padding, prefix, suffix and gaps", async () => {
+    const { root, viewport } = await setup({ width: 300, padding: [5, 10], gap: 8, prefix: <></>, suffix: <></> });
+    root.children[0]!.layout({ width: 30 });
+    root.children[2]!.layout({ width: 40 });
+    expect(viewport.get("width")).toBe(300 - 20 - 30 - 8 - 40 - 8);
+  });
+});
+
+describe("scrolling and lines", () => {
+  test("one line scrolls to keep the caret in view, and back when editing ends", async () => {
+    const { host, field } = await setup();
+    host.key("enter");
+    host.type("abcdefghijklmnopqrstuvwxyz"); // 260 pixels in a 200-pixel viewport
+    expect(field.scroll().x).toBeGreaterThan(0);
+    host.keyDown("Home");
+    expect(field.scroll().x).toBe(0);
+    host.keyDown("End");
+    host.keyDown("Escape");
+    expect(field.scroll().x).toBe(0);
+  });
+
+  test("multiline: Enter breaks lines, text wraps, Up and Down move between lines and grow the field", async () => {
+    const onSubmit = vi.fn();
+    const { root, host, field } = await setup({ multiline: true, rows: 2, maxRows: 4, onSubmit });
+    expect(root.get("height")).toBe(60);
+    host.key("enter");
+    host.type("one");
+    host.keyDown("Enter");
+    host.type("two");
+    expect(field.value()).toBe("one\ntwo");
+    expect(onSubmit).not.toHaveBeenCalled();
+    host.keyDown("ArrowUp");
+    expect(field.selection().focus).toBe(3);
+    // At the first line, Up is left to the remote.
+    expect(host.keyDown("ArrowUp")).toBe(false);
+    host.keyDown("End", { ctrl: true });
+    host.keyDown("Enter");
+    host.type("three four five six seven"); // wraps at 200 pixels
+    expect(field.lines().length).toBe(4);
+    expect(root.get("height")).toBe(120);
+    host.keyDown("Enter");
+    host.type("more");
+    expect(root.get("height")).toBe(120);
+    expect(field.scroll().y).toBeGreaterThan(0);
+    root.label;
+  });
+
+  test("selection rectangles cover each line", async () => {
+    const { host, field } = await setup({ multiline: true, defaultValue: "ab\ncd" });
+    host.key("enter");
+    host.keyDown("a", { ctrl: true });
+    expect(field.selectionRects()).toEqual([
+      { x: 0, y: 0, width: 30, height: 30 },
+      { x: 0, y: 30, width: 20, height: 30 },
+    ]);
+  });
+});
+
+test("announces the label, kind and value, and the description", async () => {
+  const { root, host } = await setup({ placeholder: "Full name", invalid: true, description: "Required" });
+  expect(root.label).toBe("Name, text field, Full name, invalid, Required");
+  host.type("A");
+  expect(root.label).toBe("Name, text field, A, invalid, Required");
+  expect(host.spoken).toContain("Editing");
+});
