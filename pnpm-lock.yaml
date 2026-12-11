@@ -114,6 +114,12 @@ importers:
       '@astrojs/solid-js':
         specifier: ^8.0.1
         version: 8.0.1(@solidjs/web@2.0.5(solid-js@2.0.5))(esbuild@0.28.2)(solid-js@2.0.5)(yaml@2.9.1)
+      '@fontsource-variable/geist':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource-variable/geist-mono':
+        specifier: ^5.3.1
+        version: 5.3.1
       '@solidjs/web':
         specifier: ^2.0.5
         version: 2.0.5(solid-js@2.0.5)
@@ -135,6 +141,12 @@ importers:
       '@tvui-kit/core':
         specifier: workspace:*
         version: link:../packages/core
+      '@ui-sdk/core':
+        specifier: 0.1.0-beta.25
+        version: 0.1.0-beta.25
+      '@ui-sdk/solid':
+        specifier: 0.1.0-beta.25
+        version: 0.1.0-beta.25(@solidjs/web@2.0.5(solid-js@2.0.5))(@ui-sdk/core@0.1.0-beta.25)(solid-js@2.0.5)
       astro:
         specifier: 7.4.1
         version: 7.4.1(esbuild@0.28.2)(yaml@2.9.1)
@@ -502,6 +514,12 @@ packages:
     engines: {node: '>=18'}
     cpu: [x64]
     os: [win32]
+
+  '@fontsource-variable/geist-mono@5.3.1':
+    resolution: {integrity: sha512-v56FPkAweNYp/9XlfU2pTs+8nDAKDuP8VGyXty/95BDJjEuGftAY7sWQ58C7iQF2MXM4rL2zGlpzPDIEGJWebw==}
+
+  '@fontsource-variable/geist@5.3.1':
+    resolution: {integrity: sha512-s87HOQJ5W0CjbcUleorSPFCZHs/P8i/a3Pl/OWU6U0LAKJAY01HuwVe2JRshu0agZCQnuf8SYDZDp0RuBWN38w==}
 
   '@img/colour@1.1.0':
     resolution: {integrity: sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ==}
@@ -1151,6 +1169,16 @@ packages:
 
   '@types/unist@3.0.3':
     resolution: {integrity: sha512-ko/gIFJRv177XgZsZcBwnqJN5x/Gien8qNOn0D5bQU/zAzVf9Zt3BlcUiLqhV9y4ARk0GbT3tnUiPNgnTXzc/Q==}
+
+  '@ui-sdk/core@0.1.0-beta.25':
+    resolution: {integrity: sha512-hKF2mFYdD+nzW8j6M38wXeLPWz/EP1D3DsoXN0XEjnRxTXNgTJvoAiL+MOl7xoqMPqMGQAeKx2shNeRB0xh7yg==}
+
+  '@ui-sdk/solid@0.1.0-beta.25':
+    resolution: {integrity: sha512-i14FCV6qxYTUyC5GJdd32rNYm7ixmPwnq8yM4Ajkt7rc/26/YX0YxuGgqjFc8TGkhoNW55uWp8dUxcVx9nK5jw==}
+    peerDependencies:
+      '@solidjs/web': ^2.0.0
+      '@ui-sdk/core': ^0.1.0-beta.25
+      solid-js: ^2.0.0
 
   '@ungap/structured-clone@1.4.0':
     resolution: {integrity: sha512-1mEZtMKPM09vDmQt5y7YvmN2+DFTP7Tg0EWXdic8/C6VRnpb33e4ghisCIE3WZjsE2N8mf+QV1Zqh7ZFYLWInQ==}
@@ -2414,6 +2442,10 @@ snapshots:
   '@esbuild/win32-x64@0.28.2':
     optional: true
 
+  '@fontsource-variable/geist-mono@5.3.1': {}
+
+  '@fontsource-variable/geist@5.3.1': {}
+
   '@img/colour@1.1.0':
     optional: true
 
@@ -2876,6 +2908,14 @@ snapshots:
       '@types/unist': 3.0.3
 
   '@types/unist@3.0.3': {}
+
+  '@ui-sdk/core@0.1.0-beta.25': {}
+
+  '@ui-sdk/solid@0.1.0-beta.25(@solidjs/web@2.0.5(solid-js@2.0.5))(@ui-sdk/core@0.1.0-beta.25)(solid-js@2.0.5)':
+    dependencies:
+      '@solidjs/web': 2.0.5(solid-js@2.0.5)
+      '@ui-sdk/core': 0.1.0-beta.25
+      solid-js: 2.0.5
 
   '@ungap/structured-clone@1.4.0': {}
 

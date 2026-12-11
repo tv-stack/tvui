@@ -1,7 +1,15 @@
 ---
+// ui-sdk's layer goes first so the site's own styles win over it; web.css styles ui-sdk's parts
+// from the --ui-* tokens that global.css sets.
+import "@ui-sdk/core/layer.css";
+import "@ui-sdk/core/web.css";
+import "@fontsource-variable/geist";
+import "@fontsource-variable/geist-mono";
 import "../styles/global.css";
+import { preferencesScript } from "@ui-sdk/core";
 import Nav from "../components/Nav.astro";
 import Footer from "../components/Footer.astro";
+import { colorScheme } from "../components/ui/color-scheme";
 import { href } from "../lib";
 
 interface Props {
@@ -12,21 +20,15 @@ const SITE = "tvui-kit";
 const { title, description = "Focus-driven UI components for TV apps, built on @solidtv/solid." } = Astro.props;
 ---
 <!doctype html>
-<html lang="en">
+<html lang="en" data-color-scheme="system">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
     <title>{title ? `${title} · ${SITE}` : SITE}</title>
     <link rel="icon" href={href("/favicon.svg")} />
-    <script is:inline>
-      // Apply the stored or system theme before first paint.
-      const stored = localStorage.getItem("theme");
-      document.documentElement.classList.toggle(
-        "dark",
-        stored ? stored === "dark" : matchMedia("(prefers-color-scheme: dark)").matches,
-      );
-    </script>
+    <!-- Puts the saved colour scheme on <html> before the first paint. -->
+    <script is:inline set:html={preferencesScript([colorScheme])} />
   </head>
   <body>
     <Nav />
