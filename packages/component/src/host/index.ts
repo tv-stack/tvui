@@ -28,6 +28,8 @@ export {
   type ToggleStateProps,
   type HostKeyEvent,
   type HostPointerEvent,
+  type HostPointerUpEvent,
+  type HostPointerType,
   type HostLayout,
   type TextFont,
   type TextInputSession,

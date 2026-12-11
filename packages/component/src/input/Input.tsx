@@ -26,6 +26,7 @@ type LookProps =
   | "placeholderColor"
   | "caretColor"
   | "selectionColor"
+  | "handleColor"
   | "caretWidth"
   | "maskChar"
   | "style"

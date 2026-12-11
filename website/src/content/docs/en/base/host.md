@@ -91,12 +91,14 @@ One run of text.
 
 ## Focusable
 
-A `Box` that takes focus: Enter, or a pointer click, calls `onPress`. [Button](/base/button) is a `Focusable`; its page documents the props (`onPress`, `disabled`, `label`, `autofocus`, `onFocusChange`). Two more props let a control take keys and clicks itself, as [Input](/base/input) does:
+A `Box` that takes focus: Enter, or a pointer click, calls `onPress`. [Button](/base/button) is a `Focusable`; its page documents the props (`onPress`, `disabled`, `label`, `autofocus`, `onFocusChange`). More props let a control take keys, presses and drags itself, as [Input](/base/input) does:
 
 | Prop | Type | Description |
 | --- | --- | --- |
 | `onKeyDown` | `(e: HostKeyEvent) => boolean \| void` | Every key while focused, before the adapter acts on it. `e.key` is the key's name (`"a"`, `"ArrowLeft"`, `"Enter"`; a remote's Back key is `"Back"`), with `shift`, `ctrl`, `alt`, `meta` and `repeat`. Return `true` to consume the key: no press, no focus move. |
-| `onPointerDown` | `(e: HostPointerEvent) => boolean \| void` | A click, with `x` and `y` in the node's own coordinates, `clicks` (1, 2 or 3 for a double or triple click) and `shift`. Return `true` to skip `onPress`. |
+| `onPointerDown` | `(e: HostPointerEvent) => boolean \| void` | A press (a mouse button goes down, a finger touches), with `x` and `y` in the node's own coordinates, `clicks` (1, 2 or 3 for a double or triple click or tap), `shift` and `pointerType` (`"mouse"`, `"touch"` or `"pen"`). Return `true` to take the press: `onPress` is not called, and the moves and the release follow. |
+| `onPointerMove` | `(e: HostPointerEvent) => boolean \| void` | The press it took moves, even outside the node. Return `true` to keep the move: a touch then does not scroll the page, and hover does not move focus. |
+| `onPointerUp` | `(e: HostPointerUpEvent) => void` | The press it took ends; `canceled` is `true` when the platform took it away (a pinch, a scroll, the window losing focus). |
 
 ## Services
 

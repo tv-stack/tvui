@@ -3,7 +3,7 @@
 // manager against a stubbed window and document, on a tree laid out here instead of by a renderer.
 import { vi } from "vitest";
 import { children, createComponent, createRenderEffect, createRoot, flush, type Element } from "solid-js";
-import { Config, ElementNode, activeElement, type KeyEventTarget } from "@solidtv/solid";
+import { Config, ElementNode, activeElement, getRenderer, type KeyEventTarget } from "@solidtv/solid";
 import { useFocusManager } from "@solidtv/solid/primitives";
 import { HostProvider, type PointerOptions } from "@tvui-kit/base";
 import { solidtv } from "../src";
@@ -25,7 +25,7 @@ const stage = { root: { w: 1920, h: 1080 } };
 function layout(node: ElementNode, absX: number, absY: number): void {
   node.rendered = true;
   // A list scrolling into place reads the stage size and asks the renderer node for an animation.
-  Object.assign(node.lng, { absX, absY, stage, animate: () => ({ start() {}, stop() {} }) });
+  Object.assign(node.lng, { absX, absY, stage, animate: () => ({ start() {}, stop() {} }), insertBefore() {}, destroy() {} });
   const vertical = node.flexDirection === "column";
   let offset = 0;
   for (const child of node.children) {
@@ -37,8 +37,25 @@ function layout(node: ElementNode, absX: number, absY: number): void {
   }
 }
 
+// There is no renderer here: a node added after the first layout (a selection's highlight, say)
+// is laid out where it sits instead of asking a renderer for its node.
+const render = ElementNode.prototype.render;
+ElementNode.prototype.render = function (this: ElementNode, topNode?: boolean) {
+  if (getRenderer()) return render.call(this, topNode);
+  const parent = this.parent;
+  if (!parent?.rendered || this.rendered) return;
+  layout(this, ((parent.lng.absX as number) || 0) + (this.x ?? 0), ((parent.lng.absY as number) || 0) + (this.y ?? 0));
+};
+
 const at = (type: string, x: number, y: number, extra: object = {}) =>
-  Object.assign(new Event(type), { pageX: x, pageY: y, clientX: x, clientY: y }, extra);
+  Object.assign(new Event(type, { cancelable: true }), { pageX: x, pageY: y, clientX: x, clientY: y, button: 0, detail: 1 }, extra);
+
+/** A touch event with one finger (identifier 1) at (x, y); `touches` is empty once it lifts. */
+const touchAt = (type: string, x: number, y: number) => {
+  const touch = { identifier: 1, clientX: x, clientY: y, pageX: x, pageY: y };
+  const lifted = type === "touchend" || type === "touchcancel";
+  return Object.assign(new Event(type, { cancelable: true }), { touches: lifted ? [] : [touch], changedTouches: [touch] });
+};
 
 /**
  * Renders `app` under the solidtv adapter (call it inside a root) and returns what it rendered.
@@ -91,17 +108,64 @@ export function mountWithPointer(app: () => Element, options: Omit<PointerOption
   const settle = () => vi.advanceTimersByTimeAsync(600);
   return {
     root,
+    /** The stubbed window and document the pointer and the focus manager listen on. */
+    window: win,
+    document: doc,
     active: () => activeElement(),
     /** Moves the pointer to (x, y) and waits out the hover throttle. */
     move: async (x: number, y: number) => {
       win.dispatchEvent(at("mousemove", x, y));
       await settle();
     },
-    click: async (x: number, y: number) => {
-      win.dispatchEvent(at("mousedown", x, y));
+    /** A mouse click: press, release and the click event, as a browser sends them. */
+    click: async (x: number, y: number, extra: { detail?: number; shiftKey?: boolean } = {}) => {
+      win.dispatchEvent(at("mousedown", x, y, extra));
+      win.dispatchEvent(at("mouseup", x, y, extra));
+      win.dispatchEvent(at("click", x, y, extra));
+      await settle();
+    },
+    /** A mouse button goes down at (x, y). Returns the event, to read `defaultPrevented`. */
+    mouseDown: (x: number, y: number, extra: { detail?: number; shiftKey?: boolean } = {}) => {
+      const e = at("mousedown", x, y, extra);
+      win.dispatchEvent(e);
+      flush();
+      return e;
+    },
+    mouseMove: (x: number, y: number) => {
+      const e = at("mousemove", x, y);
+      win.dispatchEvent(e);
+      flush();
+      return e;
+    },
+    /** Releases the mouse button, and sends the click that follows. */
+    mouseUp: async (x: number, y: number) => {
+      win.dispatchEvent(at("mouseup", x, y));
       win.dispatchEvent(at("click", x, y));
       await settle();
     },
+    /** A finger touches (x, y). Returns the event. */
+    touchStart: (x: number, y: number) => {
+      const e = touchAt("touchstart", x, y);
+      win.dispatchEvent(e);
+      flush();
+      return e;
+    },
+    /** The finger moves to (x, y). Returns the event, to read `defaultPrevented` (no page scroll). */
+    touchMove: (x: number, y: number) => {
+      const e = touchAt("touchmove", x, y);
+      win.dispatchEvent(e);
+      flush();
+      return e;
+    },
+    /** The finger lifts at (x, y). Returns the event. */
+    touchEnd: (x: number, y: number) => {
+      const e = touchAt("touchend", x, y);
+      win.dispatchEvent(e);
+      flush();
+      return e;
+    },
+    /** Lets `ms` pass on the fake clock (a long press). */
+    wait: async (ms: number) => void (await vi.advanceTimersByTimeAsync(ms)),
     wheel: async (deltaX: number, deltaY: number) => {
       win.dispatchEvent(Object.assign(new Event("wheel"), { deltaX, deltaY }));
       await settle();

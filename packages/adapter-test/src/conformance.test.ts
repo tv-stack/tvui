@@ -13,6 +13,7 @@ const probeNode = (node: TestNode) => ({
 runConformance("test adapter", {
   async mount(ui) {
     const { root, host, dispose } = await mount(ui);
+    let pressed: TestNode | undefined;
     return {
       root: probeNode(root),
       focused: () => host.focused()?.label,
@@ -20,6 +21,13 @@ runConformance("test adapter", {
       keyDown: async (name) => void host.keyDown(name),
       click: async (node, x, y) => void (node as ReturnType<typeof probeNode>).node.click(x, y),
       focus: async (node) => void (node as ReturnType<typeof probeNode>).node.focus(),
+      press: async (node, x, y, type) => {
+        pressed = (node as ReturnType<typeof probeNode>).node;
+        pressed.pointerDown(x, y, { pointerType: type ?? "mouse" });
+      },
+      drag: async (x, y) => void pressed?.pointerMove(x, y),
+      release: async (x, y) => void pressed?.pointerUp(x, y),
+      wait: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
       dispose,
     };
   },

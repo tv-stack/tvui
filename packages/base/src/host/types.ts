@@ -152,13 +152,27 @@ export interface HostKeyEvent {
   repeat: boolean;
 }
 
-/** A pointer press on a focusable, at a point in the focusable's own coordinates. */
+/** What pressed: a mouse (or a TV remote's pointer), a finger, or a pen. */
+export type HostPointerType = "mouse" | "touch" | "pen";
+
+/**
+ * A pointer press, move or release on a focusable, at a point in the focusable's own coordinates
+ * (a move or release may lie outside its bounds).
+ */
 export interface HostPointerEvent {
   x: number;
   y: number;
-  /** 1 for a single click, 2 for a double click, 3 for a triple click. */
+  /** 1 for a single click or tap, 2 for a double, 3 for a triple; a move and a release carry the press's. */
   clicks: number;
   shift: boolean;
+  /** Default `"mouse"`: what an adapter that cannot tell reports. */
+  pointerType?: HostPointerType;
+}
+
+/** The end of a press. */
+export interface HostPointerUpEvent extends HostPointerEvent {
+  /** The platform took the press away (a touch became a scroll or a pinch, the window lost focus). */
+  canceled?: boolean;
 }
 
 /** A box that takes focus and is pressed with Enter or a pointer click. */
@@ -180,10 +194,20 @@ export interface FocusableProps extends BoxProps {
    */
   onKeyDown?: (event: HostKeyEvent) => boolean | void;
   /**
-   * Called when a pointer clicks it, before `onPress`, with the point clicked. Return `true` to
-   * handle the click yourself: `onPress` is then not called.
+   * Called when a pointer presses it (a mouse button goes down, a finger touches it), before
+   * `onPress`, with the point pressed. Return `true` to take the press: `onPointerMove` and
+   * `onPointerUp` then follow it until it ends, even outside the node, and `onPress` is not called.
+   * Otherwise the press is a click that calls `onPress` as before. An adapter that only knows clicks
+   * calls it on the click, followed at once by `onPointerUp`.
    */
   onPointerDown?: (event: HostPointerEvent) => boolean | void;
+  /**
+   * Called while a press it took moves. Return `true` to keep the move for yourself: a touch then
+   * does not scroll the page, and hover does not move focus.
+   */
+  onPointerMove?: (event: HostPointerEvent) => boolean | void;
+  /** Called when a press it took ends: the button or the finger goes up, or the platform cancels it. */
+  onPointerUp?: (event: HostPointerUpEvent) => void;
 }
 
 export type ListScroll = "auto" | "edge" | "always" | "none";
@@ -281,7 +305,10 @@ export interface HostAdapter {
   Focusable: Component<FocusableProps>;
   List: Component<ListProps>;
   VirtualList: <T>(props: VirtualListProps<T>) => Element;
-  /** Turns on pointer input (hover focuses, click presses, the wheel steps lists). Called under an owner. */
+  /**
+   * Turns on pointer input (hover focuses, click presses, the wheel steps lists, a focusable's
+   * `onPointerDown` takes presses and drags, by mouse and by touch). Called under an owner.
+   */
   usePointer(options: PointerOptions): void;
   /** Speaks `message` through the platform's screen reader, when one is on. */
   announce(message: string, options?: AnnounceOptions): void;

@@ -53,7 +53,8 @@ usePointer({ enabled: pointerOn });
 ## What the pointer does
 
 - **Hover** moves focus to the focusable component under the pointer: the same focus the remote moves, with the same `$focus` style and announcement. Focus and hover never disagree. In a [List](/base/list), hovering an item also makes it the list's `selected` item.
-- **Click** presses the component under the pointer, through the same path as Enter: a [Button](/base/button) calls `onPress`, a [Toggle](/base/toggle), [Switch](/components/switch) or [Checkbox](/components/checkbox) flips.
+- **Click** presses the component under the pointer, through the same path as Enter: a [Button](/base/button) calls `onPress`, a [Toggle](/base/toggle), [Switch](/components/switch) or [Checkbox](/components/checkbox) flips. A tap on a touch screen is a click.
+- **Press and drag** go to a component that takes them, such as an [Input](/base/input#touch-and-selection): a drag selects text, a tap edits, a long press selects a word. Anywhere else a swipe scrolls the page as usual.
 - **Wheel** sends arrow keys to whatever has focus, so it scrolls a list exactly as the remote does. Wheel down and up are Down and Up; a sideways wheel or trackpad swipe is Right and Left. Wheel events within 250 ms come to one step.
 - **Disabled** components are not hit by the pointer: hovering one leaves focus where it was, and clicking one does nothing.
 - A node with `alpha` 0 is not hit either.
@@ -65,7 +66,7 @@ usePointer({ enabled: pointerOn });
 
 ## Adapters
 
-`usePointer` calls the adapter's `usePointer`. Under `@tvui-kit/adapter-solidtv` it is @solidtv/solid's `useMouse` plus a sideways wheel as Left and Right, and needs `useFocusManager` running. The test adapter records the options and does nothing else.
+`usePointer` calls the adapter's `usePointer`. Under `@tvui-kit/adapter-solidtv` it is @solidtv/solid's `useMouse` plus a sideways wheel as Left and Right, and a layer that follows mouse and touch presses for a `Focusable` with `onPointerDown`; it needs `useFocusManager` running. The test adapter records the options and does nothing else.
 
 ## Accessibility
 

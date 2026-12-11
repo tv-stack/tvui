@@ -38,6 +38,7 @@ const KEYS = { enter: ["Enter", 13], left: ["ArrowLeft", 37], up: ["ArrowUp", 38
 runConformance("solidtv", {
   async mount(ui) {
     const pointer = mountWithPointer(ui);
+    let pressed: { el: ElementNode; type: string } | undefined;
     return {
       root: probeNode(pointer.root),
       focused: () => activeElement()?.announce as string | undefined,
@@ -53,6 +54,26 @@ runConformance("solidtv", {
         await pointer.click(...at);
       },
       focus: (node) => pointer.focus((node as ReturnType<typeof probeNode>).el),
+      press: async (node, x, y, type = "mouse") => {
+        const el = (node as ReturnType<typeof probeNode>).el;
+        pressed = { el, type };
+        const [px, py] = [(el.lng.absX ?? 0) + x, (el.lng.absY ?? 0) + y];
+        if (type === "touch") pointer.touchStart(px, py);
+        else pointer.mouseDown(px, py);
+      },
+      drag: async (x, y) => {
+        if (!pressed) return;
+        const [px, py] = [(pressed.el.lng.absX ?? 0) + x, (pressed.el.lng.absY ?? 0) + y];
+        if (pressed.type === "touch") pointer.touchMove(px, py);
+        else pointer.mouseMove(px, py);
+      },
+      release: async (x, y) => {
+        if (!pressed) return;
+        const [px, py] = [(pressed.el.lng.absX ?? 0) + x, (pressed.el.lng.absY ?? 0) + y];
+        if (pressed.type === "touch") pointer.touchEnd(px, py);
+        else await pointer.mouseUp(px, py);
+      },
+      wait: pointer.wait,
       dispose: pointer.cleanup,
     };
   },

@@ -4,7 +4,21 @@
 import { describe, expect, test, vi } from "vitest";
 import { createSignal, flush, type Element } from "solid-js";
 import type { Direction } from "@tvui-kit/core";
-import { Box, Button, Focusable, Input, List, Text, Toggle, useMeasureText, type HostPointerEvent, type StateName, type TextField } from "@tvui-kit/base";
+import {
+  Box,
+  Button,
+  Focusable,
+  Input,
+  List,
+  Text,
+  Toggle,
+  useMeasureText,
+  type HostPointerEvent,
+  type HostPointerType,
+  type HostPointerUpEvent,
+  type StateName,
+  type TextField,
+} from "@tvui-kit/base";
 import { Switch, darkTheme, Button as StyledButton } from "@tvui-kit/component";
 
 /** A style property as the probe reports it: colors as lowercase `#rrggbbaa`. */
@@ -31,6 +45,14 @@ export interface ProbeApp {
   keyDown(name: string): Promise<void>;
   /** A pointer click at (x, y) inside `node`, in its own coordinates. */
   click(node: ProbeNode, x: number, y: number): Promise<void>;
+  /** A pointer press (a mouse button, or a finger with `"touch"`) at (x, y) in `node`'s coordinates. */
+  press(node: ProbeNode, x: number, y: number, type?: HostPointerType): Promise<void>;
+  /** The press moves to (x, y), in the pressed node's coordinates. */
+  drag(x: number, y: number): Promise<void>;
+  /** The press ends at (x, y), in the pressed node's coordinates. */
+  release(x: number, y: number): Promise<void>;
+  /** Lets `ms` milliseconds pass (a long press). */
+  wait(ms: number): Promise<void>;
   /** Gives `node` focus (a focusable, or a list, which hands it on). */
   focus(node: ProbeNode): Promise<void>;
   dispose(): void;
@@ -70,9 +92,7 @@ export function runConformance(name: string, probe: Probe): void {
     });
 
     test("Box draws its props and style", async () => {
-      const { root } = await mount(() => (
-        <Box width={200} height={100} color="#3b82f6ff" radius={12} alpha={0.5} border={{ width: 2, color: "#ffffffff" }} />
-      ));
+      const { root } = await mount(() => <Box width={200} height={100} color="#3b82f6ff" radius={12} alpha={0.5} border={{ width: 2, color: "#ffffffff" }} />);
       expect(root.style("width")).toBe(200);
       expect(root.style("height")).toBe(100);
       expect(root.style("color")).toBe("#3b82f6ff");
@@ -216,6 +236,78 @@ export function runConformance(name: string, probe: Probe): void {
       flush();
       await click(root, 40, 20);
       expect(onPress).toHaveBeenCalledOnce();
+    });
+
+    test("a press onPointerDown takes is followed by its moves and release, outside the node too", async () => {
+      const onPress = vi.fn();
+      const seen: [string, HostPointerEvent | HostPointerUpEvent][] = [];
+      const { root, press, drag, release } = await mount(() => (
+        <Focusable
+          label="Field"
+          width={200}
+          height={50}
+          onPress={onPress}
+          onPointerDown={(e) => (seen.push(["down", e]), true)}
+          onPointerMove={(e) => (seen.push(["move", e]), true)}
+          onPointerUp={(e) => void seen.push(["up", e])}
+        />
+      ));
+      await press(root, 30, 20);
+      await drag(250, 30);
+      await release(260, 40);
+      expect(seen.map(([kind]) => kind)).toEqual(["down", "move", "up"]);
+      expect(seen[0]![1]).toMatchObject({ x: 30, y: 20, clicks: 1, pointerType: "mouse" });
+      expect(seen[1]![1]).toMatchObject({ x: 250, y: 30 });
+      expect(seen[2]![1]).toMatchObject({ x: 260, y: 40 });
+      expect(seen[2]![1]).not.toHaveProperty("canceled", true);
+      expect(onPress).not.toHaveBeenCalled();
+    });
+
+    test("a touch press reports pointerType touch, and focuses the node", async () => {
+      const seen: HostPointerEvent[] = [];
+      const { root, press, release, focused } = await mount(() => (
+        <Focusable label="Field" width={200} height={50} onPointerDown={(e) => (seen.push(e), true)} onPointerUp={(e) => void seen.push(e)} />
+      ));
+      await press(root, 10, 10, "touch");
+      expect(focused()).toBe("Field");
+      await release(10, 10);
+      expect(seen).toHaveLength(2);
+      expect(seen[0]).toMatchObject({ x: 10, y: 10, pointerType: "touch" });
+    });
+
+    // At fontSize 20 every adapter's fallback measure gives 10 per character; the line is 27 high.
+    const words = () => <Input label="Words" width={300} fontSize={20} defaultValue="hello world" fieldRef={(f) => (wordsField = f)} />;
+    let wordsField!: TextField;
+
+    test("an Input: a mouse drag selects from the press to the pointer, and edits", async () => {
+      const { root, press, drag, release } = await mount(words);
+      await press(root, 11, 10);
+      expect(wordsField.editing()).toBe(true);
+      expect(wordsField.selection()).toEqual({ anchor: 1, focus: 1 });
+      await drag(41, 10);
+      await release(41, 10);
+      expect(wordsField.selection()).toEqual({ anchor: 1, focus: 4 });
+    });
+
+    test("an Input: a tap edits with the caret where it landed", async () => {
+      const { root, press, release } = await mount(words);
+      await press(root, 31, 10, "touch");
+      expect(wordsField.editing()).toBe(false);
+      await release(31, 10);
+      expect(wordsField.editing()).toBe(true);
+      expect(wordsField.selection()).toEqual({ anchor: 3, focus: 3 });
+    });
+
+    test("an Input: a long press selects a word, a drag extends it, the release edits", async () => {
+      const { root, press, drag, release, wait } = await mount(words);
+      await press(root, 71, 10, "touch");
+      await wait(600);
+      expect(wordsField.selection()).toEqual({ anchor: 6, focus: 11 });
+      await drag(21, 10);
+      expect(wordsField.selection()).toEqual({ anchor: 11, focus: 2 });
+      await release(21, 10);
+      expect(wordsField.editing()).toBe(true);
+      expect(wordsField.handles()).not.toBeNull();
     });
 
     test("a Box hands focus to its first focusable", async () => {
