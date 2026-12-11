@@ -12,6 +12,7 @@ import {
   Input,
   Overlay,
   useActiveNode,
+  useHasFocusable,
   useBounds,
   useClipboard,
   useViewport,
@@ -392,6 +393,35 @@ export function runConformance(name: string, probe: Probe): void {
       await focus(root.children()[1]!);
       expect(focused()).toBe("Outside");
       expect(within).toEqual([true, false]);
+    });
+
+    test("hasFocusable tells a box with a focusable inside from an empty one, without moving focus", async () => {
+      let has: (node: HostNode) => boolean = () => false;
+      const nodes: Record<string, HostNode> = {};
+      function Probe() {
+        has = useHasFocusable();
+        return (
+          <Box width={800} height={400}>
+            <FocusScope ref={(n: HostNode) => (nodes.full = n)} width={400} height={100}>
+              <Box width={400} height={100}>
+                <Button label="Inside" width={100} height={100} />
+              </Box>
+            </FocusScope>
+            <FocusScope ref={(n: HostNode) => (nodes.empty = n)} width={400} height={100}>
+              <Text>Nothing to focus</Text>
+            </FocusScope>
+            <Button label="Disabled" disabled width={100} height={100} ref={(n: HostNode) => (nodes.disabled = n)} />
+            <Button label="Plain" width={100} height={100} ref={(n: HostNode) => (nodes.plain = n)} />
+          </Box>
+        );
+      }
+      const { focused } = await mount(() => <Probe />);
+      const before = focused();
+      expect(has(nodes.full!)).toBe(true);
+      expect(has(nodes.empty!)).toBe(false);
+      expect(has(nodes.disabled!)).toBe(false);
+      expect(has(nodes.plain!)).toBe(true);
+      expect(focused()).toBe(before);
     });
 
     test("an Overlay calls onMount once its content can take focus; a higher layer stacks above; viewport and activeNode", async () => {

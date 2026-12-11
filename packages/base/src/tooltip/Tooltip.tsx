@@ -162,6 +162,7 @@ export function Tooltip(props: TooltipProps): Element {
         <Overlay x={placement().x} y={placement().y} width={placement().width} height={placement().height} layer={10} inert>
           <Box
             direction="column"
+            align="start"
             {...props.bubble}
             width={placement().width}
             height={props.height}

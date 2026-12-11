@@ -233,6 +233,11 @@ export class TestNode {
     return top && this.kind === "scope" ? this : null;
   }
 
+  /** Whether focusing this node lands on a focusable one: itself, or one inside. */
+  hasFocusable(): boolean {
+    return this.kind === "overlay" ? this.children.some((c) => c.#canTakeFocus()) : this.#canTakeFocus();
+  }
+
   #canTakeFocus(): boolean {
     if (this.kind === "focusable") return !this.disabled;
     // An overlay is not part of its parent's navigation: it is drawn above the app.

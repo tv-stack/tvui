@@ -1,7 +1,7 @@
 // What the styled overlays share: the panel a dialog or a sheet draws (a header with a title, a
 // description and a close button, a body, a footer of buttons), moving the remote's focus between
 // those parts, and the theme's look for them. Opt-in: imported by the overlay components only.
-import { type Element } from "solid-js";
+import { createSignal, type Element } from "solid-js";
 import {
   Box,
   Button,
@@ -9,10 +9,11 @@ import {
   HostList,
   ScrollBody,
   Text,
-  useActiveNode,
   useFocus,
+  useHasFocusable,
   useOverlay,
   type HostKeyEvent,
+  type HostLayout,
   type HostNode,
 } from "@tvui-kit/base";
 import type { Color, ThemeTokens } from "@tvui-kit/core";
@@ -28,33 +29,36 @@ export const scrimColor = (theme: ThemeTokens): Color => theme.colors.overlay ??
  */
 export function createSections(count: number) {
   const focus = useFocus();
-  const activeNode = useActiveNode();
+  const hasFocusable = useHasFocusable();
   const nodes: (HostNode | undefined)[] = [];
   const within: boolean[] = [];
   const current = () => within.lastIndexOf(true);
+  // Read without moving focus: an adapter may apply a focus change only later.
+  const takes = (k: number) => !!nodes[k] && hasFocusable(nodes[k]!);
   const onKeyDown = (e: HostKeyEvent) => {
     const step = e.key === "ArrowDown" ? 1 : e.key === "ArrowUp" ? -1 : 0;
     const from = current();
     if (!step || from < 0) return false;
-    const before = activeNode();
     for (let k = from + step; k >= 0 && k < count; k += step) {
-      const node = nodes[k];
-      if (!node) continue;
-      focus(node);
-      // A part with nothing focusable keeps the focus itself (or does not take it): try the next.
-      if (within[k] && activeNode() !== node) return true;
+      if (!takes(k)) continue;
+      focus(nodes[k]!);
+      return true;
     }
-    if (before && activeNode() !== before) focus(before);
     return true;
   };
   const part = (k: number) => ({
     ref: (n: HostNode) => (nodes[k] = n),
     onFocusWithin: (on: boolean) => (within[k] = on),
   });
-  return { onKeyDown, part };
+  /** The first part, in `order`, with something focusable: what the panel focuses first. */
+  const focusFirst = (order: number[]): HostNode | null => {
+    for (const k of order) if (takes(k)) return nodes[k]!;
+    return null;
+  };
+  return { onKeyDown, part, focusFirst };
 }
 
-/** A round × button, in the theme's look: closes the overlay around it. */
+/** A round × button, in the theme's look: closes the overlay around it, with the reason `"dismiss"`. */
 export function CloseButton(props: { label?: string; onPress?: () => void }) {
   const theme = useTheme();
   const overlay = useOverlay();
@@ -64,7 +68,7 @@ export function CloseButton(props: { label?: string; onPress?: () => void }) {
       label={props.label ?? "Close"}
       width={size}
       height={size}
-      onPress={props.onPress ?? (() => overlay.close())}
+      onPress={props.onPress ?? (() => overlay.close("dismiss"))}
       style={{
         direction: "row",
         justify: "center",
@@ -104,20 +108,31 @@ export interface PanelProps {
   bodyHeight?: number;
   /** What the scrolling body announces when it takes focus. */
   bodyLabel?: string;
+  /**
+   * Receives the panel's first focus: the body's first focusable, else the footer's, else the
+   * header's (the ×), for the layer's `autofocus`.
+   */
+  autofocusRef?: (first: () => HostNode | null) => void;
 }
 
 /** A panel's content: header, body, footer, in the theme's type and spacing, with Up and Down between them. */
 export function Panel(props: PanelProps) {
   const theme = useTheme();
   const sections = createSections(3);
+  props.autofocusRef?.(() => sections.focusFirst([1, 2, 0]));
   const type = theme.typography;
   const hasHeader = () => !!(props.title || props.description || props.icon || props.closeButton);
+  // The title column gets a set width (what the icon and the × leave): a row of text that only
+  // grows is not laid out again once its text is measured.
+  const [iconWidth, setIconWidth] = createSignal(0);
+  const closeSize = () => (props.closeButton ? type.md.lineHeight + theme.spacing.xs + theme.spacing.sm : 0);
+  const textWidth = () => props.width - closeSize() - (props.icon ? iconWidth() + theme.spacing.sm : 0);
   return (
     <FocusScope direction="column" gap={theme.spacing.md} width={props.width} onKeyDown={sections.onKeyDown}>
       {hasHeader() && (
         <FocusScope direction="row" gap={theme.spacing.sm} align="start" width={props.width} {...sections.part(0)}>
-          {props.icon}
-          <Box direction="column" gap={theme.spacing.xs} grow={1}>
+          {props.icon && <Box direction="row" onLayout={(l: HostLayout) => setIconWidth(l.width)}>{props.icon}</Box>}
+          <Box direction="column" gap={theme.spacing.xs} width={textWidth()}>
             {props.title && (
               <Text fontFamily={type.fontFamily} fontSize={type.lg.fontSize} lineHeight={type.lg.lineHeight} color={theme.colors.surfaceForeground}>
                 {props.title}
@@ -129,7 +144,7 @@ export function Panel(props: PanelProps) {
                 fontSize={type.sm.fontSize}
                 lineHeight={type.sm.lineHeight}
                 color={theme.colors.mutedForeground}
-                width={props.width - (props.closeButton ? type.md.lineHeight + 2 * theme.spacing.sm : 0)}
+                width={textWidth()}
               >
                 {props.description}
               </Text>

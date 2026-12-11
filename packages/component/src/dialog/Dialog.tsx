@@ -1,5 +1,5 @@
 import { omit, type Element } from "solid-js";
-import { type OmitProps, Dialog as BaseDialog, type DialogProps as BaseDialogProps } from "@tvui-kit/base";
+import { type OmitProps, Dialog as BaseDialog, type DialogProps as BaseDialogProps, type HostNode } from "@tvui-kit/base";
 import { useTheme } from "../theme";
 import { Panel, scrimColor } from "../overlay";
 
@@ -42,6 +42,8 @@ export interface DialogProps extends OmitProps<BaseDialogProps, "children" | "sc
  */
 export function Dialog(props: DialogProps) {
   const theme = useTheme();
+  // The panel's first focus: its body, else its footer, else its header.
+  let first: (() => HostNode | null) | undefined;
   const rest = omit(
     props,
     "title",
@@ -59,7 +61,7 @@ export function Dialog(props: DialogProps) {
     "animated",
   );
   const width = () => props.width ?? WIDTHS[props.size ?? "md"];
-  const pad = theme.spacing.lg;
+  const pad = () => (typeof props.padding === "number" ? props.padding : theme.spacing.lg);
   return (
     <BaseDialog
       motion={props.animated === false ? undefined : { duration: theme.motion.duration, easing: theme.motion.easing }}
@@ -67,7 +69,8 @@ export function Dialog(props: DialogProps) {
       color={theme.colors.surface}
       radius={theme.radius.lg}
       border={{ width: 2, color: theme.colors.border }}
-      padding={pad}
+      padding={pad()}
+      autofocus={() => first?.() ?? null}
       {...rest}
       width={width()}
       title={props.title}
@@ -75,7 +78,8 @@ export function Dialog(props: DialogProps) {
       scrim={props.scrim === false ? false : scrimColor(theme)}
     >
       <Panel
-        width={width() - 2 * pad}
+        autofocusRef={(f) => (first = f)}
+        width={width() - 2 * pad()}
         title={props.title}
         description={props.description}
         icon={props.icon}

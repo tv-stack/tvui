@@ -24,8 +24,11 @@ export type Align = "start" | "center" | "end";
 /** The edge of the screen a sheet slides in from. */
 export type SheetSide = "left" | "right" | "top" | "bottom";
 
-/** Why an overlay closes: Back or Escape, a press outside it, a timer, or the app (a button, `open` turned off). */
-export type CloseReason = "back" | "outside" | "timeout" | "close";
+/**
+ * Why an overlay closes: Back or Escape, a press outside it, a timer, its × button (`"dismiss"`), or
+ * the app (a button, `open` turned off).
+ */
+export type CloseReason = "back" | "outside" | "timeout" | "dismiss" | "close";
 
 const OPPOSITE: Record<Side, Side> = { top: "bottom", bottom: "top", left: "right", right: "left" };
 

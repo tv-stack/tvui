@@ -34,6 +34,8 @@ export function Popover(props: PopoverProps) {
       border={{ width: 2, color: theme.colors.border }}
       padding={pad}
       gap={theme.spacing.sm}
+      announce={props.title}
+      autofocus={() => sections.focusFirst([1, 0])}
       {...rest}
       width={width()}
       onKeyDown={(e) => props.onKeyDown?.(e) === true || sections.onKeyDown(e)}

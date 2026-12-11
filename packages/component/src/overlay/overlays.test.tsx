@@ -22,7 +22,7 @@ const panelOf = (host: { overlays: TestNode[] }, i = 1) => host.overlays[i]!.chi
 afterEach(() => vi.useRealTimers());
 
 describe("styled Dialog", () => {
-  test("the theme's surface, a scrim, a title and a close button; Up and Down move between header and footer", async () => {
+  test("the theme's surface, a scrim, a title and a close button; focus starts in the footer; Up and Down move between header and footer", async () => {
     const { host } = await mount(() => (
       <ThemeProvider theme={lightTheme}>
         <Dialog
@@ -48,7 +48,9 @@ describe("styled Dialog", () => {
     expect(panel.get("color")).toBe(lightTheme.colors.surface);
     expect(panel.get("radius")).toBe(lightTheme.radius.lg);
     expect(layer!.props.width).toBe(880);
-    // Focus starts on the first focusable: the close button in the header.
+    // Focus starts in the body, else the footer: the × comes last.
+    expect(host.focused()?.label).toBe("Cancel");
+    host.key("up");
     expect(host.focused()?.label).toBe("Close");
     host.key("down");
     expect(host.focused()?.label).toBe("Cancel");
@@ -59,6 +61,22 @@ describe("styled Dialog", () => {
     host.key("enter");
     await settle();
     expect(host.overlays).toHaveLength(0);
+  });
+
+  test("focus starts on the body's first focusable; Up and Down go body, footer, header", async () => {
+    const { host } = await mount(() => (
+      <Dialog defaultOpen animated={false} title="Rename" footer={<Button>Save</Button>}>
+        <Button variant="secondary">Field</Button>
+      </Dialog>
+    ));
+    await settle();
+    expect(host.focused()?.label).toBe("Field");
+    host.key("down");
+    expect(host.focused()?.label).toBe("Save");
+    host.key("up");
+    expect(host.focused()?.label).toBe("Field");
+    host.key("up");
+    expect(host.focused()?.label).toBe("Close");
   });
 
   test("a scrolling body: Up and Down scroll it, then hand on to the buttons", async () => {
@@ -98,6 +116,10 @@ describe("styled AlertDialog", () => {
     host.key("enter");
     expect(onConfirm).toHaveBeenCalledOnce();
     expect(host.overlays).toHaveLength(2);
+    // Back waits for the action.
+    host.keyDown("Back");
+    await settle();
+    expect(host.overlays).toHaveLength(2);
     finish();
     await settle();
     expect(host.overlays).toHaveLength(0);
@@ -111,6 +133,19 @@ describe("styled AlertDialog", () => {
     expect(host.focused()?.label).toBe("OK");
     host.keyDown("Back");
     expect(onCancel).toHaveBeenCalledOnce();
+  });
+
+  test("the × button cancels, with the reason \"dismiss\"", async () => {
+    const onCancel = vi.fn();
+    const onClose = vi.fn();
+    const { host } = await mount(() => <AlertDialog defaultOpen animated={false} closeButton title="Clear?" onCancel={onCancel} onClose={onClose} />);
+    await settle();
+    host.key("up");
+    expect(host.focused()?.label).toBe("Close");
+    host.key("enter");
+    await settle();
+    expect(onCancel).toHaveBeenCalledOnce();
+    expect(onClose).toHaveBeenCalledWith("dismiss");
   });
 
   test("focusConfirm puts the focus on the main action", async () => {
@@ -138,7 +173,7 @@ test("styled Sheet: along the right edge in the theme's surface; top and bottom 
   expect([layer.props.y, layer.props.width, layer.props.height]).toEqual([1080 - 400, 1920, 400]);
 });
 
-test("styled Popover: a title and a close button above its content", async () => {
+test("styled Popover: a title and a close button above its content; focus starts in the content", async () => {
   const { root, host } = await mount(() => (
     <Popover title="Audio" closeButton animated={false} trigger={(p) => <Button onPress={p.toggle}>Audio</Button>}>
       <List orientation="vertical">
@@ -152,13 +187,14 @@ test("styled Popover: a title and a close button above its content", async () =>
   await settle();
   const panel = panelOf(host, 0);
   expect(panel.get("color")).toBe(darkTheme.colors.surface);
-  expect(host.focused()?.label).toBe("Close");
-  host.key("down");
+  // Focus starts in the content; Up from its top reaches the × beside the title.
   expect(host.focused()?.label).toBe("English");
   host.key("down");
   host.key("up");
   host.key("up");
   expect(host.focused()?.label).toBe("Close");
+  host.key("down");
+  expect(host.focused()?.label).toBe("English");
 });
 
 test("styled Tooltip: fits the text, in inverted colors, with a shortcut", async () => {

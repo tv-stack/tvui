@@ -1,5 +1,5 @@
-import { createSignal, omit, type Element } from "solid-js";
-import { type OmitProps, AlertDialog as BaseAlertDialog, useOverlay, type AlertDialogProps as BaseAlertDialogProps, type CloseReason } from "@tvui-kit/base";
+import { createSignal, omit, type Accessor, type Element, type Setter } from "solid-js";
+import { type OmitProps, AlertDialog as BaseAlertDialog, useOverlay, type AlertDialogProps as BaseAlertDialogProps, type CloseReason, type HostNode } from "@tvui-kit/base";
 import { useTheme } from "../theme";
 import { Button } from "../button";
 import { Panel, scrimColor } from "../overlay";
@@ -22,7 +22,7 @@ export interface AlertDialogProps extends OmitProps<BaseAlertDialogProps, "child
    * its buttons disabled, until it settles, then closes unless it resolved `false`.
    */
   onConfirm?: () => boolean | void | Promise<boolean | void>;
-  /** Cancel, Back or Escape. */
+  /** Cancel, Back, Escape, the × button or a press outside. */
   onCancel?: () => void;
   /** The main action takes the focus in place of Cancel. Default `false`: Cancel does, the safe choice. */
   focusConfirm?: boolean;
@@ -41,9 +41,11 @@ function Actions(props: {
   focusConfirm: boolean;
   onConfirm?: AlertDialogProps["onConfirm"];
   onCancel?: () => void;
+  busy: Accessor<boolean>;
+  setBusy: Setter<boolean>;
 }) {
   const overlay = useOverlay();
-  const [busy, setBusy] = createSignal(false);
+  const { busy, setBusy } = props;
   const confirm = () => {
     const result = props.onConfirm?.();
     if (result instanceof Promise) {
@@ -85,6 +87,8 @@ function Actions(props: {
  */
 export function AlertDialog(props: AlertDialogProps) {
   const theme = useTheme();
+  // The panel's first focus: its body, else its footer, else its header.
+  let first: (() => HostNode | null) | undefined;
   const rest = omit(
     props,
     "title",
@@ -102,9 +106,12 @@ export function AlertDialog(props: AlertDialogProps) {
     "animated",
   );
   const width = () => props.width ?? 720;
-  const pad = theme.spacing.lg;
+  const pad = () => (typeof props.padding === "number" ? props.padding : theme.spacing.lg);
+  // Busy while an async onConfirm runs: Back, the × and a press outside wait for it.
+  const [busy, setBusy] = createSignal(false);
+  const onBeforeClose = (reason: CloseReason) => (busy() && reason !== "close" ? false : props.onBeforeClose?.(reason));
   const onClose = (reason: CloseReason) => {
-    if (reason === "back" || reason === "outside") props.onCancel?.();
+    if (reason === "back" || reason === "outside" || reason === "dismiss") props.onCancel?.();
     props.onClose?.(reason);
   };
   return (
@@ -114,8 +121,10 @@ export function AlertDialog(props: AlertDialogProps) {
       color={theme.colors.surface}
       radius={theme.radius.lg}
       border={{ width: 2, color: theme.colors.border }}
-      padding={pad}
+      padding={pad()}
+      autofocus={() => first?.() ?? null}
       {...rest}
+      onBeforeClose={onBeforeClose}
       onClose={onClose}
       width={width()}
       title={props.title}
@@ -123,7 +132,8 @@ export function AlertDialog(props: AlertDialogProps) {
       scrim={scrimColor(theme)}
     >
       <Panel
-        width={width() - 2 * pad}
+        autofocusRef={(f) => (first = f)}
+        width={width() - 2 * pad()}
         title={props.title}
         description={props.description}
         icon={props.icon}
@@ -137,6 +147,8 @@ export function AlertDialog(props: AlertDialogProps) {
             focusConfirm={!!props.focusConfirm}
             onConfirm={props.onConfirm}
             onCancel={props.onCancel}
+            busy={busy}
+            setBusy={setBusy}
           />
         }
       >

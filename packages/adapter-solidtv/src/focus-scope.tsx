@@ -7,7 +7,7 @@
 import { omit, runWithOwner, type Element } from "solid-js";
 import { Config, ElementNode, activeElement, rootNode } from "@solidtv/solid";
 import type { FocusScopeProps, HostAdapterExtension } from "@tvui-kit/base";
-import { Box } from "./host";
+import { Box, boxForwardFocus, firstFocusable } from "./host";
 import { toHostKey, type KeyLike } from "./text";
 
 const ARROWS = new Set(["Left", "Right", "Up", "Down"]);
@@ -51,5 +51,13 @@ export function viewport(): { width: number; height: number } {
 /** The focused node, or null. */
 export const activeNode = () => activeElement() ?? null;
 
-/** Adds `FocusScope`, `viewport` and `activeNode`. */
-export const focusScope: HostAdapterExtension = (adapter) => ({ ...adapter, FocusScope, viewport, activeNode });
+/** Whether focusing the node lands on a focusable: the node itself (a Focusable, a list), or one inside a box. */
+export function hasFocusable(node: unknown): boolean {
+  const n = node as ElementNode;
+  if (n.skipFocus) return false;
+  if (n.forwardFocus === boxForwardFocus) return !!firstFocusable(n);
+  return !!(n.onEnter || n.forwardFocus !== undefined);
+}
+
+/** Adds `FocusScope`, `viewport`, `activeNode` and `hasFocusable`. */
+export const focusScope: HostAdapterExtension = (adapter) => ({ ...adapter, FocusScope, viewport, activeNode, hasFocusable });

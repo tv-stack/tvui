@@ -128,6 +128,15 @@ export function useActiveNode(): () => HostNode | null {
   return () => host.activeNode?.() ?? null;
 }
 
+/**
+ * Returns `(node) => boolean`: whether giving the node focus lands on something focusable, without
+ * moving focus. `true` when the adapter cannot tell. Call it during setup.
+ */
+export function useHasFocusable(): (node: HostNode) => boolean {
+  const host = useHost();
+  return (node) => host.hasFocusable?.(node) ?? true;
+}
+
 /** The adapter's clipboard, or `null` when it has none. Call it during setup. */
 export function useClipboard(): HostClipboard | null {
   return useHost().clipboard ?? null;

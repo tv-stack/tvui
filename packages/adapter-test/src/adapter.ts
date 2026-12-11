@@ -138,6 +138,7 @@ export function createTestHost(): TestHost {
     FocusScope: node("scope") as HostAdapter["FocusScope"],
     viewport: () => ({ width: 1920, height: 1080 }),
     activeNode: () => focused(),
+    hasFocusable: (node) => (node as TestNode).hasFocusable(),
     Box: node("box"),
     Text: node("text"),
     Focusable: node("focusable"),

@@ -237,6 +237,7 @@ export function Layer(props: LayerProps): Element {
         onPressOutside={() => active() && props.onPressOutside?.()}
       >
         <FocusScope
+          align="start"
           {...rest}
           x={props.offset?.x ?? 0}
           y={props.offset?.y ?? 0}

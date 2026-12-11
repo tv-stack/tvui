@@ -433,6 +433,12 @@ export interface HostAdapter {
   viewport?(): { width: number; height: number };
   /** The node that has focus now, to give it back when a layer closes. Optional: without it, focus is not given back. */
   activeNode?(): HostNode | null;
+  /**
+   * Whether giving `node` focus lands on something that takes it: the node itself, or a focusable
+   * inside it. Read at once, without moving focus (an adapter may apply focus later). Optional:
+   * without it, the kit assumes it does.
+   */
+  hasFocusable?(node: HostNode): boolean;
 }
 
 /**

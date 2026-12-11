@@ -1,5 +1,6 @@
-import { omit, type Element } from "solid-js";
-import { type OmitProps,
+import { createSignal, omit, type Element } from "solid-js";
+import {
+  type OmitProps,
   Box,
   Button as PlainButton,
   Focusable,
@@ -10,6 +11,7 @@ import { type OmitProps,
   type ToastControl,
   type ToasterProps as BaseToasterProps,
   type ToastType,
+  type HostLayout,
 } from "@tvui-kit/base";
 import type { Color, ThemeTokens } from "@tvui-kit/core";
 import { useTheme } from "../theme";
@@ -43,8 +45,11 @@ export function ToastCard(props: { toast: Toast; control: ToastControl; width: n
   const closeSize = type.md.lineHeight;
   const buttons = () => (props.toast.dismissible !== false ? closeSize + theme.spacing.sm : 0);
   const textWidth = () => props.width - 2 * pad - (accent() ? 8 + theme.spacing.sm : 0) - buttons();
+  // The card's height follows the text column as measured: a row is not fitted again on its own
+  // once its text is measured.
+  const [textHeight, setTextHeight] = createSignal(0);
   const text = (): Element => (
-    <Box direction="column" gap={4} width={textWidth()}>
+    <Box direction="column" gap={4} width={textWidth()} onLayout={(l: HostLayout) => setTextHeight(l.height)}>
       {props.toast.content ?? (
         <>
           {props.toast.title && (
@@ -88,8 +93,10 @@ export function ToastCard(props: { toast: Toast; control: ToastControl; width: n
   return (
     <Box
       direction="row"
+      align="start"
       gap={theme.spacing.sm}
       width={props.width}
+      height={Math.max(textHeight(), closeSize) + 2 * pad}
       padding={pad}
       color={theme.colors.surface}
       radius={theme.radius.lg}
