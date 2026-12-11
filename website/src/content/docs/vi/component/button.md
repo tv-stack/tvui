@@ -1,0 +1,119 @@
+---
+title: Button
+description: Nút bấm có style dành cho màn hình TV.
+group: Component
+order: 21
+---
+
+`Button` có style là [Button](/base/button) của base với giao diện hoàn chỉnh: màu theme theo từng variant, chiều cao và padding theo thang cỡ chữ, góc bo tròn, và phóng to kèm vòng focus khi có focus. Chữ trên nút là `children` của nó, cũng là nội dung trình đọc màn hình đọc lên.
+
+## Import
+
+```tsx
+import { Button } from "@tvui-kit/component";
+```
+
+## Cách dùng
+
+<tv-preview name="component/button/usage"></tv-preview>
+
+```tsx
+<Button autofocus onPress={() => player.play()}>
+  Play
+</Button>;
+```
+
+## Variant
+
+<tv-preview name="component/button/variants"></tv-preview>
+
+```tsx
+<List>
+  <Button variant="primary">Play</Button>
+  <Button variant="secondary">Add to list</Button>
+  <Button variant="ghost">Trailer</Button>
+  <Button variant="danger">Remove</Button>
+</List>;
+```
+
+| Variant | Nền | Chữ |
+| --- | --- | --- |
+| `primary` (mặc định) | `colors.primary` | `colors.primaryForeground` |
+| `secondary` | `colors.secondary` | `colors.secondaryForeground` |
+| `ghost` | trong suốt | `colors.foreground` |
+| `danger` | `colors.destructive` | `colors.destructiveForeground` |
+
+## Kích thước
+
+<tv-preview name="component/button/sizes"></tv-preview>
+
+```tsx
+<Button size="sm">Skip intro</Button>
+<Button size="md">Play</Button>
+<Button size="lg">Start watching</Button>
+```
+
+| Kích thước | Chữ | Chiều cao | Padding ngang |
+| --- | --- | --- | --- |
+| `sm` | `typography.sm` | `sm.lineHeight + 2 × spacing.xs` (48) | `spacing.sm` (16) |
+| `md` (mặc định) | `typography.md` | `md.lineHeight + 2 × spacing.xs` (56) | `spacing.md` (24) |
+| `lg` | `typography.lg` | `lg.lineHeight + 2 × spacing.xs` (68) | `spacing.lg` (40) |
+
+Các số trong ngoặc là giá trị với các theme mặc định.
+
+## Props
+
+Nhận mọi prop của [Button của base](/base/button) (`onPress`, `disabled`, `label` và mọi prop của [Box](/base/host#box)), cùng với:
+
+| Prop | Kiểu | Mặc định | Mô tả |
+| --- | --- | --- | --- |
+| `children` | `string` | bắt buộc | Chữ trên nút. |
+| `variant` | `"primary" \| "secondary" \| "ghost" \| "danger"` | `"primary"` | Bộ màu, xem ở trên. |
+| `size` | `"sm" \| "md" \| "lg"` | `"md"` | Cỡ chữ, chiều cao và padding, xem ở trên. |
+| `label` | `string` | `children` | Nội dung trình đọc màn hình đọc, khi cần khác với chữ trên nút. |
+| `onPress` | `() => void` | | Được gọi khi bấm Enter và khi click bằng con trỏ. |
+| `disabled` | `boolean` | `false` | Làm mờ nút xuống 40% và loại nó khỏi việc điều hướng; nút bỏ qua Enter, hover và click. |
+
+Props bạn truyền vào sẽ ghi đè style có sẵn, ví dụ `width={320}` để có độ rộng cố định.
+
+## Trạng thái
+
+| Trạng thái | Giao diện |
+| --- | --- |
+| `$focus` | Phóng to tới `focus.scale` (animation trong `motion.duration` với `motion.easing`) và vẽ viền dày `focus.ringWidth` màu `colors.ring`. |
+| `$disabled` | Độ mờ đục 40%. |
+
+## Focus và phím remote
+
+- **Enter** gọi `onPress`.
+- Đặt các nút trong một [List](/components/list) để di chuyển giữa chúng bằng các phím mũi tên.
+- Nút bị vô hiệu hóa sẽ bị bỏ qua khi điều hướng và bỏ qua Enter.
+
+## Chuột và con trỏ
+
+Khi [`usePointer`](/base/pointer) đang chạy:
+
+- **Rê chuột** chuyển focus tới nút, nên nút hiện hiệu ứng phóng to và vòng focus; không có giao diện hover riêng.
+- **Click** gọi `onPress`, cùng con đường với Enter.
+- **Bị vô hiệu hóa:** nút bị vô hiệu hóa bỏ qua hover và click.
+- **Tắt con trỏ:** con trỏ tắt cho tới khi ứng dụng gọi [`usePointer`](/base/pointer); `usePointer({ enabled: false })` hoặc một accessor `enabled` sẽ tắt nó trên toàn ứng dụng. Không có công tắc riêng cho từng component: chỉ component bị vô hiệu hóa mới nằm ngoài tầm với của con trỏ.
+
+## Trợ năng
+
+Khi nhận focus, trình đọc màn hình đọc `label`, hoặc chữ trên nút khi không có `label`:
+
+<tv-preview name="component/button/accessibility"></tv-preview>
+
+```tsx
+<Button variant="ghost" label="Back to home">
+  Back
+</Button>; // announces "Back to home"
+```
+
+## Adapter
+
+Chạy được trên mọi adapter: nó chỉ được dựng từ các [host component](/base/host) và theme token. Với `@tvui-kit/adapter-solidtv`, góc bo tròn và viền được vẽ qua các shader mặc định của @solidtv/solid, do ứng dụng đăng ký khi khởi động (`registerDefaultShaders`).
+
+## Theme token
+
+`colors.primary`, `primaryForeground`, `secondary`, `secondaryForeground`, `foreground`, `destructive`, `destructiveForeground`, `ring`; `typography.fontFamily`, `sm`, `md`, `lg`; `spacing.xs`, `sm`, `md`, `lg`; `radius.md`; `focus.scale`, `focus.ringWidth`; `motion.duration`, `motion.easing`.

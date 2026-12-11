@@ -1,0 +1,124 @@
+---
+title: Bắt đầu
+description: Cài các package và một adapter, rồi render màn hình đầu tiên.
+group: Guide
+order: 1
+---
+
+## Yêu cầu
+
+Các package chỉ hỗ trợ ESM. Bộ kit (`@tvui-kit/component`, `@tvui-kit/base`) khai báo một peer dependency là `solid-js` ^2.0.5. Để vẽ được cần một [adapter](/docs/adapters); adapter hiện có là `@tvui-kit/adapter-solidtv`, với các peer dependency sau:
+
+- `@solidtv/solid` ^2.0.0-1
+- `@solidtv/renderer` ^2.1.0
+- `solid-js` ^2.0.5
+
+## Cài bộ kit có sẵn style
+
+```sh
+pnpm add @tvui-kit/component @tvui-kit/adapter-solidtv @solidtv/solid @solidtv/renderer solid-js
+```
+
+`@tvui-kit/component` tự kéo theo `@tvui-kit/base` và `@tvui-kit/core`.
+
+## Chỉ cài phần nền tảng
+
+Nếu ứng dụng của bạn tự quản lý component và giao diện của mình, hãy chỉ cài package base, kèm adapter:
+
+```sh
+pnpm add @tvui-kit/base @tvui-kit/adapter-solidtv @solidtv/solid @solidtv/renderer solid-js
+```
+
+## Biên dịch JSX cho renderer của TV
+
+JSX của ứng dụng được biên dịch cho renderer của adapter. Với `@tvui-kit/adapter-solidtv`, đó là @solidtv/solid, một renderer Solid tùy biến (universal): hãy biên dịch JSX ở chế độ universal với tên module là `@solidtv/solid`, và trỏ kiểu JSX về nó:
+
+```json
+{
+  "compilerOptions": {
+    "jsx": "preserve",
+    "jsxImportSource": "@solidtv/solid"
+  }
+}
+```
+
+Các package tvui-kit được phát hành ở dạng đã biên dịch cho mọi adapter, nên chúng không cần cấu hình riêng.
+
+## Thiết lập adapter
+
+`createRenderer` của `@tvui-kit/adapter-solidtv` chính là `createRenderer` của @solidtv/solid, cùng tham số và kết quả, chỉ khác là `render` bọc adapter solidtv quanh ứng dụng. Mọi component tvui-kit bên trong sẽ vẽ bằng @solidtv/solid:
+
+```tsx
+import { useFocusManager } from "@solidtv/solid/primitives";
+import { createRenderer } from "@tvui-kit/adapter-solidtv";
+import { Button, List, Switch } from "@tvui-kit/component";
+
+const { render } = createRenderer();
+
+render(() => {
+  useFocusManager();
+  return (
+    <List orientation="vertical" autofocus x={160} y={120}>
+      <List>
+        <Button onPress={() => console.log("play")}>Play</Button>
+        <Button variant="secondary">Add to list</Button>
+      </List>
+      <Switch label="Autoplay" defaultPressed />
+    </List>
+  );
+});
+```
+
+`useFocusManager` là của @solidtv/solid: nó gửi các phím của remote tới component đang có focus. Góc bo tròn và viền được vẽ qua các shader mặc định của @solidtv/solid: hãy đăng ký chúng khi khởi động bằng `registerDefaultShaders` từ `@solidtv/solid/shaders`. Font được tải bằng `loadFonts` của @solidtv/solid.
+
+Nếu muốn giữ `createRenderer` gốc của @solidtv/solid, hãy bọc ứng dụng trong `HostProvider`:
+
+```tsx
+import { createRenderer } from "@solidtv/solid";
+import { HostProvider } from "@tvui-kit/component";
+import { solidtv } from "@tvui-kit/adapter-solidtv";
+
+const { render } = createRenderer();
+
+render(() => (
+  <HostProvider adapter={solidtv}>
+    <App />
+  </HostProvider>
+));
+```
+
+Nếu không có adapter, component đầu tiên của kit sẽ ném lỗi `tvui-kit: no adapter`.
+
+Các component dùng `darkTheme` cho tới khi bạn bọc ứng dụng trong một `ThemeProvider`; xem [Theme](/components/theme).
+
+## Dàn bố cục bằng host component
+
+Với bố cục của riêng bạn, hãy dùng các [host component](/base/host) của kit (`Box`, `Text`) thay vì các phần tử của renderer: chúng chạy được trên mọi adapter.
+
+```tsx
+import { Box, Text } from "@tvui-kit/component";
+
+<Box direction="column" gap={16}>
+  <Text fontSize={40}>Continue watching</Text>
+  <List>{/* … */}</List>
+</Box>;
+```
+
+## Chuột và con trỏ
+
+Trên TV có con trỏ (LG Magic Remote) hoặc trong trình duyệt trên máy tính, hãy gọi [`usePointer`](/base/pointer) một lần ở gốc ứng dụng. Khi đó, rê chuột lên một component sẽ focus vào nó, click sẽ bấm nó, và con lăn cuộn danh sách giống như các phím mũi tên:
+
+```tsx
+import { useFocusManager } from "@solidtv/solid/primitives";
+import { usePointer } from "@tvui-kit/component";
+
+render(() => {
+  useFocusManager();
+  usePointer();
+  return <App />;
+});
+```
+
+## Nâng cấp
+
+Nếu bạn đã dùng tvui-kit từ trước khi có adapter, hãy xem [Nâng cấp](/docs/upgrading).

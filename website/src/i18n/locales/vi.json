@@ -1,0 +1,69 @@
+{
+  "site": {
+    "description": "Bộ component giao diện cho ứng dụng TV, điều khiển bằng focus, xây dựng trên @solidtv/solid."
+  },
+  "nav": {
+    "main": "Điều hướng chính",
+    "home": "Trang chủ tvui-kit",
+    "docs": "Tài liệu",
+    "base": "Base",
+    "components": "Components"
+  },
+  "theme": {
+    "toLight": "Chuyển sang giao diện sáng",
+    "toDark": "Chuyển sang giao diện tối"
+  },
+  "language": {
+    "label": "Ngôn ngữ",
+    "change": "Đổi ngôn ngữ",
+    "name": "Tiếng Việt"
+  },
+  "sidebar": {
+    "guide": "Hướng dẫn",
+    "overview": "Tổng quan",
+    "soon": "Sắp có"
+  },
+  "toc": {
+    "title": "Trong trang này"
+  },
+  "doc": {
+    "comingSoon": "Sắp ra mắt",
+    "components": "Các component",
+    "fallback": "Trang này chưa được dịch sang tiếng Việt nên đang hiển thị bản tiếng Anh."
+  },
+  "code": {
+    "copy": "Sao chép mã",
+    "copied": "Đã sao chép"
+  },
+  "preview": {
+    "hint": "Dùng chuột, hoặc bấm vào khung rồi dùng các phím mũi tên và Enter",
+    "theme": "Giao diện của bản xem trước",
+    "frame": "Xem trước trực tiếp: {{name}}"
+  },
+  "home": {
+    "title": "Component giao diện cho ứng dụng TV",
+    "kicker": "Solid 2 · @solidtv/solid · TV",
+    "headline": "Component giao diện cho ứng dụng TV, sinh ra cho chiếc remote.",
+    "lead": "tvui-kit là thư viện component cho các ứng dụng chạy trên TV và set-top box. Mọi thứ được điều khiển bằng focus và phím D-pad, không phải bằng con trỏ.",
+    "getStarted": "Bắt đầu",
+    "readDocs": "Đọc tài liệu",
+    "install": "Lệnh cài đặt",
+    "terminal": "terminal",
+    "packagesKicker": "Hai package",
+    "packagesTitle": "Dùng bộ kit có sẵn giao diện, hoặc tự làm chủ design system của bạn.",
+    "componentCard": "Hệ thống giao diện hoàn chỉnh, đã có style, xây dựng trên base. Cài package này để có ngay các component dùng được.",
+    "baseCard": "Hành vi, trạng thái và hạ tầng chưa có style: tương tác, quản lý focus, ngữ nghĩa trợ năng, animation, danh sách ảo và theme token, không kèm giao diện nào.",
+    "componentsKicker": "Components",
+    "componentsTitle": "Những component đầu tiên.",
+    "componentsLead": "Mỗi component đều có tài liệu về props, phím remote, nội dung đọc cho trình đọc màn hình và theme token."
+  },
+  "notFound": {
+    "title": "Không tìm thấy trang",
+    "text": "Không có trang nào ở địa chỉ này. Có thể trang đã được chuyển đi, hoặc đường dẫn bị gõ sai.",
+    "home": "Về trang chủ",
+    "docs": "Đọc tài liệu"
+  },
+  "footer": {
+    "built": "Xây dựng bằng Astro và Solid"
+  }
+}

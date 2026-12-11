@@ -3,10 +3,12 @@ import { Button } from "@ui-sdk/solid/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@ui-sdk/solid/tooltip";
 import { Check, Copy } from "lucide-static";
 import { createSignal } from "solid-js";
+import { pageLocale, useT } from "../../i18n";
 
 // Code block chrome: each highlighted block gets a frame and a ui-sdk copy button, whose
 // tooltip names it and turns into "Copied".
 function CopyButton(props: { code: () => string }) {
+  const t = useT(pageLocale());
   const [copied, setCopied] = createSignal(false);
   return (
     <Tooltip closeOnPress={false} onOpenChangeComplete={(open) => !open && setCopied(false)}>
@@ -26,7 +28,7 @@ function CopyButton(props: { code: () => string }) {
         )}
       />
       <TooltipContent class="tooltip" side="left" sideOffset={6}>
-        {copied() ? "Copied" : "Copy code"}
+        {copied() ? t("code.copied") : t("code.copy")}
       </TooltipContent>
     </Tooltip>
   );

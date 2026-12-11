@@ -38,7 +38,7 @@ const hexColors = (id) => ({
 // The package pages moved from /docs/base/* and /docs/component/* to /base/* and /components/*:
 // the old URLs keep working as redirect pages (Astro does not add the base path to a target).
 const moved = (dir, to) =>
-  readdirSync(new URL(`./src/content/docs/${dir}/`, import.meta.url))
+  readdirSync(new URL(`./src/content/docs/en/${dir}/`, import.meta.url))
     .map((f) => f.replace(/\.md$/, "").replace(/^index$/, ""))
     .map((slug) => [`/docs/${dir}${slug && `/${slug}`}`, `/${to}${slug && `/${slug}`}`]);
 const redirects = Object.fromEntries(
@@ -50,6 +50,13 @@ export default defineConfig({
   base,
   output: "static",
   redirects,
+  // English at the unprefixed URLs, other languages under their prefix (src/pages/vi). The pages
+  // and the strings come from src/i18n; see the "Translating the docs" page.
+  i18n: {
+    locales: ["en", "vi"],
+    defaultLocale: "en",
+    routing: { prefixDefaultLocale: false, redirectToDefaultLocale: false },
+  },
   trailingSlash: "never",
   // "file" makes /docs/x.html, which GitHub Pages serves at /docs/x without a trailing-slash redirect.
   build: { format: "file" },

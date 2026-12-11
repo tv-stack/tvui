@@ -4,10 +4,11 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
-    "build": "node scripts/format-docs.mjs --check && astro build && node scripts/check-links.mjs",
+    "build": "node scripts/format-docs.mjs --check && node scripts/check-translations.mjs && astro build && node scripts/check-links.mjs",
     "format:docs": "node scripts/format-docs.mjs",
     "preview": "astro preview",
-    "typecheck": "tsc -p src/previews && tsc -p src/components"
+    "typecheck": "tsc -p src/previews && tsc -p src/components",
+    "check:translations": "node scripts/check-translations.mjs --strict"
   },
   "dependencies": {
     "@astrojs/solid-js": "^8.0.1",
@@ -23,6 +24,8 @@
     "@ui-sdk/core": "0.1.0-beta.25",
     "@ui-sdk/solid": "0.1.0-beta.25",
     "astro": "7.4.1",
+    "i18next": "^27.2.12",
+    "i18next-browser-languagedetector": "^8.3.1",
     "lucide-static": "^1.90.0",
     "solid-js": "^2.0.5"
   },

@@ -1,0 +1,69 @@
+{
+  "site": {
+    "description": "Focus-driven UI components for TV apps, built on @solidtv/solid."
+  },
+  "nav": {
+    "main": "Main",
+    "home": "tvui-kit home",
+    "docs": "Docs",
+    "base": "Base",
+    "components": "Components"
+  },
+  "theme": {
+    "toLight": "Switch to the light theme",
+    "toDark": "Switch to the dark theme"
+  },
+  "language": {
+    "label": "Language",
+    "change": "Change language",
+    "name": "English"
+  },
+  "sidebar": {
+    "guide": "Guide",
+    "overview": "Overview",
+    "soon": "Soon"
+  },
+  "toc": {
+    "title": "On this page"
+  },
+  "doc": {
+    "comingSoon": "Coming soon",
+    "components": "Components",
+    "fallback": "This page has not been translated yet, so it is shown in English."
+  },
+  "code": {
+    "copy": "Copy code",
+    "copied": "Copied"
+  },
+  "preview": {
+    "hint": "Use the mouse, or click and then the arrow keys and Enter",
+    "theme": "Preview theme",
+    "frame": "Live preview: {{name}}"
+  },
+  "home": {
+    "title": "UI components for TV apps",
+    "kicker": "Solid 2 · @solidtv/solid · TV",
+    "headline": "UI components for TV apps, built for the remote.",
+    "lead": "tvui-kit is a component library for apps that run on televisions and set-top boxes. Everything is driven by focus and the D-pad, not by the pointer.",
+    "getStarted": "Get started",
+    "readDocs": "Read the docs",
+    "install": "Install command",
+    "terminal": "terminal",
+    "packagesKicker": "Two packages",
+    "packagesTitle": "Use the styled kit, or own your design system.",
+    "componentCard": "The complete styled UI system, built on top of base. Install this to get ready-to-use components.",
+    "baseCard": "Unstyled behavior, state and infrastructure: interaction, focus management, accessibility semantics, animation, virtual lists and theme tokens, with no visual style.",
+    "componentsKicker": "Components",
+    "componentsTitle": "The first components.",
+    "componentsLead": "Each one is documented with its props, remote keys, announcements and theme tokens."
+  },
+  "notFound": {
+    "title": "Page not found",
+    "text": "There is no page at this address. It may have moved, or the link may be mistyped.",
+    "home": "Go to the home page",
+    "docs": "Read the docs"
+  },
+  "footer": {
+    "built": "Built with Astro and Solid"
+  }
+}

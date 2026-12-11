@@ -1,0 +1,8 @@
+---
+import DocPage from "../../../views/DocPage.astro";
+import { docStaticPaths } from "../../../lib";
+
+// Vietnamese pages under /vi/; a page with no translation yet shows the English one with a notice.
+export const getStaticPaths = () => docStaticPaths("vi");
+---
+<DocPage {...Astro.props} />

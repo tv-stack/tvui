@@ -1,0 +1,99 @@
+---
+title: Switch
+description: Công tắc bật/tắt có style.
+group: Component
+order: 22
+---
+
+`Switch` là một control bật/tắt có nhãn dành cho các màn hình cài đặt: nhãn, rồi đến một rãnh hình viên thuốc có núm trượt sang phải khi công tắc bật. Nó được xây dựng trên [`createToggle`](/base/toggle) và [Button](/base/button) của base.
+
+## Import
+
+```tsx
+import { Switch } from "@tvui-kit/component";
+```
+
+## Cách dùng
+
+<tv-preview name="component/switch/usage"></tv-preview>
+
+```tsx
+<Switch
+  label="Autoplay next episode"
+  defaultPressed
+  onPressedChange={(on) => settings.setAutoplay(on)}
+/>;
+```
+
+Dạng controlled:
+
+<tv-preview name="component/switch/controlled"></tv-preview>
+
+```tsx
+const [subtitles, setSubtitles] = createSignal(false);
+
+<Switch
+  label="Subtitles"
+  pressed={subtitles()}
+  onPressedChange={setSubtitles}
+/>;
+```
+
+Một cột cài đặt:
+
+<tv-preview name="component/switch/settings"></tv-preview>
+
+```tsx
+<List orientation="vertical" autofocus>
+  <Switch label="Autoplay" defaultPressed />
+  <Switch label="Subtitles" />
+  <Switch label="Audio description" disabled />
+</List>;
+```
+
+## Props
+
+Nhận mọi prop của [Button của base](/base/button) trừ `children`, `onPress` và `label`, cùng với:
+
+| Prop | Kiểu | Mặc định | Mô tả |
+| --- | --- | --- | --- |
+| `label` | `string` | bắt buộc | Chữ bên cạnh rãnh, cũng được đọc lên cùng với trạng thái. |
+| `pressed` | `boolean` | | Trạng thái controlled: bật khi là true. |
+| `defaultPressed` | `boolean` | `false` | Trạng thái ban đầu khi uncontrolled. |
+| `onPressedChange` | `(pressed: boolean) => void` | | Được gọi với trạng thái tiếp theo mỗi lần bấm. |
+| `disabled` | `boolean` | `false` | Độ mờ đục 40%, bỏ qua Enter, hover và click, bị bỏ qua khi điều hướng. |
+
+## Trạng thái
+
+| Trạng thái | Giao diện |
+| --- | --- |
+| tắt | Rãnh màu `colors.muted`, núm màu `colors.mutedForeground` ở bên trái. |
+| bật (`$pressed`) | Rãnh màu `colors.primary`, núm màu `colors.primaryForeground` ở bên phải. Núm trượt và màu rãnh chuyển dần trong `motion.duration`. |
+| `$focus` | Cả hàng có nền `colors.surface` và vòng dày `focus.ringWidth` màu `colors.ring`. |
+| `$disabled` | Độ mờ đục 40%. |
+
+## Focus và phím remote
+
+- **Enter** đảo công tắc và gọi `onPressedChange`.
+- Dùng một [List](/components/list) dọc để di chuyển giữa các công tắc bằng Up và Down.
+
+## Chuột và con trỏ
+
+Khi [`usePointer`](/base/pointer) đang chạy:
+
+- **Rê chuột** chuyển focus tới công tắc, khi đó nó hiện nền và vòng focus.
+- **Click** đảo công tắc và gọi `onPressedChange`, cùng con đường với Enter.
+- **Bị vô hiệu hóa:** công tắc bị vô hiệu hóa bỏ qua hover và click.
+- **Tắt con trỏ:** con trỏ tắt cho tới khi ứng dụng gọi [`usePointer`](/base/pointer); `usePointer({ enabled: false })` hoặc một accessor `enabled` sẽ tắt nó trên toàn ứng dụng. Không có công tắc riêng cho từng component: chỉ component bị vô hiệu hóa mới nằm ngoài tầm với của con trỏ.
+
+## Trợ năng
+
+Khi nhận focus, trình đọc màn hình đọc nhãn và trạng thái, ví dụ `"Autoplay, on"` hoặc `"Autoplay, off"`.
+
+## Adapter
+
+Chạy được trên mọi adapter: nó chỉ được dựng từ các [host component](/base/host) và theme token. Với `@tvui-kit/adapter-solidtv`, góc bo tròn và viền được vẽ qua các shader mặc định của @solidtv/solid, do ứng dụng đăng ký khi khởi động (`registerDefaultShaders`).
+
+## Theme token
+
+`colors.foreground`, `primary`, `primaryForeground`, `muted`, `mutedForeground`, `surface`, `ring`; `typography.fontFamily`, `md` (chiều cao rãnh là `md.lineHeight`, chiều rộng gấp đôi); `spacing.xs`, `sm`, `md`; `radius.md`, `full`; `focus.ringWidth`; `motion.duration`, `motion.easing`.
