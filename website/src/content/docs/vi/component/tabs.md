@@ -1,0 +1,183 @@
+---
+title: Tabs
+description: Thanh tab có style với bốn variant và ba kích thước.
+group: Component
+order: 50
+---
+
+`Tabs` là thanh tab có style cho thanh điều hướng trên cùng của một trang hoặc các phần của một màn hình: `underline` (một đường dưới tab đang chọn), `pill`, `segmented` (một rãnh mà tab đang chọn nổi lên trong đó) hoặc `outline`. Tab đang focus có viền và độ phóng focus của theme, badge được vẽ thành viên thuốc nhỏ sau nhãn, và nhãn dài bị cắt bằng dấu ba chấm. Đây là [Tabs của base](/base/tabs) với giao diện của theme, nên phím, con trỏ và câu đọc lên đều giống nhau.
+
+## Import
+
+```tsx
+import { Tabs, type TabItem } from "@tvui-kit/component";
+```
+
+## Cách dùng
+
+<tv-preview name="component/tabs/usage"></tv-preview>
+
+```tsx
+const items: TabItem[] = [
+  { value: "home", label: "Home" },
+  { value: "movies", label: "Movies" },
+  { value: "shows", label: "Shows" },
+  { value: "kids", label: "Kids", disabled: true },
+  { value: "live", label: "Live TV" },
+];
+
+<Tabs autofocus items={items} onValueChange={(v) => navigate(v)} />;
+```
+
+### Variant
+
+<tv-preview name="component/tabs/variants"></tv-preview>
+
+```tsx
+<List orientation="vertical" gap={40}>
+  <Tabs items={items} variant="underline" />
+  <Tabs items={items} variant="pill" />
+  <Tabs items={items} variant="segmented" />
+  <Tabs items={items} variant="outline" />
+</List>;
+```
+
+### Kích thước
+
+<tv-preview name="component/tabs/sizes"></tv-preview>
+
+```tsx
+<List orientation="vertical" gap={40}>
+  <Tabs items={items} variant="pill" size="sm" />
+  <Tabs items={items} variant="pill" size="md" />
+  <Tabs items={items} variant="pill" size="lg" />
+</List>;
+```
+
+### Badge và tab bị vô hiệu hoá
+
+`badge` (một con số, `"New"`) được vẽ sau nhãn và đọc sau nhãn. Tab bị vô hiệu hoá bị làm mờ và phím mũi tên bỏ qua nó.
+
+<tv-preview name="component/tabs/badges"></tv-preview>
+
+```tsx
+<Tabs
+  autofocus
+  variant="pill"
+  items={[
+    { value: "all", label: "All" },
+    { value: "downloads", label: "Downloads", badge: 3 },
+    { value: "new", label: "New", badge: "12" },
+    { value: "rented", label: "Rented", disabled: true },
+  ]}
+/>;
+```
+
+### Tab kèm nội dung
+
+Ở dạng controlled, tab đang chọn quyết định nội dung bên dưới. Xuống đi vào nội dung; Lên quay về tab đang chọn.
+
+<tv-preview name="component/tabs/panels"></tv-preview>
+
+```tsx
+const [value, setValue] = createSignal("movies");
+
+<List orientation="vertical" gap={48}>
+  <Tabs autofocus items={items} value={value()} onValueChange={setValue} />
+  <Row category={value()} />
+</List>;
+```
+
+### Lựa chọn đi theo focus
+
+`activation="automatic"` chọn tab mà focus dừng lại, sau `activationDelay`: nội dung đổi khi người dùng lướt qua các tab, không cần bấm OK.
+
+<tv-preview name="component/tabs/automatic"></tv-preview>
+
+```tsx
+<Tabs
+  autofocus
+  variant="segmented"
+  items={items}
+  activation="automatic"
+  activationDelay={300}
+  value={value()}
+  onValueChange={setValue}
+/>;
+```
+
+### Nhãn dài và nhiều tab
+
+`maxTabWidth` cắt nhãn dài bằng dấu ba chấm; nhãn vẫn được đọc đầy đủ. Thanh rộng hơn chỗ của nó sẽ cuộn khi focus tới mép.
+
+<tv-preview name="component/tabs/scrolling"></tv-preview>
+
+```tsx
+<Tabs
+  autofocus
+  maxTabWidth={260}
+  items={categories.map((label) => ({ value: label, label }))}
+/>;
+```
+
+### Nút trước và sau
+
+`prefix` và `suffix` là các điểm focus nằm cùng hàng:
+
+<tv-preview name="component/tabs/prefixSuffix"></tv-preview>
+
+```tsx
+<Tabs
+  autofocus
+  items={items}
+  prefix={<Button variant="ghost">Back</Button>}
+  suffix={<Button variant="secondary">Search</Button>}
+/>;
+```
+
+## Props
+
+Nhận mọi prop của [Tabs của base](/base/tabs#props) trừ `tabStyle`, `fontFamily`, `fontSize`, `textColor` và `selectedTextColor` (`items`, `value`, `defaultValue`, `onValueChange`, `activation`, `activationDelay`, `disabled`, `tab`, `prefix`, `suffix`, `orientation`, `words`, …), cùng với:
+
+| Prop | Kiểu | Mặc định | Mô tả |
+| --- | --- | --- | --- |
+| `variant` | `"underline" \| "pill" \| "segmented" \| "outline"` | `"underline"` | Giao diện của thanh và tab đang chọn. |
+| `size` | `"sm" \| "md" \| "lg"` | `"md"` | Cỡ chữ và padding. |
+| `maxTabWidth` | `number` | | Chiều rộng tối đa của một tab; nhãn dài hơn bị cắt bằng dấu ba chấm. |
+
+## Trạng thái
+
+| Trạng thái | Giao diện |
+| --- | --- |
+| bình thường | Chữ màu `colors.mutedForeground`. |
+| đang chọn | `underline`: chữ `colors.foreground` và đường `colors.primary` dày 4 px bên dưới. `pill`: nền `colors.primary` với chữ `primaryForeground`. `segmented`: nổi trên `colors.background` trong rãnh `colors.secondary`. `outline`: khung `colors.border` 2 px. |
+| `$focus` | Nền `colors.surface`, viền `focus.ringWidth` màu `colors.ring` và `focus.scale`; chữ `colors.foreground`. |
+| `$disabled` | Độ mờ 40%. |
+
+Độ phóng và màu nền chuyển dần trong `motion.duration`.
+
+## Focus và phím remote
+
+- **Trái** / **Phải** di chuyển giữa các tab đang bật (Lên / Xuống khi dọc); **Home** và **End** nhảy về hai đầu.
+- **OK** chọn tab đang focus, trừ khi `activation="automatic"` đã chọn rồi.
+- Focus đi vào thanh ở tab đang chọn.
+
+## Chuột và con trỏ
+
+Khi [`usePointer`](/base/pointer) đang chạy, **hover** chuyển focus tới một tab, **click** chọn nó và **cuộn chuột** di chuyển dọc thanh. Tab bị vô hiệu hoá bỏ qua chúng.
+
+## Cảm ứng
+
+**Chạm** chọn tab.
+
+## Trợ năng
+
+Một tab đọc `"Movies, tab, 2 of 5, selected"`, có badge thì badge đọc sau nhãn: `"Downloads, 3, tab, 2 of 4"`. Nhãn bị cắt vẫn được đọc đầy đủ. `words` dịch câu đọc lên.
+
+## Adapter
+
+Chạy trên mọi adapter: nó chỉ được dựng từ các [host component](/base/host) và theme token, và đo nhãn bằng `measureText`. Dưới `@tvui-kit/adapter-solidtv`, góc bo được vẽ qua các shader mặc định của @solidtv/solid (`registerDefaultShaders`).
+
+## Theme token
+
+`colors.foreground`, `mutedForeground`, `primary`, `primaryForeground`, `secondary`, `secondaryForeground`, `background`, `surface`, `border`, `ring`; `typography.fontFamily`, `sm` (badge), `sm`, `md`, `lg` (theo `size`); `spacing.xs`, `sm`, `md`, `lg`; `radius.md`, `lg`, `full`; `focus.ringWidth`, `focus.scale`; `motion.duration`, `motion.easing`.
