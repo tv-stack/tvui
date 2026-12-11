@@ -5,7 +5,7 @@ group: Component
 order: 26
 ---
 
-`Progress` is a styled progress bar: a rounded track in the theme's muted color with an indicator in the primary color, and a label and the value above it. `ProgressCircle` shows the same value as a ring of dots. Both are built on the base [Progress](/base/progress), which documents the state they share.
+`Progress` is a styled progress bar: a rounded track in the theme's secondary color with an indicator in the primary color, and a label and the value above it. `ProgressCircle` shows the same value as a ring of dots. Both are built on the base [Progress](/base/progress), which documents the state they share.
 
 ## Import
 
@@ -173,7 +173,7 @@ Every [base ProgressCircle](/base/progress#progresscircle) prop except `track`, 
 
 | State | Look |
 | --- | --- |
-| determinate | Track `colors.muted`, indicator `colors.primary` (or `color`), fully rounded. A change of value animates over `motion.duration`. |
+| determinate | Track `colors.secondary`, indicator `colors.primary` (or `color`), fully rounded. A change of value animates over `motion.duration`. |
 | buffer | `colors.mutedForeground` at 50% under the indicator. |
 | indeterminate | A segment slides across the track; the value text is hidden. |
 | reduced motion | The indeterminate indicator pulses in place; value changes jump. |
@@ -198,4 +198,4 @@ Works on every adapter. The indeterminate loop runs on the adapter's frame clock
 
 ## Theme tokens
 
-`colors.muted`, `primary`, `mutedForeground`, `foreground`; `radius.full`; `typography.fontFamily`, `sm` (the label row; `md` in a large ring); `spacing.xs`; `motion.duration`, `motion.easing`, `motion.reduced`.
+`colors.secondary`, `primary`, `mutedForeground`, `foreground`; `radius.full`; `typography.fontFamily`, `sm` (the label row; `md` in a large ring); `spacing.xs`; `motion.duration`, `motion.easing`, `motion.reduced`.

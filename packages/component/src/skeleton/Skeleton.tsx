@@ -16,7 +16,7 @@ export interface SkeletonProps extends OmitProps<BaseSkeletonProps, "color" | "h
 }
 
 /**
- * A styled loading placeholder in `colors.muted`: a block, a circle or a line of text that pulses
+ * A styled loading placeholder in `colors.secondary`: a block, a circle or a line of text that pulses
  * (or shimmers) until the content arrives. A `focusable` one shows the focus ring and scale.
  */
 export function Skeleton(props: SkeletonProps): Element {
@@ -26,7 +26,7 @@ export function Skeleton(props: SkeletonProps): Element {
   const type = () => theme.typography[props.size ?? "md"];
   const height = () => props.height ?? (shape() === "circle" ? props.width : shape() === "text" ? type().fontSize : undefined);
   const radius = () => (shape() === "circle" ? theme.radius.full : shape() === "text" ? theme.radius.sm : theme.radius.md);
-  const color = () => (props.variant === "subtle" ? withAlpha(theme.colors.muted, 0.5) : theme.colors.muted);
+  const color = () => (props.variant === "subtle" ? withAlpha(theme.colors.secondary, 0.5) : theme.colors.secondary);
   return (
     <BaseSkeleton
       style={{

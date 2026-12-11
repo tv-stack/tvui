@@ -39,7 +39,7 @@ const valueOf = (props: Pick<ProgressProps, "value" | "min" | "max" | "valueText
 };
 
 /**
- * A styled progress bar: a rounded track in `colors.muted` and an indicator in `colors.primary`, with
+ * A styled progress bar: a rounded track in `colors.secondary` and an indicator in `colors.primary`, with
  * a label and the value above it. Buffer, steps and the looping indeterminate indicator come from the
  * base `Progress`.
  */
@@ -69,7 +69,7 @@ export function Progress(props: ProgressProps): Element {
         label={props.label}
         width={width()}
         height={height()}
-        track={{ color: theme.colors.muted, radius: radius() }}
+        track={{ color: theme.colors.secondary, radius: radius() }}
         indicator={{ color: props.color ?? theme.colors.primary, radius: radius() }}
         bufferIndicator={{ color: theme.colors.mutedForeground, radius: radius(), alpha: 0.5 }}
         motion={{ duration: theme.motion.duration, easing: theme.motion.easing }}
@@ -89,7 +89,7 @@ export interface ProgressCircleProps extends OmitProps<BaseProgressCircleProps, 
 
 const CIRCLE: Record<ProgressSize, number> = { sm: 48, md: 80, lg: 120 };
 
-/** A styled progress ring: dots in `colors.muted` that fill with `colors.primary`, the value in the middle. */
+/** A styled progress ring: dots in `colors.secondary` that fill with `colors.primary`, the value in the middle. */
 export function ProgressCircle(props: ProgressCircleProps): Element {
   const theme = useTheme();
   const rest = omit(props, "size", "showValue", "color", "children");
@@ -99,7 +99,7 @@ export function ProgressCircle(props: ProgressCircleProps): Element {
     <BaseProgressCircle
       {...rest}
       size={size()}
-      track={{ color: theme.colors.muted }}
+      track={{ color: theme.colors.secondary }}
       indicator={{ color: props.color ?? theme.colors.primary }}
     >
       {props.children ??

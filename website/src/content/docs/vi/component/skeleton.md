@@ -5,7 +5,7 @@ group: Component
 order: 28
 ---
 
-`Skeleton` là một khung giữ chỗ khi tải có style, màu muted của theme: một khối, một hình tròn hoặc một dòng chữ nhấp nháy (hoặc lấp lánh) cho tới khi nội dung tới. `SkeletonText` là một đoạn gồm nhiều dòng. Cả hai được xây dựng trên [Skeleton](/base/skeleton) của base.
+`Skeleton` là một khung giữ chỗ khi tải có style, màu secondary của theme: một khối, một hình tròn hoặc một dòng chữ nhấp nháy (hoặc lấp lánh) cho tới khi nội dung tới. `SkeletonText` là một đoạn gồm nhiều dòng. Cả hai được xây dựng trên [Skeleton](/base/skeleton) của base.
 
 ## Import
 
@@ -149,7 +149,7 @@ Nhận mọi prop của `Skeleton` trừ `shape`, `height`, `children` và `focu
 
 | Trạng thái | Giao diện |
 | --- | --- |
-| pulse | `colors.muted`, độ trong suốt từ 100% xuống 50% rồi trở lại mỗi 2 giây. |
+| pulse | `colors.secondary`, độ trong suốt từ 100% xuống 50% rồi trở lại mỗi 2 giây. |
 | shimmer | Một dải `colors.foreground` ở 8% đi qua khối. |
 | `$focus` (với `focusable`) | Phóng tới `focus.scale` với viền `focus.ringWidth` màu `colors.ring`. |
 | giảm chuyển động | Shimmer thành nhấp nháy. |
@@ -173,4 +173,4 @@ Chạy trên mọi adapter. Với `@tvui-kit/adapter-solidtv`, góc bo và viề
 
 ## Theme token
 
-`colors.muted`, `foreground` (dải shimmer), `ring`; `radius.sm`, `md`, `full`; `typography.sm`, `md`, `lg` (hình dạng `text` và khoảng cách của `SkeletonText`); `focus.ringWidth`, `focus.scale`; `motion.duration`, `motion.easing`, `motion.reduced`.
+`colors.secondary`, `foreground` (dải shimmer), `ring`; `radius.sm`, `md`, `full`; `typography.sm`, `md`, `lg` (hình dạng `text` và khoảng cách của `SkeletonText`); `focus.ringWidth`, `focus.scale`; `motion.duration`, `motion.easing`, `motion.reduced`.

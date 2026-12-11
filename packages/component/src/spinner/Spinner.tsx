@@ -1,5 +1,5 @@
 import { omit, type Element } from "solid-js";
-import { Box, Text, Spinner as BaseSpinner, type Color, type OmitProps, type SpinnerProps as BaseSpinnerProps } from "@tvui-kit/base";
+import { Box, Text, Spinner as BaseSpinner, useMeasureText, type Color, type OmitProps, type SpinnerProps as BaseSpinnerProps } from "@tvui-kit/base";
 import { useTheme } from "../theme";
 
 export type SpinnerSize = "sm" | "md" | "lg";
@@ -24,6 +24,10 @@ export function Spinner(props: SpinnerProps): Element {
   const size = () => (typeof props.size === "number" ? props.size : SIZE[props.size ?? "md"]);
   const type = () => (size() >= 80 ? theme.typography.md : theme.typography.sm);
   const placement = () => (props.label ? (props.labelPlacement ?? "end") : "none");
+  const measure = useMeasureText();
+  // A column centers the ring over the label only inside a known width.
+  const columnWidth = () =>
+    Math.max(size(), Math.ceil(measure(props.label ?? "", { fontFamily: theme.typography.fontFamily, fontSize: type().fontSize })));
   return (
     <Box
       x={props.x}
@@ -31,6 +35,7 @@ export function Spinner(props: SpinnerProps): Element {
       alpha={props.alpha}
       hidden={props.hidden}
       direction={placement() === "bottom" ? "column" : "row"}
+      width={placement() === "bottom" ? columnWidth() : undefined}
       align="center"
       gap={theme.spacing.sm}
     >

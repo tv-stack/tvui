@@ -52,7 +52,7 @@ export function Spinner(props: SpinnerProps): Element {
     },
   );
   return (
-    <Box {...rest}>
+    <Box {...rest} width={ring() ? size() : count() * dot() + (count() - 1) * (dot() / 2)} height={size()}>
       {ring() ? (
         <DotRing size={size()} count={count()} dot={dot()} fill={props.dot} alpha={alpha} />
       ) : (

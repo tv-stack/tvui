@@ -8,14 +8,14 @@ const t = darkTheme;
 
 test("shapes: a block, a circle and a line of text", async () => {
   const rect = await mount(() => <Skeleton width={320} height={180} />);
-  expect(rect.root.get("color")).toBe(t.colors.muted);
+  expect(rect.root.get("color")).toBe(t.colors.secondary);
   expect(rect.root.get("radius")).toBe(t.radius.md);
   const circle = await mount(() => <Skeleton shape="circle" width={96} />);
   expect(circle.root.get("height")).toBe(96);
   expect(circle.root.get("radius")).toBe(t.radius.full);
   const line = await mount(() => <Skeleton shape="text" size="lg" width={400} variant="subtle" />);
   expect(line.root.get("height")).toBe(t.typography.lg.fontSize);
-  expect(line.root.get("color")).toBe(withAlpha(t.colors.muted, 0.5));
+  expect(line.root.get("color")).toBe(withAlpha(t.colors.secondary, 0.5));
 });
 
 test("a focusable placeholder shows the ring and scale", async () => {

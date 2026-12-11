@@ -5,7 +5,7 @@ group: Component
 order: 28
 ---
 
-`Skeleton` is a styled loading placeholder in the theme's muted color: a block, a circle or a line of text that pulses (or shimmers) until the content arrives. `SkeletonText` is a paragraph of lines. Both are built on the base [Skeleton](/base/skeleton).
+`Skeleton` is a styled loading placeholder in the theme's secondary color: a block, a circle or a line of text that pulses (or shimmers) until the content arrives. `SkeletonText` is a paragraph of lines. Both are built on the base [Skeleton](/base/skeleton).
 
 ## Import
 
@@ -149,7 +149,7 @@ Every `Skeleton` prop except `shape`, `height`, `children` and `focusable`, plus
 
 | State | Look |
 | --- | --- |
-| pulse | `colors.muted`, opacity from 100% to 50% and back every 2 seconds. |
+| pulse | `colors.secondary`, opacity from 100% to 50% and back every 2 seconds. |
 | shimmer | A band of `colors.foreground` at 8% crosses the block. |
 | `$focus` (with `focusable`) | Scales to `focus.scale` with a `focus.ringWidth` ring in `colors.ring`. |
 | reduced motion | A shimmer pulses instead. |
@@ -173,4 +173,4 @@ Works on every adapter. Under `@tvui-kit/adapter-solidtv`, the rounded corners a
 
 ## Theme tokens
 
-`colors.muted`, `foreground` (the shimmer band), `ring`; `radius.sm`, `md`, `full`; `typography.sm`, `md`, `lg` (the `text` shape and `SkeletonText` spacing); `focus.ringWidth`, `focus.scale`; `motion.duration`, `motion.easing`, `motion.reduced`.
+`colors.secondary`, `foreground` (the shimmer band), `ring`; `radius.sm`, `md`, `full`; `typography.sm`, `md`, `lg` (the `text` shape and `SkeletonText` spacing); `focus.ringWidth`, `focus.scale`; `motion.duration`, `motion.easing`, `motion.reduced`.

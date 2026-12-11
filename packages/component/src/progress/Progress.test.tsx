@@ -11,7 +11,7 @@ test("a labelled bar with its value: theme track, indicator and type", async () 
   expect(header!.children.map((t) => t.text)).toEqual(["Downloading", "45%"]);
   expect(header!.children[1]!.props.color).toBe(c.mutedForeground);
   const track = bar!.children[0]!;
-  expect(track.get("color")).toBe(c.muted);
+  expect(track.get("color")).toBe(c.secondary);
   expect(track.get("height")).toBe(10);
   expect(track.get("width")).toBe(640);
   const fill = track.children[0]!;
@@ -50,6 +50,6 @@ test("ProgressCircle shows the value in the middle", async () => {
   expect(ring.get("width")).toBe(120);
   const middle = ring.children.at(-1)!;
   expect(middle.children[0]!.text).toBe("75%");
-  expect(ring.children[0]!.children[0]!.get("color")).toBe(c.muted);
+  expect(ring.children[0]!.children[0]!.get("color")).toBe(c.secondary);
   expect(ring.children[0]!.children[1]!.get("color")).toBe(c.primary);
 });

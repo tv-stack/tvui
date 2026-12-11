@@ -5,7 +5,7 @@ group: Component
 order: 26
 ---
 
-`Progress` là một thanh tiến trình có style: một rãnh bo tròn màu muted của theme với chỉ báo màu primary, kèm nhãn và giá trị phía trên. `ProgressCircle` hiển thị cùng giá trị đó bằng một vòng chấm. Cả hai được xây dựng trên [Progress](/base/progress) của base, trang này mô tả trạng thái mà chúng dùng chung.
+`Progress` là một thanh tiến trình có style: một rãnh bo tròn màu secondary của theme với chỉ báo màu primary, kèm nhãn và giá trị phía trên. `ProgressCircle` hiển thị cùng giá trị đó bằng một vòng chấm. Cả hai được xây dựng trên [Progress](/base/progress) của base, trang này mô tả trạng thái mà chúng dùng chung.
 
 ## Import
 
@@ -173,7 +173,7 @@ Nhận mọi prop của [ProgressCircle base](/base/progress#progresscircle) tr�
 
 | Trạng thái | Giao diện |
 | --- | --- |
-| xác định | Rãnh `colors.muted`, chỉ báo `colors.primary` (hoặc `color`), bo tròn hoàn toàn. Thay đổi giá trị có hoạt ảnh trong `motion.duration`. |
+| xác định | Rãnh `colors.secondary`, chỉ báo `colors.primary` (hoặc `color`), bo tròn hoàn toàn. Thay đổi giá trị có hoạt ảnh trong `motion.duration`. |
 | buffer | `colors.mutedForeground` ở 50% bên dưới chỉ báo. |
 | không xác định | Một đoạn trượt qua rãnh; chữ giá trị bị ẩn. |
 | giảm chuyển động | Chỉ báo không xác định nhấp nháy tại chỗ; thay đổi giá trị nhảy thẳng. |
@@ -198,4 +198,4 @@ Chạy trên mọi adapter. Vòng lặp không xác định chạy trên đồng
 
 ## Theme token
 
-`colors.muted`, `primary`, `mutedForeground`, `foreground`; `radius.full`; `typography.fontFamily`, `sm` (hàng nhãn; `md` trong vòng lớn); `spacing.xs`; `motion.duration`, `motion.easing`, `motion.reduced`.
+`colors.secondary`, `primary`, `mutedForeground`, `foreground`; `radius.full`; `typography.fontFamily`, `sm` (hàng nhãn; `md` trong vòng lớn); `spacing.xs`; `motion.duration`, `motion.easing`, `motion.reduced`.
