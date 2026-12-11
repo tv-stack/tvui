@@ -99,6 +99,8 @@ Một `Box` có thể nhận focus: Enter, hoặc một cú click bằng con tr�
 | `onPointerDown` | `(e: HostPointerEvent) => boolean \| void` | Một lần nhấn (nút chuột được nhấn xuống, ngón tay chạm vào), với `x` và `y` theo tọa độ của chính node, `clicks` (1, 2 hoặc 3 cho double click hay triple click, hoặc chạm hai, ba lần), `shift` và `pointerType` (`"mouse"`, `"touch"` hoặc `"pen"`). Trả về `true` để nhận lần nhấn: `onPress` không được gọi, và các lần di chuyển cùng lần nhả sẽ theo sau. |
 | `onPointerMove` | `(e: HostPointerEvent) => boolean \| void` | Lần nhấn mà nó nhận đang di chuyển, kể cả ra ngoài node. Trả về `true` để giữ lần di chuyển: khi đó cú chạm không cuộn trang, và rê chuột không chuyển focus. |
 | `onPointerUp` | `(e: HostPointerUpEvent) => void` | Lần nhấn mà nó nhận kết thúc; `canceled` là `true` khi nền tảng lấy mất lần nhấn (thu phóng bằng hai ngón, cuộn, cửa sổ mất focus). |
+| `onContextMenu` | `(e: HostPointerEvent) => boolean \| void` | Một lần nhấp chuột phải lên nó, tại điểm được nhấn. Trả về `true` để nhận nó: menu riêng của nền tảng không hiện. Nhấn giữ bằng cảm ứng không phải là nhấp phải. Chỉ có với adapter báo nhấp chuột phải (`rightClick` trong `@tvui-kit/adapter-solidtv`). |
+| `onHover` | `(e: HostPointerEvent \| null) => void` | Con trỏ lướt qua nó mà không nhấn, tại một điểm theo tọa độ của chính nó; `null` khi con trỏ rời đi. Chỉ có với adapter báo việc lướt qua (`hover` trong `@tvui-kit/adapter-solidtv`). |
 
 ## Dịch vụ
 
@@ -110,6 +112,11 @@ Một `Box` có thể nhận focus: Enter, hoặc một cú click bằng con tr�
 | `useMeasureText()` | Trả về `(text, { fontFamily?, fontSize? }) => number`, độ rộng của một đoạn văn bản như adapter vẽ nó. |
 | `useTextInput()` | Trả về `(session) => handle \| null`, dùng để mở phần nhập văn bản của nền tảng (bàn phím ảo, bộ gõ, dán) cho một ô bắt đầu chỉnh sửa; xem [Input](/base/input#adapter). |
 | `useHost()` | `HostAdapter` đang hoạt động. Ném lỗi khi chưa đặt adapter. |
+| `useBounds()` | Trả về `(node) => { x, y, width, height } \| null`: vị trí của một node trên stage, hoặc `null` khi adapter không biết. |
+| `useClipboard()` | Clipboard của adapter (`writeText(text)` và `read()`, đều bất đồng bộ), hoặc `null` khi không có. |
+| `extendAdapter(adapter, ...extensions)` | Adapter kèm các extension tùy chọn, dùng cho `HostProvider`: `extendAdapter(solidtv, overlay, clipboard)`. |
+
+`Overlay` vẽ các con của nó phía trên toàn bộ ứng dụng theo tọa độ stage (`x`, `y`, `width`, `height`), và gọi `onPressOutside` khi có lần nhấn ở bất kỳ chỗ nào khác; `anchor` (một node) cho biết nó thuộc ứng dụng nào. Nó không vẽ gì khi adapter không có overlay. Các [menu chỉnh sửa](/base/input#menu-chuột-phải) của Input được vẽ trong đó.
 
 ## Props riêng của adapter
 

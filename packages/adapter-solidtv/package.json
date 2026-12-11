@@ -13,6 +13,26 @@
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
+    },
+    "./overlay": {
+      "types": "./dist/overlay.d.ts",
+      "import": "./dist/overlay.js"
+    },
+    "./right-click": {
+      "types": "./dist/right-click.d.ts",
+      "import": "./dist/right-click.js"
+    },
+    "./hover": {
+      "types": "./dist/hover.d.ts",
+      "import": "./dist/hover.js"
+    },
+    "./clipboard": {
+      "types": "./dist/clipboard.d.ts",
+      "import": "./dist/clipboard.js"
+    },
+    "./paste-files": {
+      "types": "./dist/paste-files.d.ts",
+      "import": "./dist/paste-files.js"
     }
   },
   "scripts": {

@@ -68,6 +68,20 @@ interface HostAdapter {
 
 The repository runs one **conformance suite** against every adapter: it renders the kit's components through the adapter and checks pressing, labels, disabled state, layout, focus styles, list navigation, toggles, key and pointer handlers (presses, drags, touch), text measurement, and editing and selecting in an Input. An adapter is ready when it passes.
 
+### Opt-in adapter features
+
+Some parts of `HostAdapter` are optional, for features an app opts into: `Overlay` and `bounds(node)` (a layer above the app, and a node's place on the stage), `clipboard` (`writeText`, `read`), `Focusable`'s `onContextMenu` and `onHover`, and files in `TextInputSession.onPaste(text, data)`. A component that uses one checks for it and does without. A `HostAdapterExtension` is a function `(adapter) => adapter` that adds one; `extendAdapter(adapter, ...extensions)` applies them. `@tvui-kit/adapter-solidtv` ships `overlay`, `rightClick`, `hover`, `clipboard` and `pasteFiles` as separate modules, so an app that does not import one does not ship it:
+
+```tsx
+import { createRendererWith } from "@tvui-kit/adapter-solidtv";
+import { overlay } from "@tvui-kit/adapter-solidtv/overlay";
+import { rightClick } from "@tvui-kit/adapter-solidtv/right-click";
+
+const { render } = createRendererWith([overlay, rightClick]);
+```
+
+The conformance suite checks each of them too: the overlay draws above the app, takes focus and presses and reports presses outside, `bounds` gives stage coordinates, a right click reaches `onContextMenu`, hovering reaches `onHover`, and the clipboard copies and reads back.
+
 ## Limits
 
 - The kit needs Solid 2. Signals and props work on any engine with ES2015 and later. Solid 2's stores and projections need `Proxy` (Chromium 49 and later); the kit itself does not use them.

@@ -13,6 +13,10 @@
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
+    },
+    "./edit-commands": {
+      "types": "./dist/edit-commands/index.d.ts",
+      "import": "./dist/edit-commands/index.js"
     }
   },
   "scripts": {

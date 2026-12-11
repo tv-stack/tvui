@@ -17,6 +17,9 @@ export default defineConfig({
       { find: /^@tvui-kit\/component$/, replacement: src("packages/component/src/index.ts") },
       { find: /^@tvui-kit\/adapter-solidtv$/, replacement: src("packages/adapter-solidtv/src/index.ts") },
       { find: /^@tvui-kit\/adapter-test$/, replacement: src("packages/adapter-test/src/index.ts") },
+      // Opt-in subpaths: a folder with an index in core, base and component, a file in an adapter.
+      { find: /^@tvui-kit\/(core|base|component)\/(.+)$/, replacement: src("packages/$1/src/$2/index") },
+      { find: /^@tvui-kit\/adapter-solidtv\/(.+)$/, replacement: src("packages/adapter-solidtv/src/$1") },
     ],
   },
   ssr: { resolve: { conditions: ["browser", "development"] } },

@@ -29,7 +29,9 @@ import {
 import {
   useAnnounce,
   useTextInput,
+  type FocusableProps,
   type HostKeyEvent,
+  type HostPasteData,
   type HostPointerEvent,
   type HostPointerUpEvent,
   type TextInputHandle,
@@ -71,9 +73,32 @@ export interface TextFieldProps {
   onSubmit?: (value: string) => void;
   /** Called with `true` when editing starts and `false` when it ends. */
   onEditingChange?: (editing: boolean) => void;
-  /** Called with pasted text before it is inserted. Return `true` to handle it yourself: nothing is inserted. */
-  onPaste?: (text: string) => boolean | void;
+  /**
+   * Called with a paste before it is inserted: its text, and in `data` its files too where the
+   * adapter hands them over (an image copied from a page, a file from the desktop; on
+   * @tvui-kit/adapter-solidtv with its `pasteFiles` extension). Return `true` to take the paste
+   * yourself: nothing is inserted.
+   */
+  onPaste?: (text: string, data?: HostPasteData) => boolean | void;
+  /**
+   * Opt-in features, each from its own module (`contextMenu()` from
+   * `@tvui-kit/base/input/context-menu`, …): an app pays only for those it imports. Read once.
+   */
+  extensions?: readonly TextFieldExtension[];
 }
+
+/** Where the field is drawn, for an extension that draws next to it: the text area's place in the field's focusable. */
+export interface TextFieldPlace {
+  origin?: () => { x: number; y: number };
+}
+
+/**
+ * An opt-in feature of a text field, called once when the field is made, inside its component. It
+ * wraps the field's handlers (`onKeyDown`, `onPointerDown`, `onFocusChange`…) with its own, adds
+ * props to its focusable through `focusable` (a `ref`, `onContextMenu`), and draws what it needs
+ * in the adapter's overlay.
+ */
+export type TextFieldExtension = (field: TextField, props: TextFieldProps, place: TextFieldPlace) => void;
 
 /** What the field needs from its view to place the caret: the font's measure and the viewport's size. */
 export interface TextFieldView {
@@ -144,6 +169,18 @@ export interface TextField {
   onPointerUp(event: HostPointerUpEvent): void;
   /** Ends editing when focus leaves: call it from the `Focusable`'s `onFocusChange`. */
   onFocusChange(focused: boolean): void;
+  /**
+   * Props the extensions add to the field's `Focusable` (a `ref`, `onContextMenu`): spread them on
+   * it, after your own. A `ref` an extension sets calls the one it replaces.
+   */
+  focusable: Partial<FocusableProps>;
+  /** The value index under a point of the viewport. */
+  indexAt(x: number, y: number): number;
+  /**
+   * Inserts text over the selection as typing or a paste does: filtered and formatted, refused when
+   * read-only; with `data` (or text longer than a character) through `onPaste` first.
+   */
+  insert(text: string, data?: HostPasteData): void;
 }
 
 // The clipboard a field uses where the platform has no text entry (and so no clipboard of its own).
@@ -159,7 +196,11 @@ export const LONG_PRESS = 500;
  * selection geometry for a view to draw. `Input` is built on it; build your own field on it the
  * same way. Call it inside a component.
  */
-export function createTextField(props: TextFieldProps, view: TextFieldView, options: { caretBlink?: Accessor<number | false | undefined> } = {}): TextField {
+export function createTextField(
+  props: TextFieldProps,
+  view: TextFieldView,
+  options: TextFieldPlace & { caretBlink?: Accessor<number | false | undefined> } = {},
+): TextField {
   const openTextInput = useTextInput();
   const say = useAnnounce();
 
@@ -204,6 +245,8 @@ export function createTextField(props: TextFieldProps, view: TextFieldView, opti
     const every = options.caretBlink?.() ?? BLINK;
     if (editingNow && every) timer = setInterval(() => setBlink((on) => !on), every);
   };
+  // A new blink policy (the theme's, the prop) reaches a caret that is already blinking.
+  createEffect(() => options.caretBlink?.(), restartBlink);
   onCleanup(() => {
     clearInterval(timer);
     clearTimeout(press?.timer);
@@ -235,10 +278,10 @@ export function createTextField(props: TextFieldProps, view: TextFieldView, opti
     commit(out, kind, fromPlatform && !changed);
   }
 
-  function insert(text: string) {
+  function insert(text: string, data?: HostPasteData) {
     const cur = current();
-    if (props.onPaste === undefined || text.length <= 1) return edit(editText(cur, { type: "insert", text }), "insert");
-    if (props.onPaste(text) === true) return;
+    if (!data && (props.onPaste === undefined || text.length <= 1)) return edit(editText(cur, { type: "insert", text }), "insert");
+    if (props.onPaste?.(text, data) === true || !text) return;
     edit(editText(cur, { type: "insert", text }), "paste");
   }
 
@@ -274,9 +317,9 @@ export function createTextField(props: TextFieldProps, view: TextFieldView, opti
         }
         edit(next, "insert", true);
       },
-      onPaste(text) {
+      onPaste(text, data) {
         if (props.readOnly) return true;
-        return props.onPaste?.(text) === true;
+        return props.onPaste?.(text, data) === true;
       },
       onClose() {
         handle = null;
@@ -633,7 +676,7 @@ export function createTextField(props: TextFieldProps, view: TextFieldView, opti
     },
   );
 
-  return {
+  const field: TextField = {
     value,
     selection,
     editing,
@@ -662,5 +705,10 @@ export function createTextField(props: TextFieldProps, view: TextFieldView, opti
     onFocusChange(focused) {
       if (!focused) stopEditing();
     },
+    indexAt,
+    insert,
+    focusable: {},
   };
+  for (const extension of untrack(() => props.extensions) ?? []) extension(field, props, options);
+  return field;
 }

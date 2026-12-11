@@ -9,6 +9,12 @@ import {
   Button,
   Focusable,
   Input,
+  Overlay,
+  useBounds,
+  useClipboard,
+  type HostClipboard,
+  type HostLayout,
+  type HostNode,
   List,
   Text,
   Toggle,
@@ -55,6 +61,16 @@ export interface ProbeApp {
   wait(ms: number): Promise<void>;
   /** Gives `node` focus (a focusable, or a list, which hands it on). */
   focus(node: ProbeNode): Promise<void>;
+  /** A right click at (x, y) in `node`'s coordinates. Resolves whether it was taken (the platform's own menu kept away). */
+  contextMenu(node: ProbeNode, x: number, y: number): Promise<boolean>;
+  /** The pointer hovers (x, y) in `node`'s coordinates without pressing, or leaves the app (`null`). */
+  hover(node: ProbeNode | null, x?: number, y?: number): Promise<void>;
+  /** A press on the stage at a point no node covers. */
+  pressOutside(): Promise<void>;
+  /** The content of the overlays mounted now, each overlay's box. */
+  overlays(): ProbeNode[];
+  /** Lets pending updates and microtasks run (an overlay attaches itself a microtask after it mounts). */
+  settle(): Promise<void>;
   dispose(): void;
 }
 
@@ -308,6 +324,89 @@ export function runConformance(name: string, probe: Probe): void {
       await release(21, 10);
       expect(wordsField.editing()).toBe(true);
       expect(wordsField.handles()).not.toBeNull();
+    });
+
+    test("an Overlay draws above the app at stage coordinates; its focusables work; a press outside is reported", async () => {
+      const onPress = vi.fn();
+      const onPressOutside = vi.fn();
+      const { overlays, settle, focus, key, click, pressOutside, focused } = await mount(() => (
+        <Box width={800} height={400}>
+          <Button label="Under" width={300} height={100} />
+          <Overlay x={100} y={50} width={200} height={60} onPressOutside={onPressOutside}>
+            <Button label="Menu item" width={200} height={60} onPress={onPress} />
+          </Overlay>
+        </Box>
+      ));
+      await settle();
+      const [layer] = overlays();
+      expect(layer).toBeDefined();
+      expect([layer!.style("x"), layer!.style("y"), layer!.style("width"), layer!.style("height")]).toEqual([100, 50, 200, 60]);
+      const item = layer!.children()[0]!;
+      expect(item.label()).toBe("Menu item");
+      await focus(item);
+      expect(focused()).toBe("Menu item");
+      await key("enter");
+      expect(onPress).toHaveBeenCalledOnce();
+      await click(item, 20, 20);
+      expect(onPress).toHaveBeenCalledTimes(2);
+      expect(onPressOutside).not.toHaveBeenCalled();
+      await pressOutside();
+      expect(onPressOutside).toHaveBeenCalledOnce();
+    });
+
+    test("bounds is a node's place on the stage", async () => {
+      let inner: HostNode | undefined;
+      let measured: HostLayout | null = null;
+      function Probe() {
+        const bounds = useBounds();
+        return (
+          <Box width={800} height={600}>
+            <Box x={100} y={50} width={400} height={300}>
+              <Box x={20} y={10} width={30} height={40} ref={(n: HostNode) => (inner = n)} />
+              <Button label="Measure" width={10} height={10} onPress={() => (measured = bounds(inner!))} />
+            </Box>
+          </Box>
+        );
+      }
+      const { root, focus, key } = await mount(() => <Probe />);
+      await focus(root);
+      await key("enter");
+      expect(measured).toEqual({ x: 120, y: 60, width: 30, height: 40 });
+    });
+
+    test("a right click reaches onContextMenu in the node's coordinates, focusing it; true takes it", async () => {
+      const seen: HostPointerEvent[] = [];
+      const [take, setTake] = createSignal(true);
+      const { root, contextMenu, focused } = await mount(() => (
+        <Focusable label="Field" width={200} height={50} onContextMenu={(e) => (seen.push(e), take())} />
+      ));
+      expect(await contextMenu(root, 30, 20)).toBe(true);
+      expect(focused()).toBe("Field");
+      expect(seen[0]).toMatchObject({ x: 30, y: 20, pointerType: "mouse" });
+      setTake(false);
+      flush();
+      expect(await contextMenu(root, 30, 20)).toBe(false);
+    });
+
+    test("hover reaches onHover while the pointer is over a node, and null when it leaves", async () => {
+      const seen: (HostPointerEvent | null)[] = [];
+      const { root, hover } = await mount(() => <Focusable label="Chip" width={200} height={50} onHover={(e) => void seen.push(e)} />);
+      await hover(root, 40, 10);
+      expect(seen.at(-1)).toMatchObject({ x: 40, y: 10 });
+      await hover(null);
+      expect(seen.at(-1)).toBeNull();
+    });
+
+    test("the clipboard writes text and reads it back", async () => {
+      let clipboard: HostClipboard | null = null;
+      function Probe() {
+        clipboard = useClipboard();
+        return <Box width={10} height={10} />;
+      }
+      await mount(() => <Probe />);
+      expect(clipboard).not.toBeNull();
+      expect(await clipboard!.writeText("copied")).toBe(true);
+      expect(await clipboard!.read()).toMatchObject({ text: "copied" });
     });
 
     test("a Box hands focus to its first focusable", async () => {

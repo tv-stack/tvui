@@ -131,6 +131,7 @@ export function Focusable(props: FocusableProps): Element {
     down: (e) => runWithOwner(null, () => props.onPointerDown?.(e)) === true,
     move: (e) => runWithOwner(null, () => props.onPointerMove?.(e)) === true,
     up: (e) => void runWithOwner(null, () => props.onPointerUp?.(e)),
+    props,
   };
   const relayout = relayoutOnResize(props);
   const ref = (node: ElementNode) => {

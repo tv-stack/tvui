@@ -3,7 +3,7 @@ import { listStep, nextListIndex, type Direction, type Orientation } from "@tvui
 import type { BoxStyle, HostLayout, HostPointerEvent, StateName } from "@tvui-kit/base";
 import type { TestHost } from "./adapter";
 
-export type TestNodeKind = "box" | "text" | "focusable" | "list" | "virtual";
+export type TestNodeKind = "box" | "text" | "focusable" | "list" | "virtual" | "overlay";
 
 const STATE_ORDER: StateName[] = ["$focus", "$pressed", "$disabled"];
 
@@ -104,6 +104,7 @@ export class TestNode {
    * node. Options default to one mouse click without Shift.
    */
   pointerDown(x = 0, y = 0, options: Partial<Omit<HostPointerEvent, "x" | "y">> = {}): boolean {
+    this.#pressOverlaysOutside();
     if (this.kind !== "focusable" || this.disabled) return false;
     if (this.host.focused() !== this) this.focus();
     const base = { clicks: 1, shift: false, pointerType: "mouse" as const, ...options };
@@ -143,6 +144,47 @@ export class TestNode {
     if (this.kind !== "focusable" || this.disabled) return;
     this.pointerDown(x, y, options);
     this.pointerUp(x, y);
+  }
+
+  /** A press here is outside every overlay that does not hold this node: they hear `onPressOutside`. */
+  #pressOverlaysOutside(): void {
+    for (const overlay of [...this.host.overlays]) if (!overlay.contains(this)) overlay.props.onPressOutside?.();
+  }
+
+  /**
+   * A right click at (`x`, `y`) in this node's own coordinates: focuses it and calls `onContextMenu`.
+   * Returns whether that took it (the platform's own menu would not show).
+   */
+  contextMenu(x = 0, y = 0, options: Partial<Omit<HostPointerEvent, "x" | "y">> = {}): boolean {
+    this.#pressOverlaysOutside();
+    if (this.kind !== "focusable" || this.disabled) return false;
+    if (this.host.focused() !== this) this.focus();
+    const taken = this.props.onContextMenu?.({ x, y, clicks: 1, shift: false, pointerType: "mouse", ...options }) === true;
+    flush();
+    return taken;
+  }
+
+  /** The pointer hovers at (`x`, `y`) without pressing (`onHover`), or leaves (`null`). */
+  hover(at: { x: number; y: number } | null): void {
+    if (this.disabled) return;
+    this.props.onHover?.(at ? { ...at, clicks: 0, shift: false, pointerType: "mouse" } : null);
+    flush();
+  }
+
+  /**
+   * Where the node is on the stage. The test adapter has no layout pass: each node sits at its own
+   * `x` and `y` inside its parent, an overlay at the stage's origin.
+   */
+  bounds(): HostLayout {
+    const own = this.#ownLayout();
+    let x = own.x;
+    let y = own.y;
+    for (let n = this.parent; n && n.kind !== "overlay"; n = n.parent) {
+      const p = n.#ownLayout();
+      x += p.x;
+      y += p.y;
+    }
+    return { x, y, width: own.width, height: own.height };
   }
 
   /**

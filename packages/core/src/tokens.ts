@@ -42,4 +42,12 @@ export interface ThemeTokens {
     /** A named curve or a cubic Bézier; every adapter maps it to its renderer's easing. */
     easing: Easing;
   };
+  /**
+   * The text caret of every Input. Optional: without it a caret blinks every 500 ms. An Input's own
+   * `caretBlink` prop wins over it.
+   */
+  caret?: {
+    /** Milliseconds per blink phase, or `false` for a steady caret (some platforms' accessibility settings ask for one). */
+    blink?: number | false;
+  };
 }

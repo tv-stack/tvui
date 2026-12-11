@@ -1,7 +1,19 @@
+import { vi } from "vitest";
+import { flush } from "solid-js";
 import { activeElement, ElementNode } from "@solidtv/solid";
+import { extendAdapter } from "@tvui-kit/base";
 import { numberToColor, type Color } from "@tvui-kit/core";
 import { runConformance, type ProbeNode, type ProbeStyleKey } from "../../../test/conformance";
 import { mountWithPointer } from "./harness";
+import { solidtv } from "../src";
+import { overlay } from "../src/overlay";
+import { rightClick } from "../src/right-click";
+import { hover } from "../src/hover";
+import { clipboard } from "../src/clipboard";
+
+// Every extension: the suite covers the whole contract.
+const adapter = extendAdapter(solidtv, overlay, rightClick, hover, clipboard);
+const OVERLAY_Z = 100000;
 
 const FIELD: Record<ProbeStyleKey, string> = {
   x: "x",
@@ -37,7 +49,14 @@ const KEYS = { enter: ["Enter", 13], left: ["ArrowLeft", 37], up: ["ArrowUp", 38
 
 runConformance("solidtv", {
   async mount(ui) {
-    const pointer = mountWithPointer(ui);
+    // The async Clipboard API, as a browser on a secure page has it.
+    let clip = "";
+    vi.stubGlobal("navigator", { clipboard: { writeText: async (t: string) => void (clip = t), readText: async () => clip } });
+    const pointer = mountWithPointer(ui, {}, adapter);
+    const abs = (node: unknown, x: number, y: number) => {
+      const el = (node as ReturnType<typeof probeNode>).el;
+      return [(el.lng.absX ?? 0) + x, (el.lng.absY ?? 0) + y] as const;
+    };
     let pressed: { el: ElementNode; type: string } | undefined;
     return {
       root: probeNode(pointer.root),
@@ -72,6 +91,20 @@ runConformance("solidtv", {
         const [px, py] = [(pressed.el.lng.absX ?? 0) + x, (pressed.el.lng.absY ?? 0) + y];
         if (pressed.type === "touch") pointer.touchEnd(px, py);
         else await pointer.mouseUp(px, py);
+      },
+      contextMenu: async (node, x, y) => pointer.contextMenu(...abs(node, x, y)).defaultPrevented,
+      hover: async (node, x = 0, y = 0) => {
+        if (!node) return pointer.mouseOut();
+        pointer.mouseMove(...abs(node, x, y));
+      },
+      pressOutside: async () => {
+        pointer.mouseDown(1919, 1079);
+        await pointer.mouseUp(1919, 1079);
+      },
+      overlays: () => pointer.root.children.filter((c): c is ElementNode => c instanceof ElementNode && c.zIndex === OVERLAY_Z).map(probeNode),
+      settle: async () => {
+        await pointer.wait(0);
+        flush();
       },
       wait: pointer.wait,
       dispose: pointer.cleanup,

@@ -1,6 +1,8 @@
 // Live versions of the examples on docs/base/input.
 import { Repeat, createSignal, merge } from "solid-js";
 import { Box, Focusable, Input, List, Text, createTextField, useMeasureText, type InputProps, type TextFieldProps } from "@tvui-kit/base";
+import { contextMenu } from "@tvui-kit/base/input/context-menu";
+import { touchMenu } from "@tvui-kit/base/input/touch-menu";
 
 // The docs' base examples are unstyled; previews add this one look so the field and its focus show.
 const field = {
@@ -97,3 +99,84 @@ export const custom = () => {
     </List>
   );
 };
+
+export const contextMenuUsage = () => (
+  <List orientation="vertical" gap={24} autofocus>
+    <Input label="Title" defaultValue="Right-click the text" extensions={[contextMenu()]} style={field} {...text} />
+    <Input label="Code" readOnly defaultValue="TV-2048" extensions={[contextMenu()]} style={field} {...text} />
+  </List>
+);
+
+export const contextMenuItems = () => (
+  <Input
+    autofocus
+    label="Title"
+    defaultValue="the last of us"
+    extensions={[
+      contextMenu({
+        items: ({ field }) => [{ id: "upper", label: "Uppercase", onSelect: () => field.setValue(field.value().toUpperCase()) }],
+        labels: { selectAll: "Select everything" },
+      }),
+    ]}
+    style={field}
+    {...text}
+  />
+);
+
+export const contextMenuOwn = () => {
+  const [opened, setOpened] = createSignal("Right-click the field");
+  return (
+    <List orientation="vertical" gap={24}>
+      <Input
+        autofocus
+        label="Title"
+        defaultValue="Night of the comet"
+        extensions={[
+          contextMenu({
+            onOpen: ({ index, inSelection, commands }) => {
+              setOpened(`At character ${index}${inSelection ? ", in the selection" : ""}: ${commands.join(", ")}`);
+              return true;
+            },
+          }),
+        ]}
+        style={field}
+        {...text}
+      />
+      <Text fontSize={30} color="#a3a3a3ff">
+        {opened()}
+      </Text>
+    </List>
+  );
+};
+
+export const touchMenuUsage = () => <Input autofocus label="Title" defaultValue="Long-press a word" extensions={[touchMenu()]} style={field} {...text} />;
+
+export const pasteFiles = () => {
+  const [files, setFiles] = createSignal("Paste an image or a file into the field");
+  return (
+    <List orientation="vertical" gap={24}>
+      <Input
+        autofocus
+        label="Message"
+        placeholder="Paste here"
+        onPaste={(_, data) => {
+          if (!data?.files.length) return;
+          setFiles(data.files.map((f) => `${f.name} (${f.type}, ${f.size} bytes)`).join(", "));
+          return true;
+        }}
+        style={field}
+        {...text}
+      />
+      <Text fontSize={30} color="#a3a3a3ff">
+        {files()}
+      </Text>
+    </List>
+  );
+};
+
+export const caretBlink = () => (
+  <List orientation="vertical" gap={24} autofocus>
+    <Input label="Steady" caretBlink={false} defaultValue="A caret that does not blink" style={field} {...text} />
+    <Input label="Slow" caretBlink={1000} defaultValue="A second per phase" style={field} {...text} />
+  </List>
+);

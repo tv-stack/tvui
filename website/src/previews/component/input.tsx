@@ -1,6 +1,8 @@
 // Live versions of the examples on docs/component/input.
 import { For, createSignal } from "solid-js";
-import { Box, Button, Input, List, Text, useFocus, useTheme, type HostNode } from "@tvui-kit/component";
+import { Box, Button, Input, List, Text, ThemeProvider, useFocus, useTheme, type HostNode } from "@tvui-kit/component";
+import { contextMenu } from "@tvui-kit/component/input/context-menu";
+import { touchMenu } from "@tvui-kit/component/input/touch-menu";
 
 /** A magnifier drawn from boxes: a ring and a handle. */
 function SearchIcon() {
@@ -197,5 +199,102 @@ export const form = () => {
       </List>
       <Caption>{sent()}</Caption>
     </Box>
+  );
+};
+
+export const contextMenuUsage = () => (
+  <List orientation="vertical" gap={24} autofocus>
+    <Input label="Title" defaultValue="Right-click the text" extensions={[contextMenu()]} />
+    <Input label="Wi-Fi password" masked defaultValue="password123" extensions={[contextMenu()]} />
+  </List>
+);
+
+export const contextMenuItems = () => {
+  const [found, setFound] = createSignal("");
+  return (
+    <Box direction="column" gap={24}>
+      <Input
+        autofocus
+        label="Search"
+        defaultValue="Blade Runner 2049"
+        extensions={[
+          contextMenu({
+            items: ({ field, index }) => [
+              {
+                id: "word",
+                label: "Search this word",
+                onSelect: () => {
+                  const v = field.value();
+                  const start = v.lastIndexOf(" ", index - 1) + 1;
+                  const end = v.indexOf(" ", index);
+                  setFound(v.slice(start, end < 0 ? v.length : end));
+                },
+              },
+            ],
+          }),
+        ]}
+      />
+      <Caption>{found() ? `Searching for "${found()}"` : "Right-click a word"}</Caption>
+    </Box>
+  );
+};
+
+export const menus = () => <Input autofocus label="Title" defaultValue="Long-press or right-click" extensions={[contextMenu(), touchMenu()]} />;
+
+export const pasteFiles = () => {
+  const [files, setFiles] = createSignal<string[]>([]);
+  return (
+    <Box direction="column" gap={24}>
+      <Input
+        autofocus
+        label="Message"
+        placeholder="Paste text, an image or a file"
+        onPaste={(_, data) => {
+          if (!data?.files.length) return;
+          setFiles(data.files.map((f) => `${f.name}, ${Math.ceil(f.size / 1024)} KB`));
+          return true;
+        }}
+      />
+      <Caption>{files().length ? `Attached: ${files().join("; ")}` : "No attachments"}</Caption>
+    </Box>
+  );
+};
+
+export const currency = () => {
+  const [usd, setUsd] = createSignal("");
+  const [vnd, setVnd] = createSignal("");
+  return (
+    <List orientation="vertical" gap={24} autofocus>
+      <Input
+        label="Price (en)"
+        prefix="$"
+        format={{ type: "number", separator: ",", decimal: ".", decimals: 2 }}
+        defaultValue="1,234.50"
+        inputMode="decimal"
+        onValueChange={(_, raw) => setUsd(raw)}
+        description={`Number: ${usd() || "1234.5"}`}
+      />
+      <Input
+        label="Price (vi)"
+        suffix="VND"
+        format={{ type: "number", separator: ".", decimal: ",", decimals: 0 }}
+        defaultValue="1.250.000"
+        inputMode="numeric"
+        onValueChange={(_, raw) => setVnd(raw)}
+        description={`Number: ${vnd() || "1250000"}`}
+      />
+    </List>
+  );
+};
+
+export const caretBlink = () => {
+  const theme = useTheme();
+  return (
+    <ThemeProvider theme={{ ...theme, caret: { blink: false } }}>
+      <List orientation="vertical" gap={24} autofocus>
+        <Input label="Steady, from the theme" defaultValue="caret.blink is false" />
+        <Input label="Its own blink" caretBlink={250} defaultValue="caretBlink={250} wins" />
+      </List>
+    </ThemeProvider>
   );
 };

@@ -85,6 +85,7 @@ Both themes share everything except colors.
 | `typography.sm` / `md` / `lg` | 24/32, 30/40, 40/52 (font size / line height) |
 | `focus` | `ringWidth` 4, `scale` 1.08 |
 | `motion` | `duration` 200 ms, `easing` `"ease-out"` |
+| `caret` | not set: a caret blinks 500 ms per phase. Set `caret: { blink: false }` for a steady caret in every [Input](/components/input#caret-blink). |
 
 | Color | `darkTheme` | `lightTheme` |
 | --- | --- | --- |

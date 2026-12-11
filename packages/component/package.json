@@ -13,6 +13,18 @@
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
+    },
+    "./input/edit-menu": {
+      "types": "./dist/input/edit-menu/index.d.ts",
+      "import": "./dist/input/edit-menu/index.js"
+    },
+    "./input/context-menu": {
+      "types": "./dist/input/context-menu/index.d.ts",
+      "import": "./dist/input/context-menu/index.js"
+    },
+    "./input/touch-menu": {
+      "types": "./dist/input/touch-menu/index.d.ts",
+      "import": "./dist/input/touch-menu/index.js"
     }
   },
   "scripts": {

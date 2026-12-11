@@ -1,0 +1,94 @@
+// Bundle-size check for the opt-in Input modules. Each app in scripts/size is bundled the way an
+// app would be (rolldown, minified, the built packages' dist), and gzipped. Solid and the renderer
+// are left out (external): every app pays the same for them, and the check is about the kit.
+//
+// - The plain apps (plain-*.tsx: an Input and nothing else) must not contain any module of an
+//   opt-in feature, and must not grow past scripts/size-baseline.json by more than noise.
+// - Every other app shows what one feature costs on top of the plain styled Input.
+//
+// Run `pnpm build` first. `--write` records the current plain sizes as the baseline.
+import { readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { gzipSync } from "node:zlib";
+import { fileURLToPath } from "node:url";
+import { rolldown } from "rolldown";
+import { solidJsx } from "../rolldown.shared.js";
+
+const dir = fileURLToPath(new URL("./size/", import.meta.url));
+const baselineFile = fileURLToPath(new URL("./size-baseline.json", import.meta.url));
+const write = process.argv.includes("--write");
+// Paths of the opt-in feature modules, in the packages' dist.
+const FEATURE = /\/(input\/(context-menu|touch-menu|edit-menu|tokens)|edit-commands|text-tokens)\//;
+// Growth of a plain app that still counts as noise: 1% of its baseline. The plain Input carries the
+// extension point itself (the `extensions` loop, the props an extension adds to the focusable, the
+// paste data argument, a caret blink that follows its prop); every feature lives in its own module.
+const NOISE = 0.01;
+
+async function measure(file) {
+  const bundle = await rolldown({
+    input: dir + file,
+    external: (id) => /^(solid-js|@solidjs|@solidtv|@lightningjs)(\/|$)/.test(id),
+    plugins: [solidJsx()],
+    logLevel: "silent",
+  });
+  const { output } = await bundle.generate({ format: "esm", minify: true });
+  await bundle.close();
+  const chunk = output.find((o) => o.type === "chunk" && o.isEntry);
+  const code = output
+    .filter((o) => o.type === "chunk")
+    .map((o) => o.code)
+    .join("\n");
+  const modules = output.filter((o) => o.type === "chunk").flatMap((o) => o.moduleIds ?? Object.keys(o.modules ?? {}));
+  return { min: Buffer.byteLength(code), gzip: gzipSync(code, { level: 9 }).length, modules, entry: chunk?.fileName };
+}
+
+const apps = readdirSync(dir)
+  .filter((f) => /\.[jt]sx?$/.test(f))
+  .sort((a, b) => Number(!a.startsWith("plain-")) - Number(!b.startsWith("plain-")) || a.localeCompare(b));
+const baseline = (() => {
+  try {
+    return JSON.parse(readFileSync(baselineFile, "utf8"));
+  } catch {
+    return {};
+  }
+})();
+const results = {};
+const errors = [];
+for (const file of apps) {
+  const name = file.replace(/\.[jt]sx?$/, "");
+  const r = await measure(file);
+  results[name] = r;
+  if (name.startsWith("plain-")) {
+    const leaked = r.modules.filter((m) => FEATURE.test(m.replaceAll("\\", "/")));
+    if (leaked.length) errors.push(`${name} contains opt-in feature modules:\n    ${leaked.join("\n    ")}`);
+    const base = baseline[name];
+    const budget = base && Math.round(base.gzip * NOISE);
+    if (base && !write && r.gzip > base.gzip + budget) errors.push(`${name} grew from ${base.gzip} to ${r.gzip} bytes gzipped (noise is ${budget})`);
+  }
+}
+
+const plain = results["plain-component"];
+const rows = Object.entries(results).map(([name, r]) => {
+  const base = baseline[name];
+  const vsMain =
+    name.startsWith("plain-") && base
+      ? `${r.gzip - base.gzip >= 0 ? "+" : ""}${r.gzip - base.gzip} vs baseline ${base.gzip} (${(((r.gzip - base.gzip) / base.gzip) * 100).toFixed(2)}%)`
+      : "";
+  const cost = !name.startsWith("plain-") && plain ? `+${r.gzip - plain.gzip} over plain-component` : "";
+  return `${name.padEnd(22)} ${String(r.min).padStart(7)} B min ${String(r.gzip).padStart(6)} B gzip   ${vsMain || cost}`;
+});
+console.log(`Bundle sizes (kit code only; solid-js and @solidtv external):\n  ${rows.join("\n  ")}`);
+
+if (write) {
+  const out = Object.fromEntries(
+    Object.entries(results)
+      .filter(([n]) => n.startsWith("plain-"))
+      .map(([n, r]) => [n, { min: r.min, gzip: r.gzip }]),
+  );
+  writeFileSync(baselineFile, JSON.stringify(out, null, 2) + "\n");
+  console.log(`Baseline written to ${baselineFile}`);
+}
+if (errors.length) {
+  console.error(`Size check failed:\n  ${errors.join("\n  ")}`);
+  process.exit(1);
+}
+console.log("Size check passed: the plain apps hold no opt-in feature code.");
