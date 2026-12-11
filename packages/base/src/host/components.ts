@@ -106,6 +106,15 @@ export function useBounds(): (node: HostNode) => HostLayout | null {
   return (node) => host.bounds?.(node) ?? null;
 }
 
+/**
+ * The stage's size: returns `() => { width, height }` (1920x1080 when the adapter cannot tell). Call
+ * it during setup and keep the function, like {@link useAnnounce}.
+ */
+export function useStageSize(): () => { width: number; height: number } {
+  const host = useHost();
+  return () => host.stageSize?.() ?? { width: 1920, height: 1080 };
+}
+
 /** The adapter's clipboard, or `null` when it has none. Call it during setup. */
 export function useClipboard(): HostClipboard | null {
   return useHost().clipboard ?? null;

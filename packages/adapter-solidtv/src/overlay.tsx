@@ -82,5 +82,11 @@ export function Overlay(props: OverlayProps): Element {
   return (<view ref={(n: ElementNode) => (anchor = n)} width={0} height={0} skipFocus />) as unknown as Element;
 }
 
-/** Adds `Overlay` and `bounds`: what an Input's menus and token previews draw with. */
-export const overlay: HostAdapterExtension = (adapter) => ({ ...adapter, Overlay, bounds });
+/** The stage's size in stage pixels: the renderer's app size (1920x1080 unless the app sets another). */
+export function stageSize(): { width: number; height: number } {
+  const options = Config.rendererOptions;
+  return { width: options?.appWidth || 1920, height: options?.appHeight || 1080 };
+}
+
+/** Adds `Overlay`, `bounds` and `stageSize`: what menus, an Input's menus and token previews draw with. */
+export const overlay: HostAdapterExtension = (adapter) => ({ ...adapter, Overlay, bounds, stageSize });

@@ -398,6 +398,11 @@ export interface HostAdapter {
   bounds?(node: HostNode): HostLayout;
   /** The platform clipboard. Optional: without it, menus use the kit's own clipboard. */
   clipboard?: HostClipboard;
+  /**
+   * The stage's size, in stage pixels: the area an overlay is placed in, so a menu flips and stays
+   * on screen. Optional, with `Overlay`: without it the kit assumes 1920x1080.
+   */
+  stageSize?(): { width: number; height: number };
 }
 
 /**

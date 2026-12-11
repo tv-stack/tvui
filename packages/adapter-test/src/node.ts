@@ -1,4 +1,4 @@
-import { children as resolveChildren, createSignal, flush, type Accessor } from "solid-js";
+import { children as resolveChildren, createRenderEffect, createSignal, flush, type Accessor } from "solid-js";
 import { listStep, nextListIndex, type Direction, type Orientation } from "@tvui-kit/core";
 import type { BoxStyle, HostLayout, HostPointerEvent, StateName } from "@tvui-kit/base";
 import type { TestHost } from "./adapter";
@@ -27,6 +27,17 @@ export class TestNode {
     const [selected, setSelected] = createSignal<number>((props.selected as number | undefined) ?? 0);
     this.#selected = selected;
     this.#setSelected = setSelected;
+    // A list's `selected` is where focus enters it: a change of the prop moves it there, as a move does.
+    if (kind === "list" || kind === "virtual") {
+      let first = true;
+      createRenderEffect(
+        () => props.selected as number | undefined,
+        (index) => {
+          if (!first && index !== undefined) setSelected(index);
+          first = false;
+        },
+      );
+    }
   }
 
   /** Child nodes, in order. Strings and numbers (text content) are left out; see {@link text}. */
