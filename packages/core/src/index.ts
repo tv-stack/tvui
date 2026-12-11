@@ -12,3 +12,4 @@ export * from "./text-layout";
 export * from "./range";
 export * from "./slider";
 export * from "./choice";
+export * from "./select";

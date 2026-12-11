@@ -29,6 +29,10 @@
     "./input/tokens": {
       "types": "./dist/input/tokens/index.d.ts",
       "import": "./dist/input/tokens/index.js"
+    },
+    "./select/search": {
+      "types": "./dist/select/search/index.d.ts",
+      "import": "./dist/select/search/index.js"
     }
   },
   "scripts": {
