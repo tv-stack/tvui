@@ -16,5 +16,5 @@ export {
 
 /** The right-click menu (see the base's `contextMenu`), drawn in the theme. `look` overrides parts of it. */
 export function contextMenu(options: ContextMenuOptions = {}): TextFieldExtension {
-  return (field, props, place) => baseContextMenu({ ...options, look: { ...editMenuLook(useTheme()), ...options.look } })(field, props, place);
+  return (field, props, place, view) => baseContextMenu({ ...options, look: { ...editMenuLook(useTheme()), ...options.look } })(field, props, place, view);
 }

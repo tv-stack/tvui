@@ -26,6 +26,7 @@ Các menu là module tùy chọn (opt-in): ứng dụng không import chúng th�
 ```tsx
 import { contextMenu } from "@tvui-kit/base/input/context-menu";
 import { touchMenu } from "@tvui-kit/base/input/touch-menu";
+import { tokens, createTokenTable } from "@tvui-kit/base/input/tokens";
 // The menu both share, to draw or reuse on its own:
 import { EditMenu, createEditMenu } from "@tvui-kit/base/input/edit-menu";
 ```
@@ -241,6 +242,120 @@ const [files, setFiles] = createSignal(
 </List>;
 ```
 
+### Token nội dòng
+
+`tokens()` từ `@tvui-kit/base/input/tokens` đặt các token nguyên khối vào văn bản: một người sau `@`, một tài liệu, một thẻ, mỗi cái được vẽ thành một chip. Mỗi token là một ký tự của giá trị (thuộc vùng dùng riêng của Unicode), và một **bảng token** tạo bằng `createTokenTable()` cho biết mỗi ký tự đại diện cho token nào. Vì chỉ là một ký tự, token là nguyên khối: caret bước qua nó, vùng chọn lấy trọn nó hoặc không lấy gì, và Backspace xóa trọn nó. Ô nhập chừa chỗ cho chip trong văn bản và vẽ chip ở đó, cuộn và cắt cùng văn bản.
+
+- **Chèn:** một ký tự kích hoạt (`char`, mặc định `"@"`) gợi ý token từ `suggest(query)` khi truy vấn được gõ (trả về promise cũng được). Lên và Xuống di chuyển giữa các gợi ý, Enter hoặc Tab chèn một token (kèm một khoảng trắng sau nó), Escape đóng gợi ý. Nhấp hoặc chạm cũng chèn được.
+- **Kích hoạt:** các phím mũi tên chọn token trước khi bước qua nó. Khi token đang được chọn, OK hoặc Enter gọi `onActivate(token, index)`, và nhấp hoặc chạm vào chip cũng vậy.
+- **Xem trước:** `preview(token)` trả về một đoạn văn bản hoặc một element, hiện phía trên chip khi con trỏ nằm trên nó hoặc token đang được chọn.
+- **Giao diện:** `look` (`fontSize`, `textColor`, `color`, `selectedColor`, `radius`, `padding`, và `menuColor`, `activeColor`, `menuTextColor`, `border` cho phần gợi ý và phần xem trước), hoặc `render` để tự vẽ chip với các prop của `TokenChip` (`token`, `width`, `height`, `selected`).
+
+<tv-preview name="base/input/tokensUsage"></tv-preview>
+
+```tsx
+import {
+  createTokenTable,
+  tokens,
+  type TextToken,
+} from "@tvui-kit/base/input/tokens";
+
+const people: TextToken[] = [
+  { id: "1", label: "Ada Lovelace", kind: "person" },
+  { id: "2", label: "Alan Turing", kind: "person" },
+  { id: "3", label: "Grace Hopper", kind: "person" },
+];
+const table = createTokenTable();
+const [opened, setOpened] = createSignal("Type @ and a name");
+
+<List orientation="vertical" gap={24}>
+  <Input
+    label="Message"
+    defaultValue={`Ask ${table.charFor(people[0]!)} `}
+    extensions={[
+      tokens({
+        table,
+        triggers: [
+          {
+            char: "@",
+            suggest: (q) =>
+              people.filter((p) =>
+                p.label.toLowerCase().includes(q.toLowerCase()),
+              ),
+          },
+        ],
+        onActivate: (token) => setOpened(`Opened ${token.label}`),
+        preview: (token) => `${token.label}, person ${token.id}`,
+      }),
+    ]}
+    style={{ ...field, width: 900 }}
+  />
+  <Text>{opened()}</Text>
+</List>;
+```
+
+`derive` biến văn bản được gõ thành token: mỗi quy tắc có một `pattern` và trả về `token(match)`, hoặc `null` để giữ nguyên văn bản. Một kết quả khớp trở thành token khi ký tự tiếp theo được gõ (khoảng trắng, dấu câu), nên nó không bao giờ thay đổi ngay dưới caret. Văn bản được dán hoặc khôi phục ở chỗ khác được chuyển đổi ngay. `TokenText` hiển thị một giá trị cùng các token của nó bên ngoài ô nhập, trên một dòng:
+
+<tv-preview name="base/input/tokensDerive"></tv-preview>
+
+```tsx
+import {
+  TokenText,
+  createTokenTable,
+  toMarkup,
+  tokens,
+} from "@tvui-kit/base/input/tokens";
+
+const table = createTokenTable();
+const [value, setValue] = createSignal("");
+
+<List orientation="vertical" gap={24}>
+  <Input
+    label="Post"
+    placeholder="Type #news and a space"
+    onValueChange={setValue}
+    extensions={[
+      tokens({
+        table,
+        derive: [
+          {
+            pattern: /#(\w+)/,
+            token: (m) => ({ id: m[1]!, label: `#${m[1]}`, kind: "tag" }),
+          },
+        ],
+      }),
+    ]}
+    style={{ ...field, width: 900 }}
+  />
+  <Text>{toMarkup(value(), table) || "Saved as: (empty)"}</Text>
+  <TokenText value={value()} table={table} fontSize={30} />
+</List>;
+```
+
+**Lưu, khôi phục và gửi.** Giá trị chứa các ký tự dùng riêng chỉ có nghĩa khi đi kèm bảng của nó, nên hãy lưu nó qua các hàm của `@tvui-kit/core/text-tokens`, vốn không dùng Solid:
+
+```ts
+import {
+  fromMarkup,
+  fromSegments,
+  toMarkup,
+  toSegments,
+  tokensToText,
+} from "@tvui-kit/core/text-tokens";
+
+toSegments(value, table); // ["Ask ", { id: "1", label: "Ada Lovelace", kind: "person" }, " "]
+fromSegments(saved, table); // the value again, its tokens added to table
+toMarkup(value, table); // "Ask @[Ada Lovelace](person:1) "
+fromMarkup(markup, table, (t) => directory.get(t.id) ?? null);
+tokensToText(value, table); // "Ask Ada Lovelace "
+```
+
+`toSegments` giữ `data` của mỗi token (là JSON nếu dữ liệu của bạn là JSON); `toMarkup` ghi `@[label](kind:id)`, thoát các ký tự `]` và `)`. `fromMarkup` có thể tra lại từng token, hoặc trả về `null` để giữ nhãn của nó dưới dạng văn bản. Hãy dùng chung một bảng cho các ô nhập và view hiển thị cùng các token: sao chép rồi dán giữa chúng vẫn giữ token, còn một ký tự token mà bảng không biết (từ ứng dụng khác) sẽ bị bỏ, nên văn bản từ bên ngoài không thể giả mạo token.
+
+**Ô nhập nào chứa được token.** `tokenSupport(props)` cho biết lý do một ô không chứa được, hoặc `null`: ô bị che (giá trị bị ẩn), ô có `format` hoặc `pattern` (chúng định dạng lại hoặc kiểm tra từng ký tự, mà token thì không phải ký tự thường), và ô có `inputMode` khác `"text"` hoặc `"search"`. `tokens()` trên một ô như vậy không làm gì ngoài cảnh báo trong console. Một token được tính là một ký tự với `maxLength`.
+
+Phần gợi ý và phần xem trước được vẽ trong overlay của adapter, và xem trước khi lướt qua cần `onHover`: với `@tvui-kit/adapter-solidtv`, hãy thêm `overlay` và `hover` (xem [Adapter](#adapter)). Thiếu chúng thì token vẫn chèn được từ bàn phím, vẫn được vẽ và chỉnh sửa.
+
 ### Ô nhập của riêng bạn trên `createTextField`
 
 Một mã PIN bốn chữ số được vẽ thành các ô vuông. Trạng thái ô nhập lo các phím, bàn phím của nền tảng, bộ lọc và giá trị; phần hiển thị chỉ việc vẽ:
@@ -331,7 +446,7 @@ Trạng thái và hành vi của một ô nhập văn bản, không có phần t
 | `onSubmit` | `(value) => void` | Enter khi đang chỉnh sửa một dòng (Ctrl+Enter với nhiều dòng); sau đó kết thúc chỉnh sửa. |
 | `onEditingChange` | `(editing) => void` | Bắt đầu hoặc kết thúc chỉnh sửa. |
 | `onPaste` | `(text, data?) => boolean \| void` | Văn bản được dán trước khi chèn; trả về `true` để không chèn gì. `data.files` chứa ảnh và tệp được dán, nếu adapter có chuyển chúng (xem [Dán ảnh và tệp](#dán-ảnh-và-tệp)). |
-| `extensions` | `TextFieldExtension[]` | Tính năng tùy chọn: `contextMenu()`, `touchMenu()`. Được đọc một lần, khi ô nhập được tạo. |
+| `extensions` | `TextFieldExtension[]` | Tính năng tùy chọn: `contextMenu()`, `touchMenu()`, `tokens()`. Được đọc một lần, khi ô nhập được tạo. |
 
 `view` (`TextFieldView`) cho ô nhập biết văn bản được bố trí ra sao: `measure(text)` là độ rộng một đoạn văn bản theo font của ô (lấy từ [`useMeasureText`](/base/host#dịch-vụ)), `width()` là độ rộng vùng văn bản (0 khi không bao giờ cuộn), `lineHeight()`, `rows()` số dòng hiện cùng lúc, `maskChar()` và `margin()` tùy chọn, khoảng chừa giữa caret và mép khi cuộn. `options.caretBlink` là một accessor cho pha nhấp nháy tính bằng mili giây, hoặc `false`. `options.origin` là một accessor cho vị trí bắt đầu của vùng văn bản trong node (padding và tiền tố): các menu dùng nó để tự đặt vị trí.
 
@@ -350,12 +465,13 @@ Nó trả về một `TextField`:
 | `handles()` | `{ start, end }`, hình chữ nhật của caret ở mỗi đầu của vùng chọn tạo bằng cảm ứng, theo tọa độ nội dung, hoặc `null`: chỗ để vẽ các tay nắm vùng chọn. |
 | `onKeyDown`, `onPointerDown`, `onPointerMove`, `onPointerUp`, `onFocusChange` | Các trình xử lý cho `Focusable` chứa ô nhập. Các trình xử lý con trỏ nhận điểm theo tọa độ của vùng văn bản (trừ đi padding và tiền tố). |
 | `focusable` | Thêm prop cho `Focusable` đó, do các extension điền vào (một `ref`, `onContextMenu`): hãy spread chúng lên nó. |
+| `layer` | Những gì một extension vẽ cùng văn bản (chip của token nội dòng): vẽ nó trong vùng văn bản, cuộn cùng văn bản, dưới caret. |
 | `indexAt(x, y)` | Chỉ số trong giá trị gần nhất với một điểm theo tọa độ của vùng văn bản. |
 | `insert(text, data?)` | Chèn văn bản tại vùng chọn như một lần dán, qua `onPaste` và các bộ lọc. |
 
 #### Extension
 
-`TextFieldExtension` là một hàm `(field, props, place) => void` mà ô nhập gọi một lần, khi được tạo. Nó có thể bọc các trình xử lý của ô nhập (`field.onKeyDown = …`, gọi lại trình xử lý mà nó thay thế), thêm prop cho node vào `field.focusable`, và vẽ những thứ của riêng nó (trong một `Overlay`). `contextMenu` và `touchMenu` được xây theo cách này, và `createEditMenu(field, props, place, options)` từ `@tvui-kit/base/input/edit-menu` cho extension của bạn cùng menu đó, các lệnh và cách đặt vị trí của nó.
+`TextFieldExtension` là một hàm `(field, props, place, view) => void` mà ô nhập gọi một lần, khi được tạo. Nó có thể bọc các trình xử lý của ô nhập (`field.onKeyDown = …`, gọi lại trình xử lý mà nó thay thế), thêm prop cho node vào `field.focusable`, và vẽ những thứ của riêng nó (trong một `Overlay`, hoặc cùng văn bản trong `field.layer`). Nó có thể bọc `view.measure` để chừa chỗ trong văn bản, như `tokens` làm. `contextMenu`, `touchMenu` và `tokens` được xây theo cách này, và `createEditMenu(field, props, place, options)` từ `@tvui-kit/base/input/edit-menu` cho extension của bạn cùng menu đó, các lệnh và cách đặt vị trí của nó.
 
 ## Trạng thái
 
@@ -410,7 +526,7 @@ Vùng chọn luôn khớp với phần nhập văn bản của nền tảng, nê
 
 ## Trợ năng
 
-Các mục của menu chỉnh sửa là điểm dừng focus và đọc nhãn của chúng (`"Copy"`); focus chuyển tới mục đầu tiên khi menu chuột phải mở và trở về ô nhập khi menu đóng. Menu cảm ứng không nhận focus.
+Các mục của menu chỉnh sửa là điểm dừng focus và đọc nhãn của chúng (`"Copy"`); focus chuyển tới mục đầu tiên khi menu chuột phải mở và trở về ô nhập khi menu đóng. Menu cảm ứng không nhận focus. Một gợi ý đọc nhãn của nó khi con trỏ chuyển focus tới nó. Lời đọc của chính ô nhập đọc giá trị như nó đang có, nên một token được đọc như một ký tự không rõ: để đọc tên người và tài liệu trong đó, hãy đọc `tokensToText(value, table)` bằng [`useAnnounce`](/base/host#dịch-vụ) khi cần, hoặc đặt nó vào `description`.
 
 Khi nhận focus, trình đọc màn hình đọc nhãn, loại ô, trạng thái và giá trị, rồi đến `invalid` và `description`: `"Name, text field, Ada"`, `"Password, password field, 11 characters"` (giá trị bị che không bao giờ được đọc), `"Notes, text area, read only, empty"`. Ô trống thì đọc placeholder. Khi bắt đầu chỉnh sửa, nó đọc `"Editing"`.
 
@@ -438,6 +554,7 @@ const { render } = createRendererWith([
 ```
 
 - `overlay` vẽ các menu trên một lớp nằm trên node gốc của ứng dụng.
+- `hover` báo con trỏ đang ở trên ô nhập tới `onHover`, cho phần xem trước của token.
 - `rightClick` biến sự kiện `contextmenu` của trình duyệt thành `onContextMenu` trên ô nhập dưới con trỏ và chặn menu riêng của trình duyệt ở ô đã nhận nó. Nhấn giữ bằng cảm ứng được để lại cho menu cảm ứng.
 - `clipboard` sao chép bằng `navigator.clipboard.writeText` và dán bằng `navigator.clipboard.read` (hoặc `readText`). Trình duyệt chỉ cho phép điều này trên trang an toàn (HTTPS hoặc localhost) và có thể hỏi người dùng trước; khi bị từ chối, các menu quay về clipboard của riêng chúng, bên trong ứng dụng.
 - `pasteFiles` chuyển các tệp của sự kiện DOM `paste` (`clipboardData.files`) tới `onPaste`. Trình duyệt trên máy tính chuyển ảnh và tệp đã sao chép. Trên điện thoại, lần dán đến từ menu dán hoặc bàn phím của hệ thống, và trình duyệt chỉ chuyển ảnh ở nơi nó hỗ trợ dán ảnh. Trình duyệt TV (webOS, Tizen) không có clipboard tệp: `data.files` luôn trống ở đó. Trình duyệt không bao giờ tiết lộ đường dẫn của tệp, và một số để trống `name` với ảnh được sao chép.

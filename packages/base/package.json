@@ -29,6 +29,10 @@
     "./input/touch-menu": {
       "types": "./dist/input/touch-menu/index.d.ts",
       "import": "./dist/input/touch-menu/index.js"
+    },
+    "./input/tokens": {
+      "types": "./dist/input/tokens/index.d.ts",
+      "import": "./dist/input/tokens/index.js"
     }
   },
   "scripts": {

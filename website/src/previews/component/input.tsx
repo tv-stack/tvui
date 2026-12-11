@@ -3,6 +3,7 @@ import { For, createSignal } from "solid-js";
 import { Box, Button, Input, List, Text, ThemeProvider, useFocus, useTheme, type HostNode } from "@tvui-kit/component";
 import { contextMenu } from "@tvui-kit/component/input/context-menu";
 import { touchMenu } from "@tvui-kit/component/input/touch-menu";
+import { TokenText, createTokenTable, fromMarkup, toMarkup, tokens, type TextToken } from "@tvui-kit/component/input/tokens";
 
 /** A magnifier drawn from boxes: a ring and a handle. */
 function SearchIcon() {
@@ -296,5 +297,68 @@ export const caretBlink = () => {
         <Input label="Its own blink" caretBlink={250} defaultValue="caretBlink={250} wins" />
       </List>
     </ThemeProvider>
+  );
+};
+
+const team: TextToken[] = [
+  { id: "1", label: "Ada Lovelace", kind: "person" },
+  { id: "2", label: "Alan Turing", kind: "person" },
+  { id: "3", label: "Grace Hopper", kind: "person" },
+];
+const docs: TextToken[] = [
+  { id: "spec", label: "Spec", kind: "doc" },
+  { id: "roadmap", label: "Roadmap", kind: "doc" },
+];
+const find = (list: TextToken[]) => (q: string) => list.filter((t) => t.label.toLowerCase().includes(q.toLowerCase()));
+
+export const tokensUsage = () => {
+  const table = createTokenTable();
+  const [opened, setOpened] = createSignal("");
+  return (
+    <Box direction="column" gap={24}>
+      <Input
+        autofocus
+        width={900}
+        label="Message"
+        description="@ for a person, # for a document"
+        defaultValue={`Ask ${table.charFor(team[2]!)} about ${table.charFor(docs[0]!)} `}
+        extensions={[
+          tokens({
+            table,
+            triggers: [
+              { char: "@", suggest: find(team) },
+              { char: "#", suggest: find(docs) },
+            ],
+            onActivate: (token) => setOpened(token.label),
+            preview: (token) => (token.kind === "doc" ? `Document: ${token.label}` : `${token.label}, engineer`),
+          }),
+        ]}
+      />
+      <Caption>{opened() ? `Opened ${opened()}` : "Select a chip with the arrows and press OK, or click it"}</Caption>
+    </Box>
+  );
+};
+
+export const tokensSaved = () => {
+  const table = createTokenTable();
+  const [draft, setDraft] = createSignal(fromMarkup("Thanks @[Alan Turing](person:2)! ", table));
+  const [sent, setSent] = createSignal<string[]>([]);
+  return (
+    <Box direction="column" gap={24}>
+      <Input
+        autofocus
+        width={900}
+        label="Reply"
+        value={draft()}
+        onValueChange={setDraft}
+        onSubmit={(value) => {
+          setSent((list) => [...list, value]);
+          setDraft("");
+        }}
+        extensions={[tokens({ table, triggers: [{ suggest: find(team) }] })]}
+      />
+      <Caption>{`Saved: ${toMarkup(draft(), table) || "(empty)"}`}</Caption>
+      <For each={sent()}>{(message) => <TokenText value={message} table={table} size="sm" />}</For>
+    </Box>
   );
 };

@@ -227,6 +227,7 @@ export function Input(props: InputProps) {
               )
             }
           </For>
+          {field.layer}
           <Box
             x={field.caret().x - field.scroll().x}
             y={field.caret().y - field.scroll().y}

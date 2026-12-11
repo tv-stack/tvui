@@ -6,6 +6,7 @@ import { ElementNode, activeElement } from "@solidtv/solid";
 import { Box, Input, extendAdapter, type HostPasteData, type TextField } from "@tvui-kit/base";
 import { contextMenu } from "@tvui-kit/base/input/context-menu";
 import { touchMenu } from "@tvui-kit/base/input/touch-menu";
+import { createTokenTable, tokens } from "@tvui-kit/base/input/tokens";
 import { solidtv } from "../src";
 import { overlay } from "../src/overlay";
 import { rightClick } from "../src/right-click";
@@ -213,5 +214,53 @@ describe("the clipboard extension", () => {
     expect(await domClipboard.writeText("x")).toBe(false);
     vi.stubGlobal("navigator", {});
     expect(await domClipboard.read()).toBeNull();
+  });
+});
+
+describe("inline tokens on solidtv", () => {
+  let app: ReturnType<typeof mountWithPointer> | undefined;
+  afterEach(() => {
+    app?.cleanup();
+    app = undefined;
+  });
+
+  test("the text leaves room for a chip, the chip is drawn there, and a click on it activates it", async () => {
+    let field!: TextField;
+    const table = createTokenTable();
+    const ada = table.charFor({ id: "1", label: "Ada", kind: "person" });
+    const onActivate = vi.fn();
+    const pointer = (app = mountWithPointer(
+      () => (
+        <Box width={1920} height={1080}>
+          <Input
+            label="To"
+            width={600}
+            fontSize={20}
+            lineHeight={30}
+            defaultValue={`to ${ada} now`}
+            extensions={[tokens({ table, onActivate })]}
+            fieldRef={(f) => (field = f)}
+          />
+        </Box>
+      ),
+      {},
+      adapter,
+    ));
+    flush();
+    const texts: ElementNode[] = [];
+    const walk = (n: ElementNode) => {
+      if (typeof n.text === "string") texts.push(n);
+      n.children.forEach((c) => c instanceof ElementNode && walk(c));
+    };
+    walk(pointer.root);
+    // "Ada" at 18 pixels (9 per character) + 8 either side is 43: five 10-pixel spaces.
+    expect(texts.map((t) => t.text)).toContain(`to ${" ".repeat(5)} now`);
+    const chip = texts.find((t) => t.text === "Ada")!;
+    expect(chip).toBeTruthy();
+    expect(chip.parent!.parent!.x).toBe(30);
+    await pointer.click(50, 10);
+    flush();
+    expect(onActivate).toHaveBeenCalledWith(expect.objectContaining({ label: "Ada" }), 3);
+    expect(field.selection()).toEqual({ anchor: 3, focus: 4 });
   });
 });

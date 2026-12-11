@@ -16,5 +16,5 @@ export {
 
 /** The touch selection menu (see the base's `touchMenu`), drawn in the theme. `look` overrides parts of it. */
 export function touchMenu(options: TouchMenuOptions = {}): TextFieldExtension {
-  return (field, props, place) => baseTouchMenu({ ...options, look: { ...editMenuLook(useTheme()), ...options.look } })(field, props, place);
+  return (field, props, place, view) => baseTouchMenu({ ...options, look: { ...editMenuLook(useTheme()), ...options.look } })(field, props, place, view);
 }
