@@ -2,8 +2,10 @@
 import { getCollection } from "astro:content";
 import { docPath } from "../lib";
 import { DEFAULT_LOCALE, localeHref, type Locale } from "../i18n";
+import { styleHtml } from "../styles/prose";
 
-// Rendered Markdown in a language: links to doc pages are written as in English ("/base/button",
+// Rendered Markdown, styled and in a language. The tags get their StyleX classes (styles/prose.ts),
+// and links to doc pages are written as in English ("/base/button",
 // with the base path added by astro.config.mjs) and point at the same language here, so translated
 // pages, and English pages shown as a fallback, keep the reader in their language.
 interface Props {
@@ -20,4 +22,4 @@ if (locale !== DEFAULT_LOCALE) {
   });
 }
 ---
-<Fragment set:html={html} />
+<Fragment set:html={styleHtml(html)} />

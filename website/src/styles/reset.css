@@ -1,0 +1,12 @@
+/* The few global rules StyleX cannot express (it only styles the element a class is on): the box
+   model, text selection, the focus outline, and the defaults of links and code. Everything else
+   is StyleX (src/styles/*.ts and the components); the colours are the --ui-* tokens styles/site.ts
+   sets on <html>. The layer comes after ui-sdk's and before StyleX's (appended later), so these
+   defaults beat ui-sdk's parts and lose to any StyleX style. */
+@layer reset {
+  *, *::before, *::after { box-sizing: border-box; }
+  ::selection { background: var(--site-selection); color: var(--ui-foreground); }
+  :focus-visible { outline: 2px solid var(--ui-ring); outline-offset: 2px; }
+  a { color: inherit; }
+  code { font-family: var(--ui-font-mono); }
+}

@@ -2,6 +2,8 @@
 import { Tv } from "lucide-static";
 import SiteNav from "./ui/SiteNav";
 import { LOCALES, localeHref, useT, type Locale } from "../i18n";
+import { chrome } from "../styles/layout";
+import { sx } from "../styles/site";
 
 interface Props {
   locale: Locale;
@@ -20,6 +22,6 @@ const links = [
 // Each language's name is written in that language.
 const languages = LOCALES.map((l) => ({ locale: l, name: useT(l)("language.name"), href: localeHref(l, pagePath) }));
 ---
-<header class="nav">
+<header {...sx(chrome.nav)}>
   <SiteNav client:load home={localeHref(locale, "/")} logo={Tv} links={links} locale={locale} languages={languages} />
 </header>

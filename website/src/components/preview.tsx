@@ -4,6 +4,10 @@ import { Keyboard } from "lucide-static";
 import { createSignal } from "solid-js";
 import { shownScheme } from "./ui/color-scheme";
 import { pageLocale, useT } from "../i18n";
+import { icon } from "./ui/icon";
+import { buttons } from "./ui/buttons";
+import { preview as styles } from "../styles/widgets";
+import { cx } from "../styles/site";
 
 // The bar's text is in the page's language (<html lang>), from i18next.
 const t = useT(pageLocale());
@@ -22,11 +26,12 @@ const near = new IntersectionObserver(
 
 type Theme = "dark" | "light";
 
+
 function PreviewBar(props: { theme: () => Theme; setTheme: (theme: Theme) => void }) {
   return (
-    <div class="tv-preview__bar">
-      <span class="tv-preview__hint">
-        <span class="icon" aria-hidden="true" innerHTML={Keyboard} />
+    <div class={cx(styles.bar)}>
+      <span class={cx(styles.hint)}>
+        <span class={cx(buttons.glyph)} aria-hidden="true" innerHTML={icon(Keyboard)} />
         {t("preview.hint")}
       </span>
       <SegmentedControl
@@ -35,8 +40,8 @@ function PreviewBar(props: { theme: () => Theme; setTheme: (theme: Theme) => voi
         onValueChange={(value) => value && props.setTheme(value as Theme)}
       >
         <SegmentedControlIndicator />
-        <SegmentedControlItem value="dark">darkTheme</SegmentedControlItem>
-        <SegmentedControlItem value="light">lightTheme</SegmentedControlItem>
+        <SegmentedControlItem class={cx(styles.item)} value="dark">darkTheme</SegmentedControlItem>
+        <SegmentedControlItem class={cx(styles.item)} value="light">lightTheme</SegmentedControlItem>
       </SegmentedControl>
     </div>
   );
@@ -52,6 +57,7 @@ class TvPreview extends HTMLElement {
     const name = this.getAttribute("name") ?? "";
     const [theme, setTheme] = this.theme;
     this.frame = document.createElement("iframe");
+    this.frame.className = cx(styles.frame);
     this.frame.title = t("preview.frame", { name });
     this.replaceChildren(this.frame);
     render(

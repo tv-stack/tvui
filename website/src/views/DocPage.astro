@@ -6,6 +6,9 @@ import Toc from "../components/Toc.astro";
 import Localized from "../components/Localized.astro";
 import { SECTIONS, docHref, docPath, docSlug, section, type Doc } from "../lib";
 import { DEFAULT_LOCALE, useT, type Locale } from "../i18n";
+import { docs } from "../styles/layout";
+import { prose, proseClasses } from "../styles/prose";
+import { sx, text } from "../styles/site";
 
 export interface Props {
   doc: Doc;
@@ -26,29 +29,29 @@ const pages =
 const toc = pages.length > 0 ? [...headings, { depth: 2, slug: "components", text: t("doc.components") }] : headings;
 ---
 <Base title={doc.data.title} description={doc.data.description} locale={locale} path={docPath(doc)} translated={translated}>
-  <div class="docs">
+  <div {...sx(docs.grid)}>
     <Sidebar group={group} locale={locale} />
-    <main class="docs__main">
-      <article class="prose">
-        <div class="kicker">{t(SECTIONS[group].label)}</div>
+    <main {...sx(docs.main)}>
+      <article {...sx(prose.article)}>
+        <div {...sx(text.kicker)}>{t(SECTIONS[group].label)}</div>
         {fallback && (
-          <p class="notice" role="note">{t("doc.fallback")}</p>
+          <p {...sx(prose.notice)} role="note">{t("doc.fallback")}</p>
         )}
-        <h1 lang={fallback ? DEFAULT_LOCALE : undefined}>{doc.data.title}</h1>
-        {doc.data.status === "coming-soon" && <div class="label">{t("doc.comingSoon")}</div>}
+        <h1 {...sx(prose.h1)} lang={fallback ? DEFAULT_LOCALE : undefined}>{doc.data.title}</h1>
+        {doc.data.status === "coming-soon" && <div {...sx(text.badge, prose.label)}>{t("doc.comingSoon")}</div>}
         <div lang={fallback ? DEFAULT_LOCALE : undefined}>
-          <p class="standfirst">{doc.data.description}</p>
+          <p {...sx(prose.standfirst)}>{doc.data.description}</p>
           <Localized locale={locale}><Content /></Localized>
         </div>
         {pages.length > 0 && (
           <>
-            <h2 id="components">{t("doc.components")}</h2>
-            <table>
+            <h2 class={proseClasses.h2} id="components">{t("doc.components")}</h2>
+            <table class={proseClasses.table}>
               <tbody>
                 {pages.map((d) => (
                   <tr>
-                    <td><a href={docHref(d, locale)}>{d.data.title}</a></td>
-                    <td>{d.data.description}</td>
+                    <td class={proseClasses.td}><a class={proseClasses.cellLink} href={docHref(d, locale)}>{d.data.title}</a></td>
+                    <td class={proseClasses.td}>{d.data.description}</td>
                   </tr>
                 ))}
               </tbody>

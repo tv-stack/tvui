@@ -4,6 +4,7 @@ import { defineConfig } from "astro/config";
 import solid from "@astrojs/solid-js";
 import { satteri } from "@astrojs/markdown-satteri";
 import { solidJsx } from "../rolldown.shared.js";
+import stylex from "@stylexjs/unplugin";
 
 // The one place for the Pages URL. CI passes the values actions/configure-pages reports
 // (project page, user/org page or custom domain); these defaults are for local builds.
@@ -66,6 +67,10 @@ export default defineConfig({
   integrations: [solid({ exclude: ["**/src/previews/**", "**/packages/*/src/**", "**/@solidtv/solid/**"] })],
   vite: {
     plugins: [
+      // StyleX (src/styles, the components): compiled at build time and appended, in CSS layers, to
+      // the site's stylesheet, after ui-sdk's layer. The browserslist in package.json keeps oklch()
+      // and light-dark() as they are.
+      stylex.vite({ useCSSLayers: true }),
       solidJsx(/\/(src\/previews|packages\/[^/]+\/src)\/.*\.tsx$|\/@solidtv\/solid\/.*\.jsx$/),
       hexColors(/\/(src\/previews|packages\/[^/]+\/src)\//),
     ],
@@ -89,8 +94,8 @@ export default defineConfig({
     processor: satteri({ hastPlugins: [baseLinks] }),
     shikiConfig: {
       themes: { light: "github-light", dark: "github-dark" },
-      // No default: both themes are CSS variables, picked by light-dark() (styles/global.css).
-      defaultColor: false,
+      // Each token's colour is light-dark(light, dark), picked by the theme's color-scheme.
+      defaultColor: "light-dark()",
     },
   },
 });
