@@ -12,5 +12,8 @@
     "@solidjs/web": "^2.0.5",
     "astro": "7.4.1",
     "solid-js": "^2.0.5"
+  },
+  "devDependencies": {
+    "@astrojs/markdown-satteri": "0.4.4"
   }
 }

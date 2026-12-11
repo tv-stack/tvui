@@ -2,7 +2,8 @@
 import { sidebar, docHref } from "../lib";
 
 const groups = await sidebar();
-const path = Astro.url.pathname.replace(/\/$/, "");
+// Built pages are files (button.html); compare without the extension or a trailing slash.
+const path = Astro.url.pathname.replace(/(\.html|\/)$/, "");
 ---
 <aside class="sidebar" aria-label="Documentation">
   {groups.map(({ group, items }) => (
