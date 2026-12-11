@@ -108,7 +108,7 @@ export interface SidebarProps extends OmitProps<BoxProps, "children" | "directio
   iconWidth?: number;
   /** How far a sub-item is set in. Default 32. */
   indent?: number;
-  /** Milliseconds the width takes to change. Default 200. */
+  /** Milliseconds the labels take to fade in and out. Default 200. */
   duration?: number;
 }
 
@@ -244,7 +244,7 @@ export function Sidebar(props: SidebarProps) {
   );
 
   return (
-    <Box {...rest} width={width()} clip transition={{ width: motion(), ...rest.transition }}>
+    <Box {...rest} width={width()} clip>
       <HostList
         orientation="vertical"
         width={props.width ?? 360}
@@ -277,14 +277,18 @@ export function Sidebar(props: SidebarProps) {
                     expanded: r().expanded,
                     collapsed: collapsed(),
                   }));
+                  const look = () => styleFor(props.itemStyle, state());
                   const color = () => (state().active ? (props.activeTextColor ?? props.textColor) : props.textColor);
                   return (
                     <Focusable
                       ref={(node: HostNode) => void nodes.set(untrack(r).item.value, node)}
                       height={itemHeight()}
+                      // A width the sheet gives (open or collapsed) is also set directly: a sheet's
+                      // change does not reach a key while a state (the focus) is on.
+                      width={look()?.width}
                       direction="row"
                       align="center"
-                      style={styleFor(props.itemStyle, state())}
+                      style={look()}
                       transition={props.itemTransition}
                       states={{ $pressed: state().active }}
                       disabled={state().disabled}

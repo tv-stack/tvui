@@ -69,7 +69,7 @@ Pass `items` for a single list without headings, or `groups` for several under h
 
 ### Icons only until focus comes in
 
-With `collapsed="auto"`, the sidebar shows its icon column alone (`collapsedWidth`) and opens to `width` when focus comes in, sliding over `duration`. Left from the content enters it on the current page; Right from a plain item goes back to the content and closes it.
+With `collapsed="auto"`, the sidebar shows its icon column alone (`collapsedWidth`) and opens to `width` when focus comes in, its labels fading in over `duration`. The content beside it moves aside. Left from the content enters it on the current page; Right from a plain item goes back to the content and closes it.
 
 <tv-preview name="base/sidebar/autoCollapse"></tv-preview>
 
@@ -170,7 +170,7 @@ Box props except `children`, `direction` and `width` are accepted (position, `he
 | `itemHeight` | `number` | `fontSize * 2` | An item's height. |
 | `iconWidth` | `number` | `collapsedWidth` | The icon column: what shows while collapsed. |
 | `indent` | `number` | `32` | How far a sub-item is set in. |
-| `duration` | `number` | `200` | Milliseconds the width takes to change. |
+| `duration` | `number` | `200` | Milliseconds the labels take to fade in and out. |
 
 `SidebarItem`: `value`, `label`, `icon` (a glyph; default the label's first letter), `badge`, `disabled`, `items` (sub-items).
 

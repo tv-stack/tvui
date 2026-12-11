@@ -70,7 +70,7 @@ const [page, setPage] = createSignal("home");
 </List>;
 ```
 
-Trái từ nội dung mở sidebar ở trang hiện tại; Phải quay về nội dung và sidebar thu lại thành icon trong `motion.duration`.
+Trái từ nội dung mở sidebar ở trang hiện tại; Phải quay về nội dung và sidebar thu lại thành icon; khi sidebar mở, nội dung bên cạnh dịch sang để nhường chỗ.
 
 ### Header, footer và mục lồng nhau
 
@@ -170,7 +170,7 @@ Nhận mọi prop của [Sidebar của base](/base/sidebar#props) trừ `itemSty
 | trang hiện tại (`$pressed`) | Nền `colors.secondary`, chữ `colors.foreground`. |
 | `$focus` | Nền `colors.muted` (`secondary` ở trang hiện tại) và viền `focus.ringWidth` màu `colors.ring`. |
 | `$disabled` | Độ mờ 40%. |
-| thu lại | Các nhãn mờ dần và chiều rộng thu về `collapsedWidth` trong `motion.duration`. |
+| thu lại | Chiều rộng thu về `collapsedWidth` và các nhãn mờ dần trong `motion.duration`. |
 
 ## Focus và phím remote
 

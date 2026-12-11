@@ -70,7 +70,7 @@ const [page, setPage] = createSignal("home");
 </List>;
 ```
 
-Left from the content opens the sidebar on the current page; Right goes back and it closes to its icons over `motion.duration`.
+Left from the content opens the sidebar on the current page; Right goes back and it closes to its icons; the content beside it moves aside while it is open.
 
 ### Header, footer and nested items
 
@@ -170,7 +170,7 @@ Every [base Sidebar](/base/sidebar#props) prop except `itemStyle`, `itemTransiti
 | current page (`$pressed`) | `colors.secondary` fill, text in `colors.foreground`. |
 | `$focus` | `colors.muted` fill (`secondary` on the current page) and the `focus.ringWidth` ring in `colors.ring`. |
 | `$disabled` | 40% opacity. |
-| collapsed | The labels fade out and the width shrinks to `collapsedWidth` over `motion.duration`. |
+| collapsed | The width shrinks to `collapsedWidth` and the labels fade out over `motion.duration`. |
 
 ## Focus and remote keys
 

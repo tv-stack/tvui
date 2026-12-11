@@ -69,7 +69,7 @@ Truyền `items` cho một danh sách không có tiêu đề, hoặc `groups` ch
 
 ### Chỉ hiện icon cho tới khi focus đi vào
 
-Với `collapsed="auto"`, sidebar chỉ hiện cột icon (`collapsedWidth`) và mở rộng tới `width` khi focus đi vào, trượt trong `duration`. Trái từ nội dung đi vào sidebar ở trang hiện tại; Phải từ một mục thường quay về nội dung và thu sidebar lại.
+Với `collapsed="auto"`, sidebar chỉ hiện cột icon (`collapsedWidth`) và mở rộng tới `width` khi focus đi vào, các nhãn hiện dần trong `duration`. Nội dung bên cạnh dịch sang để nhường chỗ. Trái từ nội dung đi vào sidebar ở trang hiện tại; Phải từ một mục thường quay về nội dung và thu sidebar lại.
 
 <tv-preview name="base/sidebar/autoCollapse"></tv-preview>
 
@@ -170,7 +170,7 @@ Nhận các prop của Box trừ `children`, `direction` và `width` (vị trí,
 | `itemHeight` | `number` | `fontSize * 2` | Chiều cao một mục. |
 | `iconWidth` | `number` | `collapsedWidth` | Cột icon: phần hiện ra khi thu lại. |
 | `indent` | `number` | `32` | Độ thụt vào của mục con. |
-| `duration` | `number` | `200` | Số mili giây để đổi chiều rộng. |
+| `duration` | `number` | `200` | Số mili giây để các nhãn hiện dần và mờ dần. |
 
 `SidebarItem`: `value`, `label`, `icon` (một glyph; mặc định là chữ cái đầu của nhãn), `badge`, `disabled`, `items` (các mục con).
 
