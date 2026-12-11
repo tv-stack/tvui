@@ -1,4 +1,4 @@
-import { readdirSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "astro/config";
 import solid from "@astrojs/solid-js";
@@ -46,6 +46,24 @@ const redirects = Object.fromEntries(
   [...moved("base", "base"), ...moved("component", "components")].map(([from, to]) => [from, `${prefix}${to}`]),
 );
 
+// GitHub Pages serves dist/x.html at /x but answers /x/ with a 404, so every page also gets a copy
+// at x/index.html for the trailing-slash URL. The copy keeps the page's canonical, the URL without
+// the slash. scripts/check-links.mjs checks both URLs of every page resolve the way Pages does.
+const slashUrls = {
+  name: "slash-urls",
+  hooks: {
+    "astro:build:done": ({ dir }) => {
+      for (const file of readdirSync(dir, { recursive: true, encoding: "utf8" })) {
+        if (!file.endsWith(".html") || /(^|\/)(index|404)\.html$/.test(file)) continue;
+        const copy = new URL(file.replace(/\.html$/, "/index.html"), dir);
+        if (existsSync(copy)) continue;
+        mkdirSync(new URL(".", copy), { recursive: true });
+        copyFileSync(new URL(file, dir), copy);
+      }
+    },
+  },
+};
+
 export default defineConfig({
   site,
   base,
@@ -64,7 +82,7 @@ export default defineConfig({
   // Site islands are Solid for the DOM. The live previews (src/previews) run the workspace packages'
   // source through an adapter's stage (src/previews/stages): that JSX, and the .jsx @solidtv/solid ships,
   // is compiled in universal mode, for the kit runtime or @solidtv/solid as jsxModuleFor decides.
-  integrations: [solid({ exclude: ["**/src/previews/**", "**/packages/*/src/**", "**/@solidtv/solid/**"] })],
+  integrations: [slashUrls, solid({ exclude: ["**/src/previews/**", "**/packages/*/src/**", "**/@solidtv/solid/**"] })],
   vite: {
     plugins: [
       // StyleX (src/styles, the components): compiled at build time and appended, in CSS layers, to

@@ -49,11 +49,15 @@ export const pageLocale = (): Locale => {
 
 const base = () => import.meta.env.BASE_URL.replace(/\/$/, "");
 
-/** A site path ("/base/button", "/" for home) in a language, with the base path. */
+/**
+ * A site path ("/base/button", "/" for home) in a language, with the base path: the URL GitHub
+ * Pages serves without a redirect. Pages are built as x.html, served at /x; the English home is
+ * the base path's index.html, served at /tvui/ (GitHub Pages redirects /tvui to it).
+ */
 export function localeHref(locale: Locale, path: string): string {
   const prefix = locale === DEFAULT_LOCALE ? "" : `/${locale}`;
   const rest = path === "/" ? "" : path;
-  return `${base()}${prefix}${rest}` || "/";
+  return prefix || rest ? `${base()}${prefix}${rest}` : `${base()}/`;
 }
 
 /**
