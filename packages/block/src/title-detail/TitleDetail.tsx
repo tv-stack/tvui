@@ -1,6 +1,6 @@
 import { Show, type Element } from "solid-js";
 import { withAlpha } from "@tvui-kit/core";
-import { Box, List, Text, useTheme } from "@tvui-kit/component";
+import { Box, List, Text, useTheme, useViewport } from "@tvui-kit/component";
 import { Artwork } from "../card";
 import { lineOf, textOf } from "../shared/style";
 
@@ -26,9 +26,9 @@ export interface TitleDetailProps {
    * Each is one stop for Up and Down.
    */
   children?: Element;
-  /** Default 1920. */
+  /** Default: The stage's width (`useViewport`): 1920 on a TV. */
   width?: number;
-  /** Default 1080. */
+  /** Default: The stage's height (`useViewport`): 1080 on a TV. */
   height?: number;
 }
 
@@ -40,8 +40,9 @@ export interface TitleDetailProps {
  */
 export function TitleDetail(props: TitleDetailProps) {
   const theme = useTheme();
-  const width = () => props.width ?? 1920;
-  const height = () => props.height ?? 1080;
+  const viewport = useViewport();
+  const width = () => props.width ?? viewport().width;
+  const height = () => props.height ?? viewport().height;
   const inset = theme.spacing.xl;
   const posterWidth = 320;
   const textWidth = () => width() - 2 * inset - (props.poster ? posterWidth + theme.spacing.xl : 0);

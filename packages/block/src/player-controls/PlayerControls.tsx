@@ -1,6 +1,6 @@
 import { Show, type Element } from "solid-js";
 import { withAlpha } from "@tvui-kit/core";
-import { Box, Button, Focusable, List, Text, useTheme, type FocusableProps, type HostKeyEvent } from "@tvui-kit/component";
+import { Box, Button, Focusable, List, Text, useTheme, useViewport, type FocusableProps, type HostKeyEvent } from "@tvui-kit/component";
 import { isBack, lineOf, motionOf, textOf } from "../shared/style";
 
 /** What a timeline extension gets: the timeline's width, the length, and the way to seek. */
@@ -46,9 +46,9 @@ export interface PlayerControlsProps {
   actions?: Element;
   /** Hides the overlay (it stays mounted, so focus is kept). Default `true`. */
   visible?: boolean;
-  /** Default 1920. */
+  /** Default: The stage's width (`useViewport`): 1920 on a TV. */
   width?: number;
-  /** Default 1080. */
+  /** Default: The stage's height (`useViewport`): 1080 on a TV. */
   height?: number;
 }
 
@@ -69,8 +69,9 @@ export function formatTime(seconds: number): string {
  */
 export function PlayerControls(props: PlayerControlsProps) {
   const theme = useTheme();
-  const width = () => props.width ?? 1920;
-  const height = () => props.height ?? 1080;
+  const viewport = useViewport();
+  const width = () => props.width ?? viewport().width;
+  const height = () => props.height ?? viewport().height;
   const inset = theme.spacing.xl;
   const step = () => props.step ?? 10;
   const barWidth = () => width() - 2 * inset;

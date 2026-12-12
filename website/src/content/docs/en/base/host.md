@@ -142,7 +142,7 @@ Two optional host components draw what goes above the app: dialogs, sheets, popo
 
 | Function | Description |
 | --- | --- |
-| `useViewport()` | Returns `() => { width, height }`, the stage's size (1920 × 1080 when the adapter cannot tell). |
+| `useViewport()` | Returns `() => { width, height }`, the stage's size (1920 × 1080 when the adapter cannot tell). Overlays are placed in it, and full-screen blocks default to it. `@tvui-kit/adapter-solidtv` reports its renderer's `appWidth` and `appHeight`, which stay fixed while it runs. |
 | `useActiveNode()` | Returns `() => node \| null`, the node that has the focus, to give it back later. |
 | `useHasFocusable()` | Returns `(node) => boolean`: whether giving the node focus lands on something focusable (it, or one inside), without moving focus. `true` when the adapter cannot tell. |
 

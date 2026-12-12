@@ -1,5 +1,5 @@
 import { Show, type Element } from "solid-js";
-import { Box, List, Text, useTheme } from "@tvui-kit/component";
+import { Box, List, Text, useTheme, useViewport } from "@tvui-kit/component";
 import type { CardItem, CardVariant } from "../card";
 import { CardGrid } from "../grid";
 import { OnScreenKeyboard } from "../keyboard";
@@ -26,7 +26,7 @@ export interface SearchPanelProps<T extends CardItem = CardItem> {
   cardWidth?: number;
   /** Titles under the result cards. Default `true`: results are often unfamiliar, so they are named. */
   showText?: boolean;
-  /** Default 1792. */
+  /** Default: The stage's width less the theme's `spacing.xl` on each side: 1792 on a 1920 TV stage. */
   width?: number;
   /** Default 952. */
   height?: number;
@@ -40,7 +40,8 @@ export interface SearchPanelProps<T extends CardItem = CardItem> {
  */
 export function SearchPanel<T extends CardItem = CardItem>(props: SearchPanelProps<T>) {
   const theme = useTheme();
-  const width = () => props.width ?? 1792;
+  const viewport = useViewport();
+  const width = () => props.width ?? viewport().width - 2 * theme.spacing.xl;
   const height = () => props.height ?? 952;
   const keySize = 72;
   const keyboardWidth = 6 * keySize + 5 * theme.spacing.xs;

@@ -27,9 +27,14 @@ const ratio = Math.min(innerWidth / 1920, innerHeight / 1080);
 
 /**
  * The stage, fixed until the window changes size: its scale (CSS pixels per stage pixel) and its size
- * in stage pixels, at least 1920x1080, which covers the window exactly.
+ * in stage pixels, at least 1920x1080, which covers the window exactly. Read once at start: a TV never
+ * resizes, so nothing tracks it; on a desktop the app starts again at the new size (setupDesktop).
+ * Screens lay out to it (the blocks read it through `useViewport`), with `inset` on the sides.
  */
 export const stage = { ratio, width: innerWidth / ratio, height: innerHeight / ratio };
+
+/** The safe area kept on the left and right of every screen: the theme's `spacing.xl`. */
+export const inset = 64;
 
 export function setupDesktop(): void {
   let mode: InputMode = "key";
@@ -55,8 +60,8 @@ export function setupDesktop(): void {
     { capture: true, passive: false },
   );
 
-  // The stage scale is fixed when the renderer starts: start again when the window's size or zoom
-  // changes.
+  // @solidtv/renderer fixes the stage's size when it starts (its shaders are built for it): start
+  // again when the window's size or zoom changes. Desktop only: a TV never gets here.
   const size = () => `${innerWidth}x${innerHeight}@${devicePixelRatio}`;
   const started = size();
   let resize: ReturnType<typeof setTimeout> | undefined;

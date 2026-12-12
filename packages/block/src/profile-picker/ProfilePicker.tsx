@@ -1,5 +1,5 @@
 import { For, Show } from "solid-js";
-import { Box, Focusable, List, Text, useTheme, type Color } from "@tvui-kit/component";
+import { Box, Focusable, List, Text, useTheme, useViewport, type Color } from "@tvui-kit/component";
 import { imageProps, motionOf, textOf, tileStyle } from "../shared/style";
 
 export interface Profile {
@@ -26,9 +26,9 @@ export interface ProfilePickerProps {
   selected?: Profile["id"];
   /** Avatar size. Default 200. */
   avatarSize?: number;
-  /** Default 1920. */
+  /** Default: The stage's width (`useViewport`): 1920 on a TV. */
   width?: number;
-  /** Default 1080. */
+  /** Default: The stage's height (`useViewport`): 1080 on a TV. */
   height?: number;
 }
 
@@ -47,6 +47,7 @@ export const initials = (name: string): string =>
  */
 export function ProfilePicker(props: ProfilePickerProps) {
   const theme = useTheme();
+  const viewport = useViewport();
   const size = () => props.avatarSize ?? 200;
   const selected = () => Math.max(0, props.profiles.findIndex((p) => p.id === props.selected));
   const tile = (name: string, onPress: () => void, avatar: () => { color: Color; text: string; image?: string }, note?: string) => (
@@ -73,7 +74,7 @@ export function ProfilePicker(props: ProfilePickerProps) {
     </Box>
   );
   return (
-    <Box width={props.width ?? 1920} height={props.height ?? 1080} direction="column" justify="center" align="center" gap={theme.spacing.xl}>
+    <Box width={props.width ?? viewport().width} height={props.height ?? viewport().height} direction="column" justify="center" align="center" gap={theme.spacing.xl}>
       <Text {...textOf(theme, "display")}>{props.title ?? "Who's watching?"}</Text>
       <List orientation="horizontal" gap={theme.spacing.lg} selected={selected()} autofocus>
         <For each={props.profiles}>

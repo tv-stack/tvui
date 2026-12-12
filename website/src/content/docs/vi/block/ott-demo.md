@@ -5,7 +5,7 @@ group: Block
 order: 60
 ---
 
-`apps/ott` trong repository là một ứng dụng xem phim nhỏ, làm từ các block và các component của kit, để xem chúng chạy cùng nhau và để bắt đầu một ứng dụng của bạn. Ứng dụng chạy trong trình duyệt ở 1920×1080 (co theo cửa sổ) và điều khiển bằng phím mũi tên, Enter, Escape (hoặc Backspace) như nút Back của remote, hoặc bằng chuột.
+`apps/ott` trong repository là một ứng dụng xem phim nhỏ, làm từ các block và các component của kit, để xem chúng chạy cùng nhau và để bắt đầu một ứng dụng của bạn. Ứng dụng chạy trong trình duyệt trên một stage từ 1920×1080 trở lên, co giãn để phủ kín cửa sổ, và điều khiển bằng phím mũi tên, Enter, Escape (hoặc Backspace) như nút Back của remote, hoặc bằng chuột.
 
 Thử ngay trên trang này: [trang OTT](/apps/ott) giới thiệu các màn hình và cách điều khiển, còn [bản xem thử](/apps/ott/preview/) chạy chính ứng dụng.
 
@@ -42,9 +42,10 @@ pnpm --filter ott build
 ## Chuột và máy tính
 
 - **Chuột và phím** luôn khớp nhau: di chuột đưa ứng dụng vào chế độ con trỏ, trong đó trỏ vào là chọn và nhấp là nhấn; một phím mũi tên đưa về chế độ phím và ẩn con trỏ. Chế độ nằm ở `<html data-input="pointer|key">`.
-- **Cuộn**: sân khấu co theo chiều rộng cửa sổ, nên cửa sổ thấp sẽ có thanh cuộn bình thường và trang cuộn như mọi trang web. Con lăn cuộn trang trước; khi trang không cuộn thêm được theo hướng đó, nó chuyển qua các hàng phim. Ở chế độ phím, di chuyển tiêu điểm sẽ cuộn trang để giữ nó trong tầm nhìn.
+- **Cuộn**: ứng dụng phủ kín cửa sổ như một ứng dụng gốc, và trang của trình duyệt không bao giờ cuộn: stage co giãn theo cửa sổ, phía nào cửa sổ còn dư thì stage rộng (hoặc cao) thêm, và canvas phủ đúng cửa sổ. Mọi thứ cuộn bên trong canvas: con lăn và trackpad cuộn thứ nằm dưới con trỏ, còn phím mũi tên đầu tiên sau đó đưa mục đang có focus trở lại tầm nhìn.
+- **Bố cục**: mọi màn hình dàn theo kích thước của stage (`stage` trong `apps/ott/src/desktop.ts`), nên trên cửa sổ rộng (21:9) hoặc cao, ảnh nền, hero, trình phát và thanh menu chạm tới mọi cạnh, các hàng phim chạy tới cạnh phải, và lưới của Movies, Series và Search thêm cột (thẻ giữ nguyên kích thước). Chữ giữ cỡ của theme, và vùng an toàn vẫn là `spacing.xl` (64) mỗi bên. Ở 1920×1080 các màn hình y hệt trên TV.
 - **Trình phát**: nhấp hoặc kéo trên thanh thời gian để tua, qua [`pointerSeek`](/blocks/player-controls#mouse-and-pointer) (tùy chọn); di chuột làm hiện các nút điều khiển.
-- Đổi chiều rộng cửa sổ sẽ tải lại trang, để dựng sân khấu theo tỉ lệ mới.
+- Đổi kích thước cửa sổ sẽ tải lại trang, để dựng stage theo kích thước mới: renderer cố định kích thước khi khởi động. TV không bao giờ đổi kích thước nên không tốn gì cho việc này.
 
 ## Xuất bản
 

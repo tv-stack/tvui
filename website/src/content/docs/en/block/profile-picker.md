@@ -41,8 +41,8 @@ import { ProfilePicker, initials } from "@tvui-kit/block/profile-picker";
 | `addLabel` | `string` | `"Add profile"` | |
 | `selected` | `Profile["id"]` | the first | The profile that takes focus first. |
 | `avatarSize` | `number` | `200` | |
-| `width` | `number` | `1920` | |
-| `height` | `number` | `1080` | |
+| `width` | `number` | the stage's width | `useViewport()`: 1920 on a TV, the window's on a desktop app that grows its stage. |
+| `height` | `number` | the stage's height | `useViewport()`: 1080 on a TV. |
 
 `initials(name)` gives up to two initials: `"Sam Rivera"` is `"SR"`.
 

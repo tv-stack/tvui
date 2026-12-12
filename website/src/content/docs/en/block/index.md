@@ -53,7 +53,7 @@ The blocks are made of Focusables, so the kit's [`usePointer`](/base/pointer) dr
 
 ## Sizes
 
-Blocks are laid out for the 1920×1080 stage the kit uses, and take a `width` (and, for full-screen blocks, a `height`) to fit another area. Text sizes come from the theme's type scale; a big title (`display`) is `typography.lg` scaled by 1.6.
+Blocks lay out to the stage they are drawn on: without a `width` (and, for full-screen blocks, a `height`), they take the size the adapter reports through [`useViewport`](/base/host), which is 1920×1080 on a TV. An app whose stage grows with a wide or tall window (see the [OTT app](/blocks/ott-demo)) gets backdrops, rails and nav bars that reach every edge with no extra code; give a `width` to fit another area. Images cover their box: a backdrop on a wider or taller stage is cropped, never stretched. The size is read where a block is set up and does not change while it runs, so a TV does no work for it. Text sizes come from the theme's type scale and never grow with the stage; a big title (`display`) is `typography.lg` scaled by 1.6.
 
 ## Images
 

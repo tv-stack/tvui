@@ -1,14 +1,14 @@
 {
   "plain-base": {
-    "min": 33972,
-    "gzip": 12624
+    "min": 34101,
+    "gzip": 12675
   },
   "plain-button": {
-    "min": 15962,
-    "gzip": 6274
+    "min": 16088,
+    "gzip": 6319
   },
   "plain-component": {
-    "min": 39714,
-    "gzip": 14367
+    "min": 39840,
+    "gzip": 14412
   }
 }

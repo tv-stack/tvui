@@ -142,7 +142,7 @@ Hai host component tùy chọn vẽ những gì nằm phía trên ứng dụng: 
 
 | Hàm | Mô tả |
 | --- | --- |
-| `useViewport()` | Trả về `() => { width, height }`, kích thước stage (1920 × 1080 khi adapter không biết). |
+| `useViewport()` | Trả về `() => { width, height }`, kích thước stage (1920 × 1080 khi adapter không biết). Các overlay được đặt trong đó, và các block toàn màn hình lấy nó làm kích thước mặc định. `@tvui-kit/adapter-solidtv` báo `appWidth` và `appHeight` của renderer, không đổi khi renderer đang chạy. |
 | `useActiveNode()` | Trả về `() => node \| null`, node đang có focus, để trả focus lại sau. |
 | `useHasFocusable()` | Trả về `(node) => boolean`: việc cho node đó focus có rơi vào thứ nhận focus được không (chính nó, hoặc một node bên trong), mà không di chuyển focus. `true` khi adapter không biết. |
 

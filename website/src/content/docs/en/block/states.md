@@ -32,7 +32,7 @@ import { EmptyState, ErrorState, LoadingState } from "@tvui-kit/block/states";
 | `message` | `string` | | Up to three lines. |
 | `actionLabel` | `string` | | Shows a button that takes focus. |
 | `onAction` | `() => void` | | |
-| `width` | `number` | `1792` | |
+| `width` | `number` | the stage's width less 128 | `useViewport()` less the theme's `spacing.xl` on each side: 1792 on a TV. |
 | `height` | `number` | `600` | |
 
 ## ErrorState
@@ -57,7 +57,7 @@ import { EmptyState, ErrorState, LoadingState } from "@tvui-kit/block/states";
 | `onBack` | `() => void` | | Shows a second button. |
 | `backLabel` | `string` | `"Go back"` | |
 | `code` | `string` | | A code for support, drawn small. |
-| `width`, `height` | `number` | `1792`, `600` | |
+| `width`, `height` | `number` | the stage's width less 128, `600` | The width is `useViewport()` less the theme's `spacing.xl` on each side: 1792 on a TV. |
 
 ## LoadingState
 

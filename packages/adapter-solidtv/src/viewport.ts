@@ -1,8 +1,10 @@
-// The stage's size, shared by the overlay and focus-scope extensions: both add `viewport`, so menus
-// (overlay only) and dialogs (with a focus scope) place themselves on the same stage.
+// The stage's size, which blocks lay out to (`useViewport`), and menus and dialogs place themselves on.
 import { Config, rootNode } from "@solidtv/solid";
 
-/** The stage's size: the app's top node, else the renderer's options, else 1920x1080. */
+/**
+ * The stage's size: the app's top node, else the renderer's options, else 1920x1080. It is fixed while
+ * the renderer runs: @solidtv/renderer takes `appWidth` and `appHeight` only when it starts.
+ */
 export function viewport(): { width: number; height: number } {
   const options = Config.rendererOptions as { appWidth?: number; appHeight?: number } | undefined;
   return {

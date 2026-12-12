@@ -50,7 +50,7 @@ Without a query, show something useful in `results` (popular titles): the headin
 | `cardWidth` | `number` | `200` or `320` | |
 | `showText` | `boolean` | `true` | Titles under the result cards. |
 | `autofocus` | `boolean` | `true` | The keyboard takes focus on mount. |
-| `width` | `number` | `1792` | |
+| `width` | `number` | the stage's width less 128 | `useViewport()` less the theme's `spacing.xl` on each side: 1792 on a TV. |
 | `height` | `number` | `952` | |
 
 ## States
