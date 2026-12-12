@@ -11,6 +11,10 @@
 // - The wheel and the trackpad never reach the browser: they scroll what has a scroll bar under the
 //   pointer, and step the other lists under the focus (usePointer maps them to the arrow keys).
 //   Ctrl and the wheel, or a pinch, still zoom the page; the stage then starts again at the new size.
+//
+// On a phone or a tablet (isTouch) the same rules hold, with a stage sized for the phone (stageFor:
+// half a CSS pixel per stage pixel, at least 960x540, so text reads at a phone's sizes), a canvas
+// within a pixel budget (pixelRatioFor), and the finger through the adapter's `touch` (see ./main).
 
 export type InputMode = "key" | "pointer";
 
@@ -23,15 +27,52 @@ const TV = /Web0S|webOS|Tizen|SMART-TV|SmartTV|HbbTV|VIDAA|AFT[A-Z]|CrKey|Androi
 export const isDesktop = () =>
   typeof navigator !== "undefined" && !TV.test(navigator.userAgent) && typeof matchMedia === "function" && matchMedia("(hover: hover) and (pointer: fine)").matches;
 
-const ratio = Math.min(innerWidth / 1920, innerHeight / 1080);
+/**
+ * A phone or a tablet: a coarse pointer (a finger), on something that is not a TV. It gets the
+ * touch stage below and the `touch` extension (see ./touch).
+ */
+export const isTouch = () => typeof navigator !== "undefined" && !TV.test(navigator.userAgent) && typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches;
+
+/** The least stage a phone or a tablet lays out to: narrower than a TV's, so its text is not tiny. */
+export const TOUCH_MIN = { width: 960, height: 540 };
+/** CSS pixels per stage pixel on a phone or a tablet: the theme's 30px body text reads at 15px. */
+export const TOUCH_SCALE = 0.5;
+/** The most device pixels per CSS pixel the canvas draws at on a phone or a tablet. */
+export const TOUCH_MAX_DPR = 2;
+/** The most device pixels the canvas holds on a phone or a tablet (2560x1440). */
+export const TOUCH_MAX_PIXELS = 2560 * 1440;
 
 /**
- * The stage, fixed until the window changes size: its scale (CSS pixels per stage pixel) and its size
- * in stage pixels, at least 1920x1080, which covers the window exactly. Read once at start: a TV never
- * resizes, so nothing tracks it; on a desktop the app starts again at the new size (setupDesktop).
- * Screens lay out to it (the blocks read it through `useViewport`), with `inset` on the sides.
+ * The stage's scale (CSS pixels per stage pixel) and size for an area. A TV or a desktop: the scale
+ * that fits 1920x1080, the side the window has to spare growing the stage. A phone or a tablet:
+ * {@link TOUCH_SCALE}, smaller when the area cannot hold {@link TOUCH_MIN} at it (a phone held
+ * upright gets a stage 960 wide and as tall as the phone allows). The screens lay out to the size.
  */
-export const stage = { ratio, width: innerWidth / ratio, height: innerHeight / ratio };
+export function stageFor(width: number, height: number, touch: boolean) {
+  const ratio = touch ? Math.min(TOUCH_SCALE, width / TOUCH_MIN.width, height / TOUCH_MIN.height) : Math.min(width / 1920, height / 1080);
+  return { ratio, width: width / ratio, height: height / ratio };
+}
+
+/**
+ * The canvas's device pixels per CSS pixel: the screen's, and on a phone or a tablet at most
+ * {@link TOUCH_MAX_DPR} and within {@link TOUCH_MAX_PIXELS}, so a 3x phone does not hold a canvas of
+ * nine pixels per CSS pixel (its text still reads sharp at 2x).
+ */
+export function pixelRatioFor(width: number, height: number, dpr: number, touch: boolean): number {
+  if (!touch) return dpr;
+  return Math.max(1, Math.min(dpr, TOUCH_MAX_DPR, Math.sqrt(TOUCH_MAX_PIXELS / (width * height))));
+}
+
+const touch = isTouch();
+
+/**
+ * The stage, fixed until the window changes size: its scale (CSS pixels per stage pixel), its size
+ * in stage pixels, which covers the window exactly (see {@link stageFor}), and the canvas's
+ * device pixel ratio. Read once at start: a TV never resizes, so nothing tracks it; on a desktop or
+ * a phone the app starts again at the new size (setupDesktop). Screens lay out to it (the blocks
+ * read it through `useViewport`), with `inset` on the sides.
+ */
+export const stage = { ...stageFor(innerWidth, innerHeight, touch), pixelRatio: pixelRatioFor(innerWidth, innerHeight, devicePixelRatio || 1, touch) };
 
 /** The safe area kept on the left and right of every screen: the theme's `spacing.xl`. */
 export const inset = 64;
@@ -61,8 +102,10 @@ export function setupDesktop(): void {
   );
 
   // @solidtv/renderer fixes the stage's size when it starts (its shaders are built for it): start
-  // again when the window's size or zoom changes. Desktop only: a TV never gets here.
-  const size = () => `${innerWidth}x${innerHeight}@${devicePixelRatio}`;
+  // again when the window's size or zoom changes. A TV never gets here. On a phone or a tablet only
+  // a new width counts (it turned): the browser's bars and the on-screen keyboard change the height
+  // alone, and the stage stays as it is under them.
+  const size = () => (touch ? `${innerWidth}` : `${innerWidth}x${innerHeight}@${devicePixelRatio}`);
   const started = size();
   let resize: ReturnType<typeof setTimeout> | undefined;
   addEventListener("resize", () => {

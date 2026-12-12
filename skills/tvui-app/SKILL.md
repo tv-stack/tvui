@@ -139,7 +139,8 @@ Rules the OTT app follows:
 
 A screen is a few blocks from `@tvui-kit/block` (one subpath each, such as
 `@tvui-kit/block/rail`) and components from `@tvui-kit/component` in a `Box` of the stage's size (`stage.width` x
-`stage.height`, at least 1920x1080; see `apps/ott/src/desktop.ts`). Give one
+`stage.height`, at least 1920x1080 on a TV or a desktop and 960x540 on a phone; see
+`apps/ott/src/desktop.ts`). Give one
 control `autofocus`. Put a top bar and the content in one vertical `List` (`screens/Shell.tsx`)
 so Up and Down move between them. Read the block's docs page for its props and keys. Call
 `push(paths.x(...))` from `onSelect` and `onPress`, and pass `back` to a block's `onBack`.
@@ -155,10 +156,40 @@ grid screen puts its rows into the screen's list with `CardGrid flat`, so the to
 heading scroll away with them under the one page scroll bar; never a grid that scrolls inside a
 fixed box under a fixed header. Text keeps the theme's sizes.
 
+## Phones and tablets
+
+The OTT app runs on a phone or a tablet too (`isTouch` in `apps/ott/src/desktop.ts`: a coarse
+pointer on something that is not a TV). What it does there, and what a new app should copy:
+
+- **The stage is sized for the phone** (`stageFor`): 0.5 CSS pixels per stage pixel, so the theme's
+  30px body text reads at 15px, and smaller when the window cannot hold 960x540 at that scale. A
+  phone held upright (390x844) gets a stage about 960x2077, turned (844x390) 1688x780. At 1920x1080
+  stage pixels it would draw 30px text at 6 CSS pixels. Screens must therefore lay out at 960 wide:
+  no row wider than `stage.width` less the insets (the blocks shrink their text column, poster and
+  avatars on a narrow stage; `Shell` drops the wordmark under 1200 wide).
+- **The canvas has a pixel budget** (`pixelRatioFor`): at most 2 device pixels per CSS pixel and
+  2560x1440 device pixels, set as `devicePhysicalPixelRatio`. A 3x phone held upright then holds a
+  canvas of 780x1688 (1.3 million pixels, about 5 MB a buffer) instead of 1170x2532 (3 million,
+  12 MB), and its text still reads sharp.
+- **The page never moves**: `index.html` fixes the body (no pan, rubber band or pull to refresh),
+  sets `maximum-scale=1, user-scalable=no`, and leaves `viewport-fit` at `auto`, so the browser
+  keeps the page out of the notch and the home bar; the body's color fills those strips.
+- **Turning the phone starts the app again** at the new size (`setupDesktop`): the renderer fixes
+  its size when it starts. Only a new width counts: the browser's bars and the on-screen keyboard
+  change the height alone, and the stage stays as it is under them.
+- **Touch** comes from the adapter's `touch` extension, after `scroll` and `dragScroll`
+  (`apps/ott/src/main.tsx`), and bars with `drag` and `show: "scroll"` (`apps/ott/src/scrollbars.ts`):
+  a tap presses with no hover look, a swipe scrolls the list under it along its axis and glides,
+  and the canvas takes every gesture. A TV loads neither.
+
+Check a change on a phone with Chromium's device emulation (touch on, mobile on, dpr 3) at
+390x844, 844x390 and 768x1024, and on a real phone with `pnpm --filter ott dev --host` and the LAN
+URL it prints.
+
 Keep the TV path free of resize work. A TV's window never changes, so `stage` is read once at
 start and nothing tracks it: no resize listener, `ResizeObserver` or size signal that runs on a TV,
-nothing per frame, no extra nodes or larger textures. The only resize handling is the desktop's
-reload in `setupDesktop` (the renderer fixes its size when it starts). Measure a layout change at
+nothing per frame, no extra nodes or larger textures. The only resize handling is the reload in
+`setupDesktop` on a desktop or a phone (the renderer fixes its size when it starts). Measure a layout change at
 1920x1080 with the CPU throttled (frame times, node count, texture memory) before and after.
 
 ## Check it

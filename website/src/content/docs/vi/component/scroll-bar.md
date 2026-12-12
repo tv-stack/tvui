@@ -190,10 +190,32 @@ const bars = scrollBar({ drag: true });
 - `drag: { snap: true }` trượt mượt về đầu mục gần nhất khi thả, thay vì trôi.
 - Một lần kéo đi qua cùng cơ chế cuộn với con lăn: nó dừng ở cùng điểm cuối, và con lăn cùng các phím mũi tên đi tiếp từ chỗ lần kéo để lại danh sách (phím đầu tiên trước hết đưa mục đang có focus trở lại tầm nhìn).
 - Kéo ngang thì kéo hàng trong cùng dưới chỗ nhấn; kéo lên xuống thì kéo danh sách dọc trong cùng (một rail trong một trang kéo ngang, trang kéo lên xuống).
-- Ngón tay hoặc bút kéo theo cùng cách. Khi một ngón tay đang kéo danh sách, trang bên dưới không bị cuộn theo.
+- Ngón tay hoặc bút kéo theo cùng cách. Lần nhấn bằng ngón tay thành một lần kéo khi đi quá 10 pixel CSS (`TOUCH_SLOP`), bất kể tỉ lệ của stage, nên một cú chạm hơi rung vẫn là một lần nhấn; cú vuốt của ngón tay trôi xa hơn, như cách điện thoại tự cuộn (`TOUCH_INERTIA_TIME`, 500 ms). Khi một ngón tay đang kéo danh sách, trang bên dưới không bị cuộn theo.
 - Khi giảm chuyển động, lúc thả ra danh sách không trôi tiếp.
 
 Không phần nào của nó chạy trên một TV dùng remote: nó chỉ nghe con trỏ, và một app không import `dragScroll` không mang theo chút code nào của nó. Con lăn hoặc một phím remote dừng đoạn trôi.
+
+## Cảm ứng: điện thoại và máy tính bảng
+
+Trên điện thoại hoặc máy tính bảng, thêm extension `touch` của adapter sau `scroll` và `dragScroll`, và bật `drag` cho các thanh cuộn. Khi đó ngón tay điều khiển app như điều khiển một app native:
+
+```tsx
+import { createRendererWith } from "@tvui-kit/adapter-solidtv";
+import { scroll } from "@tvui-kit/adapter-solidtv/scroll";
+import { dragScroll } from "@tvui-kit/adapter-solidtv/drag-scroll";
+import { touch } from "@tvui-kit/adapter-solidtv/touch";
+
+const { render } = createRendererWith([scroll, dragScroll, touch]);
+// A phone's bars show only while their list scrolls.
+const bars = scrollBar({ drag: true, show: "scroll" });
+```
+
+- **Vuốt để cuộn.** Vuốt lên xuống cuộn danh sách dọc trong cùng dưới ngón tay (màn hình), vuốt ngang cuộn hàng trong cùng (một rail). Trục là trục mà ngón tay đi nhiều nhất lúc lần nhấn thành lần kéo, và giữ nguyên suốt cú vuốt: một cú vuốt dọc bắt đầu trên một rail cuộn màn hình, và rail không trôi ngang khi màn hình đang cuộn.
+- **Thả tay thì trôi tiếp** và chậm dần như cách điện thoại tự cuộn, rồi dừng ở cuối danh sách, đúng điểm cuối mà remote và con lăn dừng. Chạm vào lúc đang trôi làm nó dừng tại đó và không nhấn gì.
+- **Chạm để nhấn** vào thứ nằm dưới ngón tay và đưa focus tới nó, như một cú click, mà không hiện kiểu hover: các sự kiện chuột mà trình duyệt gửi sau một cú chạm bị bỏ trước khi tới hover, nên chỉ chuột thật mới hiện `$hover`. Một lần nhấn đi quá 10 pixel CSS là một cú vuốt, không nhấn gì và không dời focus.
+- **Canvas nhận mọi cử chỉ** (`touch-action: none`): trang không bị kéo, không phóng to bằng hai ngón hay chạm đúp, không kéo để tải lại. Nhấn giữ không mở menu của trình duyệt và không bôi chọn chữ.
+
+Không phần nào của nó chạy cho tới khi một ngón tay chạm màn hình, và một app không import `touch` không mang theo chút code nào của nó. Với `@tvui-kit/adapter-solidtv`, app cũng giữ cho trang không cuộn (một `body` cố định) và chọn kích thước stage hợp với điện thoại; [app OTT](/apps/ott) có cả hai.
 
 ## Props
 

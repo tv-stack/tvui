@@ -27,12 +27,13 @@ export function Shell(props: { section: Section; children: Element; focusNav?: b
   return (
     <Box width={stage.width} height={stage.height} color={theme.colors.background}>
       <List ref={setPage} orientation="vertical" width={stage.width} gap={theme.spacing.sm} scroll="edge">
+        {/* A phone held upright (a stage under 1200 wide) leaves the wordmark out, so the tabs fit. */}
         <TopNav
           autofocus={props.focusNav}
           items={sections}
           active={props.section}
           onActivate={(id) => id !== props.section && showSection(id as Section)}
-          start={<Text fontFamily={theme.typography.fontFamily} fontSize={theme.typography.lg.fontSize} color={theme.colors.foreground}>OTT</Text>}
+          start={stage.width >= 1200 && <Text fontFamily={theme.typography.fontFamily} fontSize={theme.typography.lg.fontSize} color={theme.colors.foreground}>OTT</Text>}
           end={
             <Button variant="ghost" size="sm" label={`Profile: ${profile().name}. Switch profile`} onPress={() => push(appRoot)}>
               {profile().name}

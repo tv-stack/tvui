@@ -156,7 +156,14 @@ focus restores it. When the platform asks for reduced motion, check `useReducedM
   wheel handler, so drag, wheel and keys share one offset and one end; never move the list from the
   drag code itself. Its listeners are in the bubble phase, so a field's or a bar's press (taken in
   the capture phase) never becomes a drag. It works for mouse, touch and pen; a wheel or a key
-  stops a glide (`packages/adapter-solidtv/src/drag-scroll.ts`).
+  stops a glide (`packages/adapter-solidtv/src/drag-scroll.ts`). A finger's slop is 10 CSS pixels
+  (`TOUCH_SLOP`, counted on the screen, not the stage) and its glide uses `TOUCH_INERTIA_TIME`.
+- Touch is opt-in: the adapter's `touch` extension (after `scroll` and `dragScroll`) drops the
+  mouse events a browser sends after a tap, in the capture phase before every other pointer
+  listener, so a touch never sets `$hover` or shows a bar; the click still comes and presses. It
+  sets `touch-action: none` on the canvas. A swipe's axis is the one it moved most along when it
+  became a drag, and it keeps it: a vertical swipe on a rail scrolls the page
+  (`packages/adapter-solidtv/src/touch.ts`).
 - `onPointerDown` / `onPointerMove` / `onPointerUp` are for drags (a slider's thumb, text
   selection). Return `true` from `onPointerDown` to take the press.
 - A disabled focusable ignores the pointer; a non-focusable never receives it.

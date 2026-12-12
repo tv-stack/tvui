@@ -125,6 +125,8 @@ render(() => {
 });
 ```
 
+Trên điện thoại hoặc máy tính bảng, một cú chạm là một cú click. Để vuốt cuộn được danh sách và chạm không hiện kiểu hover, thêm extension `touch` của adapter: xem [Cảm ứng: điện thoại và máy tính bảng](/components/scroll-bar#cảm-ứng-điện-thoại-và-máy-tính-bảng).
+
 ## Nâng cấp
 
 Nếu bạn đã dùng tvui-kit từ trước khi có adapter, hãy xem [Nâng cấp](/docs/upgrading).

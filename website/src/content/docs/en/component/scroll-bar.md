@@ -190,10 +190,32 @@ const bars = scrollBar({ drag: true });
 - `drag: { snap: true }` eases to the nearest item's start on release instead of gliding.
 - A drag goes through the same scrolling as the wheel: it stops at the same end, and the wheel and the arrow keys go on from where the drag left the list (the first key first brings the focused item back into view).
 - Sideways, it drags the innermost row under the press; up and down, the innermost vertical list (a rail inside a page drags sideways, the page up and down).
-- A finger or a pen drags the same way. While a finger drags a list, the page under it does not pan.
+- A finger or a pen drags the same way. A finger's press becomes a drag past 10 CSS pixels (`TOUCH_SLOP`), whatever the stage's scale, so a tap that jitters still presses; its fling glides on longer, as a phone's own scrolling does (`TOUCH_INERTIA_TIME`, 500 ms). While a finger drags a list, the page under it does not pan.
 - With reduced motion, the release does not glide.
 
 Nothing of it runs on a TV driven by the remote: it listens only to the pointer, and an app that does not import `dragScroll` ships none of its code. A wheel or a remote key stops a glide.
+
+## Touch: phones and tablets
+
+On a phone or a tablet, add the adapter's `touch` extension after `scroll` and `dragScroll`, and give the bars `drag`. A finger then works the app as it works a native app:
+
+```tsx
+import { createRendererWith } from "@tvui-kit/adapter-solidtv";
+import { scroll } from "@tvui-kit/adapter-solidtv/scroll";
+import { dragScroll } from "@tvui-kit/adapter-solidtv/drag-scroll";
+import { touch } from "@tvui-kit/adapter-solidtv/touch";
+
+const { render } = createRendererWith([scroll, dragScroll, touch]);
+// A phone's bars show only while their list scrolls.
+const bars = scrollBar({ drag: true, show: "scroll" });
+```
+
+- **A swipe scrolls.** Up and down scrolls the innermost vertical list under the finger (the screen), sideways the innermost row (a rail). The axis is the one the finger moved most along when the press became a drag, and it stays for the whole swipe: a vertical swipe that starts on a rail scrolls the screen, and a rail does not drift while the screen scrolls.
+- **The release glides** and slows down as a phone's own scrolling does, and stops at the list's end, the same end the remote and the wheel stop at. A touch during the glide stops it there and presses nothing.
+- **A tap presses** what it lands on and focuses it, as a click does, with no hover look: the mouse events a browser sends after a tap are dropped before they reach hover, so only a real mouse shows `$hover`. A press that moves more than 10 CSS pixels is a swipe, which presses nothing and moves no focus.
+- **The canvas takes every gesture** (`touch-action: none`): no page pan, no pinch or double-tap zoom, no pull to refresh. A long press opens neither the browser's menu nor a text selection.
+
+Nothing of it runs until a finger touches the screen, and an app that does not import `touch` ships none of its code. Under `@tvui-kit/adapter-solidtv`, the app also keeps its page from scrolling (a fixed `body`) and sizes its stage for the phone; the [OTT app](/apps/ott) shows both.
 
 ## Props
 

@@ -53,8 +53,8 @@ usePointer({ enabled: pointerOn });
 ## Con trỏ làm gì
 
 - **Rê chuột** gán trạng thái `$hover` cho component nhận focus được nằm dưới con trỏ, và không làm gì khác: focus vẫn ở chỗ cũ, mục `selected` của một [List](/base/list) cũng vậy. Phím mũi tên tiếp theo đi tiếp từ focus, dù con trỏ ở đâu. Một phím thật cũng gỡ giao diện hover (con trỏ chuột thường ẩn đi lúc đó); lần di chuột tiếp theo sẽ hiện lại. Component đang có focus giữ vòng focus và không hiện giao diện hover.
-- **Click** chuyển focus tới component dưới con trỏ và bấm nó, đi qua đúng con đường của phím Enter, như một cú click trong ứng dụng máy tính: một [Button](/base/button) gọi `onPress`, một [Toggle](/base/toggle), [Switch](/components/switch) hoặc [Checkbox](/components/checkbox) đổi trạng thái. Mỗi danh sách bao quanh nó chọn nó, nên phím mũi tên tiếp theo đi tiếp từ đó. Một cú chạm trên màn hình cảm ứng cũng là một cú click.
-- **Nhấn và kéo** tới component nhận chúng, như [Input](/base/input): kéo để chọn văn bản, chạm để chỉnh sửa, nhấn giữ để chọn một từ. Ở những chỗ khác, vuốt vẫn cuộn trang như thường.
+- **Click** chuyển focus tới component dưới con trỏ và bấm nó, đi qua đúng con đường của phím Enter, như một cú click trong ứng dụng máy tính: một [Button](/base/button) gọi `onPress`, một [Toggle](/base/toggle), [Switch](/components/switch) hoặc [Checkbox](/components/checkbox) đổi trạng thái. Mỗi danh sách bao quanh nó chọn nó, nên phím mũi tên tiếp theo đi tiếp từ đó. Một cú chạm trên màn hình cảm ứng cũng là một cú click. Với extension `touch` của adapter, cú chạm không hiện kiểu hover trên đường đi (xem [Cảm ứng](/components/scroll-bar#cảm-ứng-điện-thoại-và-máy-tính-bảng)).
+- **Nhấn và kéo** tới component nhận chúng, như [Input](/base/input): kéo để chọn văn bản, chạm để chỉnh sửa, nhấn giữ để chọn một từ. Ở những chỗ khác, vuốt vẫn cuộn trang như thường; trên một danh sách có [Scroll Bar](/components/scroll-bar#kéo-để-cuộn) bật `drag`, vuốt cuộn danh sách đó.
 - **Con lăn** gửi các phím mũi tên tới thứ đang có focus, nên nó cuộn danh sách y như remote (giao diện hover vẫn giữ). Lăn xuống và lăn lên là Down và Up; lăn ngang hoặc vuốt trên trackpad là Right và Left. Các sự kiện con lăn trong vòng 250 ms được gộp thành một bước. Một danh sách có [Scroll Bar](/base/scroll-bar) (và `scroll` của adapter) nhận con lăn phía trên nó trước và cuộn theo từng điểm ảnh.
 - Component **bị vô hiệu hóa** không bị con trỏ chạm tới: rê chuột lên nó không hiện gì, và click vào nó không làm gì cả.
 - Node có `alpha` bằng 0 cũng không bị chạm tới.
@@ -66,7 +66,7 @@ usePointer({ enabled: pointerOn });
 
 ## Adapter
 
-`usePointer` gọi `usePointer` của adapter. Với `@tvui-kit/adapter-solidtv`, nó gán trạng thái `$hover` cho node dưới chuột, chuyển focus và bấm khi click, biến con lăn thành các phím mũi tên, và theo dõi các lần nhấn bằng chuột và cảm ứng cho `Focusable` có `onPointerDown`; nó cần `useFocusManager` đang chạy. Adapter kiểm thử chỉ ghi lại các tùy chọn và không làm gì khác.
+`usePointer` gọi `usePointer` của adapter. Với `@tvui-kit/adapter-solidtv`, nó gán trạng thái `$hover` cho node dưới chuột, chuyển focus và bấm khi click, biến con lăn thành các phím mũi tên, và theo dõi các lần nhấn bằng chuột và cảm ứng cho `Focusable` có `onPointerDown`; nó cần `useFocusManager` đang chạy. Extension tùy chọn `touch` của nó (`@tvui-kit/adapter-solidtv/touch`) bỏ các sự kiện chuột mà trình duyệt tự tạo sau một cú chạm, nên cảm ứng không bao giờ hover, và giao mọi cử chỉ cho canvas (trang không bị kéo hay phóng to). Adapter kiểm thử chỉ ghi lại các tùy chọn và không làm gì khác.
 
 ## Trợ năng
 

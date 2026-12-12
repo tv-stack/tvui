@@ -40,7 +40,7 @@ import { ProfilePicker, initials } from "@tvui-kit/block/profile-picker";
 | `onAdd` | `() => void` | | Shows an Add tile after the profiles. |
 | `addLabel` | `string` | `"Add profile"` | |
 | `selected` | `Profile["id"]` | the first | The profile that takes focus first. |
-| `avatarSize` | `number` | `200` | |
+| `avatarSize` | `number` | `200` | On a stage too narrow for the row (a phone held upright), the avatars shrink and the gaps narrow so the row fits. |
 | `width` | `number` | the stage's width | `useViewport()`: 1920 on a TV, the window's on a desktop app that grows its stage. |
 | `height` | `number` | the stage's height | `useViewport()`: 1080 on a TV. |
 

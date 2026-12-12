@@ -44,8 +44,9 @@ export function TitleDetail(props: TitleDetailProps) {
   const width = () => props.width ?? viewport().width;
   const height = () => props.height ?? viewport().height;
   const inset = theme.spacing.xl;
-  const posterWidth = 320;
-  const textWidth = () => width() - 2 * inset - (props.poster ? posterWidth + theme.spacing.xl : 0);
+  // 320, or a quarter of the width on a narrow stage (a phone's), so the text column keeps room for the actions.
+  const posterWidth = () => Math.min(320, Math.round(width() / 4));
+  const textWidth = () => width() - 2 * inset - (props.poster ? posterWidth() + theme.spacing.xl : 0);
   return (
     <Box width={width()} height={height()} color={theme.colors.background} clip>
       <Artwork src={props.backdrop} width={width()} height={height()} radius={0} color={theme.colors.background} />
@@ -54,7 +55,7 @@ export function TitleDetail(props: TitleDetailProps) {
       <List orientation="vertical" x={inset} y={inset} width={width() - 2 * inset} gap={theme.spacing.xl} padding={[0, 0, inset, 0]} scroll="auto" autofocus={props.autofocus ?? true}>
         <Box direction="row" gap={theme.spacing.xl} width={width() - 2 * inset}>
           <Show when={props.poster}>
-            <Artwork src={props.poster} title={props.title} width={posterWidth} height={posterWidth * 1.5} />
+            <Artwork src={props.poster} title={props.title} width={posterWidth()} height={posterWidth() * 1.5} />
           </Show>
           <Box direction="column" gap={theme.spacing.sm} width={textWidth()}>
             <Text {...textOf(theme, "display")} width={textWidth()} maxLines={2}>

@@ -53,6 +53,10 @@
     "./drag-scroll": {
       "types": "./dist/drag-scroll.d.ts",
       "import": "./dist/drag-scroll.js"
+    },
+    "./touch": {
+      "types": "./dist/touch.d.ts",
+      "import": "./dist/touch.js"
     }
   },
   "scripts": {
