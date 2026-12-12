@@ -1,0 +1,390 @@
+---
+title: Dialog
+description: Một bảng modal có style phía trên ứng dụng, với tiêu đề, phần thân và các nút.
+group: Component
+order: 26
+---
+
+`Dialog` là một bảng ở giữa màn hình, phía trên ứng dụng đã được làm tối: tiêu đề và mô tả, nội dung bất kỳ, và các nút ở dưới cùng. Dùng nó cho một tác vụ ngắn mà người dùng phải hoàn tất hoặc bỏ qua trước khi đi tiếp: đổi tên thiết bị, một biểu mẫu, điều khoản cần chấp nhận, một lựa chọn cần giải thích. Nó được xây dựng trên [Dialog](/base/dialog) của base, theo giao diện của theme.
+
+Trên TV, dialog nắm remote khi đang mở. Focus đi vào trong nó, các phím mũi tên không ra ngoài được, **Back** đóng nó và focus quay về nút đã mở nó. Chuột hay cảm ứng tới được mọi nút trong nó, và một lần nhấn lên phần ứng dụng bị làm tối bên ngoài sẽ đóng nó.
+
+## Import
+
+```tsx
+import { Dialog, useOverlay } from "@tvui-kit/component";
+```
+
+Dialog được vẽ trên một lớp phía trên ứng dụng và giữ remote bên trong, hai thứ mà adapter cung cấp thành hai module tùy chọn (xem [Adapter](#adapter)). Ứng dụng không dùng overlay nào thì không phải mang chúng theo.
+
+## Cách dùng
+
+`trigger` vẽ thứ mở nó, ngay tại chỗ; `footer` chứa các nút. Một nút bên trong đóng dialog qua `useOverlay()`:
+
+<tv-preview name="component/dialog/usage"></tv-preview>
+
+```tsx
+function Close(props: { children: string; variant?: "primary" | "secondary" }) {
+  const dialog = useOverlay();
+  return (
+    <Button
+      variant={props.variant ?? "secondary"}
+      onPress={() => dialog.close()}
+    >
+      {props.children}
+    </Button>
+  );
+}
+
+<Dialog
+  title="Sign out of this TV?"
+  description="Your profiles and downloads stay on your account."
+  trigger={(d) => <Button onPress={d.open}>Sign out</Button>}
+  footer={
+    <>
+      <Close>Cancel</Close>
+      <Close variant="primary">Sign out</Close>
+    </>
+  }
+/>;
+```
+
+Focus đi tới phần nhận focus đầu tiên của dialog: ô nhập đầu tiên trong phần thân, nếu không thì nút đầu tiên. Đặt `autofocus` cho một nút để bắt đầu ở nút đó. **Up** và **Down** di chuyển giữa phần đầu, phần thân và phần chân.
+
+### Kích thước
+
+`size` đặt chiều rộng theo một thang đo dành cho TV: `"sm"` (640), `"md"` (880, mặc định) hoặc `"lg"` (1200). `width` đặt một giá trị khác; chiều cao theo nội dung, được cắt bớt cho vừa màn hình:
+
+<tv-preview name="component/dialog/sizes"></tv-preview>
+
+```tsx
+<List gap={24}>
+  <Dialog
+    size="sm"
+    title="Small"
+    trigger={(d) => <Button onPress={d.open}>sm</Button>}
+  />
+  <Dialog
+    size="md"
+    title="Medium"
+    trigger={(d) => <Button onPress={d.open}>md</Button>}
+  />
+  <Dialog
+    size="lg"
+    title="Large"
+    trigger={(d) => <Button onPress={d.open}>lg</Button>}
+  />
+</List>;
+```
+
+### Một biểu mẫu
+
+Phần thân là nội dung bất kỳ. Ô nhập, công tắc và danh sách trong đó hoạt động như ở mọi nơi khác; phím mũi tên đi từ ô cuối cùng xuống phần chân:
+
+<tv-preview name="component/dialog/form"></tv-preview>
+
+```tsx
+const [name, setName] = createSignal("Living room");
+
+<Dialog
+  title="Rename this TV"
+  description="Other devices show this name."
+  trigger={(d) => <Button onPress={d.open}>Rename</Button>}
+  footer={
+    <>
+      <Close>Cancel</Close>
+      <Close variant="primary">Save</Close>
+    </>
+  }
+>
+  <List orientation="vertical" gap={24}>
+    <Input label="Name" value={name()} onValueChange={setName} width={800} />
+    <Switch label="Show on the home screen" defaultPressed />
+  </List>
+</Dialog>;
+```
+
+### Biểu tượng
+
+`icon` nằm trước tiêu đề: một dấu trạng thái, một hình:
+
+<tv-preview name="component/dialog/icon"></tv-preview>
+
+```tsx
+<Dialog
+  title="Connection lost"
+  description="The stream will resume when the network is back."
+  icon={<StatusMark glyph="!" color="#f59e0bff" />}
+  trigger={(d) => <Button onPress={d.open}>Show</Button>}
+  footer={<Close variant="primary">OK</Close>}
+/>;
+```
+
+### Nội dung cuộn
+
+Văn bản dài (điều khoản, ghi chú phát hành) cần một phần thân cuộn được. Với `bodyHeight`, phần thân là một điểm dừng focus có chiều cao đó: **Down** và **Up** cuộn nó, rồi đi tiếp xuống phần chân khi tới cuối; con lăn chuột và thao tác kéo cũng cuộn nó, và một thanh cuộn cho biết bạn đang ở đâu:
+
+<tv-preview name="component/dialog/scrolling"></tv-preview>
+
+```tsx
+<Dialog
+  title="Terms of use"
+  bodyHeight={420}
+  bodyLabel="Terms of use, press Down to read on"
+  trigger={(d) => <Button onPress={d.open}>Read the terms</Button>}
+  footer={
+    <>
+      <Close>Decline</Close>
+      <Close variant="primary">Accept</Close>
+    </>
+  }
+>
+  <Text width={760}>{terms}</Text>
+</Dialog>;
+```
+
+### Đóng
+
+Mặc định **Back** (hoặc **Escape**), nút × và một lần nhấn bên ngoài sẽ đóng dialog. `closeOnBack` và `closeOnPressOutside` tắt hai cách cuối, `closeButton={false}` bỏ nút ×, và `scrim={false}` để ứng dụng không bị làm tối (nó vẫn không nhận con trỏ khi dialog đang mở):
+
+<tv-preview name="component/dialog/dismissal"></tv-preview>
+
+```tsx
+<List gap={24}>
+  <Dialog
+    title="Back only"
+    closeOnPressOutside={false}
+    trigger={(d) => <Button onPress={d.open}>No outside press</Button>}
+  />
+  <Dialog
+    title="Use the button"
+    closeOnBack={false}
+    closeOnPressOutside={false}
+    closeButton={false}
+    trigger={(d) => <Button onPress={d.open}>Button only</Button>}
+    footer={<Close variant="primary">Done</Close>}
+  />
+  <Dialog
+    title="No scrim"
+    scrim={false}
+    trigger={(d) => <Button onPress={d.open}>No scrim</Button>}
+  />
+</List>;
+```
+
+Luôn giữ ít nhất một lối ra: trên remote, một dialog bỏ qua Back phải có một nút đóng nó.
+
+### Thay đổi chưa lưu
+
+`onBeforeClose(reason)` chạy trước mỗi lần đóng, kèm lý do: `"back"` (Back hoặc Escape), `"outside"` (một lần nhấn bên ngoài), `"dismiss"` (nút ×) hoặc `"close"` (một nút gọi `close()`); trả về `false` để giữ dialog mở, chẳng hạn để hỏi về các thay đổi trước:
+
+<tv-preview name="component/dialog/unsaved"></tv-preview>
+
+```tsx
+const [open, setOpen] = createSignal(false);
+const [dirty, setDirty] = createSignal(false);
+const [asking, setAsking] = createSignal(false);
+
+<>
+  <Dialog
+    open={open()}
+    onOpenChange={setOpen}
+    onBeforeClose={(reason) => {
+      if (reason === "close" || !dirty()) return true;
+      setAsking(true);
+      return false;
+    }}
+    title="Edit profile"
+  >
+    <Input label="Display name" onValueChange={() => setDirty(true)} />
+  </Dialog>
+  <AlertDialog
+    open={asking()}
+    onOpenChange={setAsking}
+    title="Discard your changes?"
+    confirmLabel="Discard"
+    variant="danger"
+    onConfirm={() => setOpen(false)}
+  />
+</>;
+```
+
+### Dialog lồng nhau
+
+Một dialog có thể mở một dialog khác. Dialog mới hơn được vẽ ở trên; **Back** đóng dialog trên cùng trước và focus quay vào dialog bên dưới:
+
+<tv-preview name="component/dialog/nested"></tv-preview>
+
+```tsx
+<Dialog
+  title="Settings"
+  trigger={(d) => <Button onPress={d.open}>Settings</Button>}
+  footer={
+    <>
+      <Dialog
+        size="sm"
+        title="Advanced"
+        trigger={(d) => <Button onPress={d.open}>Advanced…</Button>}
+        footer={<Close variant="primary">Back</Close>}
+      />
+      <Close variant="primary">Done</Close>
+    </>
+  }
+/>;
+```
+
+### Controlled
+
+`open` và `onOpenChange(open, reason)` giao quyền cho ứng dụng, cho một dialog mở từ bất kỳ đâu (một bộ hẹn giờ, một tin nhắn) hoặc đóng khi công việc xong. Không có `trigger`, dialog không vẽ gì tại chỗ:
+
+<tv-preview name="component/dialog/controlled"></tv-preview>
+
+```tsx
+const [open, setOpen] = createSignal(false);
+
+<>
+  <Button
+    onPress={() => {
+      setOpen(true);
+      checkForUpdates().then(() => setOpen(false));
+    }}
+  >
+    Check for updates
+  </Button>
+  <Dialog
+    open={open()}
+    onOpenChange={setOpen}
+    title="Checking for updates…"
+    description="This closes when the check is done."
+  />
+</>;
+```
+
+### Chuyển động
+
+Dialog mờ dần vào và trượt xuống một chút khi xuất hiện, theo `motion` của theme. `entrance` chọn `"slide"` (mặc định), `"fade"`, `"scale"` (lớn dần từ 95%) hoặc `"none"`; `animated={false}` hiện nó ngay lập tức:
+
+<tv-preview name="component/dialog/motion"></tv-preview>
+
+```tsx
+<List gap={24}>
+  <Dialog
+    entrance="slide"
+    title="Slide"
+    trigger={(d) => <Button onPress={d.open}>slide</Button>}
+  />
+  <Dialog
+    entrance="fade"
+    title="Fade"
+    trigger={(d) => <Button onPress={d.open}>fade</Button>}
+  />
+  <Dialog
+    entrance="scale"
+    title="Scale"
+    trigger={(d) => <Button onPress={d.open}>scale</Button>}
+  />
+  <Dialog
+    animated={false}
+    title="None"
+    trigger={(d) => <Button onPress={d.open}>none</Button>}
+  />
+</List>;
+```
+
+Trên TV chậm, hoặc cho người dùng muốn ít chuyển động, hãy truyền một theme có `motion.duration` bằng `0`.
+
+### Tùy biến giao diện
+
+Các prop Box trên dialog tạo kiểu cho bảng của nó: `color`, `radius`, `padding`, `border`:
+
+<tv-preview name="component/dialog/styling"></tv-preview>
+
+```tsx
+const theme = useTheme();
+
+<Dialog
+  title="Now playing on your phone"
+  color={theme.colors.secondary}
+  radius={4}
+  padding={64}
+  trigger={(d) => <Button onPress={d.open}>Open</Button>}
+/>;
+```
+
+## Props
+
+Mọi prop của [Dialog base](/base/dialog#props) đều được nhận (`open`, `defaultOpen`, `onOpenChange`, `trigger`, `closeOnBack`, `closeOnPressOutside`, `onBeforeClose`, `onClose`, `trap`, `width`, `height`, `x`, `y`, `top`, `margin`, `entrance`, `restoreFocus` và các prop box của bảng), với những bổ sung và thay đổi sau:
+
+| Prop | Kiểu | Mặc định | Mô tả |
+| --- | --- | --- | --- |
+| `title` | `string` | | Tiêu đề, theo cỡ chữ `lg` của theme; cũng được đọc lên. |
+| `description` | `string` | | Văn bản dưới tiêu đề, màu nhạt; cũng được đọc lên. |
+| `icon` | `Element` | | Trước tiêu đề. |
+| `children` | `Element` | | Phần thân. |
+| `footer` | `Element` | | Các nút ở dưới cùng, trong một hàng mà phím mũi tên đi qua được. |
+| `footerAlign` | `"start" \| "center" \| "end"` | `"end"` | Vị trí các nút của phần chân. |
+| `closeButton` | `boolean` | `true` | Một nút × ở phần đầu. |
+| `closeLabel` | `string` | `"Close"` | Điều nút × đọc lên. |
+| `size` | `"sm" \| "md" \| "lg"` | `"md"` | Rộng 640, 880 hoặc 1200; `width` được ưu tiên. |
+| `bodyHeight` | `number` | | Biến phần thân thành vùng cuộn có chiều cao này. |
+| `bodyLabel` | `string` | `title` | Điều phần thân cuộn đọc lên khi nhận focus. |
+| `scrim` | `boolean` | `true` | Làm tối ứng dụng phía sau. |
+| `animated` | `boolean` | `true` | `false`: không có hiệu ứng vào hay ra. |
+| `entrance` | `"slide" \| "fade" \| "scale" \| "none"` | `"slide"` | Cách nó xuất hiện. |
+
+`useOverlay()`, gọi bên trong dialog, trả về `{ close(reason?) }`: một nút đóng dialog bao quanh nó mà không cần signal riêng.
+
+## Trạng thái
+
+| Trạng thái | Giao diện |
+| --- | --- |
+| đóng | Không vẽ gì ngoài `trigger`. |
+| đang mở | Mờ dần vào (và trượt hoặc lớn dần) trong `motion.duration` của theme, lớp phủ mờ dần vào cùng lúc. |
+| mở | Một bảng tô `colors.surface`, viền 2px `colors.border`, góc `radius.lg`, đệm `spacing.lg`, phía trên ứng dụng được làm tối bằng `colors.overlay` (70% đen khi theme không có). |
+| đang đóng | Mờ dần ra; trong lúc đó nó không nhận phím hay lần nhấn nào. |
+
+## Focus và phím remote
+
+| Phím | Hành động |
+| --- | --- |
+| **OK** / **Enter** | Nhấn nút đang có focus, chỉnh sửa ô nhập đang có focus. |
+| **Up** / **Down** | Di chuyển giữa phần đầu (×), phần thân và phần chân; bên trong một danh sách hay một phần thân cuộn, di chuyển trong đó trước. |
+| **Left** / **Right** | Di chuyển dọc các nút của phần chân, và trong phần thân. |
+| **Back** / **Escape** | Đóng dialog (`reason` là `"back"`), trừ khi `closeOnBack` là `false` hoặc `onBeforeClose` từ chối. Một ô nhập đang chỉnh sửa sẽ kết thúc chỉnh sửa trước. |
+
+Phím mũi tên không bao giờ rời khỏi dialog (`trap`), và không gì phía sau nhận được focus. Khi nó đóng, focus quay về node đã có focus lúc nó mở, thường là trigger; với dialog lồng nhau, về dialog bên dưới.
+
+## Chuột và con trỏ
+
+Khi [`usePointer`](/base/pointer) đang chạy:
+
+- **Rê chuột** chuyển focus tới nút dưới con trỏ, chỉ bên trong dialog.
+- **Click** nhấn một nút; một ô nhập bắt đầu chỉnh sửa.
+- **Click bên ngoài** bảng sẽ đóng dialog (`reason` là `"outside"`), trừ khi `closeOnPressOutside` là `false`. Ứng dụng phía sau không nhận rê chuột hay lần nhấn nào khi một dialog đang mở, dù có lớp phủ hay không.
+- **Con lăn** và **kéo** cuộn một phần thân cuộn.
+
+## Cảm ứng
+
+Một cú chạm nhấn một nút hoặc chỉnh sửa một ô nhập, một cú chạm vào vùng tối bên ngoài đóng dialog, và vuốt trên một phần thân cuộn sẽ cuộn nó.
+
+## Trợ năng
+
+Khi mở, tiêu đề và mô tả được đọc lên, sau những gì đang được đọc (`urgent` đọc chúng ngay lập tức), rồi nút đang có focus tự đọc tên mình: `"Sign out of this TV?, Your profiles and downloads stay on your account"`, `"Cancel, button"`. Nút × đọc `closeLabel`. Một phần thân cuộn đọc `bodyLabel` khi nhận focus. Mọi thứ phía sau dialog nằm ngoài tầm của focus và con trỏ cho tới khi nó đóng, và focus quay về chỗ cũ.
+
+## Adapter
+
+Dialog cần `Overlay` (một lớp phía trên ứng dụng) và `FocusScope` (một phần của cây giữ các phím mũi tên và bắt Back) của adapter. Cả hai đều tùy chọn trong `HostAdapter`: thiếu `Overlay` thì dialog không vẽ gì, thiếu `FocusScope` thì nó vẫn vẽ nhưng phím mũi tên có thể ra ngoài và Back đi tới ứng dụng; `@tvui-kit/adapter-solidtv` cung cấp chúng thành các module tùy chọn:
+
+```tsx
+import { createRendererWith } from "@tvui-kit/adapter-solidtv";
+import { focusScope } from "@tvui-kit/adapter-solidtv/focus-scope";
+import { overlay } from "@tvui-kit/adapter-solidtv/overlay";
+
+const { render } = createRendererWith([overlay, focusScope]);
+```
+
+Thêm cả `hover`, để con trỏ chuyển focus khi lướt qua các nút. Trang [Dialog base](/base/dialog#adapter) có chi tiết.
+
+## Theme token
+
+`colors.surface`, `surfaceForeground`, `mutedForeground`, `border`, `ring`, `muted`, `overlay` (tùy chọn: lớp phủ; 70% đen khi không có); `typography.fontFamily`, `sm`, `md`, `lg`; `spacing.xs`, `sm`, `md`, `lg`; `radius.sm`, `lg`, `full`; `focus.ringWidth`, `scale`; `motion.duration`, `easing`. Các nút là [Button](/components/button), với các token của nó.

@@ -1,11 +1,14 @@
-// Bundle-size check for the opt-in Input modules and the components an app may leave out. Each app in scripts/size is bundled the way an
-// app would be (rolldown, minified, the built packages' dist), and gzipped. Solid and the renderer
+// Bundle-size check for the opt-in modules and components: the Input's features, the overlay components,
+// and every component an app imports on its own (Image, Icon, Avatar, Badge, Tag, Label, Alert, Empty,
+// Progress, Radio, Slider, Rating, ...) with the adapter's extensions. Each app in scripts/size is
+// bundled the way an app would be (rolldown, minified, the built packages' dist), and gzipped. Solid and the renderer
 // are left out (external): every app pays the same for them, and the check is about the kit.
 //
 // - The plain apps (plain-*.tsx: an Input and nothing else) must not contain any module of an
 //   opt-in feature or of a component they do not use, and must not grow past
 //   scripts/size-baseline.json by more than noise.
-// - Every other app shows what one feature (or one more component) costs on top of the plain styled Input.
+// - Every other app shows what one feature (or one more component) costs on top of the plain
+//   styled Input.
 //
 // Run `pnpm build` first. `--write` records the current plain sizes as the baseline.
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
@@ -17,8 +20,14 @@ import { solidJsx } from "../rolldown.shared.js";
 const dir = fileURLToPath(new URL("./size/", import.meta.url));
 const baselineFile = fileURLToPath(new URL("./size-baseline.json", import.meta.url));
 const write = process.argv.includes("--write");
-// Paths of the opt-in feature modules, in the packages' dist.
-const FEATURE = /\/(input\/(context-menu|touch-menu|edit-menu|tokens)|select\/search|edit-commands|text-tokens)\//;
+// Paths of the opt-in feature modules, in the packages' dist: the Input's features, the Select's
+// search, the components a plain Input app does not import, their core helpers (grid editing too),
+// the icon set, the loop clock and the adapter's image and motion modules. The overlay components
+// (dialogs, sheets, popovers, tooltips, notifications) and what they share count as features too: an
+// app that does not use one must not ship any of them. So do the navigation components (a folder in
+// base and component, a file in core).
+const FEATURE =
+  /\/(input\/(context-menu|touch-menu|edit-menu|tokens)|select\/search|edit-commands|text-tokens|image|icon|icons|avatar|badge|tag|label|carousel|grid-layout|grid-edit|progress|spinner|skeleton|shimmer|motion|alert|empty|overlay|dialog|alert-dialog|sheet|popover|tooltip|notification|toast)\/|\/dist\/(icon|avatar|badge|highlight|image|carousel|grid)\.js$|\/(progress|loop|motion|feedback)\.js$|\/dist\/(tabs|pagination|stepper|menu|sidebar|navigation)\/|\/core\/dist\/(tabs|pagination|stepper|menu|popup|tree|focus-group)\.js/;
 // Paths of components a plain app does not use: their modules must be shaken out.
 const UNUSED = /\/(radio|slider|rating|select|number-input|otp-input)\/|\/core\/dist\/(range|slider|choice|select|number|otp)\.js$/;
 // Growth of a plain app that still counts as noise: 1% of its baseline. The plain Input carries the
@@ -69,14 +78,19 @@ for (const file of apps) {
   }
 }
 
-const plain = results["plain-component"];
+// An app measures its cost against plain-component, or the plain app its first comment names
+// (`// vs: plain-button`): the overlay apps have no Input.
+const against = (file) => /\/\/ vs: (plain-[\w-]+)/.exec(readFileSync(dir + file, "utf8"))?.[1] ?? "plain-component";
+const files = Object.fromEntries(apps.map((f) => [f.replace(/\.[jt]sx?$/, ""), f]));
 const rows = Object.entries(results).map(([name, r]) => {
+  const vs = against(files[name]);
+  const plain = results[vs];
   const base = baseline[name];
   const vsMain =
     name.startsWith("plain-") && base
       ? `${r.gzip - base.gzip >= 0 ? "+" : ""}${r.gzip - base.gzip} vs baseline ${base.gzip} (${(((r.gzip - base.gzip) / base.gzip) * 100).toFixed(2)}%)`
       : "";
-  const cost = !name.startsWith("plain-") && plain ? `+${r.gzip - plain.gzip} over plain-component` : "";
+  const cost = !name.startsWith("plain-") && plain ? `+${r.gzip - plain.gzip} over ${vs}` : "";
   return `${name.padEnd(22)} ${String(r.min).padStart(7)} B min ${String(r.gzip).padStart(6)} B gzip   ${vsMain || cost}`;
 });
 console.log(`Bundle sizes (kit code only; solid-js and @solidtv external):\n  ${rows.join("\n  ")}`);

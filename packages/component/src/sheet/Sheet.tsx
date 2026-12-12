@@ -1,0 +1,71 @@
+import { omit, type Element } from "solid-js";
+import { type OmitProps, Sheet as BaseSheet, useViewport, type SheetProps as BaseSheetProps, type HostNode } from "@tvui-kit/base";
+import { useTheme } from "../theme";
+import { Panel, scrimColor } from "../overlay";
+
+export interface SheetProps extends OmitProps<BaseSheetProps, "children" | "scrim"> {
+  title?: string;
+  description?: string;
+  icon?: Element;
+  children?: Element;
+  /** Buttons along the bottom. */
+  footer?: Element;
+  footerAlign?: "start" | "center" | "end";
+  /** A × button in the header. Default `true`. */
+  closeButton?: boolean;
+  closeLabel?: string;
+  /** With a height, the body scrolls by Up and Down, the wheel and a drag. */
+  bodyHeight?: number;
+  bodyLabel?: string;
+  /** Dims the app behind it. Default `true`. */
+  scrim?: boolean;
+  /** Slides in and out with the theme's motion: `false` for none. Default `true`. */
+  animated?: boolean;
+}
+
+/**
+ * A styled sheet: a surface panel along one edge of the screen (the right by default), with a title,
+ * a close button, a body and buttons, sliding in over a dimmed app. Settings, filters, details,
+ * navigation. Back, a press outside or the close button closes it, and focus goes back.
+ */
+export function Sheet(props: SheetProps) {
+  const theme = useTheme();
+  // The panel's first focus: its body, else its footer, else its header.
+  let first: (() => HostNode | null) | undefined;
+  const viewport = useViewport();
+  const rest = omit(props, "title", "description", "icon", "children", "footer", "footerAlign", "closeButton", "closeLabel", "bodyHeight", "bodyLabel", "scrim", "animated");
+  const side = () => props.side ?? "right";
+  const horizontal = () => side() === "left" || side() === "right";
+  const size = () => props.size ?? (horizontal() ? 640 : 400);
+  const pad = () => (typeof props.padding === "number" ? props.padding : theme.spacing.lg);
+  return (
+    <BaseSheet
+      motion={props.animated === false ? undefined : { duration: theme.motion.duration + 100, easing: theme.motion.easing }}
+      color={theme.colors.surface}
+      border={{ width: 2, color: theme.colors.border }}
+      padding={pad()}
+      autofocus={() => first?.() ?? null}
+      {...rest}
+      size={size()}
+      title={props.title}
+      description={props.description}
+      scrim={props.scrim === false ? false : scrimColor(theme)}
+    >
+      <Panel
+        autofocusRef={(f) => (first = f)}
+        width={(horizontal() ? size() : viewport().width) - 2 * pad()}
+        title={props.title}
+        description={props.description}
+        icon={props.icon}
+        closeButton={props.closeButton ?? true}
+        closeLabel={props.closeLabel}
+        footer={props.footer}
+        footerAlign={props.footerAlign}
+        bodyHeight={props.bodyHeight}
+        bodyLabel={props.bodyLabel}
+      >
+        {props.children}
+      </Panel>
+    </BaseSheet>
+  );
+}

@@ -1,0 +1,232 @@
+---
+title: Dialog
+description: An unstyled modal layer that takes the remote, closes on Back and gives the focus back; and the Layer to build your own overlays.
+group: Base
+order: 16
+---
+
+`Dialog` is an unstyled modal panel above the app: it opens over a scrim, takes the focus, keeps the arrows inside, closes on **Back**, **Escape** or a press outside, and gives the focus back to what had it. You give it its look and its content. [Alert Dialog](/base/alert-dialog), [Sheet](/base/sheet) and [Popover](/base/popover) share its machinery, and `Layer`, the part they are all built on, is exported for overlays of your own.
+
+The placing rules (centering, edges, the side of an anchor, flipping) are plain functions in `@tvui-kit/core/overlay` with no Solid in them: `centerRect`, `sheetRect`, `placeAnchored`.
+
+## Import
+
+```tsx
+import {
+  Dialog,
+  ScrollBody,
+  useOverlay,
+  createDialogState,
+  Layer,
+  type DialogProps,
+} from "@tvui-kit/base";
+```
+
+Overlays are optional in the [host contract](/base/host#overlays): the adapter draws them with its `overlay` and `focusScope` modules, which an app adds only when it uses them (see [Adapters](#adapters)).
+
+## Usage
+
+The examples give the panel one look so it shows:
+
+<tv-preview name="base/dialog/usage"></tv-preview>
+
+```tsx
+function CloseAction(props: { children: string }) {
+  const dialog = useOverlay();
+  return (
+    <Button label={props.children} onPress={() => dialog.close()}>
+      <Text>{props.children}</Text>
+    </Button>
+  );
+}
+
+<Dialog
+  title="Rename profile"
+  width={720}
+  color="#171717ff"
+  radius={16}
+  padding={40}
+  direction="column"
+  gap={24}
+  trigger={(dialog) => (
+    <Button label="Open" onPress={dialog.open}>
+      <Text>Open</Text>
+    </Button>
+  )}
+>
+  <Text>Rename profile</Text>
+  <List gap={24}>
+    <CloseAction>Cancel</CloseAction>
+    <CloseAction>Save</CloseAction>
+  </List>
+</Dialog>;
+```
+
+The panel is a column centered on the stage, as tall as its content unless you give it a `height`, cut down to keep `margin` (48) free on every side. `top` puts it that far from the top, centered across; `x` and `y` put it anywhere.
+
+### Closing
+
+`close(reason)` from `useOverlay()` closes the dialog around the caller. Back or Escape closes it with `"back"`, a press outside with `"outside"`; `closeOnBack` and `closeOnPressOutside` turn those off, `onBeforeClose(reason)` can refuse any close by returning `false`, and `onClose(reason)` follows a close:
+
+<tv-preview name="base/dialog/dismissal"></tv-preview>
+
+```tsx
+const [reason, setReason] = createSignal("not closed yet");
+
+<Dialog
+  closeOnPressOutside={false}
+  onClose={(why) => setReason(why)}
+  trigger={(dialog) => <Action onPress={dialog.open}>Open</Action>}
+>
+  <Text>A press outside does nothing here.</Text>
+  <CloseAction>Close</CloseAction>
+</Dialog>;
+```
+
+The reasons are `"back"`, `"outside"`, `"dismiss"` (a × button), `"timeout"` and `"close"` (the app).
+
+### Controlled
+
+<tv-preview name="base/dialog/controlled"></tv-preview>
+
+```tsx
+const [open, setOpen] = createSignal(false);
+<>
+  <Action onPress={() => setOpen(true)}>Open</Action>
+  <Dialog open={open()} onOpenChange={setOpen}>
+    <Text>The app owns the open state.</Text>
+    <Action onPress={() => setOpen(false)}>Done</Action>
+  </Dialog>
+</>;
+```
+
+`onOpenChange(open, reason)` also tells why it closed.
+
+### Scrolling body
+
+`ScrollBody` is a focus stop that clips its content to its height and scrolls it: **Up** and **Down** by `step` (80), **Page Up** and **Page Down** by a page, the wheel and a drag. At either end the arrow goes on to the next focus stop, so the buttons below stay in reach. `thumbColor` draws a scroll thumb:
+
+<tv-preview name="base/dialog/scrolling"></tv-preview>
+
+```tsx
+<Dialog trigger={(dialog) => <Action onPress={dialog.open}>Terms</Action>}>
+  <ScrollBody
+    label="Terms of use"
+    width={720}
+    height={360}
+    thumbColor="#525252ff"
+    style={{ $focus: { color: "#262626ff" } }}
+  >
+    <Text width={680}>{terms}</Text>
+  </ScrollBody>
+  <CloseAction>Accept</CloseAction>
+</Dialog>;
+```
+
+### Your own overlay on `Layer`
+
+`Layer` is one overlay panel at stage coordinates: an optional scrim, then a focus scope holding the content. It takes the focus when it mounts (`autofocus`), keeps the arrows inside (`trap`), calls `onBack` for Back or Escape left over inside, `onPressOutside` for a press elsewhere, and gives the focus back when it goes (`restoreFocus`). It has no open state: mount it to open it.
+
+```tsx
+<Show when={open()}>
+  <Layer
+    x={560}
+    y={240}
+    width={800}
+    height={600}
+    scrim="#000000b3"
+    trap
+    onBack={() => setOpen(false)}
+    onPressOutside={() => setOpen(false)}
+    announce="Quick settings"
+  >
+    <QuickSettings />
+  </Layer>
+</Show>;
+```
+
+`createDialogState(props)` is the dialog's open state and its close rules (`closeOnBack`, `closeOnPressOutside`, `onBeforeClose`), for a dialog drawn your own way. `createPresence(open, duration)` keeps a closing layer mounted while its exit runs.
+
+## Props
+
+`Dialog` accepts the panel's [Box](/base/host#box) props (`color`, `radius`, `padding`, `border`, `direction`, `gap` and the rest), plus:
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `open` | `boolean` | | Controlled open state. |
+| `defaultOpen` | `boolean` | `false` | Initial state when uncontrolled. |
+| `onOpenChange` | `(open: boolean, reason?: CloseReason) => void` | | It opens or closes, and why. |
+| `trigger` | `(control: { open(); opened() }) => Element` | | Drawn in place: what opens it. |
+| `width`, `height` | `number` | the content's | The panel's size. |
+| `x`, `y` | `number` | centered | The panel's place on the stage. |
+| `top` | `number` | | That far from the top, centered across. |
+| `margin` | `number` | `48` | Space kept free on every side. |
+| `title`, `description` | `string` | | Spoken when it opens. |
+| `urgent` | `boolean` | `false` | Speaks them at once, interrupting. |
+| `closeOnBack` | `boolean` | `true` | Back or Escape closes it. |
+| `closeOnPressOutside` | `boolean` | `true` | A press outside closes it. |
+| `onBeforeClose` | `(reason: CloseReason) => boolean \| void` | | Return `false` to keep it open. |
+| `onClose` | `(reason: CloseReason) => void` | | It closed. |
+| `scrim` | `Color \| false` | `"#000000b3"` | The fill over the app; `false` for none (the app still takes no pointer). |
+| `trap` | `boolean` | `true` | The arrows cannot leave it. |
+| `autofocus` | `boolean \| () => HostNode` | `true` | Focus its first focusable, or the node returned. A node inside with `autofocus` wins. |
+| `restoreFocus` | `boolean` | `true` | Gives focus back when it closes. |
+| `layer` | `number` | `0` | Stacking among overlays; a later one at the same layer is above. |
+| `motion` | `Motion` | none | Its enter and exit. |
+| `entrance` | `"fade" \| "scale" \| "slide" \| "none"` | `"fade"` | How it comes in, with a `motion`. |
+
+`useOverlay()` returns `{ close(reason?) }` for the dialog, sheet or popover around the caller; it throws outside one.
+
+### `ScrollBody`
+
+Every [Focusable](/base/host#focusable) prop except the key and pointer handlers, plus `width` and `height` (required: the clip), `step` (`80`), `thumbColor`, `onScroll(y)` and `children`.
+
+### `Layer`
+
+`x`, `y`, `width`, `height` (required), `autoHeight`, `offset`, `scrim`, `scrimAlpha`, `scrimTransition`, `active`, `onBack`, `onPressOutside`, `onKeyDown`, `autofocus`, `restoreFocus`, `layer`, `inert`, `announce`, `urgent`, and the [FocusScope](/base/host#overlays) props (`trap`, `onFocusWithin` and the Box props).
+
+## States
+
+The panel is a plain Box: style it with props. `opened()` from the trigger's control says whether it is open; with a `motion`, its alpha (and scale or offset, per `entrance`) runs from hidden to shown over the duration.
+
+## Focus and remote keys
+
+| Key | Action |
+| --- | --- |
+| **Arrows** | Move between the focus stops inside; never out (`trap`). |
+| **OK** / **Enter** | Goes to the focused stop. |
+| **Back** / **Escape** | Left over by the content: closes it with `"back"` unless `closeOnBack` is `false`. A field that is editing takes it first. |
+
+When it opens, focus goes to the first focus stop inside it (or the one with `autofocus`); when it closes, back to the node that had it, if focus is still inside. Nested dialogs stack: Back closes the top one.
+
+## Mouse and pointer
+
+With [`usePointer`](/base/pointer) running, presses and hover reach the dialog's content only. A press on the scrim, or anywhere outside the panel, calls `onPressOutside` (closing it unless `closeOnPressOutside` is `false`); without a scrim, the app still takes no press while it is open.
+
+## Touch
+
+The same as the mouse: a tap inside goes to the content, a tap outside closes it, and a swipe on a `ScrollBody` scrolls it.
+
+## Accessibility
+
+On open the `title` and `description` are spoken, after what is being said (`urgent`: at once). Focus moves in and comes back; nothing behind takes focus or the pointer meanwhile. Give a `ScrollBody` a `label`.
+
+## Adapters
+
+Two optional parts of `HostAdapter` (see [Host components](/base/host#overlays)): `Overlay`, a layer above the app at stage coordinates, with `layer`, `inert`, `onMount` and `onPressOutside`; and `FocusScope`, a box that hands the keys left over inside it to `onKeyDown`, keeps the arrows in with `trap`, and reports `onFocusWithin`. `viewport()` gives the stage's size, `activeNode()` the focused node and `hasFocusable(node)` whether a part has anything to focus. Without `Overlay` a dialog draws nothing; without `FocusScope` it draws, but the arrows can leave it and Back goes on to the app.
+
+`@tvui-kit/adapter-solidtv` ships them as opt-in modules:
+
+```tsx
+import { createRendererWith } from "@tvui-kit/adapter-solidtv";
+import { focusScope } from "@tvui-kit/adapter-solidtv/focus-scope";
+import { overlay } from "@tvui-kit/adapter-solidtv/overlay";
+
+const { render } = createRendererWith([overlay, focusScope]);
+```
+
+`overlay` draws each layer as a child of the root node, above the app (a z-index of 100000 plus `layer`), and keeps an `inert` one out of the pointer's way. `focusScope` handles the keys on the focus path, with Back keys (webOS `GoBack`, Tizen `XF86Back`) mapped to `"Back"`, and reads the stage's size from the renderer. With `HostProvider`, use `extendAdapter(solidtv, overlay, focusScope)`.
+
+## Theme tokens
+
+None.

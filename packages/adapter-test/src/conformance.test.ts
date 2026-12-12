@@ -8,6 +8,10 @@ const probeNode = (node: TestNode) => ({
   style: (key: string) => node.get(key as never),
   label: () => node.label,
   has: (state: "$focus" | "$pressed" | "$disabled") => node.states.has(state),
+  image: () =>
+    node.kind === "image"
+      ? { src: node.props.src as string | undefined, fit: node.props.fit ?? "fill", tint: (node.props.color ?? "#ffffffff").toLowerCase(), svg: !!node.props.svg }
+      : null,
   node,
 });
 
@@ -35,6 +39,8 @@ runConformance("test adapter", {
         else hovered?.hover(null);
       },
       pressOutside: async () => host.pressOutside(),
+      loadImage: async (node, width, height) => void (node as ReturnType<typeof probeNode>).node.load(width, height),
+      failImage: async (node) => void (node as ReturnType<typeof probeNode>).node.fail(),
       overlays: () => host.overlays.map(probeNode),
       settle: async () => {
         for (let i = 0; i < 3; i++) {
@@ -42,7 +48,11 @@ runConformance("test adapter", {
           flush();
         }
       },
-      wait: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+      // Real time for timers (a long press), and the same time on the frame clock.
+      wait: async (ms) => {
+        host.advance(ms);
+        await new Promise((resolve) => setTimeout(resolve, ms));
+      },
       dispose,
     };
   },

@@ -18,14 +18,14 @@ const call = <A extends unknown[]>(fn: ((...args: A) => void) | undefined, ...ar
  * on), as in the kit's other adapters: a List of boxes that each wrap a control moves between the
  * controls. A box with nothing focusable inside keeps the focus itself.
  */
-const boxForwardFocus = function (this: ElementNode): boolean {
+export const boxForwardFocus = function (this: ElementNode): boolean {
   const target = firstFocusable(this);
   if (!target) return false;
   target.setFocus();
   return true;
 };
 
-function firstFocusable(node: ElementNode): ElementNode | undefined {
+export function firstFocusable(node: ElementNode): ElementNode | undefined {
   for (const child of node.children) {
     if (!(child instanceof ElementNode) || child.skipFocus) continue;
     if (child.forwardFocus === boxForwardFocus) {
