@@ -18,6 +18,10 @@ const base = ((process.env.BASE_PATH ?? "/tvui") || "/").replace(/\/$/, "");
 const LOCALES = ["vi"];
 // The pages a reader may type with or without the slash, in every language.
 const LANDINGS = ["", "/docs", "/base", "/components"];
+// The org's homepage and apps gallery on the same origin, outside the base path: they are built in
+// the tv-stack/tv-stack.github.io repository, so this build cannot check them (the footer and the
+// apps gallery link them).
+const ORG_PAGES = new Set(["/", ...LOCALES.map((l) => `/${l}/`), "/apps", ...LOCALES.map((l) => `/${l}/apps`)]);
 const pages = readdirSync(dist, { recursive: true, encoding: "utf8" }).filter((f) => f.endsWith(".html"));
 
 const isFile = (p) => p !== "" && existsSync(new URL(p, dist)) && statSync(new URL(p, dist)).isFile();
@@ -61,6 +65,7 @@ for (const page of pages) {
     if (!url.startsWith("/")) continue;
     const [pathPart, fragment] = url.split("#");
     const path = decodeURI(pathPart.split("?")[0]);
+    if (base && ORG_PAGES.has(path)) continue;
     if (!path.startsWith(`${base}/`) && path !== base) {
       broken.push(`${page}: ${href} (outside the base path ${base})`);
       continue;

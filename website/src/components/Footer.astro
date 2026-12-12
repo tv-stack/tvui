@@ -6,11 +6,14 @@ import { sx, text } from "../styles/site";
 interface Props {
   locale: Locale;
 }
-const t = useT(Astro.props.locale);
+const { locale } = Astro.props;
+const t = useT(locale);
+// The org's homepage, at the site's origin: it lists every tv-stack project.
+const org = new URL(locale === "en" ? "/" : `/${locale}/`, Astro.site).href;
 ---
 <footer {...sx(chrome.footer)}>
   <div {...sx(chrome.footerInner)}>
-    <span>tvui-kit</span>
+    <span>tvui-kit · <a {...sx(chrome.footerLink)} href={org}>{t("footer.org")}</a></span>
     <span {...sx(text.kicker)}>{t("footer.built")}</span>
   </div>
 </footer>

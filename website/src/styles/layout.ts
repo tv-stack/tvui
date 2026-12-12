@@ -14,6 +14,7 @@ export const chrome = stylex.create({
     borderBottomStyle: "solid",
     borderBottomColor: colors.border,
   },
+  footerLink: { color: "inherit", textDecorationLine: { default: "none", ":hover": "underline" } },
   footer: { borderTopWidth: 1, borderTopStyle: "solid", borderTopColor: colors.border },
   footerInner: {
     maxWidth: layout.maxWidth,

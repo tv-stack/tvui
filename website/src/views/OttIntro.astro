@@ -7,7 +7,7 @@ import { home } from "../styles/home";
 import { apps } from "../styles/apps";
 import { sx, text } from "../styles/site";
 
-// The OTT demo's intro page, /apps/ott: what the demo is, its screens, the blocks it is made of and
+// The OTT app's intro page, /apps/ott: what the app is, its screens, the blocks it is made of and
 // how to drive it, with a button to the app itself. The app is built from apps/ott and published
 // inside the site at /apps/ott/preview/ (astro.config.mjs copies it in).
 interface Props {
@@ -36,7 +36,7 @@ const shots = [
 ---
 <Base title={t("ott.title")} locale={locale} path="/apps/ott">
   <main>
-    <section {...sx(home.band, home.firstBand, home.hero)}>
+    <section {...sx(home.band, home.firstBand)}>
       <div {...sx(home.inner, home.heroGrid)}>
         <div>
           <nav {...sx(apps.crumbs)} aria-label="Breadcrumb">
