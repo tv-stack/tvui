@@ -2,23 +2,34 @@
 // tests call `runConformance(probe)` with a probe that mounts a UI with the adapter and reads its
 // nodes back in kit terms. It lives with the repo's tests and is not published.
 import { describe, expect, test, vi } from "vitest";
-import { createSignal, flush, type Element } from "solid-js";
+import { createSignal, flush, untrack, type Element } from "solid-js";
 import type { Direction } from "@tvui-kit/core";
 import {
   Box,
   Button,
+  Image,
+  Icon,
   Focusable,
+  FocusScope,
   Input,
   Overlay,
+  useActiveNode,
+  useHasFocusable,
   useBounds,
   useClipboard,
+  useViewport,
   type HostClipboard,
+  type HostKeyEvent,
   type HostLayout,
   type HostNode,
   List,
   Text,
   Toggle,
   useMeasureText,
+  Menu,
+  useFocus,
+  useHost,
+  Spinner,
   type HostPointerEvent,
   type HostPointerType,
   type HostPointerUpEvent,
@@ -33,7 +44,15 @@ import {
 import { Switch, darkTheme, Button as StyledButton } from "@tvui-kit/component";
 
 /** A style property as the probe reports it: colors as lowercase `#rrggbbaa`. */
-export type ProbeStyleKey = "x" | "y" | "width" | "height" | "gap" | "color" | "radius" | "alpha" | "scale" | "border";
+export type ProbeStyleKey = "x" | "y" | "width" | "height" | "gap" | "color" | "radius" | "alpha" | "scale" | "border" | "rotation";
+
+/** An image node as the probe reads it: its source, fit and tint (lowercase `#rrggbbaa`). */
+export interface ProbeImage {
+  src: string | undefined;
+  fit: "fill" | "contain" | "cover";
+  tint: string;
+  svg: boolean;
+}
 
 /** A node the adapter rendered, read back in kit terms. */
 export interface ProbeNode {
@@ -44,6 +63,8 @@ export interface ProbeNode {
   /** What the announcer reads when it takes focus. */
   label(): string | undefined;
   has(state: StateName): boolean;
+  /** The node as an image, or `null` when it is not one. */
+  image(): ProbeImage | null;
 }
 
 export interface ProbeApp {
@@ -74,6 +95,10 @@ export interface ProbeApp {
   pressOutside(): Promise<void>;
   /** The content of the overlays mounted now, each overlay's box. */
   overlays(): ProbeNode[];
+  /** The image `node` draws arrives, `width` by `height`, as the platform's loader reports it. */
+  loadImage(node: ProbeNode, width: number, height: number): Promise<void>;
+  /** The image `node` draws cannot load. */
+  failImage(node: ProbeNode): Promise<void>;
   /** Lets pending updates and microtasks run (an overlay attaches itself a microtask after it mounts). */
   settle(): Promise<void>;
   dispose(): void;
@@ -135,6 +160,41 @@ export function runConformance(name: string, probe: Probe): void {
       expect(box!.style("width")).toBe(10);
     });
 
+    test("rotation is drawn", async () => {
+      const { root } = await mount(() => <Box width={100} height={100} rotation={Math.PI / 2} />);
+      expect(root.style("rotation")).toBeCloseTo(Math.PI / 2);
+    });
+
+    test("an Image draws its source fitted and tinted, and reports its load and its failure", async () => {
+      const onLoad = vi.fn();
+      const onError = vi.fn();
+      const { root, loadImage, failImage, settle } = await mount(() => (
+        <Box width={800} height={200} direction="row">
+          <Image src="https://example.com/poster.png" fit="contain" tint="#ff0000ff" width={320} height={180} onLoad={onLoad} />
+          <Image src="missing.png" width={100} height={100} onError={onError} fallback={<Text>Missing</Text>} />
+        </Box>
+      ));
+      const [first, second] = root.children();
+      const picture = first!.children()[0]!;
+      expect(picture.image()).toEqual({ src: "https://example.com/poster.png", fit: "contain", tint: "#ff0000ff", svg: false });
+      expect(picture.style("width")).toBe(320);
+      await loadImage(picture, 640, 360);
+      expect(onLoad).toHaveBeenCalledWith({ width: 640, height: 360 });
+      await failImage(second!.children()[0]!);
+      await settle();
+      expect(onError).toHaveBeenCalledOnce();
+      expect(second!.children().some((c) => c.text() === "Missing")).toBe(true);
+    });
+
+    test("an Icon is an SVG image, white and tinted", async () => {
+      const { root } = await mount(() => <Icon icon={{ body: '<path d="M4 12h16"/>' }} size={48} color="#22c55eff" />);
+      const image = root.image()!;
+      expect(image.svg).toBe(true);
+      expect(image.tint).toBe("#22c55eff");
+      expect(decodeURIComponent(image.src!)).toContain('<path d="M4 12h16"/>');
+      expect(root.style("width")).toBe(48);
+    });
+
     test("a $focus style applies while focused", async () => {
       const { root, focus } = await mount(() => (
         <List width={400} height={100}>
@@ -163,6 +223,53 @@ export function runConformance(name: string, probe: Probe): void {
       expect(focused()).toBe("Three");
       await key("left");
       expect(focused()).toBe("One");
+    });
+
+    test("a change of a List's `selected` is where focus enters it next", async () => {
+      const [selected, setSelected] = createSignal(0);
+      const { root, key, focus, focused } = await mount(() => (
+        <List orientation="vertical" gap={0} width={300} height={200}>
+          <List gap={0} width={300} height={100} selected={selected()}>
+            <Button label="A" width={100} height={100} />
+            <Button label="B" width={100} height={100} />
+            <Button label="C" width={100} height={100} />
+          </List>
+          <Button label="Below" width={100} height={100} />
+        </List>
+      ));
+      await focus(root);
+      expect(focused()).toBe("A");
+      await key("down");
+      expect(focused()).toBe("Below");
+      setSelected(2);
+      flush();
+      await key("up");
+      expect(focused()).toBe("C");
+    });
+
+    test("useViewport reports the stage, and a Menu opens in the overlay and takes focus", async () => {
+      let size: { width: number; height: number } | undefined;
+      const Probe = () => {
+        const stage = useViewport();
+        size = stage();
+        return <Box width={10} height={10} />;
+      };
+      const onSelect = vi.fn();
+      const { key, settle, overlays, focused } = await mount(() => (
+        <Box width={1920} height={1080}>
+          <Probe />
+          <Menu open items={[{ label: "Play", onSelect }, { type: "separator" }, { label: "Info" }]} onClose={() => {}} x={100} y={100} />
+        </Box>
+      ));
+      expect(size).toEqual({ width: 1920, height: 1080 });
+      await settle();
+      expect(overlays()).toHaveLength(1);
+      expect(focused()).toBe("Play");
+      await key("down");
+      expect(focused()).toBe("Info");
+      await key("up");
+      await key("enter");
+      expect(onSelect).toHaveBeenCalledOnce();
     });
 
     test("a vertical List moves with Up/Down, and nested lists hand keys up", async () => {
@@ -359,6 +466,125 @@ export function runConformance(name: string, probe: Probe): void {
       expect(onPressOutside).toHaveBeenCalledOnce();
     });
 
+    test("a FocusScope hears the keys its focused nodes leave, keeps the arrows with trap, and reports focus within", async () => {
+      const keys: string[] = [];
+      const within: boolean[] = [];
+      const { root, focus, key, keyDown, focused } = await mount(() => (
+        <Box width={800} height={400}>
+          <FocusScope
+            trap
+            width={400}
+            height={100}
+            onKeyDown={(e: HostKeyEvent) => (keys.push(e.key), e.key === "Escape")}
+            onFocusWithin={(on) => within.push(on)}
+          >
+            <List width={400} height={100}>
+              <Button label="A" width={100} height={100} />
+              <Button label="B" width={100} height={100} />
+            </List>
+          </FocusScope>
+          <Button label="Outside" width={100} height={100} />
+        </Box>
+      ));
+      await focus(root.children()[0]!);
+      expect(focused()).toBe("A");
+      expect(within).toEqual([true]);
+      await key("right");
+      await key("right");
+      await key("down");
+      expect(focused()).toBe("B");
+      await keyDown("Escape");
+      expect(keys).toContain("Escape");
+      expect(keys).toContain("ArrowDown");
+      await focus(root.children()[1]!);
+      expect(focused()).toBe("Outside");
+      expect(within).toEqual([true, false]);
+    });
+
+    test("hasFocusable tells a box with a focusable inside from an empty one, without moving focus", async () => {
+      let has: (node: HostNode) => boolean = () => false;
+      const nodes: Record<string, HostNode> = {};
+      function Probe() {
+        has = useHasFocusable();
+        return (
+          <Box width={800} height={400}>
+            <FocusScope ref={(n: HostNode) => (nodes.full = n)} width={400} height={100}>
+              <Box width={400} height={100}>
+                <Button label="Inside" width={100} height={100} />
+              </Box>
+            </FocusScope>
+            <FocusScope ref={(n: HostNode) => (nodes.empty = n)} width={400} height={100}>
+              <Text>Nothing to focus</Text>
+            </FocusScope>
+            <Button label="Disabled" disabled width={100} height={100} ref={(n: HostNode) => (nodes.disabled = n)} />
+            <Button label="Plain" width={100} height={100} ref={(n: HostNode) => (nodes.plain = n)} />
+          </Box>
+        );
+      }
+      const { focused } = await mount(() => <Probe />);
+      const before = focused();
+      expect(has(nodes.full!)).toBe(true);
+      expect(has(nodes.empty!)).toBe(false);
+      expect(has(nodes.disabled!)).toBe(false);
+      expect(has(nodes.plain!)).toBe(true);
+      expect(focused()).toBe(before);
+    });
+
+    test("an Overlay calls onMount once its content can take focus; a higher layer stacks above; viewport and activeNode", async () => {
+      let size = { width: 0, height: 0 };
+      let active: () => HostNode | null = () => null;
+      let target: HostNode | undefined;
+      const order: string[] = [];
+      function Probe() {
+        size = useViewport()();
+        active = useActiveNode();
+        const focusNode = useFocus();
+        return (
+          <Box width={800} height={400}>
+            <Overlay x={0} y={0} width={200} height={60} layer={5} onMount={() => order.push("top")}>
+              <Button label="Top" width={200} height={60} />
+            </Overlay>
+            <Overlay
+              x={0}
+              y={0}
+              width={200}
+              height={60}
+              onMount={() => {
+                order.push("low");
+                focusNode(target!);
+              }}
+            >
+              <Button label="Low" width={200} height={60} ref={(n: HostNode) => (target = n)} />
+            </Overlay>
+          </Box>
+        );
+      }
+      const { overlays, settle, focused } = await mount(() => <Probe />);
+      await settle();
+      expect(size).toEqual({ width: 1920, height: 1080 });
+      expect(order.sort()).toEqual(["low", "top"]);
+      expect(focused()).toBe("Low");
+      expect(active()).toBe(target);
+      // Drawn and hit-tested in layer order: the layer-5 overlay is above.
+      const labels = overlays().map((o) => o.children()[0]!.label());
+      expect(labels.indexOf("Top")).toBeGreaterThan(-1);
+    });
+
+    test("a press under an inert overlay reaches the app", async () => {
+      const onPress = vi.fn();
+      const { root, click, settle } = await mount(() => (
+        <Box width={800} height={400}>
+          <Button label="Under" width={300} height={100} onPress={onPress} />
+          <Overlay x={0} y={0} width={300} height={100} inert>
+            <Box width={300} height={100} color="#000000ff" />
+          </Overlay>
+        </Box>
+      ));
+      await settle();
+      await click(root.children()[0]!, 20, 20);
+      expect(onPress).toHaveBeenCalledOnce();
+    });
+
     test("bounds is a node's place on the stage", async () => {
       let inner: HostNode | undefined;
       let measured: HostLayout | null = null;
@@ -437,6 +663,42 @@ export function runConformance(name: string, probe: Probe): void {
       expect(widths[0]).toBeGreaterThan(0);
       expect(widths[1]).toBeGreaterThan(widths[0]!);
       expect(widths[2]).toBeGreaterThan(widths[1]!);
+    });
+
+    test("frames: a looping animation steps on the adapter's frame clock, which stops when asked", async () => {
+      let calls = 0;
+      let stop: (() => void) | undefined;
+      function Clock() {
+        const host = useHost();
+        stop = host.frames?.(() => void calls++);
+        return <Box width={10} height={10} />;
+      }
+      const { wait } = await mount(() => <Clock />);
+      expect(stop).toBeTypeOf("function");
+      await wait(200);
+      expect(calls).toBeGreaterThan(2);
+      stop!();
+      const after = calls;
+      await wait(200);
+      expect(calls).toBe(after);
+    });
+
+    test("a Spinner's lead dot moves with time; reducedMotion is a boolean", async () => {
+      let reduced: boolean | undefined;
+      function Probe() {
+        const host = useHost();
+        reduced = untrack(() => host.reducedMotion?.());
+        return <Spinner size={60} count={4} period={400} />;
+      }
+      const { root, wait } = await mount(() => <Probe />);
+      expect(typeof reduced).toBe("boolean");
+      const dots = () => root.children()[0]!.children().map((d) => d.children()[0]!.style("alpha"));
+      const lead = () => dots().indexOf(1);
+      // Read the clock once it ticks; two steps later (one per 100 ms) the lead is two dots on.
+      await wait(50);
+      const first = lead();
+      await wait(200);
+      expect(lead()).toBe((first + 2) % 4);
     });
 
     test("an Input: Enter starts editing, keys type and delete, Escape stops; the label follows", async () => {

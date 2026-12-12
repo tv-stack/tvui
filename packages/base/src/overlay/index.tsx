@@ -1,0 +1,260 @@
+// What every overlay component shares: its open state, its enter and exit timing, and the layer it
+// draws in (a scrim, a focus scope that hears Back and keeps the arrows in, focus taken on open and
+// given back on close). Opt-in: imported by the overlay components only, so an app without one ships
+// none of it.
+import {
+  createContext,
+  createEffect,
+  createSignal,
+  onCleanup,
+  omit,
+  untrack,
+  useContext,
+  type Accessor,
+  type Element,
+} from "solid-js";
+import { disclosureState, type CloseReason, type Disclosure, type DisclosureProps } from "@tvui-kit/core/overlay";
+import type { Color } from "@tvui-kit/core";
+import { type OmitProps,
+  Box,
+  FocusScope,
+  Overlay,
+  useActiveNode,
+  useAnnounce,
+  useFocus,
+  useViewport,
+  type FocusScopeProps,
+  type HostKeyEvent,
+  type HostNode,
+  type Motion,
+} from "../host";
+
+export type { CloseReason, DisclosureProps, Side, Align, SheetSide, Rect, Size, Placement } from "@tvui-kit/core/overlay";
+
+/** Open state from `open`, `defaultOpen` and `onOpenChange` (see {@link DisclosureProps}). */
+export function createDisclosure(props: DisclosureProps): Disclosure {
+  const [own, setOwn] = createSignal(untrack(() => !!props.defaultOpen));
+  return disclosureState(props, { get: own, set: (v) => setOwn(v) });
+}
+
+export interface Presence {
+  /** Whether it is in the tree: from the moment it opens to the end of its exit. */
+  mounted: Accessor<boolean>;
+  /** Whether it shows: false while it enters (one tick) and from the moment it starts closing. */
+  shown: Accessor<boolean>;
+}
+
+/**
+ * Enter and exit timing for an overlay. It mounts as soon as `open` turns on and shows a tick later,
+ * so a transition on its alpha or position runs; it stays mounted `duration` milliseconds after
+ * `open` turns off, for the exit. With a duration of 0 it shows and goes at once.
+ */
+export function createPresence(open: Accessor<boolean>, duration: Accessor<number>): Presence {
+  const initial = untrack(open);
+  const [mounted, setMounted] = createSignal(initial);
+  const [shown, setShown] = createSignal(initial);
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  createEffect(open, (on, previous) => {
+    if (previous === undefined) return;
+    clearTimeout(timer);
+    const ms = untrack(duration);
+    if (on) {
+      setMounted(true);
+      if (ms > 0) timer = setTimeout(() => setShown(true), 16);
+      else setShown(true);
+    } else {
+      setShown(false);
+      if (ms > 0) timer = setTimeout(() => setMounted(false), ms);
+      else setMounted(false);
+    }
+  });
+  onCleanup(() => clearTimeout(timer));
+  return { mounted, shown };
+}
+
+/** What an overlay's content can do: close it. */
+export interface OverlayControl {
+  /** Closes the overlay around it (the dialog, the sheet, the popover). Default reason `"close"`. */
+  close(reason?: CloseReason): void;
+}
+
+const OverlayContext = createContext<OverlayControl | null>(null);
+
+/** Gives `control` to everything below it: what {@link useOverlay} returns. */
+export function OverlayProvider(props: { control: OverlayControl; children?: Element }) {
+  return <OverlayContext value={props.control}>{props.children}</OverlayContext>;
+}
+
+/**
+ * The nearest overlay's control, for a button inside a dialog, a sheet or a popover that closes it.
+ * Throws outside one.
+ */
+export function useOverlay(): OverlayControl {
+  const control = useContext(OverlayContext);
+  if (!control) throw new Error("useOverlay: not inside a Dialog, AlertDialog, Sheet or Popover");
+  return control;
+}
+
+/** Whether a key closes a layer: the remote's Back, or Escape. */
+export const isBackKey = (e: HostKeyEvent) => e.key === "Back" || e.key === "Escape";
+
+export interface LayerProps extends OmitProps<FocusScopeProps, "x" | "y" | "width" | "height" | "onKeyDown"> {
+  /** The panel's place and size on the stage. */
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  /** The panel's height follows its content (a column grows with it); `height` is then only the pointer's area. */
+  autoHeight?: boolean;
+  /** Moves the panel inside its area: where a slide starts from. Give `transition` an `x` or a `y` to animate it. */
+  offset?: { x?: number; y?: number };
+  /** A full-stage fill under the panel that keeps the pointer from the app. None when unset. */
+  scrim?: Color;
+  /** The scrim's opacity, for a fade. Default 1. */
+  scrimAlpha?: number;
+  /** The scrim's transition. */
+  scrimTransition?: Motion;
+  /**
+   * False while the layer leaves (its exit runs): focus has gone back and the pointer passes
+   * through. Default `true`.
+   */
+  active?: boolean;
+  /** Called for Back or Escape left over inside it; the key is consumed. Without it, the key goes on. */
+  onBack?: () => void;
+  /** Called for a press outside the panel (on the scrim, or anywhere else). */
+  onPressOutside?: () => void;
+  /** Called for a key left over inside the panel, after Back. Return `true` to consume it. */
+  onKeyDown?: (event: HostKeyEvent) => boolean | void;
+  /**
+   * Takes focus when it opens: `true` its first focusable (itself when it has none), a function the
+   * node it returns. Not when a node inside already took it. Default `true`.
+   */
+  autofocus?: boolean | (() => HostNode | null | undefined);
+  /** Gives focus back to the node that had it when the layer opened, once it closes. Default `true`. */
+  restoreFocus?: boolean;
+  /** Stacking among overlays (see {@link OverlayProps.layer}). */
+  layer?: number;
+  /** The pointer passes through it: it never takes a press. */
+  inert?: boolean;
+  /** Spoken when it opens. */
+  announce?: string;
+  /** Speak `announce` at once, stopping what is being said (an alert). Default `false`. */
+  urgent?: boolean;
+}
+
+/**
+ * One overlay panel above the app: optionally a scrim under it, then a {@link FocusScope} at stage
+ * coordinates holding the content. Dialog, AlertDialog, Sheet and Popover are built on it; build
+ * your own overlay on it too. It takes focus when it opens, keeps the arrows inside with `trap`,
+ * closes on Back through `onBack`, and gives focus back when it closes.
+ */
+export function Layer(props: LayerProps): Element {
+  const focus = useFocus();
+  const activeNode = useActiveNode();
+  const viewport = useViewport();
+  const announce = useAnnounce();
+  const opener = untrack(activeNode);
+  let scope: HostNode | undefined;
+  let within = false;
+  let restored = false;
+  const active = () => props.active ?? true;
+
+  const restore = () => {
+    if (restored || !within || props.restoreFocus === false || !opener) return;
+    restored = true;
+    queueMicrotask(() => focus(opener));
+  };
+  createEffect(active, (on, previous) => {
+    if (previous !== undefined && !on) restore();
+  });
+  onCleanup(restore);
+
+  const onMount = () => {
+    if (props.announce) announce(props.announce, { interrupt: !!props.urgent });
+    const auto = props.autofocus ?? true;
+    if (!auto) return;
+    // After the content's own autofocus, which wins.
+    queueMicrotask(() => {
+      if (within || !active()) return;
+      const target = typeof auto === "function" ? auto() : null;
+      if (target) focus(target);
+      else if (scope) focus(scope);
+    });
+  };
+  const onKeyDown = (e: HostKeyEvent) => {
+    if (!active()) return true;
+    if (props.onBack && isBackKey(e)) {
+      props.onBack();
+      return true;
+    }
+    return props.onKeyDown?.(e);
+  };
+  const rest = omit(
+    props,
+    "x",
+    "y",
+    "height",
+    "autoHeight",
+    "offset",
+    "scrim",
+    "scrimAlpha",
+    "scrimTransition",
+    "active",
+    "onBack",
+    "onPressOutside",
+    "onKeyDown",
+    "autofocus",
+    "restoreFocus",
+    "layer",
+    "inert",
+    "announce",
+    "urgent",
+    "onFocusWithin",
+    "ref",
+    "children",
+  );
+  return (
+    <>
+      {props.scrim !== undefined && (
+        <Overlay x={0} y={0} width={viewport().width} height={viewport().height} layer={props.layer} inert={!active()}>
+          <Box
+            width={viewport().width}
+            height={viewport().height}
+            color={props.scrim}
+            alpha={props.scrimAlpha ?? 1}
+            transition={props.scrimTransition ? { alpha: props.scrimTransition } : undefined}
+          />
+        </Overlay>
+      )}
+      <Overlay
+        x={props.x}
+        y={props.y}
+        width={props.width}
+        height={props.height}
+        layer={props.layer}
+        inert={!!props.inert || !active()}
+        onMount={onMount}
+        onPressOutside={() => active() && props.onPressOutside?.()}
+      >
+        <FocusScope
+          align="start"
+          {...rest}
+          x={props.offset?.x ?? 0}
+          y={props.offset?.y ?? 0}
+          height={props.autoHeight ? undefined : props.height}
+          ref={(node: HostNode) => {
+            scope = node;
+            if (typeof props.ref === "function") (props.ref as (n: HostNode) => void)(node);
+          }}
+          onKeyDown={onKeyDown}
+          onFocusWithin={(on) => {
+            within = on;
+            props.onFocusWithin?.(on);
+          }}
+        >
+          {props.children}
+        </FocusScope>
+      </Overlay>
+    </>
+  );
+}

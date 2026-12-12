@@ -15,6 +15,11 @@ export function ThemeProvider(props: ThemeProviderProps) {
   return <ThemeContext value={props.theme}>{props.children}</ThemeContext>;
 }
 
+/** The nearest provided theme, or `null` when there is none. */
+export function useProvidedTheme(): ThemeTokens | null {
+  return useContext(ThemeContext);
+}
+
 /**
  * Returns the nearest provided theme, else `fallback`.
  * Throws when neither exists: base components ship no default look.

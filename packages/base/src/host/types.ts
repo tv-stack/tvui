@@ -65,13 +65,15 @@ export interface BoxStyle {
   alpha?: number;
   /** Uniform scale about the center. */
   scale?: number;
+  /** Rotation about the center, in radians, clockwise. */
+  rotation?: number;
   /** Cuts children off at the box's bounds. */
   clip?: boolean;
   hidden?: boolean;
 }
 
 /** The properties a transition can animate. */
-export type TransitionProp = "x" | "y" | "width" | "height" | "scale" | "alpha" | "color";
+export type TransitionProp = "x" | "y" | "width" | "height" | "scale" | "alpha" | "color" | "rotation";
 
 export interface Motion {
   /** In milliseconds. */
@@ -320,6 +322,61 @@ export interface OverlayProps {
    * tree, by code. Default: the overlay's own place in the tree.
    */
   anchor?: HostNode;
+  /**
+   * Stacking among overlays: a higher layer is drawn above (and hit before) a lower one. Overlays on
+   * the same layer stack in the order they open. Default 0.
+   */
+  layer?: number;
+  /** The pointer goes through it to what is under it: a tooltip, a notice that is only read. */
+  inert?: boolean;
+  /** Called once its content is on the stage and can take focus. */
+  onMount?: () => void;
+}
+
+/**
+ * A box that holds focus for a layer (a dialog, a popover): keys its focused descendants do not
+ * consume reach it on their way out, and with `trap` the arrows cannot move focus out of it.
+ */
+export interface FocusScopeProps extends BoxProps {
+  /** The arrow keys never move focus out of it: past its edges they do nothing. */
+  trap?: boolean;
+  /**
+   * Called for a key a focused node inside it did not consume (Back, Escape, an arrow at a list's
+   * end), or that it got while focused itself. Return `true` to consume it.
+   */
+  onKeyDown?: (event: HostKeyEvent) => boolean | void;
+  /** Called with `true` when focus enters it (or a node inside it), `false` when focus leaves it. */
+  onFocusWithin?: (focused: boolean) => void;
+}
+
+/**
+ * How an image fills its box: `fill` stretches it to the box, `contain` shows all of it (letterboxed),
+ * `cover` fills the box and crops what overflows.
+ */
+export type ImageFit = "fill" | "contain" | "cover";
+
+/** An image's own size, in pixels, once it has loaded. */
+export interface ImageSize {
+  width: number;
+  height: number;
+}
+
+/**
+ * A box that draws an image: a URL (`https:`, a path, a `data:` URL) the platform decodes. Give it a
+ * size: an image does not size its box. The box's `color` tints the image (white keeps its colors),
+ * so a single-color image, such as an icon, takes any color.
+ */
+export interface HostImageProps extends BoxProps {
+  /** The image's address. `undefined` or `""` draws nothing. */
+  src?: string;
+  /** Default `"fill"`. */
+  fit?: ImageFit;
+  /** The source is an SVG, when its address does not end in `.svg` (a `data:` URL). */
+  svg?: boolean;
+  /** Called when the image has loaded, with its own size; again for each new `src`. */
+  onLoad?: (size: ImageSize) => void;
+  /** Called when the image cannot load (a bad address, a network error, an undecodable file). */
+  onError?: (error: Error) => void;
 }
 
 /** What the platform's text entry is asked to edit. */
@@ -398,6 +455,41 @@ export interface HostAdapter {
   bounds?(node: HostNode): HostLayout;
   /** The platform clipboard. Optional: without it, menus use the kit's own clipboard. */
   clipboard?: HostClipboard;
+  /**
+   * A box that holds focus for a layer: hears the keys left over inside it and keeps the arrows in.
+   * Optional (with `Overlay`): dialogs, sheets and popovers close with Back through it; without it
+   * they draw, but Back does not reach them.
+   */
+  FocusScope?: Component<FocusScopeProps>;
+  /**
+   * The stage's size, in stage pixels: the area overlays are placed in, so a menu flips and stays on
+   * screen and a dialog centers. Optional; the kit assumes 1920x1080 without it.
+   */
+  viewport?(): { width: number; height: number };
+  /** The node that has focus now, to give it back when a layer closes. Optional: without it, focus is not given back. */
+  activeNode?(): HostNode | null;
+  /**
+   * Whether giving `node` focus lands on something that takes it: the node itself, or a focusable
+   * inside it. Read at once, without moving focus (an adapter may apply focus later). Optional:
+   * without it, the kit assumes it does.
+   */
+  hasFocusable?(node: HostNode): boolean;
+  /**
+   * Draws an image in a box. Optional: the components that show images (Image, Avatar, Icon) draw
+   * their fallback without it.
+   */
+  Image?: Component<HostImageProps>;
+  /**
+   * Calls `callback` before every frame the platform draws, with the time in milliseconds, until the
+   * returned function is called: the clock of looping animations (a spinner, a shimmer). Optional:
+   * without it, the kit steps them on a timer of its own.
+   */
+  frames?(callback: (time: number) => void): () => void;
+  /**
+   * Whether the platform asks for less motion (an accessibility setting). Read in a reactive scope,
+   * it follows the setting where the adapter can watch it. Optional: without it, motion is on.
+   */
+  reducedMotion?(): boolean;
 }
 
 /**
