@@ -48,7 +48,7 @@ export const lightTheme: ThemeTokens = {
     primaryForeground: "#fafafaff",
     secondary: "#e5e5e5ff",
     secondaryForeground: "#171717ff",
-    muted: "#f5f5f5ff",
+    muted: "#e5e5e5ff",
     mutedForeground: "#737373ff",
     destructive: "#dc2626ff",
     destructiveForeground: "#fafafaff",
