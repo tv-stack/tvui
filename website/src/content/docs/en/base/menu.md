@@ -254,7 +254,7 @@ Opening announces the menu's `label`: `"Options, menu"`. Items announce their la
 
 ## Adapters
 
-The menu needs two optional parts of the adapter: `Overlay` (a layer above the app) and `bounds(node)` (where the anchor is), and it reads the stage's size from `stageSize()`. A right click on a trigger needs `Focusable`'s `onContextMenu`. Without `Overlay`, nothing is drawn. `@tvui-kit/adapter-solidtv` ships them as opt-in modules:
+The menu needs two optional parts of the adapter: `Overlay` (a layer above the app) and `bounds(node)` (where the anchor is), and it reads the stage's size from `viewport()`. A right click on a trigger needs `Focusable`'s `onContextMenu`. Without `Overlay`, nothing is drawn. `@tvui-kit/adapter-solidtv` ships them as opt-in modules:
 
 ```tsx
 import { createRendererWith } from "@tvui-kit/adapter-solidtv";

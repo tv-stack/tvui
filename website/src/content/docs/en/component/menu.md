@@ -244,7 +244,7 @@ Opening announces `"More, menu"`. Items announce their label and kind: `"Subtitl
 
 ## Adapters
 
-The menu needs the adapter's `Overlay`, `bounds` and `stageSize`, and a context menu's right click needs `onContextMenu`. In `@tvui-kit/adapter-solidtv` they are opt-in modules:
+The menu needs the adapter's `Overlay`, `bounds` and `viewport`, and a context menu's right click needs `onContextMenu`. In `@tvui-kit/adapter-solidtv` they are opt-in modules:
 
 ```tsx
 import { createRendererWith } from "@tvui-kit/adapter-solidtv";

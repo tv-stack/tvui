@@ -65,8 +65,6 @@ export interface TestHost extends HostAdapter {
   readonly images: TestNode[];
   /** The overlays mounted now, in the order they opened. */
   readonly overlays: TestNode[];
-  /** What `stageSize` reports. Default 1920x1080. */
-  stage: { width: number; height: number };
   /** A pointer press on the stage outside every node (empty space): each overlay hears `onPressOutside`. */
   pressOutside(): void;
   /** The frame clock's time, in milliseconds: it moves only through {@link advance}. */
@@ -144,7 +142,6 @@ export function createTestHost(): TestHost {
     name: "test",
     Overlay: node("overlay") as HostAdapter["Overlay"],
     bounds: (target) => (target as TestNode).bounds(),
-    stageSize: () => host.stage,
     clipboard: {
       async writeText(text) {
         if (host.clipboardDenied) return false;
@@ -229,7 +226,6 @@ export function createTestHost(): TestHost {
     clipboardData: { text: "", files: [] },
     clipboardDenied: false,
     overlays: [],
-    stage: { width: 1920, height: 1080 },
     images: [],
     time: 0,
     frames(callback) {

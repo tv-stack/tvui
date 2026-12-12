@@ -244,7 +244,7 @@ Khi mở, menu đọc `"More, menu"`. Các mục đọc nhãn và loại: `"Subt
 
 ## Adapter
 
-Menu cần `Overlay`, `bounds` và `stageSize` của adapter, và click chuột phải của menu ngữ cảnh cần `onContextMenu`. Trong `@tvui-kit/adapter-solidtv` chúng là các module tuỳ chọn:
+Menu cần `Overlay`, `bounds` và `viewport` của adapter, và click chuột phải của menu ngữ cảnh cần `onContextMenu`. Trong `@tvui-kit/adapter-solidtv` chúng là các module tuỳ chọn:
 
 ```tsx
 import { createRendererWith } from "@tvui-kit/adapter-solidtv";

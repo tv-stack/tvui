@@ -22,7 +22,7 @@ import {
   useBounds,
   useFocus,
   useMeasureText,
-  useStageSize,
+  useViewport,
   type HostKeyEvent,
   type HostNode,
 } from "../host";
@@ -206,7 +206,7 @@ function OpenMenu(props: MenuProps): Element {
   const measure = useMeasureText();
   const focus = useFocus();
   const bounds = useBounds();
-  const stage = useStageSize();
+  const stage = useViewport();
   const announce = useAnnounce();
   const look = () => props.look ?? {};
   const fontSize = () => look().fontSize ?? 26;

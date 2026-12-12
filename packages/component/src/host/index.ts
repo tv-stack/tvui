@@ -13,7 +13,6 @@ export {
   useTextInput,
   useBounds,
   useClipboard,
-  useStageSize,
   useHasImages,
   HostImage,
   Overlay,

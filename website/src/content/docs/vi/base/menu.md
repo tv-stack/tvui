@@ -254,7 +254,7 @@ Khi mở, `label` của menu được đọc lên: `"Options, menu"`. Các mục
 
 ## Adapter
 
-Menu cần hai phần tuỳ chọn của adapter: `Overlay` (một lớp phía trên ứng dụng) và `bounds(node)` (vị trí của anchor), và nó đọc kích thước stage từ `stageSize()`. Click chuột phải trên trigger cần `onContextMenu` của `Focusable`. Không có `Overlay` thì không vẽ gì. `@tvui-kit/adapter-solidtv` cung cấp chúng dưới dạng module tuỳ chọn:
+Menu cần hai phần tuỳ chọn của adapter: `Overlay` (một lớp phía trên ứng dụng) và `bounds(node)` (vị trí của anchor), và nó đọc kích thước stage từ `viewport()`. Click chuột phải trên trigger cần `onContextMenu` của `Focusable`. Không có `Overlay` thì không vẽ gì. `@tvui-kit/adapter-solidtv` cung cấp chúng dưới dạng module tuỳ chọn:
 
 ```tsx
 import { createRendererWith } from "@tvui-kit/adapter-solidtv";

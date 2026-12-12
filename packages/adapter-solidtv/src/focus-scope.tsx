@@ -5,10 +5,13 @@
 // `createRendererWith([overlay, focusScope], options, target)`, from
 // `@tvui-kit/adapter-solidtv/focus-scope`.
 import { omit, runWithOwner, type Element } from "solid-js";
-import { Config, ElementNode, activeElement, rootNode } from "@solidtv/solid";
+import { ElementNode, activeElement } from "@solidtv/solid";
 import type { FocusScopeProps, HostAdapterExtension } from "@tvui-kit/base";
 import { Box, boxForwardFocus, firstFocusable } from "./host";
 import { toHostKey, type KeyLike } from "./text";
+import { viewport } from "./viewport";
+
+export { viewport };
 
 const ARROWS = new Set(["Left", "Right", "Up", "Down"]);
 
@@ -37,15 +40,6 @@ export function FocusScope(props: FocusScopeProps): Element {
       }}
     />
   );
-}
-
-/** The stage's size: the app's top node, else the renderer's options. */
-export function viewport(): { width: number; height: number } {
-  const options = Config.rendererOptions as { appWidth?: number; appHeight?: number } | undefined;
-  return {
-    width: rootNode?.width || options?.appWidth || 1920,
-    height: rootNode?.height || options?.appHeight || 1080,
-  };
 }
 
 /** The focused node, or null. */

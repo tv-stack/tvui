@@ -26,7 +26,6 @@ import {
   Text,
   Toggle,
   useMeasureText,
-  useStageSize,
   Menu,
   useFocus,
   useHost,
@@ -243,10 +242,10 @@ export function runConformance(name: string, probe: Probe): void {
       expect(focused()).toBe("C");
     });
 
-    test("useStageSize reports the stage, and a Menu opens in the overlay and takes focus", async () => {
+    test("useViewport reports the stage, and a Menu opens in the overlay and takes focus", async () => {
       let size: { width: number; height: number } | undefined;
       const Probe = () => {
-        const stage = useStageSize();
+        const stage = useViewport();
         size = stage();
         return <Box width={10} height={10} />;
       };

@@ -109,15 +109,6 @@ export function useBounds(): (node: HostNode) => HostLayout | null {
 }
 
 /**
- * The stage's size: returns `() => { width, height }` (1920x1080 when the adapter cannot tell). Call
- * it during setup and keep the function, like {@link useAnnounce}.
- */
-export function useStageSize(): () => { width: number; height: number } {
-  const host = useHost();
-  return () => host.stageSize?.() ?? { width: 1920, height: 1080 };
-}
-
-/**
  * A box that holds focus for a layer (see {@link FocusScopeProps}). A plain {@link Box} when the
  * adapter has no focus scope: no keys, no trap.
  */

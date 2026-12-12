@@ -456,17 +456,15 @@ export interface HostAdapter {
   /** The platform clipboard. Optional: without it, menus use the kit's own clipboard. */
   clipboard?: HostClipboard;
   /**
-   * The stage's size, in stage pixels: the area an overlay is placed in, so a menu flips and stays
-   * on screen. Optional, with `Overlay`: without it the kit assumes 1920x1080.
-   */
-  stageSize?(): { width: number; height: number };
-  /**
    * A box that holds focus for a layer: hears the keys left over inside it and keeps the arrows in.
    * Optional (with `Overlay`): dialogs, sheets and popovers close with Back through it; without it
    * they draw, but Back does not reach them.
    */
   FocusScope?: Component<FocusScopeProps>;
-  /** The stage's size, in stage pixels. Optional; the kit assumes 1920x1080 without it. */
+  /**
+   * The stage's size, in stage pixels: the area overlays are placed in, so a menu flips and stays on
+   * screen and a dialog centers. Optional; the kit assumes 1920x1080 without it.
+   */
   viewport?(): { width: number; height: number };
   /** The node that has focus now, to give it back when a layer closes. Optional: without it, focus is not given back. */
   activeNode?(): HostNode | null;
