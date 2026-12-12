@@ -1,0 +1,380 @@
+import { describe, expect, test } from "vitest";
+import {
+  actionKey,
+  applyMark,
+  backspaceRange,
+  caret,
+  chars,
+  defaultKeyboardLayouts,
+  findLayout,
+  firstKey,
+  keyboardEdit,
+  keyboardGeometry,
+  keyboardMove,
+  keyboardNearest,
+  keyboardWidth,
+  keyCenter,
+  keyLabel,
+  keySpokenLabel,
+  nextShiftState,
+  qwertyLayout,
+  symbolsLayout,
+  vietnameseToneIndex,
+  type KeyboardLayout,
+  type TextEditState,
+} from "./index";
+import {
+  alphabetLayout,
+  emailLayout,
+  germanLayout,
+  numericLayout,
+  phoneLayout,
+  pinLayout,
+  searchLayout,
+  spanishLayout,
+  urlLayout,
+  vietnameseLayout,
+} from "./keyboard-layouts";
+
+const m = { keyWidth: 100, keyHeight: 80, gap: 10 };
+const at = (text: string, index = text.length): TextEditState => ({ value: text, selection: caret(index) });
+const label = (layout: KeyboardLayout, p: { row: number; index: number } | null) => (p ? keyLabel(layout.rows[p.row]![p.index]!) : null);
+
+// A layout made to test the geometry: rows of different lengths and keys of different widths.
+//   row 0: a b c d e f            (6 keys, 650 px)
+//   row 1:   g h i j              (4 keys, centered)
+//   row 2: [shift 1.5] k [del 2]  (keys of 1.5, 1 and 2 units)
+//   row 3: [ space 4 ] x          (a 4-unit space bar and one key)
+const uneven: KeyboardLayout = {
+  id: "uneven",
+  name: "Uneven",
+  rows: [
+    chars("abcdef"),
+    chars("ghij"),
+    [actionKey({ type: "shift" }, 1.5), ...chars("k"), actionKey({ type: "backspace" }, 2)],
+    [actionKey({ type: "space" }, 4), ...chars("x")],
+  ],
+};
+
+describe("geometry", () => {
+  test("a key n units wide covers n keys and the gaps between them", () => {
+    const g = keyboardGeometry(uneven, m);
+    expect(g.width).toBe(6 * 100 + 5 * 10);
+    expect(g.rows[2]!.map((r) => r.width)).toEqual([155, 100, 210]);
+    expect(g.rows[3]![0]!.width).toBe(430);
+    expect(g.height).toBe(4 * 80 + 3 * 10);
+  });
+
+  test("shorter rows are centered in the widest", () => {
+    const g = keyboardGeometry(uneven, m);
+    expect(g.rows[0]![0]!.x).toBe(0);
+    // 4 keys are 430 px wide: (650 - 430) / 2.
+    expect(g.rows[1]![0]!.x).toBe(110);
+    expect(g.rows[1]![1]!.y).toBe(90);
+  });
+
+  test("a shared width keeps every layout of a keyboard on the same grid", () => {
+    const width = keyboardWidth(defaultKeyboardLayouts, m);
+    const a = keyboardGeometry(qwertyLayout, m, width);
+    const b = keyboardGeometry(symbolsLayout, m, width);
+    expect(a.width).toBe(b.width);
+    expect(a.rows[4]![0]!.x).toBe(b.rows[4]![0]!.x);
+  });
+});
+
+describe("Up and Down go to the nearest center in the next row", () => {
+  const g = keyboardGeometry(uneven, m);
+
+  test("into a shorter, centered row", () => {
+    // a's center is 50; g's is 160, h's 270: g is nearest.
+    expect(label(uneven, keyboardMove(g, { row: 0, index: 0 }, "down"))).toBe("g");
+    // f's center is 600; j's is 490.
+    expect(label(uneven, keyboardMove(g, { row: 0, index: 5 }, "down"))).toBe("j");
+    // d's center is 380, i's 380.
+    expect(label(uneven, keyboardMove(g, { row: 0, index: 3 }, "down"))).toBe("i");
+  });
+
+  test("out of a shorter row into a longer one", () => {
+    // g's center is 160: b (160) is right above it.
+    expect(label(uneven, keyboardMove(g, { row: 1, index: 0 }, "up"))).toBe("b");
+    expect(label(uneven, keyboardMove(g, { row: 1, index: 3 }, "up"))).toBe("e");
+  });
+
+  test("keys of different widths line up by their centers", () => {
+    // Row 2 starts at (650 - 485) / 2 = 83: shift 83–238 (center 160), k 248–348 (298), del 358–568 (463).
+    expect(label(uneven, keyboardMove(g, { row: 1, index: 0 }, "down"))).toBe("Shift");
+    expect(label(uneven, keyboardMove(g, { row: 1, index: 1 }, "down"))).toBe("k");
+    // i's center is 380: k (298) is 82 away, Delete (463) 83.
+    expect(label(uneven, keyboardMove(g, { row: 1, index: 2 }, "down"))).toBe("k");
+    expect(label(uneven, keyboardMove(g, { row: 1, index: 3 }, "down"))).toBe("Delete");
+    // Delete's center (463) is nearer j (490) than i (380).
+    expect(label(uneven, keyboardMove(g, { row: 2, index: 2 }, "up"))).toBe("j");
+  });
+
+  test("a wide key goes to the key nearest its own center, with no column remembered", () => {
+    // Row 3 starts at (650 - 540) / 2 = 55: space 55–485 (center 270), x 495–595.
+    // Up from space: k (298) is nearer than shift (160) and Delete (463).
+    expect(label(uneven, keyboardMove(g, { row: 3, index: 0 }, "up"))).toBe("k");
+    // Coming down from Delete onto the space bar, then going back up, still lands on k: where
+    // focus came from is not remembered.
+    const space = keyboardMove(g, { row: 2, index: 2 }, "down");
+    expect(label(uneven, space)).toBe("x");
+    const fromShift = keyboardMove(g, { row: 2, index: 0 }, "down");
+    expect(label(uneven, fromShift)).toBe("Space");
+    expect(label(uneven, keyboardMove(g, fromShift!, "up"))).toBe("k");
+  });
+
+  test("the same move from the same key always gives the same key", () => {
+    const a = keyboardMove(g, { row: 3, index: 0 }, "up");
+    keyboardMove(g, { row: 2, index: 2 }, "up");
+    expect(keyboardMove(g, { row: 3, index: 0 }, "up")).toEqual(a);
+  });
+
+  test("past the top or bottom row, focus leaves the keyboard", () => {
+    expect(keyboardMove(g, { row: 0, index: 2 }, "up")).toBeNull();
+    expect(keyboardMove(g, { row: 3, index: 1 }, "down")).toBeNull();
+  });
+
+  test("a tie goes to the left key", () => {
+    const tie: KeyboardLayout = { id: "t", name: "t", rows: [chars("ab"), chars("c")] };
+    const tg = keyboardGeometry(tie, m);
+    expect(label(tie, keyboardMove(tg, { row: 1, index: 0 }, "up"))).toBe("a");
+  });
+
+  test("a row of spacers only is passed over", () => {
+    const gap: KeyboardLayout = { id: "g", name: "g", rows: [chars("ab"), [actionKey({ type: "spacer" }, 2)], chars("cd")] };
+    const gg = keyboardGeometry(gap, m);
+    expect(keyboardMove(gg, { row: 0, index: 1 }, "down")).toEqual({ row: 2, index: 1 });
+  });
+
+  test("on the real QWERTY layout, from the wide space bar and Delete", () => {
+    const q = keyboardGeometry(qwertyLayout, m);
+    // Bottom row: ?123, <, Space (4), >, Clear, Done. Up from Space goes to a letter over its middle.
+    const space = qwertyLayout.rows[4]!.findIndex((k) => k.action.type === "space");
+    expect(["c", "v", "b"]).toContain(label(qwertyLayout, keyboardMove(q, { row: 4, index: space }, "up")));
+    // Down from Delete (the right of row 3) goes to the key under it, not to the left.
+    const del = qwertyLayout.rows[3]!.findIndex((k) => k.action.type === "backspace");
+    const below = keyboardMove(q, { row: 3, index: del }, "down")!;
+    expect(below.index).toBeGreaterThan(space);
+  });
+});
+
+describe("Left and Right stay in the row", () => {
+  const g = keyboardGeometry(uneven, m);
+
+  test("they move one key and stop at the ends", () => {
+    expect(keyboardMove(g, { row: 2, index: 0 }, "right")).toEqual({ row: 2, index: 1 });
+    expect(keyboardMove(g, { row: 2, index: 0 }, "left")).toBeNull();
+    expect(keyboardMove(g, { row: 2, index: 2 }, "right")).toBeNull();
+  });
+
+  test("with wrap, they go on from the other end", () => {
+    expect(keyboardMove(g, { row: 2, index: 0 }, "left", { wrap: true })).toEqual({ row: 2, index: 2 });
+    expect(keyboardMove(g, { row: 2, index: 2 }, "right", { wrap: true })).toEqual({ row: 2, index: 0 });
+  });
+
+  test("spacers are passed over", () => {
+    const sp: KeyboardLayout = { id: "s", name: "s", rows: [[...chars("a"), actionKey({ type: "spacer" }), ...chars("b")]] };
+    const sg = keyboardGeometry(sp, m);
+    expect(keyboardMove(sg, { row: 0, index: 0 }, "right")).toEqual({ row: 0, index: 2 });
+    expect(firstKey(keyboardGeometry({ id: "x", name: "x", rows: [[actionKey({ type: "spacer" })], chars("z")] }, m))).toEqual({ row: 1, index: 0 });
+  });
+});
+
+describe("a layout switch keeps focus where it was", () => {
+  const width = keyboardWidth(defaultKeyboardLayouts, m);
+  const letters = keyboardGeometry(qwertyLayout, m, width);
+  const symbols = keyboardGeometry(symbolsLayout, m, width);
+
+  test("?123 becomes ABC, in the same place", () => {
+    const from = { row: 4, index: 0 };
+    const to = keyboardNearest(symbols, keyCenter(letters, from)!, qwertyLayout.rows[4]![0]!.action)!;
+    expect(label(symbolsLayout, to)).toBe("ABC");
+    // And back.
+    expect(label(qwertyLayout, keyboardNearest(letters, keyCenter(symbols, to)!))).toBe("?123");
+  });
+
+  test("a letter becomes the symbol in its place", () => {
+    const g = { row: 1, index: 4 }; // t
+    expect(label(symbolsLayout, keyboardNearest(symbols, keyCenter(letters, g)!))).toBe("&");
+  });
+
+  test("into a layout with fewer rows, the nearest key wins", () => {
+    const pad = keyboardGeometry(numericLayout, m, width);
+    const p = keyboardNearest(pad, keyCenter(letters, { row: 0, index: 9 })!);
+    expect(label(numericLayout, p)).toBe("3");
+  });
+
+  test("on a tie, the key with the same action stays", () => {
+    const one: KeyboardLayout = { id: "1", name: "1", rows: [[...chars("a"), actionKey({ type: "backspace" })]] };
+    const other: KeyboardLayout = { id: "2", name: "2", rows: [[actionKey({ type: "backspace" }, 2)]] };
+    const a = keyboardGeometry(one, m);
+    const b = keyboardGeometry(other, m);
+    expect(keyboardNearest(b, keyCenter(a, { row: 0, index: 1 })!, one.rows[0]![1]!.action)).toEqual({ row: 0, index: 0 });
+    const twins: KeyboardLayout = { id: "3", name: "3", rows: [[...chars("z"), actionKey({ type: "backspace" })]] };
+    // Centered between z and Delete: Delete wins for Delete.
+    const middle = { x: 105, y: 40 };
+    expect(keyboardNearest(keyboardGeometry(twins, m), middle, { type: "backspace" })).toEqual({ row: 0, index: 1 });
+    expect(keyboardNearest(keyboardGeometry(twins, m), middle)).toEqual({ row: 0, index: 0 });
+  });
+
+  test("findLayout falls back to the first layout", () => {
+    expect(findLayout(defaultKeyboardLayouts, "123")).toBe(symbolsLayout);
+    expect(findLayout([emailLayout, symbolsLayout], "abc")).toBe(emailLayout);
+  });
+});
+
+describe("shift and caps lock", () => {
+  const off = { shift: false, caps: false };
+
+  test("shift types one capital", () => {
+    const on = nextShiftState(off, { type: "shift" });
+    expect(on).toEqual({ shift: true, caps: false });
+    expect(nextShiftState(on, { type: "char", text: "a" })).toEqual(off);
+    expect(nextShiftState(on, { type: "shift" })).toEqual(off);
+  });
+
+  test("caps lock stays on until pressed again; shift turns it off", () => {
+    const caps = nextShiftState(off, { type: "caps" });
+    expect(nextShiftState(caps, { type: "char", text: "a" })).toEqual(caps);
+    expect(nextShiftState(caps, { type: "caps" })).toEqual(off);
+    expect(nextShiftState(caps, { type: "shift" })).toEqual(off);
+  });
+});
+
+describe("what a key does to the text", () => {
+  test("characters, shifted characters and runs of text go in at the caret", () => {
+    expect(keyboardEdit(at("ac", 1), { type: "char", text: "b" })).toEqual(at("abc", 2));
+    expect(keyboardEdit(at(""), { type: "char", text: "a" }, true)).toEqual(at("A"));
+    expect(keyboardEdit(at(""), { type: "char", text: "1", shifted: "!" }, true)).toEqual(at("!"));
+    expect(keyboardEdit(at(""), { type: "char", text: "i" }, true, { locale: "tr" })).toEqual(at("İ"));
+    expect(keyboardEdit(at(""), { type: "char", text: "ß" }, true, { locale: "de" })).toEqual(at("ß"));
+    expect(keyboardEdit(at("ada"), { type: "text", text: "@gmail.com" })).toEqual(at("ada@gmail.com"));
+    expect(keyboardEdit(at("a"), { type: "space" })).toEqual(at("a "));
+  });
+
+  test("backspace, clear, and the caret keys", () => {
+    expect(keyboardEdit(at("abc", 2), { type: "backspace" })).toEqual(at("ac", 1));
+    expect(keyboardEdit(at("abc", 0), { type: "backspace" })).toEqual(at("abc", 0));
+    expect(keyboardEdit(at("abc", 1), { type: "clear" })).toEqual(at(""));
+    expect(keyboardEdit(at("abc", 1), { type: "left" })).toEqual(at("abc", 0));
+    expect(keyboardEdit(at("abc", 3), { type: "right" })).toEqual(at("abc", 3));
+    expect(keyboardEdit(at("a😀", 3), { type: "backspace" })).toEqual(at("a", 1));
+    expect(backspaceRange(at("a😀"))).toEqual([1, 3]);
+    expect(backspaceRange({ value: "abc", selection: { anchor: 0, focus: 2 } })).toEqual([0, 2]);
+  });
+
+  test("keys that do not edit return null", () => {
+    for (const type of ["enter", "shift", "caps", "spacer"] as const) expect(keyboardEdit(at("a"), { type })).toBeNull();
+    expect(keyboardEdit(at("a"), { type: "layout", layout: "123" })).toBeNull();
+  });
+});
+
+describe("accents", () => {
+  test("a plain mark goes on the letter before the caret, and comes off again", () => {
+    expect(applyMark(at("n"), "\u0303")).toEqual(at("ñ"));
+    expect(applyMark(at("cafe"), "\u0301")).toEqual(at("café"));
+    expect(applyMark(at("café"), "\u0301")).toEqual(at("cafe"));
+    expect(applyMark(at("pinguino", 5), "\u0308")).toEqual(at("pingüino", 5));
+    expect(applyMark(at("a "), "\u0301")).toEqual(at("a "));
+    expect(applyMark(at(""), "\u0301")).toEqual(at(""));
+  });
+
+  const tone = (word: string, mark: string) => applyMark(at(word), mark, true).value;
+  const SAC = "\u0301";
+  const HUYEN = "\u0300";
+  const HOI = "\u0309";
+  const NGA = "\u0303";
+  const NANG = "\u0323";
+
+  test("a Vietnamese tone goes on the vowel the spelling picks", () => {
+    expect(tone("ma", SAC)).toBe("má");
+    expect(tone("hoa", SAC)).toBe("hóa");
+    expect(tone("mua", HUYEN)).toBe("mùa");
+    expect(tone("toan", SAC)).toBe("toán");
+    expect(tone("muôn", SAC)).toBe("muốn");
+    expect(tone("tiên", SAC)).toBe("tiến");
+    expect(tone("ngươi", HUYEN)).toBe("người");
+    expect(tone("khuyu", HOI)).toBe("khuỷu");
+    expect(tone("qua", SAC)).toBe("quá");
+    expect(tone("gia", HUYEN)).toBe("già");
+    expect(tone("gi", SAC)).toBe("gí");
+    expect(tone("viêt", NANG)).toBe("việt");
+    expect(tone("Ngư", NGA)).toBe("Ngữ");
+    expect(tone("trăng", NGA)).toBe("trẵng");
+  });
+
+  test("it replaces the word's tone, and the same tone takes it off", () => {
+    expect(tone("hóa", HUYEN)).toBe("hòa");
+    expect(tone("hóa", SAC)).toBe("hoa");
+    expect(tone("việt", NANG)).toBe("viêt");
+  });
+
+  test("only the word before the caret changes; a word with no vowel stays", () => {
+    expect(applyMark(at("xin chao", 3), "\u0300", true)).toEqual(at("xìn chao", 3));
+    expect(applyMark(at("xin chao"), "\u0300", true)).toEqual(at("xin chào"));
+    expect(tone("đ", SAC)).toBe("đ");
+    expect(vietnameseToneIndex([..."str"])).toBe(-1);
+  });
+
+  test("a masked field takes no marks", () => {
+    expect(keyboardEdit(at("a"), { type: "mark", mark: SAC }, false, { masked: true })).toEqual(at("a"));
+  });
+});
+
+describe("labels", () => {
+  test("what a key shows and says", () => {
+    const q = qwertyLayout.rows[1]![0]!;
+    expect(keyLabel(q)).toBe("q");
+    expect(keyLabel(q, true)).toBe("Q");
+    expect(keySpokenLabel(q, { shift: true, caps: false })).toBe("Q");
+    expect(keySpokenLabel(actionKey({ type: "space" }, 4))).toBe("Space");
+    expect(keySpokenLabel(actionKey({ type: "backspace" }))).toBe("Delete");
+    expect(keySpokenLabel(actionKey({ type: "shift" }), { shift: true, caps: false })).toBe("Shift, on");
+    expect(keySpokenLabel(actionKey({ type: "caps" }))).toBe("Caps lock, off");
+    expect(keySpokenLabel(qwertyLayout.rows[4]![0]!)).toBe("Numbers and symbols");
+    expect(keyLabel(actionKey({ type: "left" }))).toBe("<");
+    expect(keySpokenLabel(actionKey({ type: "left" }))).toBe("Move left");
+  });
+});
+
+describe("every layout", () => {
+  const all = [
+    ...defaultKeyboardLayouts,
+    alphabetLayout,
+    numericLayout,
+    pinLayout,
+    phoneLayout,
+    emailLayout,
+    urlLayout,
+    searchLayout,
+    vietnameseLayout,
+    spanishLayout,
+    germanLayout,
+  ];
+
+  test.each(all.map((l) => [l.name, l] as const))("%s has keys and a way to finish", (_, layout) => {
+    expect(layout.rows.length).toBeGreaterThan(0);
+    const keys = layout.rows.flat();
+    for (const row of layout.rows) expect(row.length).toBeGreaterThan(0);
+    for (const key of keys) {
+      expect(key.width ?? 1).toBeGreaterThan(0);
+      expect(keySpokenLabel(key)).not.toBe("");
+    }
+    expect(keys.some((k) => k.action.type === "backspace")).toBe(true);
+    expect(keys.some((k) => k.action.type === "enter")).toBe(true);
+  });
+
+  test("the letter layouts switch to the default number page and back", () => {
+    for (const layout of [qwertyLayout, alphabetLayout, emailLayout, urlLayout, vietnameseLayout, spanishLayout, germanLayout]) {
+      expect(layout.rows.flat().some((k) => k.action.type === "layout" && k.action.layout === "123")).toBe(true);
+    }
+    expect(symbolsLayout.rows.flat().some((k) => k.action.type === "layout" && k.action.layout === "abc")).toBe(true);
+  });
+
+  test("the Vietnamese layout has its letters and five tones", () => {
+    const typed = vietnameseLayout.rows.flat().flatMap((k) => (k.action.type === "char" ? [k.action.text] : []));
+    for (const ch of "ăâđêôơư") expect(typed).toContain(ch);
+    expect(vietnameseLayout.rows.flat().filter((k) => k.action.type === "mark" && k.action.tone)).toHaveLength(5);
+  });
+});

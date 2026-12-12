@@ -12,6 +12,7 @@ export * from "./rating";
 export * from "./select";
 export * from "./number-input";
 export * from "./otp-input";
+export * from "./keyboard";
 export * from "./navigation";
 export * from "./tabs";
 export * from "./pagination";

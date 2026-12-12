@@ -41,6 +41,10 @@
     "./icons": {
       "types": "./dist/icons/index.d.ts",
       "import": "./dist/icons/index.js"
+    },
+    "./keyboard/layouts": {
+      "types": "./dist/keyboard/layouts/index.d.ts",
+      "import": "./dist/keyboard/layouts/index.js"
     }
   },
   "scripts": {

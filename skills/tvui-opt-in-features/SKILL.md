@@ -32,6 +32,7 @@ import a feature ships none of its code.** The size check in `scripts/size-check
 | A feature of a component (a menu, a search field) | A subpath module that exports a factory; the component takes the factory's result as a prop.                                          | `@tvui-kit/component/select/search`: `<Select search={selectSearch()} />`                                       |
 | A feature of the Input                            | A `TextFieldExtension` factory, passed in `extensions`.                                                                               | `@tvui-kit/component/input/context-menu`: `<Input extensions={[contextMenu()]} />`                              |
 | Large data (icons)                                | A subpath with one named export per item, re-exported by base and component.                                                          | `packages/core/src/icons/index.ts`, `packages/base/src/icons/index.ts`, `packages/component/src/icons/index.ts` |
+| Data a component takes as a prop (keyboard layouts) | A core subpath folder with one module per item, re-exported by base and component subpaths; the component's default data stays in its core module. | `@tvui-kit/core/keyboard-layouts`, `@tvui-kit/base/keyboard/layouts`, `@tvui-kit/component/keyboard/layouts` |
 | Core logic only an opt-in feature uses            | A core subpath folder.                                                                                                                | `@tvui-kit/core/edit-commands`, `@tvui-kit/core/text-tokens`, `@tvui-kit/core/grid-edit`                        |
 | An adapter capability (overlays, images, hover)   | An optional member of `HostAdapter` (`packages/base/src/host/types.ts`), added by a `HostAdapterExtension` in its own adapter module. | `packages/adapter-solidtv/src/image.tsx`, installed with `createRendererWith([image])`                          |
 
@@ -90,6 +91,10 @@ When you add an optional feature:
 
    It must end with `Size check passed: the plain apps hold no opt-in feature code, and each block app only its own blocks.` and list your
    app's `+N over plain-component`. Put that number in the PR body.
+
+   The Keyboard's opt-in layouts have a rule of their own: a `keyboard/layouts` or
+   `keyboard-layouts` module may appear only in an app named `keyboard-<something>.tsx`
+   (`KEYBOARD_LAYOUTS`), so `keyboard.tsx`, with the default layouts, proves they stay out.
 
 4. If a plain app grows on purpose (the extension point itself got a new prop), record the new
    baseline with `node scripts/size-check.mjs --write`, commit `scripts/size-baseline.json`, and say

@@ -41,6 +41,11 @@ import {
   Select,
   NumberInput,
   OtpInput,
+  Keyboard,
+  createKeyboardTarget,
+  chars,
+  actionKey,
+  type KeyboardLayout,
   Slider,
   type SliderState,
   Dialog,
@@ -919,6 +924,50 @@ export function runConformance(name: string, probe: Probe): void {
       await keyDown("Backspace");
       expect(code()).toBe("1");
       expect(focused()).toBe("Code, one-time code, 1 of 4 entered, 1");
+    });
+
+    test("a Keyboard: Up and Down go by the keys' centers, a layout switch keeps focus in place, keys type into the bound Input", async () => {
+      // Row 1 is centered and shorter; row 2 has a wide key. Its switch key (bottom left) and the
+      // other layout's (bottom left too) are in the same place.
+      const letters: KeyboardLayout = {
+        id: "abc",
+        name: "Letters",
+        rows: [chars("abcd"), chars("ef"), [actionKey({ type: "layout", layout: "123" }, 1, "123", "Numbers"), actionKey({ type: "space" }, 3)]],
+      };
+      const numbers: KeyboardLayout = {
+        id: "123",
+        name: "Numbers",
+        rows: [chars("1234"), [actionKey({ type: "layout", layout: "abc" }, 1, "abc", "Letters"), actionKey({ type: "backspace" }, 3)]],
+      };
+      const [value, setValue] = createSignal("");
+      const { key, focused, settle } = await mount(() => {
+        const target = createKeyboardTarget();
+        return (
+          <List orientation="vertical">
+            <Input label="Name" value={value()} onValueChange={setValue} width={300} height={50} extensions={[target.input]} />
+            <Keyboard autofocus target={target} layouts={[letters, numbers]} look={{ keyWidth: 60, keyHeight: 60, gap: 10 }} />
+          </List>
+        );
+      });
+      await settle();
+      expect(focused()).toBe("a");
+      // b's center (100) is right above e's in the centered row below; Down again goes to the switch key.
+      await key("right");
+      await key("down");
+      expect(focused()).toBe("e");
+      await key("enter");
+      expect(value()).toBe("e");
+      await key("down");
+      expect(focused()).toBe("Numbers");
+      await key("enter");
+      await settle();
+      // The numbers' switch key is where the letters' was.
+      expect(focused()).toBe("Letters");
+      await key("right");
+      await key("enter");
+      expect(value()).toBe("");
+      await key("up");
+      expect(focused()).toBe("3");
     });
 
     test("a Rating: Right raises it, a click sets it", async () => {
