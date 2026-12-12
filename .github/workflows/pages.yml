@@ -27,7 +27,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - id: pages
         uses: actions/configure-pages@v5
-      # "website..." builds the website and every workspace package it depends on.
+      # "website..." builds the website and every workspace package it depends on, the OTT demo
+      # (apps/ott) included: both read BASE_PATH, and the site publishes the app at /apps/ott/preview/.
       - run: pnpm --filter "website..." build
         env:
           SITE_URL: ${{ steps.pages.outputs.origin }}

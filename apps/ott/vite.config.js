@@ -17,9 +17,15 @@ const hexColors = {
 // The demo runs the workspace packages from source, like the docs site, so a change to a block shows
 // at once. The JSX of the app and the packages is compiled in Solid's universal mode, for the kit
 // runtime or @solidtv/solid as rolldown.shared.js decides.
+// Where the built app is served. OTT_BASE sets it; else, in the docs site's build (BASE_PATH set, as
+// the Pages workflow does), the app is published inside the site at <base>/apps/ott/preview/ (see
+// website/astro.config.mjs); else relative URLs, so the build runs from any folder (a TV's local
+// files). An absolute base lets a reload at a deep link (/watch/<id>) find the scripts.
+const sitePath = process.env.BASE_PATH === undefined ? undefined : process.env.BASE_PATH.replace(/\/$/, "");
+const base = process.env.OTT_BASE || (sitePath === undefined ? "./" : `${sitePath}/apps/ott/preview/`);
+
 export default defineConfig({
-  // Relative asset URLs, so the built app runs from any folder (GitHub Pages, a TV's local files).
-  base: "./",
+  base,
   plugins: [solidJsx(/\/(apps\/ott\/src|packages\/[^/]+\/src)\/.*\.tsx$|\/@solidtv\/solid\/.*\.jsx$/), hexColors],
   resolve: {
     alias: [

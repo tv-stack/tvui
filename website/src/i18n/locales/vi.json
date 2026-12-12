@@ -72,5 +72,38 @@
   },
   "footer": {
     "built": "Xây dựng bằng Astro và Solid"
+  },
+  "ott": {
+    "title": "Ứng dụng OTT mẫu",
+    "kicker": "Ứng dụng mẫu · @tvui-kit/block",
+    "headline": "Một ứng dụng xem phim, ghép từ các block.",
+    "lead": "Một ứng dụng xem video theo yêu cầu nhỏ, chỉ dùng các component của tvui-kit và các block màn hình của @tvui-kit/block: hồ sơ, trang chủ, duyệt, trang phim, trình phát, tìm kiếm và cài đặt. Ứng dụng chạy ngay trong trình duyệt, trên cùng khung 1920×1080 như trên TV.",
+    "open": "Mở bản xem thử",
+    "docs": "Đọc về ứng dụng mẫu",
+    "source": "Mã nguồn",
+    "screensKicker": "Màn hình",
+    "screensTitle": "Có gì bên trong",
+    "shotHome": "Trang chủ: banner nổi bật, Xem tiếp và các hàng phim.",
+    "shotTitle": "Trang một bộ phim: thông tin, nút thao tác, các mùa và tập.",
+    "shotPlayer": "Trình phát: video giả lập dưới các nút điều khiển.",
+    "shotSearch": "Tìm kiếm: bàn phím ảo và lưới kết quả.",
+    "blocksKicker": "Block",
+    "blocksTitle": "Các block được dùng",
+    "blocksLead": "Mỗi màn hình ghép từ vài block. Mỗi block có trang riêng, với bản xem trực tiếp, props, phím và token giao diện.",
+    "controlsKicker": "Điều khiển",
+    "controlsTitle": "Cách sử dụng",
+    "remote": "Remote hoặc bàn phím",
+    "remoteArrows": "Phím mũi tên di chuyển tiêu điểm.",
+    "remoteEnter": "Enter để mở, phát hoặc nhấn.",
+    "remoteBack": "Escape hoặc Backspace để quay lại, như nút Back của remote.",
+    "remoteType": "Ở màn Tìm kiếm, gõ chữ để nhập từ khóa.",
+    "mouse": "Chuột hoặc trackpad",
+    "mouseHover": "Trỏ vào một mục để chọn nó; nhấp để nhấn.",
+    "mouseWheel": "Con lăn cuộn trang, rồi cuộn các hàng phim.",
+    "mouseSeek": "Trong trình phát, nhấp hoặc kéo thanh thời gian để tua.",
+    "mouseBack": "Nút Back và Forward của trình duyệt chuyển giữa các màn hình.",
+    "note": "Tên phim, người và nội dung đều là hư cấu; ảnh là ảnh miễn phí từ Lorem Picsum. Không có gì được phát thật.",
+    "linksKicker": "Thêm",
+    "linksTitle": "Tự xây ứng dụng của bạn"
   }
 }

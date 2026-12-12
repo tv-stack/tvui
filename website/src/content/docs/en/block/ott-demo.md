@@ -7,6 +7,8 @@ order: 60
 
 `apps/ott` in the repository is a small streaming app made from the blocks and the kit components, to see them together and to start an app from. It runs in a browser at 1920×1080 (scaled to the window) and is driven by the keyboard's arrows, Enter and Escape (or Backspace) as a remote's Back, or by the mouse.
 
+Try it on this site: the [OTT demo page](/apps/ott) shows the screens and the controls, and [the live preview](/apps/ott/preview/) runs the app.
+
 ## Run it
 
 ```sh
@@ -29,7 +31,7 @@ pnpm --filter ott build  # static files in apps/ott/dist
 
 ## How it is put together
 
-- **Screens** are a stack in a signal: opening a title pushes it, Back pops it. A key handler at the root of the app turns Escape and Backspace into Back, unless a block handled it first.
+- **Screens** are a stack in a signal: opening a title pushes it, Back pops it. In a browser the top screen is also the URL (`/title/<id>`, `/watch/<id>/<episode>`, `/movies`...), so the browser's Back and Forward work and a link to a screen can be shared or reloaded. A key handler at the root of the app turns Escape and Backspace into Back, unless a block handled it first.
 - **Focus**: each screen mounts with `autofocus` on its first control; the top bar and the content sit in a vertical `List`, so Up and Down move between them.
 - **Data** is made up: titles, synopses and people's names are invented, and the pictures are placeholder photos from Lorem Picsum, free to use under the Unsplash License. There are no real brands or logos.
 - **Player**: the video is a placeholder; the controls hide after three seconds without a key and come back on any key.
@@ -40,3 +42,15 @@ pnpm --filter ott build  # static files in apps/ott/dist
 - **Scrolling**: the stage is scaled to the window's width, so a short window shows a normal scrollbar and the page scrolls like any website. The wheel scrolls the page first; once the page cannot scroll further that way, it steps through the rails. In key mode, moving the focus scrolls the page to keep it in view.
 - **Player**: clicking or dragging on the timeline seeks, through the opt-in [`pointerSeek`](/blocks/player-controls#mouse-and-pointer); moving the mouse shows the controls.
 - Resizing the window to a new width reloads the page, to lay the stage out at the new scale.
+
+## Publishing
+
+The docs site publishes the app with it: the intro page is at `/apps/ott`, and the built app at `/apps/ott/preview/`. One build does both, as the Pages workflow runs it:
+
+```sh
+BASE_PATH=/tvui pnpm --filter "website..." build  # the site and the app, in website/dist
+```
+
+- The website depends on the `ott` package, so the build makes the app first. `apps/ott/vite.config.js` reads the same `BASE_PATH` and builds the app for `<base>/apps/ott/preview/`. `OTT_BASE` sets another path. Without either, the app uses relative URLs and runs from any folder.
+- The site's build copies `apps/ott/dist` into `website/dist/apps/ott/preview/`. It stops if the app was built for another path.
+- A static host has no file at a screen's URL, such as `/apps/ott/preview/title/northern-line`. GitHub Pages serves the site's `404.html` there, and that page sends the browser back to the app with `?route=title/northern-line`. The app then opens that screen and puts the URL back.

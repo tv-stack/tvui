@@ -72,5 +72,38 @@
   },
   "footer": {
     "built": "Built with Astro and Solid"
+  },
+  "ott": {
+    "title": "OTT demo app",
+    "kicker": "Demo app · @tvui-kit/block",
+    "headline": "A streaming app, built from the blocks.",
+    "lead": "A small video-on-demand app made only from tvui-kit components and @tvui-kit/block screen blocks: profiles, home, browse, a title's page, a player, search and settings. It runs in your browser on the same 1920×1080 stage as on a TV.",
+    "open": "Open preview",
+    "docs": "Read about the demo",
+    "source": "Source code",
+    "screensKicker": "Screens",
+    "screensTitle": "What is in it",
+    "shotHome": "Home: a hero banner, Continue watching and rails of titles.",
+    "shotTitle": "A series' page: facts, actions, seasons and episodes.",
+    "shotPlayer": "The player: a placeholder video under the playback controls.",
+    "shotSearch": "Search: an on-screen keyboard and a grid of results.",
+    "blocksKicker": "Blocks",
+    "blocksTitle": "Blocks it uses",
+    "blocksLead": "Each screen is a few blocks put together. Every block has its own page, with live previews, props, keys and theme tokens.",
+    "controlsKicker": "Controls",
+    "controlsTitle": "How to use it",
+    "remote": "Remote or keyboard",
+    "remoteArrows": "Arrow keys move the focus.",
+    "remoteEnter": "Enter opens, plays or presses.",
+    "remoteBack": "Escape or Backspace goes back, like a remote's Back.",
+    "remoteType": "On Search, typing letters fills the query.",
+    "mouse": "Mouse or trackpad",
+    "mouseHover": "Pointing at something focuses it; a click presses it.",
+    "mouseWheel": "The wheel scrolls the page, then the rows of titles.",
+    "mouseSeek": "In the player, click or drag the timeline to seek.",
+    "mouseBack": "The browser's Back and Forward buttons move between screens.",
+    "note": "Titles, people and stories are made up; the pictures are free photos from Lorem Picsum. Nothing is really streamed.",
+    "linksKicker": "More",
+    "linksTitle": "Build your own"
   }
 }

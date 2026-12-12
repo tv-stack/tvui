@@ -8,6 +8,7 @@ import { createRendererWith } from "@tvui-kit/adapter-solidtv";
 import { hover } from "@tvui-kit/adapter-solidtv/hover";
 import { darkTheme, usePointer } from "@tvui-kit/component";
 import { App } from "./App";
+import { appRoot } from "./router";
 
 Config.rendererOptions = { appWidth: 1920, appHeight: 1080, deviceLogicalPixelRatio: stageRatio() };
 Config.fontSettings.fontFamily = darkTheme.typography.fontFamily;
@@ -16,7 +17,7 @@ const { render, renderer } = createRendererWith([hover], undefined, "app");
 registerDefaultShaders(renderer as Parameters<typeof registerDefaultShaders>[0]);
 
 // Roboto 400 from public/fonts: an MSDF atlas for WebGL, the web font for the Canvas2D fallback.
-const fonts = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/fonts/Roboto-Regular`;
+const fonts = `${appRoot}fonts/Roboto-Regular`;
 const family = darkTheme.typography.fontFamily;
 if ("getCapabilities" in renderer && renderer.getCapabilities().renderMode === "canvas") {
   await renderer.loadFont("canvas", { fontFamily: family, fontUrl: `${fonts}.woff` });
