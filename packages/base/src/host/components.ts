@@ -10,6 +10,7 @@ import type {
   HostAdapterExtension,
   HostClipboard,
   HostLayout,
+  HostImageProps,
   ListProps,
   OverlayProps,
   PointerOptions,
@@ -135,6 +136,20 @@ export function useActiveNode(): () => HostNode | null {
 export function useHasFocusable(): (node: HostNode) => boolean {
   const host = useHost();
   return (node) => host.hasFocusable?.(node) ?? true;
+}
+
+/**
+ * Draws an image in a box (see {@link HostImageProps}). Nothing when the adapter has no images: check
+ * with {@link useHasImages} to draw a fallback instead.
+ */
+export function HostImage(props: HostImageProps): Element {
+  const host = useHost();
+  return host.Image ? createComponent(host.Image, props) : null;
+}
+
+/** Whether the adapter draws images. Call it during setup. */
+export function useHasImages(): boolean {
+  return !!useHost().Image;
 }
 
 /** The adapter's clipboard, or `null` when it has none. Call it during setup. */

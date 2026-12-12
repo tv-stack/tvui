@@ -26,10 +26,19 @@ export interface ThemeTokens {
     border: Color;
     /** Focus ring. */
     ring: Color;
-    /** Status colors of notifications. Optional: unset, a notification uses its own blue, green and amber (and `destructive` for errors). */
-    info?: Color;
+    /**
+     * Status colors, for alerts, notifications, badges, tags and icons that say something went well,
+     * needs care, or is news. Optional: without them (the built-in dark and light themes leave them
+     * unset) those components use a green (`#16a34a`), an amber (`#f59e0b`) and a blue (`#2563eb`)
+     * that read on both, an Alert picks its accent for a light or a dark background, and a
+     * notification uses `destructive` for errors.
+     */
     success?: Color;
+    successForeground?: Color;
     warning?: Color;
+    warningForeground?: Color;
+    info?: Color;
+    infoForeground?: Color;
     /** The scrim drawn over the app behind a dialog or a sheet. Optional: default black at 70%. */
     overlay?: Color;
   };
@@ -47,6 +56,12 @@ export interface ThemeTokens {
     duration: number;
     /** A named curve or a cubic Bézier; every adapter maps it to its renderer's easing. */
     easing: Easing;
+    /**
+     * Less motion for the whole app (an accessibility setting the app reads itself): loading
+     * indicators pulse in place instead of moving. Optional: the platform's own setting, where the
+     * adapter reports it, applies either way.
+     */
+    reduced?: boolean;
   };
   /**
    * The text caret of every Input. Optional: without it a caret blinks every 500 ms. An Input's own

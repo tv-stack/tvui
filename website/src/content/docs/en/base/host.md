@@ -63,17 +63,18 @@ A rectangle: layout, fill, border, opacity, scale, state styles and transitions.
 | `border` | `{ width, color }` | Border inside the box. |
 | `alpha` | `number` | Opacity, 0 to 1. |
 | `scale` | `number` | Uniform scale about the center. |
+| `rotation` | `number` | Rotation about the center, in radians, clockwise. |
 | `clip` | `boolean` | Cuts the children off at the box's bounds. |
 | `hidden` | `boolean` | Hides the box and its children. |
 | `style` | `BoxStyle` plus `$focus`, `$pressed`, `$disabled` | The base look and one override per state. |
 | `states` | `{ $pressed?, $disabled? }` | States set from outside. `$focus` belongs to the focus engine. |
-| `transition` | `{ x?, y?, width?, height?, scale?, alpha?, color?: { duration, easing? } }` | Animates a property when it changes. `easing` is a [named curve or a cubic](/base/theme#easing). |
+| `transition` | `{ x?, y?, width?, height?, scale?, rotation?, alpha?, color?: { duration, easing? } }` | Animates a property when it changes. `easing` is a [named curve or a cubic](/base/theme#easing). |
 | `onLayout` | `(layout: { x, y, width, height }) => void` | Called with the box's position in its parent and its size after each layout that changes them. |
 | `ref` | variable or `(node) => void` | Receives the adapter's node (an `ElementNode` under adapter-solidtv). |
 
 A value resolves in this order, the last one that is set winning: the base `style`, then props set directly, then the override of each state the box is in (`$focus`, `$pressed`, `$disabled`). Give every key a state sets a base value in `style`: leaving the state restores the key from there.
 
-The layout is the subset every TV renderer shares: one line per box (no wrapping), no percentages, translate and uniform scale only, rectangular clips.
+The layout is the subset every TV renderer shares: one line per box (no wrapping), no percentages, translate, uniform scale and rotation only, rectangular clips.
 
 ## Text
 
@@ -88,6 +89,19 @@ One run of text.
 | `color` | `Color` | Text color. |
 | `alpha` | `number` | Opacity. |
 | `children` | `string` | The text. |
+
+## Image
+
+An optional component: a `Box` that also draws a picture. [Image](/base/image) and [Icon](/base/icon) draw through it; `useHasImages()` tells whether the adapter has one. Under `@tvui-kit/adapter-solidtv` it comes with the opt-in `image` module: `createRendererWith([image])`, or `extendAdapter(solidtv, image)`.
+
+| Prop | Type | Description |
+| --- | --- | --- |
+| `src` | `string` | The picture's address: a URL, a path or a `data:` URL. |
+| `fit` | `"fill" \| "contain" \| "cover"` | How it fills the box: stretched, whole, or cropped. |
+| `svg` | `boolean` | The source is SVG, drawn sharp at the box's size. |
+| `color` | `Color` | Multiplies the picture's colors; white draws it as it is. |
+| `onLoad` | `(size: { width, height }) => void` | Loaded, with the picture's own size. |
+| `onError` | `(error: Error) => void` | Cannot load. |
 
 ## Focusable
 
@@ -133,6 +147,17 @@ Two optional host components draw what goes above the app: dialogs, sheets, popo
 | `useHasFocusable()` | Returns `(node) => boolean`: whether giving the node focus lands on something focusable (it, or one inside), without moving focus. `true` when the adapter cannot tell. |
 
 In `@tvui-kit/adapter-solidtv` they come from the opt-in `overlay` and `focusScope` modules; see [Dialog](/base/dialog#adapters).
+
+## Motion
+
+Looping animations (a [Spinner](/base/spinner), a [Skeleton](/base/skeleton)'s pulse, a [Shimmer](/base/shimmer), an indeterminate [Progress](/base/progress)) run on one clock per adapter, shared by every loop on screen and stopped when none runs. Two optional adapter services feed it:
+
+| Service | Description |
+| --- | --- |
+| `frames(callback)` | Calls `callback(time)` before every frame the platform draws, until the returned function is called. Without it, the kit steps loops on a 16 ms timer. |
+| `reducedMotion()` | Whether the platform asks for less motion. Read in a reactive scope, it follows the setting where the adapter can watch it. Without it, motion is on. |
+
+`@tvui-kit/adapter-solidtv/motion` adds both: the browser's animation frames and the `prefers-reduced-motion` media query. `useReducedMotion()` returns an accessor that is true when the adapter or the provided theme's `motion.reduced` asks for less motion; `createLoop(() => ({ period, running?, once? }))` returns a loop's phase, from 0 to 1 (see [Spinner](/base/spinner#a-loop-of-your-own-on-createloop)).
 
 ## Adapter-only props
 

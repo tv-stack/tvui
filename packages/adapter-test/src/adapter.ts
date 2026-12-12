@@ -61,10 +61,20 @@ export interface TestHost extends HostAdapter {
    */
   clipboardData: HostPasteData;
   clipboardDenied: boolean;
+  /** The image nodes mounted now, in the order they mounted. Drive them with `load()` and `fail()`. */
+  readonly images: TestNode[];
   /** The overlays mounted now, in the order they opened. */
   readonly overlays: TestNode[];
   /** A pointer press on the stage outside every node (empty space): each overlay hears `onPressOutside`. */
   pressOutside(): void;
+  /** The frame clock's time, in milliseconds: it moves only through {@link advance}. */
+  time: number;
+  /** Lets `ms` milliseconds pass on the frame clock, one frame per `step` (default 16), then settles updates. */
+  advance(ms: number, step?: number): void;
+  /** How many callbacks the frame clock calls now: 0 once no animation runs. */
+  readonly frameListeners: number;
+  /** Sets what `reducedMotion` reports, as a platform's accessibility setting would. */
+  setReducedMotion(reduced: boolean): void;
 }
 
 const KEY_NAMES: Record<"enter" | Direction, string> = { enter: "Enter", up: "ArrowUp", down: "ArrowDown", left: "ArrowLeft", right: "ArrowRight" };
@@ -94,8 +104,15 @@ export function createTestHost(): TestHost {
     flush();
   };
 
+  const [reducedMotion, setReducedMotion] = createSignal(false);
+  const frameCallbacks = new Set<(time: number) => void>();
+
   const node = (kind: TestNodeKind) => (props: Record<string, any>) => {
     const created = new TestNode(kind, props, host, () => props.children);
+    if (kind === "image") {
+      host.images.push(created);
+      onCleanup(() => host.images.splice(host.images.indexOf(created), 1));
+    }
     if (kind === "overlay") {
       host.overlays.push(created);
       if (props.onMount) queueMicrotask(() => props.onMount());
@@ -141,6 +158,7 @@ export function createTestHost(): TestHost {
     hasFocusable: (node) => (node as TestNode).hasFocusable(),
     Box: node("box"),
     Text: node("text"),
+    Image: node("image") as HostAdapter["Image"],
     Focusable: node("focusable"),
     List: node("list"),
     VirtualList: (props) => {
@@ -208,6 +226,28 @@ export function createTestHost(): TestHost {
     clipboardData: { text: "", files: [] },
     clipboardDenied: false,
     overlays: [],
+    images: [],
+    time: 0,
+    frames(callback) {
+      frameCallbacks.add(callback);
+      return () => void frameCallbacks.delete(callback);
+    },
+    reducedMotion,
+    setReducedMotion(reduced) {
+      setReducedMotion(reduced);
+      flush();
+    },
+    get frameListeners() {
+      return frameCallbacks.size;
+    },
+    advance(ms, step = 16) {
+      const end = host.time + ms;
+      while (host.time < end) {
+        host.time = Math.min(end, host.time + step);
+        for (const callback of [...frameCallbacks]) callback(host.time);
+        flush();
+      }
+    },
     pressOutside() {
       for (const overlay of [...host.overlays]) overlay.props.onPressOutside?.();
       flush();

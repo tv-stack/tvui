@@ -84,7 +84,7 @@ Hai theme dùng chung mọi thứ trừ màu sắc.
 | `typography.fontFamily` | `"Roboto"` (tải font trong ứng dụng theo cách adapter của bạn yêu cầu; với adapter-solidtv là `loadFonts` của @solidtv/solid) |
 | `typography.sm` / `md` / `lg` | 24/32, 30/40, 40/52 (cỡ chữ / chiều cao dòng) |
 | `focus` | `ringWidth` 4, `scale` 1.08 |
-| `motion` | `duration` 200 ms, `easing` `"ease-out"` |
+| `motion` | `duration` 200 ms, `easing` `"ease-out"`; `reduced` không đặt. Đặt `reduced: true` để giảm chuyển động ở mọi chỉ báo đang tải ([Progress](/components/progress), [Spinner](/components/spinner), [Skeleton](/components/skeleton), [Shimmer](/components/shimmer)). |
 | `caret` | không đặt: con trỏ nhấp nháy 500 ms mỗi pha. Đặt `caret: { blink: false }` để con trỏ đứng yên trong mọi [Input](/components/input#nhấp-nháy-con-trỏ). |
 
 | Màu | `darkTheme` | `lightTheme` |

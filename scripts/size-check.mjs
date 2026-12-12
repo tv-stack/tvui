@@ -1,10 +1,12 @@
-// Bundle-size check for the opt-in modules (the Input's features, the overlay components). Each app in scripts/size is bundled the way an
+// Bundle-size check for the opt-in modules and components: the Input's features, the overlay components,
+// and every component an app imports on its own (Image, Icon, Avatar, Badge, Tag, Label, Alert, Empty,
+// Progress, ...) with the adapter's extensions. Each app in scripts/size is bundled the way an
 // app would be (rolldown, minified, the built packages' dist), and gzipped. Solid and the renderer
 // are left out (external): every app pays the same for them, and the check is about the kit.
 //
 // - The plain apps (plain-*.tsx: an Input and nothing else) must not contain any module of an
 //   opt-in feature, and must not grow past scripts/size-baseline.json by more than noise.
-// - Every other app shows what one feature costs on top of the plain styled Input.
+// - Every other app shows what one feature or component costs on top of the plain styled Input.
 //
 // Run `pnpm build` first. `--write` records the current plain sizes as the baseline.
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
@@ -16,11 +18,13 @@ import { solidJsx } from "../rolldown.shared.js";
 const dir = fileURLToPath(new URL("./size/", import.meta.url));
 const baselineFile = fileURLToPath(new URL("./size-baseline.json", import.meta.url));
 const write = process.argv.includes("--write");
-// Paths of the opt-in feature modules, in the packages' dist.
-// The overlay components (dialogs, sheets, popovers, tooltips, notifications) and what they share
-// count as features too: an app that does not use one must not ship any of them.
+// Paths of the opt-in feature modules, in the packages' dist: the Input's features, the components a
+// plain Input app does not import, their core helpers (grid editing too), the icon set, the loop clock
+// and the adapter's image and motion modules. The overlay components (dialogs, sheets, popovers,
+// tooltips, notifications) and what they share count as features too: an app that does not use one
+// must not ship any of them.
 const FEATURE =
-  /\/(input\/(context-menu|touch-menu|edit-menu|tokens)|edit-commands|text-tokens|overlay|dialog|alert-dialog|sheet|popover|tooltip|notification|toast)\//;
+  /\/(input\/(context-menu|touch-menu|edit-menu|tokens)|edit-commands|text-tokens|image|icon|icons|avatar|badge|tag|label|carousel|grid-layout|grid-edit|progress|spinner|skeleton|shimmer|motion|alert|empty|overlay|dialog|alert-dialog|sheet|popover|tooltip|notification|toast)\/|\/dist\/(icon|avatar|badge|highlight|image|carousel|grid)\.js$|\/(progress|loop|motion|feedback)\.js$/;
 // Growth of a plain app that still counts as noise: 1% of its baseline. The plain Input carries the
 // extension point itself (the `extensions` loop, the props an extension adds to the focusable, the
 // paste data argument, a caret blink that follows its prop); every feature lives in its own module.
