@@ -7,6 +7,7 @@ import { Config, ElementNode, activeElement } from "@solidtv/solid";
 import { revealScroll, smoothScrollAt, wheelAlong, wheelKind, wheelPixels } from "@tvui-kit/core/scroll-bar";
 import type { HostAdapterExtension, HostScroll, HostScrollBarInput, HostScrollMetrics, PointerOptions } from "@tvui-kit/base";
 import type { Orientation } from "@tvui-kit/core";
+import { clearCursor, holdCursor } from "./cursor";
 import { animationFrames, prefersReducedMotion } from "./motion";
 
 /** Wheel events this close together (in milliseconds) are one gesture. */
@@ -227,6 +228,12 @@ function listen(): () => void {
   const usePointerMode = () => runWithOwner(null, () => setPointer(true));
   let press: Bar | undefined;
   let suppressClick = 0;
+  // Whether a bar holds the `pointer` cursor: the mouse is over it.
+  let pointing = false;
+  const point = (target: unknown, on: boolean) => {
+    if (on || pointing) holdCursor(target, on ? "pointer" : undefined);
+    pointing = on;
+  };
 
   const barAt = (x: number, y: number) => {
     for (const bar of bars) if (shown(bar.node) && inside(bar.node, x, y)) return bar;
@@ -251,7 +258,8 @@ function listen(): () => void {
         call(() => bar.input.hover(over));
       }
     }
-    // Over a bar, hover does not move focus to what is under it.
+    // Over a bar, the cursor is `pointer` and hover does not mark what is under it.
+    point(e.target, !!hit);
     if (hit) e.stopImmediatePropagation();
   };
   const onDown = (e: MouseEvent) => {
@@ -330,6 +338,8 @@ function listen(): () => void {
     // A real key: the wheel's synthetic arrows keep the pointer mode.
     if (e.isTrusted === false) return;
     runWithOwner(null, () => setPointer(false));
+    // The cursor goes back to the page's own (an app hides it in key mode), even when the key stops here.
+    clearCursor();
     // Back from the pointer: an arrow or OK first brings the focused item back in view, if the pointer
     // scrolled it away, and does nothing else.
     if (moved.size === 0) return;
@@ -341,6 +351,7 @@ function listen(): () => void {
   };
   const onLeave = (e: MouseEvent) => {
     if (e.relatedTarget) return;
+    pointing = false;
     for (const bar of bars) {
       if (!bar.over) continue;
       bar.over = false;

@@ -185,7 +185,7 @@ const bars = scrollBar({ drag: true });
 <ContentRail items={titles} width={1856} scrollBar={bars} />;
 ```
 
-- Nhấn lên danh sách rồi di chuyển: khi con trỏ đã đi quá 6 pixel, đó là một lần kéo. Nội dung bám theo con trỏ 1:1, không gì bị nhấn và focus không dời đi; con trỏ hiện `grabbing`. Một lần nhấn di chuyển ít hơn vẫn click như trước.
+- Nhấn lên danh sách rồi di chuyển: khi con trỏ đã đi quá 6 pixel, đó là một lần kéo. Nội dung bám theo con trỏ 1:1, không gì bị nhấn và focus không dời đi; con trỏ hiện `grabbing`. Một lần nhấn di chuyển ít hơn vẫn click như trước. Trước khi nhấn, con trỏ là `pointer` trên một mục (click sẽ bấm nó) và `grab` trên phần còn lại của danh sách.
 - Thả ra khi đang di chuyển: danh sách trôi tiếp và chậm dần (tốc độ lấy từ 100 ms cuối, giảm theo hàm mũ), và dừng ở đầu mà nó chạm tới, không vượt qua. Một lần nhấn khi nó đang trôi làm nó dừng tại đó và không nhấn gì.
 - `drag: { snap: true }` trượt mượt về đầu mục gần nhất khi thả, thay vì trôi.
 - Một lần kéo đi qua cùng cơ chế cuộn với con lăn: nó dừng ở cùng điểm cuối, và con lăn cùng các phím mũi tên đi tiếp từ chỗ lần kéo để lại danh sách (phím đầu tiên trước hết đưa mục đang có focus trở lại tầm nhìn).
@@ -240,7 +240,7 @@ Thanh không nhận focus và không nhận phím: remote cuộn danh sách bằ
 
 Khi [`usePointer`](/base/pointer) đang chạy:
 
-- **Hover** trên thanh làm nó dày lên. Nó không chuyển focus tới thứ nằm bên dưới.
+- **Hover** trên thanh làm nó dày lên và hiện con trỏ `pointer`. Nó không chuyển focus tới thứ nằm bên dưới.
 - **Kéo** con chạy: danh sách đi theo, theo tỉ lệ chiều dài nội dung trên khoảng mà con chạy có thể di chuyển.
 - **Click** vào rãnh trước hoặc sau con chạy: danh sách lật một trang theo hướng đó, bằng 90% viewport, chuyển động mượt. Cú click không nhấn thứ nằm dưới thanh.
 - **Con lăn** và **bàn di chuột**: xem [Con lăn và bàn di chuột](#con-lăn-và-bàn-di-chuột).

@@ -56,7 +56,8 @@ usePointer({ enabled: pointerOn });
 - **Click** focuses the component under the pointer and presses it, through the same path as Enter, as a click does in a desktop app: a [Button](/base/button) calls `onPress`, a [Toggle](/base/toggle), [Switch](/components/switch) or [Checkbox](/components/checkbox) flips. Each list around it selects it, so the next arrow key moves on from there. A tap on a touch screen is a click.
 - **Press and drag** go to a component that takes them, such as an [Input](/base/input#touch-and-selection): a drag selects text, a tap edits, a long press selects a word. Anywhere else a swipe scrolls the page as usual.
 - **Wheel** sends arrow keys to whatever has focus, so it scrolls a list exactly as the remote does (the hover look stays). Wheel down and up are Down and Up; a sideways wheel or trackpad swipe is Right and Left. Wheel events within 250 ms come to one step. A list with a [Scroll Bar](/base/scroll-bar) (and the adapter's `scroll`) takes the wheel over it first and scrolls by pixels instead.
-- **Disabled** components are not hit by the pointer: hovering one shows nothing, and clicking one does nothing.
+- **Cursor** takes its shape as on a web page: `pointer` over a component a click presses and over a [Scroll Bar](/base/scroll-bar), the page's own cursor anywhere else. With the adapter's `dragScroll`, it is `grab` over the rest of a list that drags and `grabbing` while it drags (see [Drag to scroll](/components/scroll-bar#drag-to-scroll)). A real key, or the mouse leaving the page, gives the page's own cursor back, so an app that hides the cursor in key mode with CSS keeps it hidden.
+- **Disabled** components are not hit by the pointer: hovering one shows nothing and keeps the page's own cursor (not `pointer`), and clicking one does nothing.
 - A node with `alpha` 0 is not hit either.
 
 ## Turning it off
@@ -66,7 +67,7 @@ usePointer({ enabled: pointerOn });
 
 ## Adapters
 
-`usePointer` calls the adapter's `usePointer`. Under `@tvui-kit/adapter-solidtv` it sets the `$hover` state on the node under the mouse, focuses and presses on a click, turns the wheel into the arrow keys, and follows mouse and touch presses for a `Focusable` with `onPointerDown`; it needs `useFocusManager` running. The test adapter records the options and does nothing else.
+`usePointer` calls the adapter's `usePointer`. Under `@tvui-kit/adapter-solidtv` it sets the `$hover` state on the node under the mouse and the canvas's CSS `cursor` (in the same throttled hover step, and only when the cursor changes), focuses and presses on a click, turns the wheel into the arrow keys, and follows mouse and touch presses for a `Focusable` with `onPointerDown`; it needs `useFocusManager` running. The test adapter records the options and does nothing else.
 
 ## Accessibility
 

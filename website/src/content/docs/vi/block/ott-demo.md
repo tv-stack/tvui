@@ -41,14 +41,10 @@ pnpm --filter ott build
 
 ## Chuột và máy tính
 
-<<<<<<< HEAD
-- **Chuột và phím** luôn khớp nhau: di chuột đưa ứng dụng vào chế độ con trỏ, trong đó trỏ vào là chọn và nhấp là nhấn; một phím mũi tên đưa về chế độ phím và ẩn con trỏ. Chế độ nằm ở `<html data-input="pointer|key">`.
+- **Chuột và phím** luôn khớp nhau: di chuột đưa ứng dụng vào chế độ con trỏ, trong đó trỏ vào một mục hiện một viền hover mảnh trong khi vòng focus ở yên chỗ các phím để lại, và nhấp là chuyển focus và nhấn; một phím mũi tên đưa về chế độ phím, ẩn con trỏ và đi tiếp từ focus. Chế độ nằm ở `<html data-input="pointer|key">`.
+- **Con trỏ chuột**: như trên một trang web, con trỏ là `pointer` trên những gì click sẽ bấm (thẻ, nút, tab, công tắc, các thanh cuộn), `grab` trên phần còn lại của một danh sách kéo được (màn hình, một hàng phim, một lưới), `grabbing` khi đang kéo, và mũi tên mặc định ở những chỗ khác. Kit đặt nó trên canvas; `index.html` ẩn nó trong chế độ phím bằng `cursor: none !important`.
 - **Cuộn**: ứng dụng phủ kín cửa sổ như một ứng dụng gốc, và trang của trình duyệt không bao giờ cuộn: stage co giãn theo cửa sổ, phía nào cửa sổ còn dư thì stage rộng (hoặc cao) thêm, và canvas phủ đúng cửa sổ. Mọi thứ cuộn bên trong canvas: con lăn và trackpad cuộn thứ nằm dưới con trỏ, còn phím mũi tên đầu tiên sau đó đưa mục đang có focus trở lại tầm nhìn.
 - **Bố cục**: mọi màn hình dàn theo kích thước của stage (`stage` trong `apps/ott/src/desktop.ts`), nên trên cửa sổ rộng (21:9) hoặc cao, ảnh nền, hero, trình phát và thanh menu chạm tới mọi cạnh, các hàng phim chạy tới cạnh phải, và lưới của Movies, Series và Search thêm cột (thẻ giữ nguyên kích thước). Movies và Series cuộn như một trang, giống Home: các hàng của lưới nằm trong list của màn hình (`CardGrid flat`), nên thanh menu và tiêu đề cuộn đi cùng chúng, dưới một thanh cuộn của trang. Chữ giữ cỡ của theme, và vùng an toàn vẫn là `spacing.xl` (64) mỗi bên. Ở 1920×1080 các màn hình y hệt trên TV.
-=======
-- **Chuột và phím** luôn khớp nhau: di chuột đưa ứng dụng vào chế độ con trỏ, trong đó trỏ vào một mục hiện một viền hover mảnh trong khi vòng focus ở yên chỗ các phím để lại, và nhấp là chuyển focus và nhấn; một phím mũi tên đưa về chế độ phím, ẩn con trỏ và đi tiếp từ focus. Chế độ nằm ở `<html data-input="pointer|key">`.
-- **Cuộn**: sân khấu co theo chiều rộng cửa sổ, nên cửa sổ thấp sẽ có thanh cuộn bình thường và trang cuộn như mọi trang web. Con lăn cuộn trang trước; khi trang không cuộn thêm được theo hướng đó, nó chuyển qua các hàng phim. Ở chế độ phím, di chuyển tiêu điểm sẽ cuộn trang để giữ nó trong tầm nhìn.
->>>>>>> origin/main
 - **Trình phát**: nhấp hoặc kéo trên thanh thời gian để tua, qua [`pointerSeek`](/blocks/player-controls#mouse-and-pointer) (tùy chọn); di chuột làm hiện các nút điều khiển.
 - Đổi kích thước cửa sổ sẽ tải lại trang, để dựng stage theo kích thước mới: renderer cố định kích thước khi khởi động. TV không bao giờ đổi kích thước nên không tốn gì cho việc này.
 

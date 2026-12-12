@@ -97,7 +97,7 @@ Thanh không nhận focus và không nhận phím; danh sách vẫn cuộn theo 
 
 Khi [`usePointer`](/base/pointer) đang chạy:
 
-- **Hover** làm thanh dày lên và không bao giờ chuyển focus tới thứ nằm bên dưới.
+- **Hover** làm thanh dày lên, hiện con trỏ `pointer` và không bao giờ chuyển focus tới thứ nằm bên dưới.
 - **Kéo** con chạy để cuộn: danh sách di chuyển theo tỉ lệ khoảng cuộn của nó trên khoảng di chuyển của con chạy.
 - **Nhấn** vào rãnh trước hoặc sau con chạy để lật một trang bằng 90% viewport (`PAGE_FRACTION`), chuyển động mượt; giữ lần nhấn rồi kéo tiếp từ đó.
 - **Con lăn** và **bàn di chuột** cuộn danh sách theo từng điểm ảnh: một nấc con lăn chuyển động mượt, một cú vuốt trên bàn di chuột được bám theo ngay khi tới, mỗi khung hình một lần. Danh sách dọc nhận con lăn lên xuống, một hàng nhận cú vuốt ngang hoặc con lăn khi giữ Shift. Danh sách trong cùng dưới con trỏ nhận một cử chỉ và giữ nó; ở cuối nó dừng, và cử chỉ kế tiếp chuyển sang danh sách bao quanh. Ở cả hai đầu, offset bị giới hạn. Xem [Scroll Bar](/components/scroll-bar#con-lăn-và-bàn-di-chuột).

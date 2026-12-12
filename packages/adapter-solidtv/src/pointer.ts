@@ -1,6 +1,7 @@
 import { createEffect, createRoot, getOwner, onCleanup, runWithOwner } from "solid-js";
 import { Config, isFocused, rootNode, type ElementNode } from "@solidtv/solid";
 import type { PointerOptions } from "@tvui-kit/base";
+import { clearCursor, cursorArea, setCursor } from "./cursor";
 import { focusNode, hitPath, usePresses } from "./press";
 
 const WHEEL_THROTTLE = 250;
@@ -59,14 +60,17 @@ function pressableAt(root: ElementNode, clientX: number, clientY: number, respec
 
 /**
  * Hover and click. The node under the mouse takes the `$hover` state while it does not hold the
- * focus, at most once per `throttle` ms; it never takes the focus, and a real key clears it. A
- * click focuses the node under it and presses it: its `onMouseClick` (a kit Focusable's presses at
+ * focus, at most once per `throttle` ms; it never takes the focus, and a real key clears it. The
+ * same tick sets the canvas's cursor (./cursor): `pointer` over that node, an extension's (`grab`)
+ * or the page's own elsewhere; a real key gives the page's own back. A click focuses the node under it and presses it: its `onMouseClick` (a kit Focusable's presses at
  * once), else a synthetic Enter.
  */
 function useHoverAndClick(root: ElementNode, throttle: number, respectClipping: boolean): void {
   const owner = getOwner();
   let hovered: ElementNode | undefined;
   let point: [number, number] | undefined;
+  // The element under the mouse (the canvas), for its cursor.
+  let over: unknown;
   let timer: ReturnType<typeof setTimeout> | undefined;
   let moved = false;
   const set = (node: ElementNode | undefined) => {
@@ -75,7 +79,16 @@ function useHoverAndClick(root: ElementNode, throttle: number, respectClipping: 
     // The focused node shows its ring; its $focus, added later, wins once it is focused while hovered.
     if (node && !isFocused(node) && !node.states.has(HOVER)) node.states.add(HOVER);
   };
-  const hover = () => point && set(pressableAt(root, point[0], point[1], respectClipping));
+  const leave = () => {
+    set(undefined);
+    clearCursor();
+  };
+  const hover = () => {
+    if (!point) return;
+    const node = pressableAt(root, point[0], point[1], respectClipping);
+    set(node);
+    setCursor(over, node ? "pointer" : (cursorArea.at?.(point[0] / ratio(), point[1] / ratio()) ?? ""));
+  };
   const tick = () => {
     timer = undefined;
     if (!moved) return;
@@ -85,17 +98,18 @@ function useHoverAndClick(root: ElementNode, throttle: number, respectClipping: 
   };
   const onMove = (e: MouseEvent) => {
     point = [e.clientX, e.clientY];
+    over = e.target;
     if (timer !== undefined) return void (moved = true);
     hover();
     timer = setTimeout(tick, throttle);
   };
   const onOut = (e: MouseEvent) => {
     // The pointer left the page.
-    if (!e.relatedTarget) set(undefined);
+    if (!e.relatedTarget) leave();
   };
   const onKey = (e: KeyboardEvent) => {
     // A real key goes back to the remote: the hover look goes with the pointer (the wheel's arrows are synthetic).
-    if (e.isTrusted !== false) set(undefined);
+    if (e.isTrusted !== false) leave();
   };
   const onClick = (e: MouseEvent) => {
     const node = pressableAt(root, e.clientX, e.clientY, respectClipping);
@@ -118,7 +132,7 @@ function useHoverAndClick(root: ElementNode, throttle: number, respectClipping: 
   document.addEventListener("keydown", onKey as EventListener, true);
   onCleanup(() => {
     clearTimeout(timer);
-    set(undefined);
+    leave();
     for (const [type, fn, opts] of listeners) window.removeEventListener(type, fn, opts);
     document.removeEventListener("keydown", onKey as EventListener, true);
   });
@@ -137,7 +151,8 @@ function start(options: PointerOptions): () => void {
 }
 
 /**
- * The adapter's pointer: hover shows `$hover` on the node under the mouse and never moves focus, a
+ * The adapter's pointer: hover shows `$hover` on the node under the mouse and never moves focus
+ * (with the `pointer` cursor over what a click presses, the page's own elsewhere), a
  * click focuses and presses, the wheel sends the arrows, and presses and drags by mouse and touch
  * go to a Focusable with `onPointerDown` (see ./press). Key focus and hover stay apart: the next
  * arrow moves on from the focus, wherever the mouse is. Apps call the kit's
