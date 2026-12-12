@@ -39,6 +39,8 @@ import {
   RadioGroup,
   Rating,
   Select,
+  NumberInput,
+  OtpInput,
   Slider,
   type SliderState,
 } from "@tvui-kit/base";
@@ -784,6 +786,42 @@ export function runConformance(name: string, probe: Probe): void {
       await settle();
       expect(overlays().length).toBe(0);
       expect(focused()).toBe("Pick, pop-up button, c");
+    });
+
+    test("a NumberInput: Right reaches +, OK steps; a click on − steps down", async () => {
+      const [value, setValue] = createSignal<number | null>(5);
+      const { root, key, focus, focused, click } = await mount(() => (
+        <Box width={800} height={200}>
+          <NumberInput label="Copies" value={value()} onValueChange={setValue} min={0} max={9} width={300} height={60} fontSize={20} />
+        </Box>
+      ));
+      const row = root.children()[0]!;
+      const [minus, field] = row.children();
+      await focus(field!);
+      expect(focused()).toContain("Copies");
+      await key("right");
+      expect(focused()).toBe("Increase");
+      await key("enter");
+      expect(value()).toBe(6);
+      await click(minus!, 30, 30);
+      expect(value()).toBe(5);
+    });
+
+    test("an OtpInput: typed digits fill its cells; Backspace goes back", async () => {
+      const [code, setCode] = createSignal("");
+      const { root, keyDown, focus, focused } = await mount(() => (
+        <Box width={800} height={200}>
+          <OtpInput label="Code" length={4} value={code()} onValueChange={setCode} />
+        </Box>
+      ));
+      await focus(root.children()[0]!);
+      expect(focused()).toBe("Code, one-time code, 4 characters");
+      await keyDown("1");
+      await keyDown("2");
+      expect(code()).toBe("12");
+      await keyDown("Backspace");
+      expect(code()).toBe("1");
+      expect(focused()).toBe("Code, one-time code, 1 of 4 entered, 1");
     });
 
     test("a Rating: Right raises it, a click sets it", async () => {

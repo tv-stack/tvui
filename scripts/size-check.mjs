@@ -29,7 +29,7 @@ const write = process.argv.includes("--write");
 const FEATURE =
   /\/(input\/(context-menu|touch-menu|edit-menu|tokens)|select\/search|edit-commands|text-tokens|image|icon|icons|avatar|badge|tag|label|carousel|grid-layout|grid-edit|progress|spinner|skeleton|shimmer|motion|alert|empty|overlay|dialog|alert-dialog|sheet|popover|tooltip|notification|toast)\/|\/dist\/(icon|avatar|badge|highlight|image|carousel|grid)\.js$|\/(progress|loop|motion|feedback)\.js$|\/dist\/(tabs|pagination|stepper|menu|sidebar|navigation)\/|\/core\/dist\/(tabs|pagination|stepper|menu|popup|tree|focus-group)\.js/;
 // Paths of components a plain app does not use: their modules must be shaken out.
-const UNUSED = /\/(radio|slider|rating|select)\/|\/core\/dist\/(range|slider|choice|select)\.js$/;
+const UNUSED = /\/(radio|slider|rating|select|number-input|otp-input)\/|\/core\/dist\/(range|slider|choice|select|number|otp)\.js$/;
 // Growth of a plain app that still counts as noise: 1% of its baseline. The plain Input carries the
 // extension point itself (the `extensions` loop, the props an extension adds to the focusable, the
 // paste data argument, a caret blink that follows its prop); every feature lives in its own module.
