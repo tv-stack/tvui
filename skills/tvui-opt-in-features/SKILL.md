@@ -20,8 +20,9 @@ import a feature ships none of its code.** The size check in `scripts/size-check
 - Vitest resolves subpaths from source through the aliases in `vitest.config.js`: a folder with an
   `index` in core, base and component (`@tvui-kit/base/select/search` ->
   `packages/base/src/select/search/index`), a file in the adapter
-  (`@tvui-kit/adapter-solidtv/image` -> `packages/adapter-solidtv/src/image`). Follow that shape and
-  tests find the new subpath with no config change.
+  (`@tvui-kit/adapter-solidtv/image` -> `packages/adapter-solidtv/src/image`). `pnpm typecheck`
+  resolves them the same way through the `paths` in `tsconfig.source.json`. Follow that shape and
+  tests and the type check find the new subpath with no config change.
 
 ## Pick the right shape
 

@@ -1,6 +1,7 @@
 {
-  "extends": "../../tsconfig.base.json",
-  // This package draws with @solidtv/solid, so its JSX is @solidtv/solid's (<view>, <text>).
-  "compilerOptions": { "jsxImportSource": "@solidtv/solid" },
+  // The kit packages come from their sources: see tsconfig.source.json. They compile JSX for the
+  // kit's runtime (the default); this package's own files that draw with @solidtv/solid say so with
+  // a `/** @jsxImportSource @solidtv/solid */` pragma.
+  "extends": "../../tsconfig.source.json",
   "include": ["src", "test"]
 }

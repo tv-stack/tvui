@@ -80,6 +80,21 @@ export interface OverlayControl {
 
 const OverlayContext = createContext<OverlayControl | null>(null);
 
+/**
+ * The first host node an element made (a trigger's button, or the box around it), to give focus to.
+ * Focus given to a box goes to the first focusable inside it.
+ */
+export function firstHostNode(element: Element): HostNode | undefined {
+  if (Array.isArray(element)) {
+    for (const item of element as unknown[]) {
+      const node = firstHostNode(item as Element);
+      if (node) return node;
+    }
+    return undefined;
+  }
+  return typeof element === "object" && element !== null ? (element as HostNode) : undefined;
+}
+
 /** Gives `control` to everything below it: what {@link useOverlay} returns. */
 export function OverlayProvider(props: { control: OverlayControl; children?: Element }) {
   return <OverlayContext value={props.control}>{props.children}</OverlayContext>;
@@ -132,6 +147,12 @@ export interface LayerProps extends OmitProps<FocusScopeProps, "x" | "y" | "widt
   autofocus?: boolean | (() => HostNode | null | undefined);
   /** Gives focus back to the node that had it when the layer opened, once it closes. Default `true`. */
   restoreFocus?: boolean;
+  /**
+   * Where focus goes back to when nothing had focus as the layer opened: one opened with the screen
+   * (`defaultOpen`), before anything took focus. Dialog, AlertDialog and Sheet give their trigger,
+   * Popover its anchor or trigger. Without either, focus stays where it is.
+   */
+  returnFocusTo?: () => HostNode | null | undefined;
   /** Stacking among overlays (see {@link OverlayProps.layer}). */
   layer?: number;
   /** The pointer passes through it: it never takes a press. */
@@ -160,9 +181,11 @@ export function Layer(props: LayerProps): Element {
   const active = () => props.active ?? true;
 
   const restore = () => {
-    if (restored || !within || props.restoreFocus === false || !opener) return;
+    if (restored || !within || props.restoreFocus === false) return;
+    const target = opener ?? props.returnFocusTo?.();
+    if (!target) return;
     restored = true;
-    queueMicrotask(() => focus(opener));
+    queueMicrotask(() => focus(target));
   };
   createEffect(active, (on, previous) => {
     if (previous !== undefined && !on) restore();
@@ -205,6 +228,7 @@ export function Layer(props: LayerProps): Element {
     "onKeyDown",
     "autofocus",
     "restoreFocus",
+    "returnFocusTo",
     "layer",
     "inert",
     "announce",

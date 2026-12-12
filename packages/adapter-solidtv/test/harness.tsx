@@ -3,7 +3,7 @@
 // manager against a stubbed window and document, on a tree laid out here instead of by a renderer.
 import { vi } from "vitest";
 import { children, createComponent, createRenderEffect, createRoot, flush, type Element } from "solid-js";
-import { Config, ElementNode, activeElement, getRenderer, type KeyEventTarget } from "@solidtv/solid";
+import { Config, ElementNode, activeElement, getRenderer, setActiveElement, type KeyEventTarget } from "@solidtv/solid";
 import { useFocusManager } from "@solidtv/solid/primitives";
 import { HostProvider, type HostAdapter, type PointerOptions } from "@tvui-kit/base";
 import { solidtv } from "../src";
@@ -75,9 +75,17 @@ function withHost(app: () => Element, adapter: HostAdapter = solidtv): unknown {
   return resolved();
 }
 
-/** Renders `app` under the solidtv adapter, in a root of its own, and returns its ElementNode. */
-export function host(app: () => Element): ElementNode {
-  return createRoot(() => withHost(app)) as ElementNode;
+/**
+ * Renders `app` under the solidtv adapter, in a root of its own, and returns its ElementNode. With
+ * `adapter` (the adapter with extensions added, as an app's `createRendererWith`), that adapter.
+ */
+export function host(app: () => Element, adapter: HostAdapter = solidtv): ElementNode {
+  return hostRoot(app, adapter).node;
+}
+
+/** {@link host}, with the root's `dispose`: what the app started (timers, overlays) stops with it. */
+export function hostRoot(app: () => Element, adapter: HostAdapter = solidtv): { node: ElementNode; dispose: () => void } {
+  return createRoot((dispose) => ({ node: withHost(app, adapter) as ElementNode, dispose }));
 }
 
 /**
@@ -97,6 +105,8 @@ export function mountWithPointer(app: () => Element, options: Omit<PointerOption
   const animations = Config.animationsEnabled;
   Config.animationsEnabled = false;
 
+  // A new app starts with nothing focused, as a page that has just loaded: not the last test's node.
+  setActiveElement(undefined);
   let dispose!: () => void;
   const root = createRoot((d) => {
     dispose = d;

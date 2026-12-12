@@ -1,6 +1,8 @@
 {
-  "extends": "./tsconfig.json",
-  "compilerOptions": { "rootDir": "src", "outDir": "dist" },
+  // Declarations against the built packages (tsconfig.base.json), not their sources.
+  "extends": "../../tsconfig.base.json",
+  // This package draws with @solidtv/solid, so its JSX is @solidtv/solid's (<view>, <text>).
+  "compilerOptions": { "jsxImportSource": "@solidtv/solid", "rootDir": "src", "outDir": "dist" },
   "include": ["src"],
   "exclude": ["src/**/*.test.ts", "src/**/*.test.tsx"]
 }

@@ -12,7 +12,7 @@ Blocks are meant to be composed: a home screen is a `TopNav` above a `HeroBanner
 ## Install
 
 ```sh
-pnpm add @tvui-kit/block @tvui-kit/component @tvui-kit/adapter-solidtv @solidtv/solid @solidtv/renderer solid-js
+pnpm add @tvui-kit/block @tvui-kit/component @tvui-kit/adapter-solidtv @solidtv/solid@^2.0.0-1 @solidtv/renderer solid-js
 ```
 
 Then set the adapter up at the root of the app; see [Getting started](/docs/getting-started).

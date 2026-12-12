@@ -1,8 +1,8 @@
-import { createSignal, omit, type Element } from "solid-js";
+import { children, createSignal, omit, untrack, type Element } from "solid-js";
 import { centerRect, type CloseReason, type DisclosureProps } from "@tvui-kit/core/overlay";
 import type { Color } from "@tvui-kit/core";
 import { type OmitProps, useViewport, type HostLayout, type Motion } from "../host";
-import { Layer, OverlayProvider, createDisclosure, createPresence, type LayerProps, type OverlayControl } from "../overlay";
+import { Layer, OverlayProvider, createDisclosure, createPresence, firstHostNode, type LayerProps, type OverlayControl } from "../overlay";
 
 /** How a dialog comes in and goes: fades, grows from 95%, or slides down a little as it fades. */
 export type DialogEntrance = "fade" | "scale" | "slide" | "none";
@@ -80,17 +80,21 @@ export function createDialogState(props: DialogProps) {
     disclosure.set(false, reason);
   };
   const control: OverlayControl = { close };
-  const trigger = (): Element =>
+  const trigger = children(() =>
     props.trigger?.({
       open: () => disclosure.set(true),
       opened: disclosure.open,
-    });
-  return { disclosure, presence, close, control, trigger };
+    }),
+  );
+  /** Where focus goes when it closes and nothing had focus as it opened (`defaultOpen`): the trigger. */
+  const returnFocusTo = () => props.returnFocusTo?.() ?? firstHostNode(untrack(trigger));
+  return { disclosure, presence, close, control, trigger: trigger as () => Element, returnFocusTo };
 }
 
 /** The props {@link Layer} takes from a dialog's own: everything a dialog does not use itself. */
 export const DIALOG_OWN = [
   "open",
+  "returnFocusTo",
   "defaultOpen",
   "onOpenChange",
   "trigger",
@@ -154,6 +158,7 @@ export function Dialog(props: DialogProps): Element {
             scrimAlpha={shown() ? 1 : 0}
             scrimTransition={motion()}
             active={state.disclosure.open()}
+            returnFocusTo={state.returnFocusTo}
             trap={props.trap ?? true}
             announce={announce()}
             onBack={() => state.close("back")}

@@ -1,26 +1,25 @@
 // Live version of the example on docs/base/alert-dialog.
 import { createSignal } from "solid-js";
 import { AlertDialog, Box, Button, List, Text, useOverlay } from "@tvui-kit/base";
-import { look } from "./look";
-import { body, heading, label, panel } from "./overlay-kit";
+import { useLook, usePalette } from "./look";
+import { useOverlayKit } from "./overlay-kit";
 
 function Answer(props: { children: string; onPress: () => void; autofocus?: boolean }) {
   const dialog = useOverlay();
+  const p = usePalette();
+  const look = useLook(p);
+  const { label } = useOverlayKit(p);
   return (
-    <Button
-      autofocus={props.autofocus}
-      label={props.children}
-      onPress={() => (props.onPress(), dialog.close())}
-      width={240}
-      height={64}
-      style={look}
-    >
+    <Button autofocus={props.autofocus} label={props.children} onPress={() => (props.onPress(), dialog.close())} width={240} height={64} style={look}>
       <Text {...label}>{props.children}</Text>
     </Button>
   );
 }
 
 export const usage = () => {
+  const p = usePalette();
+  const look = useLook(p);
+  const { body, heading, label, panel } = useOverlayKit(p);
   const [answer, setAnswer] = createSignal("No answer yet");
   return (
     <Box direction="column" gap={24}>

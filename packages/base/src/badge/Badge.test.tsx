@@ -57,3 +57,24 @@ test("dot and placement; offset; a custom content and an icon", async () => {
   const { root: alone } = await mount(() => <Badge content="NEW" size={30} paddingX={8} />);
   expect(alone.get("width")).toBe(3 * 9 + 16);
 });
+
+test("content that comes later is wrapped, and the badge stands alone again once it goes", async () => {
+  const [poster, setPoster] = createSignal(false);
+  const { root } = await mount(() => (
+    <Box>
+      <Badge count={3}>{poster() && <Box width={64} height={64} />}</Badge>
+    </Box>
+  ));
+  const badge = () => root.children[0]!;
+  // Alone: the pill is the badge's only child, at its origin.
+  expect(badge().children).toHaveLength(1);
+  expect(badge().children[0]!.get("x")).toBe(0);
+  setPoster(true);
+  flush();
+  const [anchor, pill] = badge().children;
+  anchor!.layout({ width: 64, height: 64 });
+  expect(pill!.get("x")).toBe(64 - 16);
+  setPoster(false);
+  flush();
+  expect(badge().children).toHaveLength(1);
+});

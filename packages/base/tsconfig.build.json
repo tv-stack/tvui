@@ -1,6 +1,12 @@
 {
-  "extends": "./tsconfig.json",
-  // rootDir only here: the tests also import the shared harness in /test.
-  "compilerOptions": { "rootDir": "src", "outDir": "dist" },
+  // Declarations against the built packages (tsconfig.base.json), not their sources.
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "dist",
+    // This package's own JSX types come from its sources.
+    "paths": { "@tvui-kit/base/jsx-runtime": ["./src/jsx-runtime.ts"] }
+  },
+  "include": ["src"],
   "exclude": ["src/**/*.test.ts", "src/**/*.test.tsx"]
 }

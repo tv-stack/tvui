@@ -1,5 +1,5 @@
 /** @jsxImportSource @solidtv/solid */
-import { createRenderEffect, omit, runWithOwner, type Element } from "solid-js";
+import { createRenderEffect, omit, runWithOwner, untrack, type Element } from "solid-js";
 import { Config, ElementNode, isFocused } from "@solidtv/solid";
 import { Column, Row, VirtualColumn, VirtualRow } from "@solidtv/solid/primitives";
 import type { BoxProps, FocusableProps, ListProps, TextProps, VirtualListProps } from "@tvui-kit/base";
@@ -193,8 +193,10 @@ export function Focusable(props: FocusableProps): Element {
 
 /** A kit list as @solidtv/solid's `Row` (horizontal) or `Column` (vertical). */
 export function List(props: ListProps): Element {
+  // Read once: a list is a Row or a Column for good.
+  const vertical = untrack(() => props.orientation === "vertical");
   const rest = omit(props, "orientation", "onSelectedChange", "onSelectedChanged", "onFocusChanged", "ref");
-  const native = toNodeProps(rest as BoxProps, [], props.orientation === "vertical" ? "column" : "row");
+  const native = toNodeProps(rest as BoxProps, [], vertical ? "column" : "row");
   const onSelectedChanged = function (this: ElementNode, index: number, ...args: unknown[]) {
     (props.onSelectedChanged as Function | undefined)?.call(this, index, ...args);
     call(props.onSelectedChange, index);
@@ -204,7 +206,7 @@ export function List(props: ListProps): Element {
     followFocus.call(this, hasFocus, focused);
   };
   const ref = relayoutOnResize(props as BoxProps);
-  return props.orientation === "vertical" ? (
+  return vertical ? (
     <Column {...native} ref={ref} onSelectedChanged={onSelectedChanged} onFocusChanged={onFocusChanged} />
   ) : (
     <Row {...native} ref={ref} onSelectedChanged={onSelectedChanged} onFocusChanged={onFocusChanged} />
@@ -213,13 +215,15 @@ export function List(props: ListProps): Element {
 
 /** A kit virtual list as @solidtv/solid's `VirtualRow` or `VirtualColumn`. */
 export function VirtualList<T>(props: VirtualListProps<T>): Element {
+  // Read once: a virtual list is a VirtualRow or a VirtualColumn for good.
+  const vertical = untrack(() => props.orientation === "vertical");
   const rest = omit(props, "orientation", "onSelectedChange", "onSelectedChanged");
   const native = toNodeProps(rest as unknown as BoxProps) as unknown as Parameters<typeof VirtualRow<T>>[0];
   const onSelectedChanged = function (this: ElementNode, index: number, ...args: unknown[]) {
     (props.onSelectedChanged as Function | undefined)?.call(this, index, ...args);
     call(props.onSelectedChange, index);
   };
-  return props.orientation === "vertical" ? (
+  return vertical ? (
     <VirtualColumn {...native} onSelectedChanged={onSelectedChanged} />
   ) : (
     <VirtualRow {...native} onSelectedChanged={onSelectedChanged} />

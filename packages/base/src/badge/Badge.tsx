@@ -93,19 +93,28 @@ export function Badge(props: BadgeProps) {
       </Show>
     </Box>
   );
-  if (content.toArray().length === 0) return <Box x={props.x} y={props.y} width={width()} height={height()}>{pill(
-          () => 0,
-          () => 0,
-        )}</Box>;
+  // Alone, or on its content's corner: it follows the content as it comes and goes.
   return (
-    <Box x={props.x} y={props.y} width={anchor().width} height={anchor().height}>
-      <Box direction="row" onLayout={setAnchor}>
-        {content()}
+    <Show
+      when={content.toArray().some((c) => c !== undefined && c !== null && typeof c !== "boolean" && c !== "")}
+      fallback={
+        <Box x={props.x} y={props.y} width={width()} height={height()}>
+          {pill(
+            () => 0,
+            () => 0,
+          )}
+        </Box>
+      }
+    >
+      <Box x={props.x} y={props.y} width={anchor().width} height={anchor().height}>
+        <Box direction="row" onLayout={setAnchor}>
+          {content()}
+        </Box>
+        {pill(
+          () => place().x,
+          () => place().y,
+        )}
       </Box>
-      {pill(
-        () => place().x,
-        () => place().y,
-      )}
-    </Box>
+    </Show>
   );
 }

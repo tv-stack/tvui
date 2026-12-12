@@ -43,6 +43,10 @@ import {
   OtpInput,
   Slider,
   type SliderState,
+  Dialog,
+  Popover,
+  Sheet,
+  useOverlay,
 } from "@tvui-kit/base";
 import { Switch, darkTheme, Button as StyledButton } from "@tvui-kit/component";
 
@@ -273,6 +277,99 @@ export function runConformance(name: string, probe: Probe): void {
       await key("up");
       await key("enter");
       expect(onSelect).toHaveBeenCalledOnce();
+    });
+
+    test("a press outside a Menu takes focus off its items: OK then chooses nothing, and a submenu opening does not throw", async () => {
+      const [open, setOpen] = createSignal(false);
+      const onSelect = vi.fn();
+      const onSubSelect = vi.fn();
+      const { key, settle, overlays, focused, pressOutside } = await mount(() => (
+        <Box width={1920} height={1080}>
+          <Button label="More" width={200} height={60} onPress={() => setOpen(true)} autofocus />
+          <Menu
+            open={open()}
+            items={[
+              { label: "Play", onSelect },
+              { type: "submenu", label: "Audio", items: [{ label: "English", onSelect: onSubSelect }] },
+            ]}
+            onClose={() => setOpen(false)}
+            x={100}
+            y={300}
+          />
+        </Box>
+      ));
+      await settle();
+      expect(focused()).toBe("More");
+      await key("enter");
+      await settle();
+      expect(focused()).toBe("Play");
+      await pressOutside();
+      await settle();
+      expect(overlays()).toHaveLength(0);
+      // Focus is back on what opened the menu: OK opens it again and runs no hidden item.
+      expect(focused()).toBe("More");
+      await key("enter");
+      await settle();
+      expect(onSelect).not.toHaveBeenCalled();
+      expect(overlays()).toHaveLength(1);
+      // A press outside while a submenu is opening: its first focus, queued, finds the menu gone.
+      await key("down");
+      await key("right");
+      await pressOutside();
+      await settle();
+      await settle();
+      expect(overlays()).toHaveLength(0);
+      expect(focused()).toBe("More");
+      await key("down");
+      await key("enter");
+      await settle();
+      expect(onSelect).not.toHaveBeenCalled();
+      expect(onSubSelect).not.toHaveBeenCalled();
+    });
+
+    test("a Dialog, Sheet or Popover opened with the screen (defaultOpen) gives focus to its trigger when it closes", async () => {
+      const CloseButton = () => {
+        const overlay = useOverlay();
+        return <Button label="Close" width={200} height={60} onPress={() => overlay.close()} />;
+      };
+      const kinds = {
+        dialog: () => (
+          <Dialog defaultOpen width={400} height={200} trigger={(d) => <Button label="Open" width={200} height={60} onPress={d.open} />}>
+            <CloseButton />
+          </Dialog>
+        ),
+        sheet: () => (
+          <Sheet defaultOpen trigger={(d) => <Button label="Open" width={200} height={60} onPress={d.open} />}>
+            <CloseButton />
+          </Sheet>
+        ),
+        popover: () => (
+          <Popover defaultOpen width={300} trigger={(p) => <Button label="Open" width={200} height={60} onPress={p.toggle} />}>
+            <CloseButton />
+          </Popover>
+        ),
+      };
+      for (const [kind, ui] of Object.entries(kinds)) {
+        const { key, keyDown, settle, overlays, focused, dispose } = await mount(() => (
+          <Box width={1920} height={1080}>
+            {ui()}
+          </Box>
+        ));
+        await settle();
+        expect(focused(), kind).toBe("Close");
+        await key("enter");
+        await settle();
+        expect(overlays(), kind).toHaveLength(0);
+        expect(focused(), kind).toBe("Open");
+        // Back on the trigger: OK opens it again, and Escape closes it back to the trigger.
+        await key("enter");
+        await settle();
+        expect(focused(), kind).toBe("Close");
+        await keyDown("Escape");
+        await settle();
+        expect(focused(), kind).toBe("Open");
+        dispose();
+      }
     });
 
     test("a vertical List moves with Up/Down, and nested lists hand keys up", async () => {
