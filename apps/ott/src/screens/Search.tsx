@@ -13,7 +13,8 @@ export function Search() {
   const [query, setQuery] = createSignal("");
   const results = createMemo(() => {
     const q = query().trim().toLowerCase();
-    if (!q) return titles.slice(0, 8);
+    // Without a query, the most popular: enough to scroll on any screen.
+    if (!q) return titles.slice(0, 40);
     return titles.filter((t) => t.title.toLowerCase().includes(q) || t.genres.some((g) => g.toLowerCase().startsWith(q)));
   });
   return (

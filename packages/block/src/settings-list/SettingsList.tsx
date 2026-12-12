@@ -1,5 +1,5 @@
 import { For, Match, Show, Switch as Branch, createSignal, omit } from "solid-js";
-import { Box, Focusable, List, Switch, Text, useTheme, type HostKeyEvent, type HostNode, type ListProps, type OmitProps, type ScrollBarFeature } from "@tvui-kit/component";
+import { Box, Focusable, List, Switch, Text, useTheme, type HostKeyEvent, type HostNode, type ListProps, type OmitProps, type ScrollBarFeature, useScrollBar } from "@tvui-kit/component";
 import { isBack, lineOf, rowStyle, textOf } from "../shared/style";
 
 interface SettingBase {
@@ -42,7 +42,9 @@ export interface SettingsListProps extends OmitProps<ListProps, "children" | "or
   width?: number;
   /**
    * A scroll bar along the list's right edge, for the pointer: `scrollBar()` from
-   * `@tvui-kit/component/scroll-bar`. Give the list a `height`: the rows scroll inside it. Default: as tall as its rows, which then scroll with the page.
+   * `@tvui-kit/component/scroll-bar`. Give the list a `height`: the rows scroll inside it. Default: the
+   * app's default bar (`ScrollBarProvider`'s `bar`) when the list has a `height`, else none: as tall
+   * as its rows, it then scrolls with the page.
    */
   scrollBar?: ScrollBarFeature;
 }
@@ -60,6 +62,10 @@ export function cycle(options: readonly string[], value: string, step: 1 | -1): 
  */
 export function SettingsList(props: SettingsListProps) {
   const theme = useTheme();
+  // Its own scroll bar, else the app's default (ScrollBarProvider's `bar`) when it has a height and so
+  // scrolls by itself; without one, the page around it scrolls it.
+  const fallbackBar = useScrollBar();
+  const bar = () => props.scrollBar ?? (props.height !== undefined ? fallbackBar() : undefined);
   const rest = omit(props, "items", "onBack", "width", "scrollBar", "ref", "x", "y");
   const width = () => props.width ?? 1200;
   const rowHeight = (item: SettingsItem) =>
@@ -157,7 +163,7 @@ export function SettingsList(props: SettingsListProps) {
   );
   // With a scroll bar, a box of the list's size holds the list and the bar, over the list's right edge.
   return (
-    <Show when={props.scrollBar} fallback={rows(props.x, props.y)}>
+    <Show when={bar()} fallback={rows(props.x, props.y)}>
       {(feature) => (
         <Box x={props.x} y={props.y} width={width()} height={height()}>
           {rows(0, 0)}

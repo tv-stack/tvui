@@ -199,26 +199,48 @@ The focus model is described in the `tvui-focus-navigation` skill. In short:
   focused item back into view first (`revealFocus` in `packages/adapter-solidtv/src/scroll.ts`).
   A row's `scrollBar()` takes the wheel and draws no bar unless `horizontal: true`; `ScrollBarProvider`
   (`enabled`) turns every bar below it off at runtime, and the wheel still scrolls.
+- Every screen scrolls by default: an app gives its bar once as `ScrollBarProvider`'s `bar`
+  (undefined on a TV), and every block that scrolls a list reads it with
+  `useScrollBar(() => props.scrollBar)` (`packages/base/src/list/default-scroll-bar.ts`, its own
+  module, so an app with no block carries none of it): its own `scrollBar`, else the default, else
+  none. A vertical list that does not scroll by itself (a `CardGrid` or `SettingsList` without a
+  `height`) takes no default; the page around it scrolls it. A screen of an app draws the default for
+  its page list with `useScrollBar()` (`apps/ott/src/screens/Shell.tsx`). A new block whose list can
+  outgrow the screen (a page, a grid, a row) takes a `scrollBar` prop and reads the default the same
+  way; never make a screen scroll with code of its own. On a TV nothing changes: no bar, the same
+  nodes, nothing more per frame. Solid refuses `undefined` as a context value: the context holds
+  `null` for none.
 - Scrolled to its end, a list leaves after its last item the space it leaves before its first: its
   inset from the stage's start (a rail at `x={64}` ends 64 before the right edge, at any stage size),
   or its clipping parent's end, plus its own end `padding`. Keys, the wheel, a drag and the bar stop
   there alike: `holdWhileFits` in `packages/adapter-solidtv/src/host.tsx` sets the list's `endOffset`
   on layout and on each selection (no work per frame), and `listView` in
   `packages/adapter-solidtv/src/scroll.ts` reads the same end for the pointer; change both together.
-  A list at the stage's edge that needs room after its last row gets end `padding`.
+  A list at the stage's edge that needs room after its last row gets end `padding`. A screen's page
+  list (at the top of the stage) gets the screen's side inset (`spacing.xl`, 64) as its end padding,
+  so at the page's end the space below the last row is the space on its sides (`TitleDetail`, the
+  OTT app's `Shell`); a page that fits does not scroll.
+- A `CardGrid` given a `width` fills it: its cards grow, keeping their shape, so the columns end at
+  the width (the space after the last column is the space before the first), `cardWidth` is the
+  least width, and without `columns` it fits as many as it can. Give a grid on a screen the width
+  between the insets (`stage.width - 2 * inset`).
 - Press and drag scrolling is opt-in: a bar with `drag` (`scrollBar({ drag: true })`) and the
   adapter's `dragScroll` extension after `scroll` (`@tvui-kit/adapter-solidtv/drag-scroll`). A press
   that moves more than 6 pixels is a drag that presses nothing and moves no focus; its moves and the
   glide after it go through the bar's wheel handler, so drag, wheel and keys share one offset. A
   finger's press becomes a drag past 10 CSS pixels (`TOUCH_SLOP`, whatever the stage's scale) and
   glides with a phone's time constant (`TOUCH_INERTIA_TIME`). The OTT app turns it on on the
-  desktop and on phones (`apps/ott/src/scrollbars.ts`).
+  desktop and on every touch screen (`apps/ott/src/scrollbars.ts`).
 - Touch is opt-in: the adapter's `touch` extension after `scroll` and `dragScroll`
   (`@tvui-kit/adapter-solidtv/touch`). It drops the mouse events a browser sends after a tap (all
   but the click, which presses), so a touch never sets `$hover` or a cursor (`pointer`, `grab`; a
   finger's drag holds no `grabbing` either), and sets `touch-action: none` on the
-  canvas (no page pan, pinch or double-tap zoom). The OTT app adds it on phones and tablets only
-  (`apps/ott/src/main.tsx`), with bars that show while they scroll (`show: "scroll"`).
+  canvas (no page pan, pinch or double-tap zoom). The OTT app adds it on anything with a touch screen
+  (`hasTouch` in `apps/ott/src/desktop.ts`: `navigator.maxTouchPoints` or `any-pointer: coarse`,
+  never the user agent or the window's size), so a phone, a tablet and a laptop with a mouse and a
+  touch screen all get it (`apps/ott/src/main.tsx`); the mouse keeps working beside it. A phone or a
+  tablet (a coarse main pointer) gets bars that show while they scroll (`show: "scroll"`), a
+  laptop the desktop's.
 
 ### Theme tokens
 

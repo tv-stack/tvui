@@ -141,6 +141,15 @@ focus restores it. When the platform asks for reduced motion, check `useReducedM
   A row's `scrollBar()` draws no bar unless `horizontal: true`, and `ScrollBarProvider enabled={false}`
   hides every bar; in both cases the list still takes the wheel. A hidden bar takes no pointer, so
   hover and clicks reach the cards under it.
+- Every screen scrolls by default: `ScrollBarProvider bar={...}` gives the app's bar once (none on a
+  TV), and each block that scrolls a list draws `useScrollBar(() => props.scrollBar)` (its own bar,
+  else the default, else none; `packages/base/src/list/default-scroll-bar.ts`). `TitleDetail` draws it
+  over the screen's right edge for its page, `SearchPanel` for its results, `CardGrid` and
+  `SettingsList` only with a `height` (without one the page scrolls them), the rails and the episodes
+  as the wheel and a swipe without a bar. An app's screen draws `useScrollBar()` for its page list. A
+  new block whose list can outgrow the screen takes a `scrollBar` prop and reads the default the same
+  way. Test it with `packages/adapter-solidtv/test/page-scroll.test.tsx` (wheel, swipe and keys stop
+  at the same end; a page that fits never moves; no default draws nothing).
 - Pointer scrolling and remote scrolling share one position. The `scroll` extension writes it at
   once, past the key transition `@solidtv/solid` leaves on a list after a remote move, and stops a
   key animation still running; the wheel moves only the way its delta points, so a list the remote
@@ -154,7 +163,8 @@ focus restores it. When the platform asks for reduced motion, check `useReducedM
   the same end (`trail`) and lives in the opt-in module so plain apps do not pay for it. Change the
   two together. The list's own end `padding` adds to it: a list at the stage's edge or in a
   clipping box that needs space after its last row gets end `padding` (as `TitleDetail` and the OTT
-  app's page list do). Test both ends (`packages/adapter-solidtv/test/scroll.test.tsx`).
+  app's page list do). A screen's page list ends with the screen's side inset (`spacing.xl`, 64),
+  so the space below its last row at the end is the space on its sides, by every input. Test both ends (`packages/adapter-solidtv/test/scroll.test.tsx`).
 - Press and drag scrolling is opt-in: the adapter's `dragScroll` extension (after `scroll`) and a
   bar with `drag` (`scrollBar({ drag: true })`, `{ snap: true }` to settle on an item). A press that
   moves more than 6 stage pixels (`DRAG_THRESHOLD`) is a drag: it stops the mouse moves and the

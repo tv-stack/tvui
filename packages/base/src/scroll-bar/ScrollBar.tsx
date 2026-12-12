@@ -12,7 +12,7 @@ import {
 } from "@tvui-kit/core/scroll-bar";
 import type { Orientation } from "@tvui-kit/core";
 import { Box, useHost, type BoxProps, type BoxStyle, type HostNode, type Motion, type OmitProps } from "../host";
-import type { ScrollBarFeature, ScrollBarSlot } from "../list";
+import { DefaultScrollBarContext, type ScrollBarFeature, type ScrollBarSlot } from "../list";
 import { useReducedMotion } from "../motion";
 
 export type { ScrollBarShow, ScrollMetrics } from "@tvui-kit/core/scroll-bar";
@@ -22,16 +22,29 @@ const ScrollBarsContext = createContext<() => boolean>(() => true);
 export interface ScrollBarProviderProps {
   /** Whether the scroll bars below are drawn. Off, they draw nothing and the wheel still scrolls. Default `true`. */
   enabled?: boolean;
+  /**
+   * The scroll bar every block below draws for its List when it is given no `scrollBar` of its own:
+   * `bar={scrollBar({ drag: true })}`. A screen's page list, a grid, a settings list and a title's
+   * page then scroll by the wheel, the bar, a drag and a swipe wherever their content is longer than
+   * the screen; the rails take the wheel and a swipe and draw no bar. Leave it out on a TV, which has
+   * no pointer: the blocks then draw what they drew without it. Read once. Default: none.
+   */
+  bar?: ScrollBarFeature;
   children?: Element;
 }
 
 /**
- * The app-wide switch of the scroll bars: every bar below it is drawn only while `enabled` is on,
- * and it follows a change at once (a "Show scroll bars" setting). Off, the wheel and the trackpad
- * still scroll; only the bars are gone.
+ * The app's scroll bars: the default bar of every block below (`bar`), and the app-wide switch
+ * (`enabled`): every bar below it is drawn only while `enabled` is on, and it follows a change at
+ * once (a "Show scroll bars" setting). Off, the wheel, a drag and a swipe still scroll; only the
+ * bars are gone.
  */
 export function ScrollBarProvider(props: ScrollBarProviderProps): Element {
-  return <ScrollBarsContext value={() => props.enabled !== false}>{props.children}</ScrollBarsContext>;
+  return (
+    <ScrollBarsContext value={() => props.enabled !== false}>
+      <DefaultScrollBarContext value={untrack(() => props.bar) ?? null}>{props.children}</DefaultScrollBarContext>
+    </ScrollBarsContext>
+  );
 }
 
 export interface ScrollBarProps extends OmitProps<BoxProps, "children" | "direction"> {

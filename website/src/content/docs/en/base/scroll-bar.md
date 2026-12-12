@@ -54,7 +54,7 @@ The arithmetic is in `@tvui-kit/core/scroll-bar`, as plain functions: `thumbGeom
 
 `scrollBar(options)` returns a `ScrollBarFeature`: what a block's `scrollBar` prop takes. The block calls it with a `ScrollBarSlot` (`target`, `orientation`, and its viewport's `x`, `y`, `width` and `height`), and `scrollBarRect(slot, breadth, placement)` puts the bar over the viewport's far edge (`inside`, the default for a vertical list) or just past it (`outside`, the default for a row). A row gets the wheel and no bar unless the options ask for one with `horizontal: true`.
 
-`ScrollBarProvider` (`enabled`) is the app-wide switch: below it, the bars are drawn only while `enabled` is on, and the wheel scrolls either way.
+`ScrollBarProvider` (`enabled`) is the app-wide switch: below it, the bars are drawn only while `enabled` is on, and the wheel scrolls either way. Its `bar` is the app's default bar: a block given no `scrollBar` draws it for its list, so every screen taller than the window scrolls by the wheel, the bar, a drag and a swipe. A block reads it with `useScrollBar(() => props.scrollBar)` from `@tvui-kit/base` (its own bar, else the default, else none), and a screen of the app with `useScrollBar()`. Leave `bar` out on a TV: the blocks then draw what they drew without it. See [Every screen scrolls by default](/components/scroll-bar#every-screen-scrolls-by-default).
 
 ```tsx
 <SettingsList items={items} height={600} scrollBar={scrollBar({ thumb })} />;

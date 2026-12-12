@@ -1,16 +1,23 @@
 import { For, Show, createMemo, createSignal, omit, untrack, type Element } from "solid-js";
-import { Box, List, Text, useTheme, type HostNode, type ListProps, type OmitProps, type ScrollBarFeature } from "@tvui-kit/component";
-import { Card, cardHeight, type CardItem, type CardVariant } from "../card";
+import { Box, List, Text, useTheme, type HostNode, type ListProps, type OmitProps, type ScrollBarFeature, useScrollBar } from "@tvui-kit/component";
+import { Card, cardHeight, cardSize, type CardItem, type CardVariant } from "../card";
 import { chunk, lineOf, textOf } from "../shared/style";
 
 export interface CardGridProps<T extends CardItem = CardItem> extends OmitProps<ListProps, "children" | "orientation" | "selected" | "onSelectedChange"> {
   /** Heading above the grid. */
   title?: string;
   items: readonly T[];
-  /** Cards per row. Default 6 for posters, 4 for landscape. */
+  /**
+   * Cards per row. Default: with a `width`, as many as fit at `cardWidth` with the theme's
+   * `spacing.md` between them; without one, 6 for posters and 4 for landscape.
+   */
   columns?: number;
   variant?: CardVariant;
-  /** Artwork width of each card. Default: the variant's. */
+  /**
+   * Artwork width of each card. With a `width`, the least: the cards grow, keeping their shape, so
+   * the columns fill the width exactly, and the space left of the first column equals the space
+   * right of the last one at any stage size. Default: the variant's (240 or 400).
+   */
   cardWidth?: number;
   /** Shows titles under the cards. Default: the variant's (landscape only). */
   showText?: boolean;
@@ -25,7 +32,7 @@ export interface CardGridProps<T extends CardItem = CardItem> extends OmitProps<
   /**
    * A scroll bar along the grid's right edge, for the pointer: `scrollBar()` from
    * `@tvui-kit/component/scroll-bar`. Give the grid a `width` and a `height`: the rows scroll inside
-   * them. Default: none.
+   * them. Default: the app's default bar (`ScrollBarProvider`'s `bar`) when the grid has a `height`, else none.
    */
   scrollBar?: ScrollBarFeature;
   /**
@@ -45,12 +52,21 @@ export interface CardGridProps<T extends CardItem = CardItem> extends OmitProps<
  */
 export function CardGrid<T extends CardItem = CardItem>(props: CardGridProps<T>) {
   const theme = useTheme();
+  // Its own scroll bar, else the app's default (ScrollBarProvider's `bar`) when it has a height and so
+  // scrolls by itself; without one, the page around it scrolls it.
+  const fallbackBar = useScrollBar();
+  const bar = () => props.scrollBar ?? (props.height !== undefined ? fallbackBar() : undefined);
   const rest = omit(props, "title", "items", "columns", "variant", "cardWidth", "showText", "rowGap", "onSelect", "onFocusItem", "renderItem", "fallback", "height", "x", "y", "scrollBar", "ref", "flat");
-  const columns = () => props.columns ?? (props.variant === "landscape" ? 4 : 6);
+  const gap = () => theme.spacing.md;
+  const least = () => props.cardWidth ?? cardSize(props.variant).width;
+  const columns = () =>
+    props.columns ?? (props.width !== undefined ? Math.max(1, Math.floor((props.width + gap()) / (least() + gap()))) : props.variant === "landscape" ? 4 : 6);
+  // With a width, the cards fill it: no leftover after the last column.
+  const cardWidth = () => (props.width === undefined ? props.cardWidth : Math.max(least(), (props.width - (columns() - 1) * gap()) / columns()));
   const rows = createMemo(() => chunk(props.items, columns()));
   // The column the focus is in, so moving to another row lands in the same column.
   const [column, setColumn] = createSignal(0);
-  const rowHeight = () => cardHeight(theme, props.variant, props.cardWidth, props.showText);
+  const rowHeight = () => cardHeight(theme, props.variant, cardWidth(), props.showText);
   // The rows, for a scroll bar to follow.
   const [list, setList] = createSignal<HostNode | undefined>(undefined, { ownedWrite: true });
   const ref = (node: HostNode) => {
@@ -64,7 +80,7 @@ export function CardGrid<T extends CardItem = CardItem>(props: CardGridProps<T>)
     </Show>
   );
   const rowOf = (row: T[], r: () => number, autofocus?: boolean) => (
-    <List orientation="horizontal" autofocus={autofocus} height={rowHeight()} selected={Math.min(column(), row.length - 1)} onSelectedChange={setColumn}>
+    <List orientation="horizontal" autofocus={autofocus} height={rowHeight()} gap={gap()} selected={Math.min(column(), row.length - 1)} onSelectedChange={setColumn}>
         <For each={row}>
           {(item, c) => {
             const index = () => r() * columns() + c();
@@ -74,7 +90,7 @@ export function CardGrid<T extends CardItem = CardItem>(props: CardGridProps<T>)
               <Card
                 item={item}
                 variant={props.variant}
-                width={props.cardWidth}
+                width={cardWidth()}
                 showText={props.showText}
                 onPress={() => props.onSelect?.(item, index())}
                 onFocusChange={(focused) => {
@@ -124,11 +140,10 @@ export function CardGrid<T extends CardItem = CardItem>(props: CardGridProps<T>)
       }
     >
       <Box x={x} y={y} width={props.width} height={props.height}>
-        <Box x={-room} y={-room} width={props.width === undefined ? undefined : props.width + 2 * room} height={props.height! + 2 * room} clip>
-          <Box x={room} y={room}>
-            {title()}
-          </Box>
-          {rowsList({ x: room, y: room + top(), end: room })}
+        {/* The title stays above the clip box, so the rows scrolled up go under it, not over it. */}
+        {title()}
+        <Box x={-room} y={top() - room} width={props.width === undefined ? undefined : props.width + 2 * room} height={props.height! - top() + 2 * room} clip>
+          {rowsList({ x: room, y: room, end: room })}
         </Box>
       </Box>
     </Show>
@@ -153,7 +168,7 @@ export function CardGrid<T extends CardItem = CardItem>(props: CardGridProps<T>)
     );
   // With a scroll bar, a box holds the grid and the bar, which sits over the grid's right edge.
   return (
-    <Show when={props.scrollBar} fallback={grid(props.x, props.y)}>
+    <Show when={bar()} fallback={grid(props.x, props.y)}>
       {(feature) => (
         <Box x={props.x} y={props.y} width={props.width} height={props.height}>
           {grid(0, 0)}

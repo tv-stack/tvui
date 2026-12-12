@@ -128,7 +128,7 @@ const [list, setList] = createSignal<HostNode>();
 
 ### Tắt tất cả
 
-`ScrollBarProvider` là công tắc chung cho cả ứng dụng: mọi thanh bên dưới nó chỉ được vẽ khi `enabled` bật, và nó theo thay đổi ngay lập tức, nên một tùy chọn "Hiện thanh cuộn" có thể bật tắt nó. Khi tắt, không thanh nào được vẽ và không thanh nào nhận con trỏ; con lăn và bàn di chuột vẫn cuộn.
+`ScrollBarProvider` là công tắc chung cho cả ứng dụng (và giữ [thanh mặc định](#mọi-màn-hình-cuộn-được-theo-mặc-định)): mọi thanh bên dưới nó chỉ được vẽ khi `enabled` bật, và nó theo thay đổi ngay lập tức, nên một tùy chọn "Hiện thanh cuộn" có thể bật tắt nó. Khi tắt, không thanh nào được vẽ và không thanh nào nhận con trỏ; con lăn và bàn di chuột vẫn cuộn.
 
 ```tsx
 import { ScrollBarProvider } from "@tvui-kit/component/scroll-bar";
@@ -142,14 +142,58 @@ const [showBars, setShowBars] = createSignal(true);
 
 Không có provider thì các thanh đều bật.
 
-### Chỉ trên máy tính
+### Mọi màn hình cuộn được theo mặc định
 
-Một ứng dụng TV cũng chạy trên trình duyệt máy tính có thể chỉ bật thanh cuộn ở đó, như [ứng dụng OTT](/blocks/ott-demo):
+Đưa thanh cuộn của ứng dụng một lần, qua `bar` của provider, và mọi block bên dưới sẽ vẽ nó cho list của mình khi không có `scrollBar` riêng: trang của một tựa phim ([Title Detail](/blocks/title-detail)), một lưới hoặc một danh sách cài đặt có `height`, kết quả tìm kiếm, và các hàng phim, danh sách tập (nhận con lăn và thao tác vuốt, không vẽ thanh). Khi đó mỗi màn hình cao hơn cửa sổ cuộn như một trang bằng con lăn, thanh cuộn, kéo và vuốt; các phím vẫn di chuyển focus và trang đi theo nó; một trang vừa khung thì không xê dịch. Màn hình của riêng bạn đọc cùng thanh đó bằng `useScrollBar()` từ `@tvui-kit/component` và vẽ nó cho list trang của mình:
 
 ```tsx
-const desktop =
-  !/Web0S|Tizen|SMART-TV/i.test(navigator.userAgent) &&
-  matchMedia("(hover: hover) and (pointer: fine)").matches;
+const touchScreen =
+  navigator.maxTouchPoints > 0 || matchMedia("(any-pointer: coarse)").matches;
+const bars = desktop
+  ? scrollBar({ drag: true })
+  : touchScreen
+    ? scrollBar({ drag: true, show: "scroll" })
+    : undefined;
+
+<ScrollBarProvider bar={bars}>
+  <App />
+</ScrollBarProvider>;
+
+// Trong một màn hình: list trang và thanh của ứng dụng.
+const bar = useScrollBar();
+const [page, setPage] = createSignal<HostNode>();
+
+<Box width={stage.width} height={stage.height}>
+  <List
+    ref={setPage}
+    orientation="vertical"
+    padding={[0, 0, 64, 0]}
+    scroll="edge"
+  >
+    {rows}
+  </List>
+  {bar()?.({
+    target: page,
+    orientation: "vertical",
+    x: 0,
+    y: 0,
+    width: stage.width,
+    height: stage.height,
+  })}
+</Box>;
+```
+
+Một list trang ở đầu màn hình nhận khoảng lề hai bên của màn hình (`spacing.xl`, 64) làm padding cuối: khi cuộn tới cuối bằng bất kỳ cách nào, dưới hàng cuối của nó còn đúng khoảng trống như hai bên.
+
+`scrollBar` riêng của một block thắng thanh mặc định. Một lưới dọc hoặc danh sách cài đặt không có `height` thì không nhận thanh mặc định: nó không tự cuộn, trang bao quanh nó cuộn.
+
+### Chỉ trên máy tính hoặc màn hình cảm ứng
+
+Một ứng dụng TV cũng chạy trên trình duyệt máy tính, hoặc trên điện thoại, máy tính bảng hay laptop có màn hình cảm ứng, chỉ đưa thanh cuộn ở đó, như [ứng dụng OTT](/blocks/ott-demo). Nhận ra màn hình cảm ứng qua khả năng của thiết bị (`navigator.maxTouchPoints`, `any-pointer: coarse`), không bao giờ qua user agent hay kích thước; một laptop có cả chuột và màn hình cảm ứng nhận cả hai. Trên TV `bars` là undefined: provider không thêm gì, và mọi block vẽ đúng như khi không có nó.
+
+```tsx
+const tv = /Web0S|Tizen|SMART-TV/i.test(navigator.userAgent);
+const desktop = !tv && matchMedia("(hover: hover) and (pointer: fine)").matches;
 
 export const bars = desktop ? scrollBar() : undefined;
 
@@ -243,6 +287,13 @@ Mọi prop của [Scroll Bar base](/base/scroll-bar#props) trừ `track`, `thumb
 | --- | --- | --- | --- |
 | `placement` | `"inside" \| "outside"` | `"inside"` cho danh sách dọc, `"outside"` cho một hàng | `inside` vẽ thanh đè lên cạnh xa của viewport, `outside` vẽ ngay bên ngoài nó (dưới các thẻ của một hàng). |
 | `horizontal` | `boolean` | `false` | Vẽ cả thanh cho một hàng (một rail). Khi tắt, hàng không có thanh và vẫn nhận con lăn kèm Shift và cú vuốt ngang. |
+
+`ScrollBarProvider` nhận:
+
+| Prop | Kiểu | Mặc định | Mô tả |
+| --- | --- | --- | --- |
+| `enabled` | `boolean` | `true` | Có vẽ các thanh bên dưới hay không. Khi tắt, không thanh nào được vẽ và không thanh nào nhận con trỏ; con lăn, kéo và vuốt vẫn cuộn. |
+| `bar` | `ScrollBarFeature` | | Thanh mặc định của mọi block bên dưới không có `scrollBar` riêng; `useScrollBar()` đọc nó trong một màn hình của ứng dụng. Bỏ trống trên TV. Chỉ đọc một lần. Xem [Mọi màn hình cuộn được theo mặc định](#mọi-màn-hình-cuộn-được-theo-mặc-định). |
 
 ## Trạng thái
 

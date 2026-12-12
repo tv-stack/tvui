@@ -128,7 +128,7 @@ const [list, setList] = createSignal<HostNode>();
 
 ### Turn them all off
 
-`ScrollBarProvider` is the app-wide switch: every bar below it is drawn only while `enabled` is on, and it follows a change at once, so a "Show scroll bars" setting can flip it. Off, no bar is drawn and none takes the pointer; the wheel and the trackpad still scroll.
+`ScrollBarProvider` is the app-wide switch (and holds the [default bar](#every-screen-scrolls-by-default)): every bar below it is drawn only while `enabled` is on, and it follows a change at once, so a "Show scroll bars" setting can flip it. Off, no bar is drawn and none takes the pointer; the wheel and the trackpad still scroll.
 
 ```tsx
 import { ScrollBarProvider } from "@tvui-kit/component/scroll-bar";
@@ -142,14 +142,58 @@ const [showBars, setShowBars] = createSignal(true);
 
 Without a provider, the bars are on.
 
-### Only on a desktop
+### Every screen scrolls by default
 
-A TV app that also runs in a desktop browser can turn the bars on there only, as the [OTT app](/blocks/ott-demo) does:
+Give the app's bar once, as the provider's `bar`, and every block below draws it for its list when it gets no `scrollBar` of its own: a title's page ([Title Detail](/blocks/title-detail)), a grid or a settings list with a `height`, the search results, and the rails and the episodes (which take the wheel and a swipe and draw no bar). Each screen taller than the window then scrolls as one page by the wheel, the bar, a drag and a swipe; the keys still move the focus and the page follows it; a page that fits does not move. A screen of your own reads the same bar with `useScrollBar()` from `@tvui-kit/component` and draws it for its page list:
 
 ```tsx
-const desktop =
-  !/Web0S|Tizen|SMART-TV/i.test(navigator.userAgent) &&
-  matchMedia("(hover: hover) and (pointer: fine)").matches;
+const touchScreen =
+  navigator.maxTouchPoints > 0 || matchMedia("(any-pointer: coarse)").matches;
+const bars = desktop
+  ? scrollBar({ drag: true })
+  : touchScreen
+    ? scrollBar({ drag: true, show: "scroll" })
+    : undefined;
+
+<ScrollBarProvider bar={bars}>
+  <App />
+</ScrollBarProvider>;
+
+// In a screen: its page list and the app's bar.
+const bar = useScrollBar();
+const [page, setPage] = createSignal<HostNode>();
+
+<Box width={stage.width} height={stage.height}>
+  <List
+    ref={setPage}
+    orientation="vertical"
+    padding={[0, 0, 64, 0]}
+    scroll="edge"
+  >
+    {rows}
+  </List>
+  {bar()?.({
+    target: page,
+    orientation: "vertical",
+    x: 0,
+    y: 0,
+    width: stage.width,
+    height: stage.height,
+  })}
+</Box>;
+```
+
+Give a page list at the top of the screen the screen's side inset (`spacing.xl`, 64) as its end padding: scrolled to its end by any input, it then keeps below its last row the space it keeps on its sides.
+
+A block's own `scrollBar` wins over the default. A vertical grid or settings list without a `height` takes no default: it does not scroll by itself, the page around it does.
+
+### Only on a desktop or a touch screen
+
+A TV app that also runs in a desktop browser or on a phone, a tablet or a laptop with a touch screen gives the bars there only, as the [OTT app](/blocks/ott-demo) does. Tell a touch screen by what the device can do (`navigator.maxTouchPoints`, `any-pointer: coarse`), never by its user agent or its size; a laptop with a mouse and a touch screen gets both. On a TV `bars` is undefined: the provider adds nothing, and every block draws what it drew without it.
+
+```tsx
+const tv = /Web0S|Tizen|SMART-TV/i.test(navigator.userAgent);
+const desktop = !tv && matchMedia("(hover: hover) and (pointer: fine)").matches;
 
 export const bars = desktop ? scrollBar() : undefined;
 
@@ -243,6 +287,13 @@ Every [base Scroll Bar](/base/scroll-bar#props) prop except `track`, `thumb` and
 | --- | --- | --- | --- |
 | `placement` | `"inside" \| "outside"` | `"inside"` for a vertical list, `"outside"` for a row | `inside` draws the bar over the viewport's far edge, `outside` just past it (under a row's cards). |
 | `horizontal` | `boolean` | `false` | Draw a bar on a row (a rail) too. Off, a row draws none and still takes the wheel with Shift and sideways swipes. |
+
+`ScrollBarProvider` takes:
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `enabled` | `boolean` | `true` | Whether the bars below are drawn. Off, none is drawn and none takes the pointer; the wheel, a drag and a swipe still scroll. |
+| `bar` | `ScrollBarFeature` | | The default bar of every block below that gets no `scrollBar` of its own; `useScrollBar()` reads it in a screen of the app. Leave it out on a TV. Read once. See [Every screen scrolls by default](#every-screen-scrolls-by-default). |
 
 ## States
 

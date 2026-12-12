@@ -3,6 +3,7 @@ import { List as BaseList, VirtualList as BaseVirtualList, type ListProps, type 
 import { useTheme } from "../theme";
 
 export type { ListProps, VirtualListProps, ListScroll, ScrollBarFeature, ScrollBarSlot } from "@tvui-kit/base";
+export { useScrollBar } from "@tvui-kit/base";
 
 /** The base List with the theme's medium spacing between items; an explicit `gap` wins. */
 export function List(props: ListProps) {

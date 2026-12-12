@@ -1,6 +1,6 @@
-import { Show, type Element } from "solid-js";
+import { Show, createSignal, type Element } from "solid-js";
 import { withAlpha } from "@tvui-kit/core";
-import { Box, List, Text, useTheme, useViewport } from "@tvui-kit/component";
+import { Box, List, Text, useScrollBar, useTheme, useViewport, type HostNode, type ScrollBarFeature } from "@tvui-kit/component";
 import { Artwork } from "../card";
 import { lineOf, textOf } from "../shared/style";
 
@@ -30,13 +30,22 @@ export interface TitleDetailProps {
   width?: number;
   /** Default: The stage's height (`useViewport`): 1080 on a TV. */
   height?: number;
+  /**
+   * A scroll bar along the screen's right edge, for the pointer and the finger: `scrollBar()` from
+   * `@tvui-kit/component/scroll-bar`. With it, the page (the header and the sections) scrolls by the
+   * wheel, the bar, a drag and a swipe when it is taller than the screen, and stops where the keys
+   * stop; the backdrop stays. Default: the app's default bar (`ScrollBarProvider`'s `bar`), else none:
+   * the page then scrolls only as the focus moves.
+   */
+  scrollBar?: ScrollBarFeature;
 }
 
 /**
  * A title's page: backdrop, poster, title, facts, tags, synopsis, credits, the main actions, and
  * further sections (episodes, related titles). The header (with the actions) and each section are
  * rows of a vertical `List`: Up and Down move between them, and the page scrolls to keep the focused
- * row in view.
+ * row in view. With a scroll bar (`scrollBar`, or the app's default), the pointer and the finger
+ * scroll it too.
  */
 export function TitleDetail(props: TitleDetailProps) {
   const theme = useTheme();
@@ -47,12 +56,15 @@ export function TitleDetail(props: TitleDetailProps) {
   // 320, or a quarter of the width on a narrow stage (a phone's), so the text column keeps room for the actions.
   const posterWidth = () => Math.min(320, Math.round(width() / 4));
   const textWidth = () => width() - 2 * inset - (props.poster ? posterWidth() + theme.spacing.xl : 0);
+  const bar = useScrollBar(() => props.scrollBar);
+  // The page, for a scroll bar to follow.
+  const [page, setPage] = createSignal<HostNode | undefined>(undefined, { ownedWrite: true });
   return (
     <Box width={width()} height={height()} color={theme.colors.background} clip>
       <Artwork src={props.backdrop} width={width()} height={height()} radius={0} color={theme.colors.background} />
       <Box width={width()} height={height()} color={withAlpha(theme.colors.background, 0.78)} />
       {/* The bottom padding: scrolled to its end in this clipping box, the last row keeps the inset below it. */}
-      <List orientation="vertical" x={inset} y={inset} width={width() - 2 * inset} gap={theme.spacing.xl} padding={[0, 0, inset, 0]} scroll="auto" autofocus={props.autofocus ?? true}>
+      <List ref={setPage} orientation="vertical" x={inset} y={inset} width={width() - 2 * inset} gap={theme.spacing.xl} padding={[0, 0, inset, 0]} scroll="auto" autofocus={props.autofocus ?? true}>
         <Box direction="row" gap={theme.spacing.xl} width={width() - 2 * inset}>
           <Show when={props.poster}>
             <Artwork src={props.poster} title={props.title} width={posterWidth()} height={posterWidth() * 1.5} />
@@ -86,6 +98,23 @@ export function TitleDetail(props: TitleDetailProps) {
         </Box>
         {props.children}
       </List>
+      {/* Over the screen's right edge, the whole height: the page scrolls inside this clipping box. */}
+      <Show when={bar()}>
+        {(feature) =>
+          feature()({
+            target: page,
+            orientation: "vertical",
+            x: 0,
+            y: 0,
+            get width() {
+              return width();
+            },
+            get height() {
+              return height();
+            },
+          })
+        }
+      </Show>
     </Box>
   );
 }

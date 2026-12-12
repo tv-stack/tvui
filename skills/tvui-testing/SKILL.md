@@ -117,6 +117,12 @@ Scroll Bar drag, chaining, `revealFocus`). It replaces `requestAnimationFrame` w
 plain core tests (`packages/core/src/scroll-bar/scroll-bar.test.ts`). The `scroll` member of the
 host contract has no conformance spec: the test adapter has no layout to measure.
 
+`page-scroll.test.tsx` checks the rule that every screen scrolls: a screen's page list with the
+app's default bar (`ScrollBarProvider bar`, read with `useScrollBar`) scrolls by the wheel, a swipe
+and the keys to the same end, with the side inset (64) below its last row; a page that fits never
+moves; without a default bar (a TV) nothing is drawn. Block tests check what the block hands the bar
+(`ScrollBarSlot`) and, for `CardGrid`, that the columns fill `width` with equal space on both sides.
+
 `drag-scroll.test.tsx` and `touch.test.tsx` drive presses with `mouseDown`/`mouseMove`/`mouseUp`
 and `touchStart`/`touchMove`/`touchEnd`, stub `Date.now` and `requestAnimationFrame` with one fake
 clock for the glide, and set `Config.rendererOptions.deviceLogicalPixelRatio` for a phone's small

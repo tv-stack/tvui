@@ -1,5 +1,5 @@
 import { For, Show, createSignal, omit, type Accessor, type Element } from "solid-js";
-import { Box, List, Text, useTheme, type HostNode, type ListProps, type OmitProps, type ScrollBarFeature } from "@tvui-kit/component";
+import { Box, List, Text, useTheme, type HostNode, type ListProps, type OmitProps, type ScrollBarFeature, useScrollBar } from "@tvui-kit/component";
 import { Card, cardHeight, type CardItem, type CardVariant } from "../card";
 import { lineOf, textOf } from "../shared/style";
 
@@ -23,7 +23,7 @@ export interface ContentRailProps<T extends CardItem = CardItem> extends OmitPro
   height?: number;
   /**
    * A scroll bar under the cards, for the pointer: `scrollBar()` from `@tvui-kit/component/scroll-bar`.
-   * Give the rail a `width`: the bar spans it. Default: none.
+   * Give the rail a `width`: the bar spans it. Default: the app's default bar (`ScrollBarProvider`'s `bar`), else none.
    */
   scrollBar?: ScrollBarFeature;
 }
@@ -34,6 +34,8 @@ export interface ContentRailProps<T extends CardItem = CardItem> extends OmitPro
  */
 export function ContentRail<T extends CardItem = CardItem>(props: ContentRailProps<T>) {
   const theme = useTheme();
+  // Its own scroll bar, else the app's default (ScrollBarProvider's `bar`), else none.
+  const bar = useScrollBar(() => props.scrollBar);
   const rest = omit(props, "title", "items", "variant", "cardWidth", "showText", "onSelect", "onFocusItem", "renderItem", "height", "width", "x", "y", "scrollBar", "ref");
   const rowHeight = () => props.height ?? cardHeight(theme, props.variant, props.cardWidth, props.showText);
   const titleHeight = () => (props.title ? lineOf(theme, "md") + theme.spacing.xs : 0);
@@ -77,7 +79,7 @@ export function ContentRail<T extends CardItem = CardItem>(props: ContentRailPro
   );
   // With a scroll bar, a box holds the rail and the bar, which sits under the cards.
   return (
-    <Show when={props.scrollBar} fallback={rail(props.x, props.y)}>
+    <Show when={bar()} fallback={rail(props.x, props.y)}>
       {(feature) => (
         <Box x={props.x} y={props.y} width={props.width} height={titleHeight() + rowHeight()}>
           {rail(0, 0)}

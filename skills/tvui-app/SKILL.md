@@ -156,10 +156,24 @@ or tall window, and a hard-coded 1920 leaves an empty strip. Full-screen blocks 
 stage through `useViewport()`; size the rest from `stage.width` and `stage.height` less `inset`
 (the theme's `spacing.xl`, 64) on the sides. Backdrops cover the stage (cropped, never stretched);
 request them at the stage's size, not the largest one. Rails run to the right edge; grids keep the
-card size and add columns (`apps/ott/src/screens/Browse.tsx`). A screen scrolls as one page: a
+card size and add columns (`apps/ott/src/screens/Browse.tsx`); give a grid the width between the
+insets (`stage.width - 2 * inset`) and its cards grow so the columns fill it, with the same space on
+the left and the right. A screen scrolls as one page: a
 grid screen puts its rows into the screen's list with `CardGrid flat`, so the top bar and the
 heading scroll away with them under the one page scroll bar; never a grid that scrolls inside a
 fixed box under a fixed header. Text keeps the theme's sizes.
+
+**Every screen scrolls by default.** The root layout gives the app's bar once:
+`<ScrollBarProvider enabled={showScrollBars()} bar={bars}>` (`apps/ott/src/App.tsx`, `bars` from
+`apps/ott/src/scrollbars.ts`, undefined on a TV). Every block's list then draws it with no
+`scrollBar` prop (a title's page, the search results, a grid or a settings list with a `height`, the
+rails and the episodes), and a screen of the app draws it for its page list with `useScrollBar()`
+(`screens/Shell.tsx`). Each screen taller than the window scrolls by the wheel, the bar, a drag and
+a swipe; the keys still move the focus and the page follows it; a screen that fits never moves.
+Give a page list at the top of the stage the screen's side inset (`spacing.xl`, 64) as its end
+padding, so at its end the space below the last row is the space on its sides. Check every new
+screen at a short window (1280x720), a phone held both ways and a tablet: it must scroll to its end
+by every input, or fit.
 
 ## Phones and tablets
 
@@ -185,10 +199,15 @@ pointer on something that is not a TV). What it does there, and what a new app s
 - **Touch** comes from the adapter's `touch` extension, after `scroll` and `dragScroll`
   (`apps/ott/src/main.tsx`), and bars with `drag` and `show: "scroll"` (`apps/ott/src/scrollbars.ts`):
   a tap presses with no hover look, a swipe scrolls the list under it along its axis and glides,
-  and the canvas takes every gesture. A TV loads neither.
+  and the canvas takes every gesture. A TV loads neither. Load it on anything with a touch screen,
+  told by what the device can do (`hasTouch`: `navigator.maxTouchPoints > 0` or
+  `any-pointer: coarse`), never by its user agent or its size: a laptop with a mouse and a touch
+  screen gets it too, keeps the desktop's stage and bars, and takes the mouse and the finger one
+  after the other without a reload. The stage's size still follows the main pointer (`isTouch`).
 
 Check a change on a phone with Chromium's device emulation (touch on, mobile on, dpr 3) at
-390x844, 844x390 and 768x1024, and on a real phone with `pnpm --filter ott dev --host` and the LAN
+390x844, 844x390, tablets at 768x1024, 820x1180, 1024x768, 1180x820 and 800x1280, a touch laptop
+(a desktop window with `navigator.maxTouchPoints` above 0: wheel and swipe both scroll), and on a real phone with `pnpm --filter ott dev --host` and the LAN
 URL it prints.
 
 Keep the TV path free of resize work. A TV's window never changes, so `stage` is read once at

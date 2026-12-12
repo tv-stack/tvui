@@ -1,6 +1,7 @@
 import { expect, test } from "vitest";
 import { createTestHost, mount } from "@tvui-kit/adapter-test";
-import { Button } from "@tvui-kit/component";
+import { Box, Button, type ScrollBarFeature, type ScrollBarSlot } from "@tvui-kit/component";
+import { ScrollBarProvider } from "@tvui-kit/component/scroll-bar";
 import { TitleDetail } from ".";
 import { EpisodeList } from "../episodes";
 
@@ -51,4 +52,47 @@ test("fills the stage the adapter reports: a wide window's, or 1920x1080 on a TV
   const tv = await mount(() => <TitleDetail title="TV" />);
   const box = [...tv.root.walk()].find((n) => n.kind === "box")!;
   expect([box.props.width, box.props.height]).toEqual([1920, 1080]);
+});
+
+test("the app's default scroll bar scrolls the title's page; on a TV (no default) nothing is added", async () => {
+  const slots: ScrollBarSlot[] = [];
+  const feature: ScrollBarFeature = (slot) => (slots.push(slot), <Box width={1} height={1} />);
+  const host = createTestHost();
+  host.viewport = () => ({ width: 1920, height: 1080 });
+  const { root } = await mount(
+    () => (
+      <ScrollBarProvider bar={feature}>
+        <TitleDetail title="Northern Line">
+          <EpisodeList seasons={seasons} />
+        </TitleDetail>
+      </ScrollBarProvider>
+    ),
+    host,
+  );
+  await Promise.resolve();
+  // The page's bar over the screen's right edge, the whole height, and the episodes' row.
+  const page = root.find((n) => n.kind === "list" && n.props.orientation === "vertical" && n.props.padding !== undefined)!;
+  const pageSlot = slots.find((s) => s.target() === page)!;
+  expect([pageSlot.orientation, pageSlot.x, pageSlot.y, pageSlot.width, pageSlot.height]).toEqual(["vertical", 0, 0, 1920, 1080]);
+  // Scrolled to its end, the page keeps the screen's inset below its last row.
+  expect(page.props.padding).toEqual([0, 0, 64, 0]);
+  expect(slots.some((s) => s.orientation === "horizontal")).toBe(true);
+
+  // A TV: no provider, or one with no bar. The same nodes as before, and no bar.
+  const count = (r: typeof root) => [...r.walk()].length;
+  const plain = await mount(() => (
+    <TitleDetail title="Northern Line">
+      <EpisodeList seasons={seasons} />
+    </TitleDetail>
+  ));
+  const tv = await mount(() => (
+    <ScrollBarProvider>
+      <TitleDetail title="Northern Line">
+        <EpisodeList seasons={seasons} />
+      </TitleDetail>
+    </ScrollBarProvider>
+  ));
+  await Promise.resolve();
+  expect(count(tv.root)).toBe(count(plain.root));
+  expect(count(root)).toBeGreaterThan(count(plain.root));
 });

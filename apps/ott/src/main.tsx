@@ -2,7 +2,7 @@
 // for the phone, see ./desktop), the theme's
 // font, the shaders for rounded corners and borders, and the focus manager that turns keys into navigation.
 import { Config, activeElement, loadFonts } from "@solidtv/solid";
-import { isTouch, setupDesktop, stage } from "./desktop";
+import { hasTouch, setupDesktop, stage } from "./desktop";
 import { useFocusManager } from "@solidtv/solid/primitives";
 import { registerDefaultShaders } from "@solidtv/solid/shaders";
 import { createRendererWith } from "@tvui-kit/adapter-solidtv";
@@ -19,9 +19,10 @@ Config.fontSettings.fontFamily = darkTheme.typography.fontFamily;
 
 // `scroll` gives the desktop's scroll bars (see ./scrollbars) the mouse and the wheel; `dragScroll`
 // lets the mouse or a finger drag the lists whose bar asks for it (the desktop's and the phone's do).
-// On a phone or a tablet, `touch` makes a finger work as in a native app: a tap presses with no hover
-// look, a swipe scrolls and glides, and the page neither pans nor zooms. A TV gets neither.
-const extensions = isTouch() ? [hover, scroll, dragScroll, touch] : [hover, scroll, dragScroll];
+// On anything with a touch screen (a phone, a tablet, a laptop with a touch screen beside its mouse),
+// `touch` makes a finger work as in a native app: a tap presses with no hover look, a swipe scrolls and
+// glides, and the page neither pans nor zooms; the mouse goes on working beside it. A TV gets neither.
+const extensions = hasTouch() ? [hover, scroll, dragScroll, touch] : [hover, scroll, dragScroll];
 const { render, renderer } = createRendererWith(extensions, undefined, "app");
 registerDefaultShaders(renderer as Parameters<typeof registerDefaultShaders>[0]);
 
