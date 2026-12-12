@@ -8,6 +8,7 @@ import { byId, factsOf, history, similarTo } from "../data";
 import { back, paths, push, watchPath } from "../router";
 import { inList, toggleList } from "../state";
 import { bars } from "../scrollbars";
+import { stage } from "../desktop";
 
 export function TitleScreen(props: { id: string }) {
   const title = () => byId(props.id);
@@ -17,6 +18,8 @@ export function TitleScreen(props: { id: string }) {
         const started = () => history.find((h) => h.titleId === t().id && (h.progress ?? 0) < 1);
         return (
           <TitleDetail
+            width={stage.width}
+            height={stage.height}
             title={t().title}
             meta={factsOf(t())}
             tags={t().genres}

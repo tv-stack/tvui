@@ -42,7 +42,7 @@ export interface SettingsListProps extends OmitProps<ListProps, "children" | "or
   width?: number;
   /**
    * A scroll bar along the list's right edge, for the pointer: `scrollBar()` from
-   * `@tvui-kit/component/scroll-bar`. Give the list a `height`: the rows scroll inside it. Default: none.
+   * `@tvui-kit/component/scroll-bar`. Give the list a `height`: the rows scroll inside it. Default: as tall as its rows, which then scroll with the page.
    */
   scrollBar?: ScrollBarFeature;
 }
@@ -64,6 +64,8 @@ export function SettingsList(props: SettingsListProps) {
   const width = () => props.width ?? 1200;
   const rowHeight = (item: SettingsItem) =>
     item.description && item.kind !== "toggle" ? lineOf(theme, "md") + lineOf(theme, "sm") + 2 * theme.spacing.sm : lineOf(theme, "md") + 2 * theme.spacing.sm;
+  // With no height given, the box around the list and the bar is as tall as the rows.
+  const height = () => props.height ?? props.items.reduce((sum, item, i) => sum + rowHeight(item) + (i ? theme.spacing.xs : 0), 0);
   const back = (e: HostKeyEvent) => {
     if (isBack(e.key) && props.onBack) {
       props.onBack();
@@ -157,7 +159,7 @@ export function SettingsList(props: SettingsListProps) {
   return (
     <Show when={props.scrollBar} fallback={rows(props.x, props.y)}>
       {(feature) => (
-        <Box x={props.x} y={props.y} width={width()} height={props.height}>
+        <Box x={props.x} y={props.y} width={width()} height={height()}>
           {rows(0, 0)}
           {feature()({
             target: list,
@@ -168,7 +170,7 @@ export function SettingsList(props: SettingsListProps) {
               return width();
             },
             get height() {
-              return props.height;
+              return height();
             },
           })}
         </Box>

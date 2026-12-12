@@ -37,14 +37,14 @@ const stageSize = (node: ElementNode, o: Orientation) => {
 /** Where the list rests in its parent: before its first scroll, or now when it never scrolled. */
 const restOf = (node: ListNode, o: Orientation) => node._initialPosition ?? (node[axisOf(o)] as number) ?? 0;
 
-/** The list's content length: how far its children reach (a list given a size keeps it), else its own size. */
+/** The list's content length: how far its children reach, or its own laid-out size (with its padding) when longer. */
 function contentOf(node: ElementNode, o: Orientation): number {
   let end = 0;
   for (const child of node.children) {
     if (!(child instanceof ElementNode)) continue;
     end = Math.max(end, ((child[axisOf(o)] as number) || 0) + ((child[sizeOf(o)] as number) || 0));
   }
-  return end || (node[sizeOf(o)] as number) || 0;
+  return Math.max(end, (node[sizeOf(o)] as number) || 0);
 }
 
 /** The part that shows: the parent's length from where the list rests in it, or the stage's past the list's start. */
@@ -59,7 +59,12 @@ function viewportOf(node: ListNode, o: Orientation): number {
 export function scrollMetrics(node: ElementNode, o: Orientation): HostScrollMetrics {
   const list = node as ListNode;
   const position = ((list.lng[axisOf(o)] as number | undefined) ?? (list[axisOf(o)] as number)) || 0;
-  return { content: contentOf(list, o), viewport: viewportOf(list, o), offset: restOf(list, o) - position };
+  const viewport = viewportOf(list, o);
+  let content = contentOf(list, o);
+  // Past the viewport, the space @solidtv/solid's own scrolling leaves after the last child: two gaps,
+  // or none in a clipping parent. So the wheel and the bar reach the end the remote reaches.
+  if (content > viewport && !list.parent?.clipping) content += 2 * ((list.gap as number) || 0);
+  return { content, viewport, offset: restOf(list, o) - position };
 }
 
 // Settings that place a value at once: one object, so the renderer reuses its controller for it.
