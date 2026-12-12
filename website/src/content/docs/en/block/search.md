@@ -67,7 +67,7 @@ Without a query, show something useful in `results` (popular titles): the headin
 
 ## Mouse and pointer
 
-With [`usePointer`](/base/pointer) running, the keys and the result cards follow the pointer: hover focuses, a click types or calls `onSelect`.
+With [`usePointer`](/base/pointer) running, the keys and the result cards take the pointer: hover marks one, a click focuses it and types or calls `onSelect`.
 
 ## Accessibility
 

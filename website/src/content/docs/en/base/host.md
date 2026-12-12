@@ -111,7 +111,7 @@ A `Box` that takes focus: Enter, or a pointer click, calls `onPress`. [Button](/
 | --- | --- | --- |
 | `onKeyDown` | `(e: HostKeyEvent) => boolean \| void` | Every key while focused, before the adapter acts on it. `e.key` is the key's name (`"a"`, `"ArrowLeft"`, `"Enter"`; a remote's Back key is `"Back"`), with `shift`, `ctrl`, `alt`, `meta` and `repeat`. Return `true` to consume the key: no press, no focus move. |
 | `onPointerDown` | `(e: HostPointerEvent) => boolean \| void` | A press (a mouse button goes down, a finger touches), with `x` and `y` in the node's own coordinates, `clicks` (1, 2 or 3 for a double or triple click or tap), `shift` and `pointerType` (`"mouse"`, `"touch"` or `"pen"`). Return `true` to take the press: `onPress` is not called, and the moves and the release follow. |
-| `onPointerMove` | `(e: HostPointerEvent) => boolean \| void` | The press it took moves, even outside the node. Return `true` to keep the move: a touch then does not scroll the page, and hover does not move focus. |
+| `onPointerMove` | `(e: HostPointerEvent) => boolean \| void` | The press it took moves, even outside the node. Return `true` to keep the move: a touch then does not scroll the page, and hover does not mark other nodes. |
 | `onPointerUp` | `(e: HostPointerUpEvent) => void` | The press it took ends; `canceled` is `true` when the platform took it away (a pinch, a scroll, the window losing focus). |
 | `onContextMenu` | `(e: HostPointerEvent) => boolean \| void` | A right click on it, at the point pressed. Return `true` to take it: the platform's own menu is not shown. A touch's long press is not one. Only with an adapter that reports right clicks (`rightClick` in `@tvui-kit/adapter-solidtv`). |
 | `onHover` | `(e: HostPointerEvent \| null) => void` | A pointer hovers it without pressing, at a point in its own coordinates; `null` when the pointer leaves. Only with an adapter that reports hovering (`hover` in `@tvui-kit/adapter-solidtv`). |
@@ -170,8 +170,9 @@ Looping animations (a [Spinner](/base/spinner), a [Skeleton](/base/skeleton)'s p
 | `wheel(node, orientation, onWheel)` | Hands the wheel and the trackpad over the list's viewport to `onWheel(delta, smooth)`, a delta in stage pixels along the list and whether it is a wheel's notch. Return `true` to take it. The innermost list under the pointer hears a gesture first and keeps it. A remote key after the pointer scrolled first brings the focused item back into view. |
 | `bar(node, orientation, input)` | Makes a node a bar for the pointer: `input.hover(over)`, `input.down(at)` (return `true` to take the press), `input.move(at)` and `input.up()`, at a point along the bar. Neither hover nor a press reaches what is under it. |
 | `pointerActive()` | `true` once a mouse moves or a wheel turns, `false` again after a remote key. Reactive. |
+| `drag?(node, orientation, onDrag, options?)` | Optional. Lets the mouse, a finger or a pen drag the list: a press over its viewport that moves more than 6 pixels is a drag, which presses nothing and moves no focus. Each move, the glide after the release, and with `options.snap` the ease to the nearest item, reach `onDrag(delta, smooth)` as the wheel's deltas reach `onWheel`. |
 
-`@tvui-kit/adapter-solidtv/scroll` adds it: `createRendererWith([scroll])`.
+`@tvui-kit/adapter-solidtv/scroll` adds it: `createRendererWith([scroll])`. `@tvui-kit/adapter-solidtv/drag-scroll` adds `drag`, after it: `createRendererWith([scroll, dragScroll])`.
 
 ## Adapter-only props
 

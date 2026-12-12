@@ -203,7 +203,7 @@ With `side="right"`, Left and Right swap. Focus comes into the sidebar on the cu
 
 With [`usePointer`](/base/pointer) running:
 
-- **Hover** moves focus to an item; an `"auto"` sidebar opens while the pointer is on it.
+- **Hover** gives an item `$hover`; the focus stays where it is. A click focuses it, which opens an `"auto"` sidebar.
 - **Click** on a plain item makes it the current page; on a branch, opens or closes it.
 - **Wheel** over the sidebar moves through the items.
 - **Disabled:** a disabled item ignores hover and click.

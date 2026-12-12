@@ -216,7 +216,7 @@ Only a number can be typed: digits, one decimal mark and a leading minus when `m
 
 ## Mouse and pointer
 
-With [`usePointer`](/base/pointer) running, hover focuses a button or the field. A press on a button steps once, and held it repeats (after 400 ms, every 80 ms). A press on the field edits it and places the caret.
+With [`usePointer`](/base/pointer) running, hover marks a button or the field. A press on a button steps once, and held it repeats (after 400 ms, every 80 ms). A press on the field edits it and places the caret.
 
 ## Touch
 

@@ -84,7 +84,7 @@ import { EmptyState, ErrorState, LoadingState } from "@tvui-kit/block/states";
 
 ## Mouse and pointer
 
-With [`usePointer`](/base/pointer) running, hovering a button focuses it and a click presses it. `LoadingState` takes no pointer input.
+With [`usePointer`](/base/pointer) running, hovering a button shows its hover look and a click focuses and presses it. `LoadingState` takes no pointer input.
 
 ## Accessibility
 

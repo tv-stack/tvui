@@ -136,7 +136,7 @@ Every [base Empty](/base/empty#props) prop except `media`, `title`, `description
 
 ## Mouse and pointer
 
-Its buttons work like any [Button](/components/button): hover focuses, a click or a tap presses. The rest ignores the pointer.
+Its buttons work like any [Button](/components/button): hover marks, a click or a tap focuses and presses. The rest ignores the pointer.
 
 ## Accessibility
 

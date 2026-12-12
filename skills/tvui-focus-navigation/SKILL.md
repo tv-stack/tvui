@@ -33,7 +33,11 @@ The host contract is in `packages/base/src/host/types.ts`. Read the JSDoc of `Fo
 - A key a list cannot use (Up in a horizontal list, Right past the end without `wrap`) bubbles to
   the enclosing list. Do not write arrow handling that the list already does.
 - `selected` and `onSelectedChange` keep the focused index; `wrap` continues past the ends;
-  `scroll` (`"auto" | "edge" | "always" | "none"`) keeps the focused child in view.
+  `scroll` (`"auto" | "edge" | "always" | "none"`) keeps the focused child in view. A list whose
+  children fit where it shows (its clipping parent, else the stage) never scrolls by focus: the
+  solidtv adapter's `List` hands @solidtv/solid `scroll="none"` until they overflow, because its
+  first scroll (on layout, with `selected` above 0) would put the selected child at the start
+  (`holdWhileFits` in `packages/adapter-solidtv/src/host.tsx`).
 - Long or endless content uses `VirtualList` (`displaySize`, `bufferSize`, `onEndReached`).
 - Roving focus inside a component (tabs, menu items, sidebar rows, page buttons) uses the helpers in
   `packages/core/src/focus-group.ts`: `edgeIndex` (first or last enabled item), `edgeKey` (Home ->
@@ -119,9 +123,16 @@ focus restores it. When the platform asks for reduced motion, check `useReducedM
 
 ## Pointer and touch
 
-- Pointer input is off until the app calls `usePointer()`. With it, hover moves focus to a
-  focusable, a click presses it like OK, and the wheel moves lists like the arrows. Nothing
-  needs the pointer: never put an action only on hover or on a click.
+- Pointer input is off until the app calls `usePointer()`. With it, hover gives the focusable
+  under the pointer the `$hover` state and never moves, steals or clears the key focus (nor a
+  list's `selected`), so the next arrow moves on from the focus; a real key clears the hover look.
+  A click or a tap focuses the focusable (each list around it selects it) and presses it like OK.
+  The wheel moves lists like the arrows. Nothing needs the pointer: never put an action only on
+  hover or on a click, and never make hover move focus.
+- The hover look: under a theme, base `Focusable` adds to a style sheet without its own `$hover`
+  a border half `focus.ringWidth` wide (at least 2) in `colors.mutedForeground`, with a base
+  border of width 0. It stays distinct from the ring; the focused node shows no hover look (its
+  `$focus`, added later, wins). Give a style sheet its own `$hover` to change it.
 - With the adapter's `scroll` extension and a Scroll Bar on a list (`scrollBar` prop or
   `<ScrollBar target>`), the wheel and the trackpad scroll that list by pixels instead, and focus
   stays where it was: the innermost list that can still move along the wheel's axis takes the
@@ -134,7 +145,18 @@ focus restores it. When the platform asks for reduced motion, check `useReducedM
   once, past the key transition `@solidtv/solid` leaves on a list after a remote move, and stops a
   key animation still running; the wheel moves only the way its delta points, so a list the remote
   left past an end is never pulled back (`scrollListTo` in `packages/adapter-solidtv/src/scroll.ts`,
-  `wheelScroll` in core).
+  `wheelScroll` in core). The wheel and a bar stop where the remote stops: past the last child the
+  list's gap twice, or nothing in a clipping parent (`scrollMetrics`). A list in a clipping box that
+  needs space after its last row gets bottom `padding` (as `TitleDetail` does).
+- Press and drag scrolling is opt-in: the adapter's `dragScroll` extension (after `scroll`) and a
+  bar with `drag` (`scrollBar({ drag: true })`, `{ snap: true }` to settle on an item). A press that
+  moves more than 6 stage pixels (`DRAG_THRESHOLD`) is a drag: it stops the mouse moves and the
+  click from reaching hover and press, so it presses nothing and moves no focus; a smaller move still
+  clicks. Every drag move, the glide after it (`inertiaDistance`) and the snap go through the bar's
+  wheel handler, so drag, wheel and keys share one offset and one end; never move the list from the
+  drag code itself. Its listeners are in the bubble phase, so a field's or a bar's press (taken in
+  the capture phase) never becomes a drag. It works for mouse, touch and pen; a wheel or a key
+  stops a glide (`packages/adapter-solidtv/src/drag-scroll.ts`).
 - `onPointerDown` / `onPointerMove` / `onPointerUp` are for drags (a slider's thumb, text
   selection). Return `true` from `onPointerDown` to take the press.
 - A disabled focusable ignores the pointer; a non-focusable never receives it.

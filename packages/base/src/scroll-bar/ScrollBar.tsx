@@ -70,6 +70,14 @@ export interface ScrollBarProps extends OmitProps<BoxProps, "children" | "direct
    * wheel's notch eases, a trackpad's swipe follows the fingers. Read once. Default `true`.
    */
   wheel?: boolean;
+  /**
+   * Press and drag scrolls the container, with the mouse, a finger or a pen: the content follows
+   * the pointer, glides on after the release and stops at the ends; a press that moves no more than
+   * a few pixels still clicks. `{ snap: true }` settles on the nearest item's start. It needs the
+   * adapter's drag scrolling (under @tvui-kit/adapter-solidtv, its `dragScroll` extension); without
+   * it, it does nothing. Read once. Default `false`.
+   */
+  drag?: boolean | { snap?: boolean };
   /** Called with the offset the bar scrolled the container to (a drag, a press on the track, the wheel). */
   onScroll?: (offset: number) => void;
 }
@@ -100,6 +108,7 @@ export function ScrollBar(props: ScrollBarProps): Element {
     "thumbActive",
     "motion",
     "wheel",
+    "drag",
     "onScroll",
     "width",
     "height",
@@ -164,21 +173,31 @@ export function ScrollBar(props: ScrollBarProps): Element {
     });
   });
 
+  // The wheel and a drag scroll by the same deltas, from where the last scroll is going.
+  const by = (delta: number, smooth: boolean) => {
+    const m = untrack(metrics);
+    const next = wheelScroll(aim === undefined ? m : { ...m, offset: aim }, delta);
+    if (next === null) return false;
+    to(next, smooth);
+    return true;
+  };
   if (untrack(() => props.wheel !== false)) {
     createEffect(node, (target) => {
       if (!target) return;
-      return scroll.wheel(target, orientation, (delta, smooth) => {
-        const m = untrack(metrics);
-        const next = wheelScroll(aim === undefined ? m : { ...m, offset: aim }, delta);
-        if (next === null) return false;
-        to(next, smooth);
-        return true;
-      });
+      return scroll.wheel(target, orientation, by);
+    });
+  }
+  const drag = untrack(() => props.drag);
+  if (drag && scroll.drag) {
+    const options = { snap: typeof drag === "object" && drag.snap === true };
+    createEffect(node, (target) => {
+      if (!target) return;
+      return scroll.drag!(target, orientation, by, options);
     });
   }
 
   // A drag holds the offset and the point it started from.
-  let drag: { offset: number; at: number } | undefined;
+  let thumbDrag: { offset: number; at: number } | undefined;
   const [bar, setBar] = createSignal<HostNode | undefined>(undefined, own);
   createEffect(() => (on() ? bar() : undefined), (b) => {
     if (!b) return;
@@ -190,16 +209,16 @@ export function ScrollBar(props: ScrollBarProps): Element {
         const direction = trackPressDirection(untrack(thumb), at);
         const offset = direction !== 0 ? pageScroll(m, direction) : m.offset;
         if (direction !== 0) to(offset, true);
-        drag = { offset, at };
+        thumbDrag = { offset, at };
         setDragging(true);
         return true;
       },
       move: (at) => {
-        if (!drag) return;
-        to(dragScroll(untrack(metrics), drag.offset, at - drag.at, untrack(along), untrack(minThumb)));
+        if (!thumbDrag) return;
+        to(dragScroll(untrack(metrics), thumbDrag.offset, at - thumbDrag.at, untrack(along), untrack(minThumb)));
       },
       up: () => {
-        drag = undefined;
+        thumbDrag = undefined;
         setDragging(false);
       },
     });

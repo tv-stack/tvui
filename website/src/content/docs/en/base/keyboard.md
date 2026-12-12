@@ -287,7 +287,7 @@ Each key is a `Focusable` in a `Box`, not in a `List`: the keyboard moves focus 
 
 ## Mouse and pointer
 
-With [`usePointer`](/base/pointer) running, hover focuses a key and a click presses it.
+With [`usePointer`](/base/pointer) running, hover marks a key and a click focuses and presses it; the arrows go on from the focused key.
 
 ## Accessibility
 

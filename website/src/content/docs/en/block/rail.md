@@ -70,7 +70,7 @@ Use `onFocusItem` to follow the focus, for example to show the focused title in 
 
 ## Mouse and pointer
 
-With [`usePointer`](/base/pointer) running, hovering a card focuses it and a click calls `onSelect`. The vertical wheel steps between rails as Up and Down would; the horizontal wheel (a trackpad swipe) scrolls the row as Left and Right. The rail adds no pointer code of its own.
+With [`usePointer`](/base/pointer) running, hovering a card shows its hover look and a click focuses it and calls `onSelect`; the arrows go on from the focused card. The vertical wheel steps between rails as Up and Down would; the horizontal wheel (a trackpad swipe) scrolls the row as Left and Right. The rail adds no pointer code of its own.
 
 With a `scrollBar`, a sideways swipe (or Shift with the wheel) scrolls the row by pixels instead of card by card. A row draws no bar by default; with `scrollBar({ horizontal: true })`, a bar under the cards shows while the pointer is in use: drag its thumb or click its track to scroll the row. The first remote key after that brings the focused card back into view.
 

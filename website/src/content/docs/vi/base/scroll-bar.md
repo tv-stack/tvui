@@ -78,6 +78,7 @@ Mọi prop của [Box](/base/host#box) trừ `children` và `direction`, thêm:
 | `thumbActive` | `BoxStyle` | | Giao diện của con chạy khi con trỏ nằm trên thanh hoặc đang kéo nó, đè lên `thumb`. |
 | `motion` | `Motion` | 150 ms, `ease-out` | Cách thanh mờ dần và lớn lên. Không có khi giảm chuyển động. |
 | `wheel` | `boolean` | `true` | Con lăn và bàn di chuột cuộn danh sách khi con trỏ nằm trên nó. Đọc một lần. |
+| `drag` | `boolean \| { snap?: boolean }` | `false` | Nhấn và kéo trên danh sách để cuộn nó, bằng chuột, ngón tay hoặc bút; `snap` dừng ở đầu mục gần nhất. Cần `scroll.drag` của adapter. Đọc một lần. |
 | `onScroll` | `(offset: number) => void` | | Được gọi với offset mà thanh đã cuộn danh sách tới: một lần kéo, một lần nhấn trên rãnh, con lăn. |
 
 ## Trạng thái
@@ -100,6 +101,7 @@ Khi [`usePointer`](/base/pointer) đang chạy:
 - **Kéo** con chạy để cuộn: danh sách di chuyển theo tỉ lệ khoảng cuộn của nó trên khoảng di chuyển của con chạy.
 - **Nhấn** vào rãnh trước hoặc sau con chạy để lật một trang bằng 90% viewport (`PAGE_FRACTION`), chuyển động mượt; giữ lần nhấn rồi kéo tiếp từ đó.
 - **Con lăn** và **bàn di chuột** cuộn danh sách theo từng điểm ảnh: một nấc con lăn chuyển động mượt, một cú vuốt trên bàn di chuột được bám theo ngay khi tới, mỗi khung hình một lần. Danh sách dọc nhận con lăn lên xuống, một hàng nhận cú vuốt ngang hoặc con lăn khi giữ Shift. Danh sách trong cùng dưới con trỏ nhận một cử chỉ và giữ nó; ở cuối nó dừng, và cử chỉ kế tiếp chuyển sang danh sách bao quanh. Ở cả hai đầu, offset bị giới hạn. Xem [Scroll Bar](/components/scroll-bar#con-lăn-và-bàn-di-chuột).
+- Với `drag`, **nhấn và kéo** trên danh sách sẽ cuộn nó: quá 6 pixel (`DRAG_THRESHOLD`) lần nhấn thành một lần kéo, không nhấn gì và không dời focus, nội dung bám theo 1:1, và khi thả nó trôi tiếp (`inertiaDistance`) hoặc dừng đúng một mục (`snapScroll`). Mỗi bước đến danh sách qua cùng hàm xử lý với con lăn, nên chúng dùng chung một offset và một điểm cuối. Xem [Kéo để cuộn](/components/scroll-bar#kéo-để-cuộn).
 
 ## Trợ năng
 
@@ -107,7 +109,7 @@ Thanh không bao giờ có focus và không đọc gì: trình đọc màn hình
 
 ## Adapter
 
-Nó cần `scroll` không bắt buộc của adapter (xem [Host components](/base/host#cuộn)): đọc số đo của danh sách mỗi khung hình nó di chuyển, di chuyển nó, và đưa con trỏ cùng con lăn cho thanh. Với `@tvui-kit/adapter-solidtv`, nó đến từ `@tvui-kit/adapter-solidtv/scroll`: `createRendererWith([scroll])`. Không có nó, `ScrollBar` không vẽ gì.
+Nó cần `scroll` không bắt buộc của adapter (xem [Host components](/base/host#cuộn)): đọc số đo của danh sách mỗi khung hình nó di chuyển, di chuyển nó, và đưa con trỏ cùng con lăn cho thanh. Với `@tvui-kit/adapter-solidtv`, nó đến từ `@tvui-kit/adapter-solidtv/scroll`: `createRendererWith([scroll])`. Không có nó, `ScrollBar` không vẽ gì. `drag` dùng `scroll.drag` không bắt buộc của adapter: với `@tvui-kit/adapter-solidtv`, đó là extension `dragScroll` từ `@tvui-kit/adapter-solidtv/drag-scroll`, đặt sau `scroll`. Không có nó, `drag` không làm gì.
 
 ## Theme token
 

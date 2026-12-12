@@ -119,7 +119,7 @@ Every [Focusable](/base/host#focusable) prop except `children` and `onPress`, pl
 
 ## Mouse and pointer
 
-A click does what OK does. Hover moves focus to it under an adapter that reports hovering.
+A click does what OK does. Hover gives it `$hover`; the focus stays where it is.
 
 ## Accessibility
 

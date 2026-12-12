@@ -184,7 +184,7 @@ Nhận mọi prop của [Sidebar của base](/base/sidebar#props) trừ `itemSty
 
 ## Chuột và con trỏ
 
-Khi [`usePointer`](/base/pointer) đang chạy: **hover** focus một mục (và mở sidebar `"auto"`), **click** đi tới trang hoặc mở/đóng nhánh, và **cuộn chuột** di chuyển giữa các mục.
+Khi [`usePointer`](/base/pointer) đang chạy: **hover** đánh dấu một mục, **click** chuyển focus tới nó (mở sidebar `"auto"`) và đi tới trang hoặc mở/đóng nhánh, và **cuộn chuột** di chuyển giữa các mục.
 
 ## Cảm ứng
 

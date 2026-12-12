@@ -355,7 +355,7 @@ Sau một phím chuyển bố cục, focus tới phím của bố cục mới n�
 
 ## Chuột và con trỏ
 
-Khi [`usePointer`](/base/pointer) đang chạy, rê chuột lên một phím sẽ focus nó và click sẽ nhấn nó, như OK.
+Khi [`usePointer`](/base/pointer) đang chạy, rê chuột lên một phím sẽ đánh dấu nó và click sẽ chuyển focus tới nó và nhấn nó, như OK. Các phím mũi tên đi tiếp từ phím đang có focus, không phải phím dưới con trỏ.
 
 ## Trợ năng
 

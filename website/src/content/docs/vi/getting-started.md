@@ -112,7 +112,7 @@ import { Box, Text } from "@tvui-kit/component";
 
 ## Chuột và con trỏ
 
-Trên TV có con trỏ (LG Magic Remote) hoặc trong trình duyệt trên máy tính, hãy gọi [`usePointer`](/base/pointer) một lần ở gốc ứng dụng. Khi đó, rê chuột lên một component sẽ focus vào nó, click sẽ bấm nó, và con lăn cuộn danh sách giống như các phím mũi tên:
+Trên TV có con trỏ (LG Magic Remote) hoặc trong trình duyệt trên máy tính, hãy gọi [`usePointer`](/base/pointer) một lần ở gốc ứng dụng. Khi đó, rê chuột lên một component sẽ hiện giao diện hover của nó (focus vẫn ở chỗ cũ), click sẽ chuyển focus tới nó và bấm nó, và con lăn cuộn danh sách giống như các phím mũi tên:
 
 ```tsx
 import { useFocusManager } from "@solidtv/solid/primitives";

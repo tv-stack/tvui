@@ -111,7 +111,7 @@ Một `Box` có thể nhận focus: Enter, hoặc một cú click bằng con tr�
 | --- | --- | --- |
 | `onKeyDown` | `(e: HostKeyEvent) => boolean \| void` | Mọi phím khi đang có focus, trước khi adapter xử lý. `e.key` là tên phím (`"a"`, `"ArrowLeft"`, `"Enter"`; phím Back của remote là `"Back"`), kèm `shift`, `ctrl`, `alt`, `meta` và `repeat`. Trả về `true` để giữ phím lại: không bấm, không chuyển focus. |
 | `onPointerDown` | `(e: HostPointerEvent) => boolean \| void` | Một lần nhấn (nút chuột được nhấn xuống, ngón tay chạm vào), với `x` và `y` theo tọa độ của chính node, `clicks` (1, 2 hoặc 3 cho double click hay triple click, hoặc chạm hai, ba lần), `shift` và `pointerType` (`"mouse"`, `"touch"` hoặc `"pen"`). Trả về `true` để nhận lần nhấn: `onPress` không được gọi, và các lần di chuyển cùng lần nhả sẽ theo sau. |
-| `onPointerMove` | `(e: HostPointerEvent) => boolean \| void` | Lần nhấn mà nó nhận đang di chuyển, kể cả ra ngoài node. Trả về `true` để giữ lần di chuyển: khi đó cú chạm không cuộn trang, và rê chuột không chuyển focus. |
+| `onPointerMove` | `(e: HostPointerEvent) => boolean \| void` | Lần nhấn mà nó nhận đang di chuyển, kể cả ra ngoài node. Trả về `true` để giữ lần di chuyển: khi đó cú chạm không cuộn trang, và rê chuột không đánh dấu node khác. |
 | `onPointerUp` | `(e: HostPointerUpEvent) => void` | Lần nhấn mà nó nhận kết thúc; `canceled` là `true` khi nền tảng lấy mất lần nhấn (thu phóng bằng hai ngón, cuộn, cửa sổ mất focus). |
 | `onContextMenu` | `(e: HostPointerEvent) => boolean \| void` | Một lần nhấp chuột phải lên nó, tại điểm được nhấn. Trả về `true` để nhận nó: menu riêng của nền tảng không hiện. Nhấn giữ bằng cảm ứng không phải là nhấp phải. Chỉ có với adapter báo nhấp chuột phải (`rightClick` trong `@tvui-kit/adapter-solidtv`). |
 | `onHover` | `(e: HostPointerEvent \| null) => void` | Con trỏ lướt qua nó mà không nhấn, tại một điểm theo tọa độ của chính nó; `null` khi con trỏ rời đi. Chỉ có với adapter báo việc lướt qua (`hover` trong `@tvui-kit/adapter-solidtv`). |
@@ -170,8 +170,9 @@ Các hoạt ảnh lặp (một [Spinner](/base/spinner), nhịp nhấp nháy c�
 | `wheel(node, orientation, onWheel)` | Chuyển con lăn và bàn di chuột phía trên viewport của danh sách cho `onWheel(delta, smooth)`: một delta tính bằng điểm ảnh stage dọc theo danh sách, và việc nó có phải một nấc con lăn hay không. Trả về `true` để nhận nó. Danh sách trong cùng dưới con trỏ nghe một cử chỉ trước và giữ nó. Một phím remote sau khi con trỏ đã cuộn sẽ đưa mục đang có focus trở lại tầm nhìn trước. |
 | `bar(node, orientation, input)` | Biến một node thành thanh cuộn cho con trỏ: `input.hover(over)`, `input.down(at)` (trả về `true` để nhận lần nhấn), `input.move(at)` và `input.up()`, tại một điểm dọc theo thanh. Cả hover lẫn lần nhấn đều không tới được thứ nằm bên dưới. |
 | `pointerActive()` | `true` khi chuột di chuyển hoặc con lăn quay, `false` trở lại sau một phím remote. Có tính phản ứng. |
+| `drag?(node, orientation, onDrag, options?)` | Tùy chọn. Cho chuột, ngón tay hoặc bút kéo danh sách: một lần nhấn trên khung nhìn mà di chuyển quá 6 pixel là một lần kéo, không nhấn gì và không dời focus. Mỗi bước di chuyển, đoạn trôi sau khi thả, và với `options.snap` đoạn trượt về mục gần nhất, đến `onDrag(delta, smooth)` như các delta của con lăn đến `onWheel`. |
 
-`@tvui-kit/adapter-solidtv/scroll` thêm nó: `createRendererWith([scroll])`.
+`@tvui-kit/adapter-solidtv/scroll` thêm nó: `createRendererWith([scroll])`. `@tvui-kit/adapter-solidtv/drag-scroll` thêm `drag`, sau nó: `createRendererWith([scroll, dragScroll])`.
 
 ## Props riêng của adapter
 

@@ -228,7 +228,7 @@ Avatar không nhận focus. Trong màn hình chọn hồ sơ, mỗi focusable ba
 
 ## Chuột và con trỏ
 
-Avatar không nhận input con trỏ; focusable bao quanh nó nhận: hover sẽ focus nó, click hoặc chạm sẽ bấm nó.
+Avatar không nhận input con trỏ; focusable bao quanh nó nhận: hover sẽ đánh dấu nó, click hoặc chạm sẽ chuyển focus tới nó và bấm nó.
 
 ## Trợ năng
 

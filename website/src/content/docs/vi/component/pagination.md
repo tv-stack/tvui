@@ -122,7 +122,7 @@ Các nút điều khiển được vẽ bằng `<`, `>`, `|<` và `>|`, font nà
 
 ## Chuột và con trỏ
 
-Khi [`usePointer`](/base/pointer) đang chạy: **hover** focus một nút, **click** đi tới trang của nút, **cuộn chuột** di chuyển giữa các nút.
+Khi [`usePointer`](/base/pointer) đang chạy: **hover** đánh dấu một nút, **click** chuyển focus tới nút và đi tới trang của nó, **cuộn chuột** di chuyển giữa các nút.
 
 ## Cảm ứng
 

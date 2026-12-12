@@ -73,7 +73,7 @@ It takes no focus. Focus entering its children starts the delay; leaving starts 
 
 ## Mouse and pointer
 
-Its layer is inert: the pointer passes through it. Hovering a child moves focus there (with the adapter's `hover`), which shows the tooltip like the remote does.
+Its layer is inert: the pointer passes through it. Hovering a child does not move the focus, so it does not show the tooltip; a click or a tap focuses it, which does.
 
 ## Touch
 

@@ -70,11 +70,12 @@ describe("pointer", () => {
     expect(onPressedChange).toHaveBeenLastCalledWith(true);
   });
 
-  test("hover moves focus to the toggle", async () => {
+  test("hover marks the toggle and leaves the focus where it was", async () => {
     const { a, b } = mount({});
     await pointer.focus(a);
     await pointer.move(250, 50);
-    expect(pointer.active()).toBe(b);
+    expect(pointer.active()).toBe(a);
+    expect(b.states.has("$hover")).toBe(true);
   });
 
   test("click flips the toggle, as Enter does", async () => {

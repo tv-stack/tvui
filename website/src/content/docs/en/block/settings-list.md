@@ -57,7 +57,7 @@ import { SettingsList, type SettingsItem } from "@tvui-kit/block/settings-list";
 | `items` | `readonly SettingsItem[]` | required | The rows, see below. |
 | `onBack` | `() => void` | | Back or Escape on a row. |
 | `width` | `number` | `1200` | |
-| `scrollBar` | `ScrollBarFeature` | | A scroll bar over the list's right edge; give the list a `height` to scroll in, for the pointer: `scrollBar()` from [`@tvui-kit/component/scroll-bar`](/components/scroll-bar). |
+| `scrollBar` | `ScrollBarFeature` | | A scroll bar over the list's right edge; give the list a `height` to scroll in (without one, the box is as tall as the rows, which scroll with the page), for the pointer: `scrollBar()` from [`@tvui-kit/component/scroll-bar`](/components/scroll-bar). |
 
 Every item has `id`, `label`, and optional `description` (not shown on toggles) and `disabled`:
 
@@ -78,7 +78,7 @@ Every item has `id`, `label`, and optional `description` (not shown on toggles) 
 
 ## Mouse and pointer
 
-With [`usePointer`](/base/pointer) running, hovering a row focuses it. A click toggles a switch, steps a choice to its next value (as Enter does) and calls a link's `onPress`. The vertical wheel moves between rows. With a `scrollBar` and a `height`, the wheel scrolls the rows by pixels instead, and the bar's thumb drags them.
+With [`usePointer`](/base/pointer) running, hovering a row shows its hover look. A click focuses it, toggles a switch, steps a choice to its next value (as Enter does) and calls a link's `onPress`. The vertical wheel moves between rows. With a `scrollBar` and a `height`, the wheel scrolls the rows by pixels instead, and the bar's thumb drags them.
 
 ## Accessibility
 

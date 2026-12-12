@@ -86,7 +86,7 @@ Toasts never take the focus, unless a toast has `focus: true`. With the focus in
 
 ## Mouse and pointer
 
-The stacks take only the space their toasts cover. Hover moves the focus into a toast (with the adapter's `hover`), which holds its timer; when it goes, the focus goes back.
+The stacks take only the space their toasts cover. A click moves the focus into a toast, which holds its timer; when it goes, the focus goes back. Hover alone does not move the focus.
 
 ## Touch
 

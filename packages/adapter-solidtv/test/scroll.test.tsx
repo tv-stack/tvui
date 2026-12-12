@@ -211,3 +211,39 @@ test("after remote keys moved the list (with their transition), the wheel moves 
     Config.animationsEnabled = animations;
   }
 });
+
+test("the wheel and the thumb reach the end the remote reaches: past the last row, two gaps (none when the list fits)", async () => {
+  let frameTime = 0;
+  vi.stubGlobal("requestAnimationFrame", (cb: (t: number) => void) => setTimeout(() => cb((frameTime += 16)), 16));
+  vi.stubGlobal("cancelAnimationFrame", (h: ReturnType<typeof setTimeout>) => clearTimeout(h));
+  let list!: ElementNode;
+  let short!: ElementNode;
+  pointer = mountWithPointer(
+    () => (
+      <Box width={1920} height={1080}>
+        {/* Five 400-tall rows 20 apart, as a flex layout places them: 2080 long. */}
+        <List ref={list} orientation="vertical" gap={20} width={1800} scroll="edge">
+          {[0, 1, 2, 3, 4].map((i) => (
+            <Button label={`Row ${i}`} y={i * 420} width={1800} height={400} />
+          ))}
+        </List>
+        <Box x={1820} width={80} height={1080}>
+          <List ref={short} orientation="vertical" gap={20} width={80} height={400}>
+            <Button label="Only" width={80} height={400} />
+          </List>
+        </Box>
+        <ScrollBar target={() => list} x={1904} y={0} height={1080} show="always" />
+      </Box>
+    ),
+    {},
+    adapter,
+  );
+  expect(scrollMetrics(list, "vertical")).toEqual({ content: 2120, viewport: 1080, offset: 0 });
+  expect(scrollMetrics(short, "vertical").content).toBe(400);
+  await pointer.move(600, 300);
+  await pointer.wheel(0, 5000);
+  await pointer.wait(400);
+  expect(list.y).toBe(-1040);
+  const thumb = list.parent!.children[2]!.children[1] as ElementNode;
+  expect(Math.round(thumb.y! + thumb.height!)).toBe(1080);
+});

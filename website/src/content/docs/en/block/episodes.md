@@ -72,7 +72,7 @@ An `Episode` is `{ id, number, title, image?, duration?, description?, progress?
 
 ## Mouse and pointer
 
-With [`usePointer`](/base/pointer) running, hovering a season tab focuses it and switches the season, hovering an episode focuses it, and a click calls `onSelect`. A sideways wheel scrolls the episodes. With a `scrollBar`, a sideways swipe (or Shift with the wheel) scrolls them by pixels, and, with `horizontal: true`, the bar's thumb drags them.
+With [`usePointer`](/base/pointer) running, hovering a season tab or an episode shows its hover look; a click on a tab focuses it and switches the season, a click on an episode calls `onSelect`. A sideways wheel scrolls the episodes. With a `scrollBar`, a sideways swipe (or Shift with the wheel) scrolls them by pixels, and, with `horizontal: true`, the bar's thumb drags them.
 
 ## Accessibility
 

@@ -241,9 +241,9 @@ Khi giữ, một phím mũi tên nhanh dần: một bước mỗi lần trong nh
 
 Khi [`usePointer`](/base/pointer) đang chạy:
 
-- **Rê chuột** chuyển focus tới thanh trượt.
+- **Rê chuột** hiện giao diện hover của thanh trượt; focus vẫn ở chỗ cũ. Một lần bấm chuyển focus tới nó.
 - **Bấm** ở bất kỳ đâu trên rãnh sẽ đưa núm gần hơn tới đó; **kéo** sẽ di chuyển nó, kể cả ra ngoài hai đầu (nó dừng ở `min` và `max`). **Thả** gọi `onValueCommit`.
-- Trong khi đang kéo, hover không chuyển focus sang component khác.
+- Trong khi đang kéo, hover không đánh dấu component khác.
 - **Bị vô hiệu hóa:** thanh trượt bị vô hiệu hóa bỏ qua hover và các lần bấm.
 
 ## Cảm ứng

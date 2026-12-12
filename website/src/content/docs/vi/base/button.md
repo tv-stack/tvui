@@ -72,9 +72,9 @@ Với `@tvui-kit/adapter-solidtv`, các hàm xử lý riêng của @solidtv/soli
 
 Khi [`usePointer`](/base/pointer) đang chạy (LG Magic Remote, chuột, cảm ứng):
 
-- **Rê chuột** chuyển focus tới nút: nút nhận `$focus` và đọc nhãn của nó, giống như khi remote di chuyển tới đó.
-- **Click** gọi `onPress`, cùng con đường với Enter. Nút bị click trước khi hover kịp tới sẽ nhận focus trước.
-- **Bị vô hiệu hóa:** con trỏ không chạm tới nút bị vô hiệu hóa. Rê chuột lên nó thì focus vẫn giữ nguyên chỗ cũ; click vào nó không làm gì cả.
+- **Rê chuột** gán `$hover` cho nút (dưới một theme, là giao diện hover của theme) và để focus ở chỗ cũ; không đọc gì lên.
+- **Click** chuyển focus tới nút (nút nhận `$focus` và đọc nhãn của nó, giống như khi remote di chuyển tới đó) và gọi `onPress`, cùng con đường với Enter.
+- **Bị vô hiệu hóa:** con trỏ không chạm tới nút bị vô hiệu hóa. Rê chuột lên nó không hiện gì; click vào nó không làm gì cả.
 - **Tắt con trỏ:** con trỏ tắt cho tới khi ứng dụng gọi [`usePointer`](/base/pointer); `usePointer({ enabled: false })` hoặc một accessor `enabled` sẽ tắt nó trên toàn ứng dụng. Không có công tắc riêng cho từng component: chỉ component bị vô hiệu hóa mới nằm ngoài tầm với của con trỏ.
 
 ## Trợ năng

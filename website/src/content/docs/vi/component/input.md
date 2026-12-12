@@ -662,7 +662,7 @@ Chỉnh sửa sẽ mở phần nhập văn bản của nền tảng, nên bàn p
 
 Khi [`usePointer`](/base/pointer) đang chạy:
 
-- **Rê chuột** chuyển focus tới ô nhập và hiện vòng focus.
+- **Rê chuột** hiện giao diện hover của ô nhập; focus vẫn ở chỗ cũ.
 - **Click** focus ô nhập, bắt đầu chỉnh sửa và đặt caret dưới con trỏ.
 - **Kéo** chọn từ chỗ nhấn tới con trỏ; ô một dòng cuộn theo khi lần kéo vượt qua mép của nó.
 - **Shift+click** mở rộng vùng chọn tới con trỏ.

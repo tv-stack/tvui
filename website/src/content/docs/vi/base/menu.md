@@ -237,7 +237,7 @@ Trên trigger: **OK** mở menu của nút menu; **Menu** (`ContextMenu`) hoặc
 
 Khi [`usePointer`](/base/pointer) đang chạy:
 
-- **Hover** chuyển focus tới một mục; trên một mục của menu, nó đóng menu con đang mở từ mục khác.
+- **Hover** gán `$hover` cho một mục; focus vẫn ở chỗ cũ. Click chuyển focus tới mục và chọn nó.
 - **Click** chọn một mục, giống như OK.
 - **Click ra ngoài** đóng menu (`onClose("outside")`); focus ở lại nơi con trỏ đặt nó.
 - **Cuộn chuột** trên menu di chuyển giữa các mục.

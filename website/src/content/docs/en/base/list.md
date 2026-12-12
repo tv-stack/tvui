@@ -85,7 +85,8 @@ With `@tvui-kit/adapter-solidtv`, the rest of @solidtv/solid's `Row` and `Column
 
 With [`usePointer`](/base/pointer) running:
 
-- **Hover** over an item focuses it and makes it the list's `selected` item, so `onSelectedChange` and scrolling follow the pointer as they follow the remote.
+- **Hover** over an item gives it `$hover` and nothing else: the focus and the list's `selected` item stay, so the next arrow moves on from the focus.
+- **Click** on an item focuses it and makes it the list's `selected` item, so `onSelectedChange` and scrolling follow it as they follow the remote.
 - **Click** presses the item under the pointer (a [Button](/base/button) calls `onPress`).
 - **Wheel** steps the focused list as the arrow keys do: wheel down and up are Down and Up, a sideways wheel or trackpad swipe is Right and Left. A vertical wheel over a horizontal list moves the list around it, as Up and Down would. `VirtualList` steps and loads items the same way. A list with a [Scroll Bar](/base/scroll-bar) scrolls by pixels under the wheel instead.
 - **Disabled** items ignore hover and click, and the wheel passes over them as the keys do.

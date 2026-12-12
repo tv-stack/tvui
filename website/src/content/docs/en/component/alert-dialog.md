@@ -195,7 +195,7 @@ Cancel has the focus when it opens (the main action with `focusConfirm`); the ar
 
 ## Mouse and pointer
 
-With [`usePointer`](/base/pointer) running, hover moves focus between the buttons and a click presses one. A click outside does nothing unless `closeOnPressOutside` is set; the app behind takes no hover and no press.
+With [`usePointer`](/base/pointer) running, hover marks a button and a click focuses and presses it. A click outside does nothing unless `closeOnPressOutside` is set; the app behind takes no hover and no press.
 
 ## Touch
 

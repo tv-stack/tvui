@@ -165,7 +165,7 @@ Every base [GridItem](/base/grid-layout#griditem) prop (`id`, `onPress`, `label`
 
 ## Mouse and pointer
 
-Hover moves focus to a tile and a click presses it. While editing, drag a tile to move it and drag its corner grip to resize it; the other tiles make room as it moves.
+Hover marks a tile and a click focuses and presses it. While editing, drag a tile to move it and drag its corner grip to resize it; the other tiles make room as it moves.
 
 ## Accessibility
 

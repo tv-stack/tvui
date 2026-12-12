@@ -76,7 +76,7 @@ Put it in a vertical `List` with the screen's content so Down leaves the bar and
 
 ## Mouse and pointer
 
-With [`usePointer`](/base/pointer) running, hovering a tab focuses it (and, with `activateOnFocus`, selects it) and a click calls `onSelect`. Items in `start` and `end` handle the pointer themselves.
+With [`usePointer`](/base/pointer) running, hovering a tab shows its hover look and a click focuses it and calls `onSelect`. Items in `start` and `end` handle the pointer themselves.
 
 ## Accessibility
 

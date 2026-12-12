@@ -54,7 +54,7 @@ The same props as the [base List](/base/list) (`orientation`, `selected`, `scrol
 
 As the [base List](/base/list#mouse-and-pointer), with [`usePointer`](/base/pointer) running:
 
-- **Hover** focuses and selects the item under the pointer.
+- **Hover** marks the item under the pointer; the focus and the selected item stay. A click focuses and selects it, and the arrows go on from there.
 - **Click** presses it.
 - **Wheel** steps the focused list as the arrow keys do: down and up are Down and Up; a sideways wheel or trackpad swipe is Right and Left. A list with a [Scroll Bar](/components/scroll-bar) scrolls by pixels under the wheel instead.
 - **Disabled** items ignore hover and click, and the wheel passes over them.

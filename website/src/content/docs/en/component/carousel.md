@@ -214,7 +214,8 @@ Every [Box](/base/host#box) prop, plus `index` (`number`, required): the item's 
 | Focused | The selected item gets the `colors.ring` ring. |
 | Selected | Its dot is a wide `colors.primary` pill. |
 | At an end | The previous or next button fades out (without `loop`). |
-| Button focused (hover) | The ring; no scale unless the theme's `focus.scale` is above 1. |
+| Button focused | The ring; no scale unless the theme's `focus.scale` is above 1. |
+| Button under the pointer | The theme's hover look: a thin `mutedForeground` border. |
 
 ## Focus and remote keys
 
@@ -228,7 +229,7 @@ The buttons and dots are for the pointer: the remote never stops on them, and an
 
 ## Mouse and pointer
 
-Hover a button or a dot and click it. Drag or swipe the viewport: on release it settles on the nearest item, and a flick moves at least one. Tap an item to select it, the selected one to press it. The wheel steps through the items.
+Hover a button or a dot to mark it and click it. Drag or swipe the viewport: on release it settles on the nearest item, and a flick moves at least one. Tap an item to select it, the selected one to press it. The wheel steps through the items.
 
 ## Accessibility
 

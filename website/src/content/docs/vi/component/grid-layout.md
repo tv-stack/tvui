@@ -165,7 +165,7 @@ Mọi prop của [GridItem](/base/grid-layout#griditem) base (`id`, `onPress`, `
 
 ## Chuột và con trỏ
 
-Di chuột lên đưa focus tới một ô và click thì bấm nó. Khi đang sửa, kéo một ô để di chuyển và kéo tay nắm ở góc để đổi cỡ; các ô khác nhường chỗ khi nó di chuyển.
+Di chuột lên đánh dấu một ô và click thì chuyển focus tới nó và bấm nó. Khi đang sửa, kéo một ô để di chuyển và kéo tay nắm ở góc để đổi cỡ; các ô khác nhường chỗ khi nó di chuyển.
 
 ## Trợ năng
 

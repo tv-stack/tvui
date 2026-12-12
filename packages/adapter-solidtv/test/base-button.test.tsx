@@ -48,12 +48,17 @@ describe("pointer", () => {
     return { a, b };
   };
 
-  test("hover moves focus to the button under the pointer", async () => {
+  test("hover marks the button under the pointer and leaves the focus where it was", async () => {
     const { a, b } = mount({});
     await pointer.focus(a);
     await pointer.move(250, 50);
-    expect(pointer.active()).toBe(b);
-    expect(b.states.has("$focus")).toBe(true);
+    expect(pointer.active()).toBe(a);
+    expect(b.states.has("$hover")).toBe(true);
+    expect(b.states.has("$focus")).toBe(false);
+    await pointer.move(50, 50);
+    // The focused button keeps its ring alone.
+    expect(b.states.has("$hover")).toBe(false);
+    expect(a.states.has("$hover")).toBe(false);
   });
 
   test("click presses the button, as Enter does", async () => {
@@ -89,15 +94,15 @@ describe("pointer", () => {
       { enabled },
     );
     await pointer.focus(a);
-    await pointer.move(250, 50);
+    await pointer.click(250, 50);
     expect(pointer.active()).toBe(a);
     setEnabled(true);
     flush();
-    await pointer.move(260, 50);
+    await pointer.click(260, 50);
     expect(pointer.active()).toBe(b);
     setEnabled(false);
     flush();
-    await pointer.move(50, 50);
+    await pointer.click(50, 50);
     expect(pointer.active()).toBe(b);
   });
 });

@@ -228,7 +228,7 @@ An avatar takes no focus. In a profile picker, each focusable around an avatar t
 
 ## Mouse and pointer
 
-An avatar takes no pointer input; the focusable around it does: hover focuses it, a click or a tap presses it.
+An avatar takes no pointer input; the focusable around it does: hover marks it, a click or a tap focuses and presses it.
 
 ## Accessibility
 

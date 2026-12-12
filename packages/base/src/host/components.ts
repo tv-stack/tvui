@@ -1,4 +1,5 @@
-import { createComponent, type Component, type Element } from "solid-js";
+import { createComponent, merge, untrack, type Component, type Element } from "solid-js";
+import { useProvidedTheme } from "../theme/Theme";
 import { useHost } from "./context";
 import type {
   AnnounceOptions,
@@ -31,9 +32,26 @@ export function Text(props: TextProps): Element {
   return createComponent(useHost().Text, props);
 }
 
-/** A box that takes focus and is pressed with Enter or a pointer click. */
+/**
+ * A box that takes focus and is pressed with Enter or a pointer click. Under a theme, a style sheet
+ * without a `$hover` look gets the theme's: a border half the ring's width in `mutedForeground`,
+ * which the pointer shows on the focusable under it and which stays distinct from the focus ring.
+ */
 export function Focusable(props: FocusableProps): Element {
-  return createComponent(useHost().Focusable, props);
+  const theme = useProvidedTheme();
+  // Whether it has a style sheet is read once.
+  if (!theme || !untrack(() => props.style)) return createComponent(useHost().Focusable, props);
+  const hover = { border: { width: Math.max(2, Math.round(theme.focus.ringWidth / 2)), color: theme.colors.mutedForeground } };
+  return createComponent(
+    useHost().Focusable,
+    merge(props, {
+      get style() {
+        const style = props.style;
+        // A base border too, so leaving the state restores it.
+        return !style || style.$hover ? style : { border: { width: 0, color: hover.border.color }, ...style, $hover: hover };
+      },
+    }),
+  );
 }
 
 /** The adapter's focus group, laid out in one line. Exported from the kit as `List`. */
@@ -63,8 +81,8 @@ export function useFocus(): (node: HostNode) => void {
 
 /**
  * Turns on mouse and pointer input (an LG Magic Remote, a desktop mouse, touch) for the app:
- * hovering a component moves focus to it, a click presses it like Enter, and the wheel moves
- * lists like the arrow keys. Call it once, inside the app, under the adapter's focus manager.
+ * hovering a component gives it the `$hover` state and leaves the focus where it is, a click
+ * focuses it and presses it like Enter, and the wheel moves lists like the arrow keys. Call it once, inside the app, under the adapter's focus manager.
  * Components keep working with the remote alone when it is never called.
  */
 export function usePointer(options: PointerOptions = {}): void {

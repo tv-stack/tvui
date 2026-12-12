@@ -177,7 +177,7 @@ The caret never goes past the first empty cell. Focus puts it there (or empties 
 
 ## Mouse and pointer
 
-With [`usePointer`](/base/pointer) running, hover focuses the field, and a press puts the caret on the cell under the pointer and opens the keyboard.
+With [`usePointer`](/base/pointer) running, hover marks the field, and a press focuses it, puts the caret on the cell under the pointer and opens the keyboard.
 
 ## Touch
 

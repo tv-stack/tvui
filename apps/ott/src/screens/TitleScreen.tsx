@@ -18,6 +18,8 @@ export function TitleScreen(props: { id: string }) {
         const started = () => history.find((h) => h.titleId === t().id && (h.progress ?? 0) < 1);
         return (
           <TitleDetail
+            width={stage.width}
+            height={stage.height}
             title={t().title}
             meta={factsOf(t())}
             tags={t().genres}

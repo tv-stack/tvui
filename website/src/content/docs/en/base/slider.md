@@ -178,7 +178,7 @@ The thumb the remote moves, and a thumb being dragged, are passed to `thumb` as 
 
 ## Mouse and pointer
 
-With [`usePointer`](/base/pointer) running, hover focuses the slider. A press takes the nearer thumb (between two on the same spot, the one that can move that way), jumps it there and follows the drag beyond the slider's bounds; the release calls `onValueCommit`. A touch drag keeps the page from scrolling. A press the platform cancels restores the value it started from.
+With [`usePointer`](/base/pointer) running, hover marks the slider. A press focuses it, takes the nearer thumb (between two on the same spot, the one that can move that way), jumps it there and follows the drag beyond the slider's bounds; the release calls `onValueCommit`. A touch drag keeps the page from scrolling. A press the platform cancels restores the value it started from.
 
 ## Accessibility
 

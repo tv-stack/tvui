@@ -257,7 +257,7 @@ Every [base Popover](/base/popover#props) prop is accepted, with these additions
 
 ## Mouse and pointer
 
-With [`usePointer`](/base/pointer) running, hover moves focus inside it, a click presses, and a click anywhere outside closes it (unless `closeOnPressOutside` is `false`). A click on the trigger while it is open closes it rather than opening it again. A right click with `openAt` opens it at the pointer.
+With [`usePointer`](/base/pointer) running, hover marks what is under the pointer inside it, a click focuses and presses, and a click anywhere outside closes it (unless `closeOnPressOutside` is `false`). A click on the trigger while it is open closes it rather than opening it again. A right click with `openAt` opens it at the pointer.
 
 ## Touch
 
@@ -269,7 +269,7 @@ Focus moves into the popover when it opens: its `title` is announced (or `announ
 
 ## Adapters
 
-It needs `Overlay`, `FocusScope` and `bounds` (where the button is on the stage) from the adapter: the `overlay` and `focusScope` modules of `@tvui-kit/adapter-solidtv` (bounds are built in). `rightClick` adds right clicks for `openAt`, `hover` moves focus under the pointer.
+It needs `Overlay`, `FocusScope` and `bounds` (where the button is on the stage) from the adapter: the `overlay` and `focusScope` modules of `@tvui-kit/adapter-solidtv` (bounds are built in). `rightClick` adds right clicks for `openAt`, `hover` reports the pointer passing over a focusable (`onHover`).
 
 ## Theme tokens
 

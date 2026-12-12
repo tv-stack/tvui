@@ -161,7 +161,7 @@ Nhận mọi prop của `Skeleton` trừ `shape`, `height`, `children` và `focu
 
 ## Chuột và con trỏ
 
-Với [`usePointer`](/base/pointer), hover lên một khung giữ chỗ focusable sẽ focus nó và hiện viền. Các khung khác bỏ qua con trỏ.
+Với [`usePointer`](/base/pointer), hover lên một khung giữ chỗ focusable sẽ hiện giao diện hover; click sẽ chuyển focus tới nó. Các khung khác bỏ qua con trỏ.
 
 ## Trợ năng
 

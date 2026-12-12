@@ -115,7 +115,7 @@ An empty state has no states of its own; its actions have theirs.
 
 ## Mouse and pointer
 
-With [`usePointer`](/base/pointer), its actions work like any Button: hover focuses, a click or a tap presses. The rest ignores the pointer.
+With [`usePointer`](/base/pointer), its actions work like any Button: hover marks, a click or a tap focuses and presses. The rest ignores the pointer.
 
 ## Accessibility
 

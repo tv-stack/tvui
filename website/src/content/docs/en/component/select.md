@@ -328,7 +328,7 @@ When the menu closes, focus goes back to the field.
 With [`usePointer`](/base/pointer) running:
 
 - **Click** on the field opens the menu; **click** on an option chooses it.
-- **Hover** over an option focuses it.
+- **Hover** over an option marks it; a click chooses it.
 - **Wheel** moves through the options.
 - A **click** outside the menu closes it.
 

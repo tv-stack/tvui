@@ -164,7 +164,7 @@ Without `interactive` the stepper takes no focus. With it:
 
 ## Mouse and pointer
 
-With [`usePointer`](/base/pointer) running and `interactive`: **hover** focuses a step that can be chosen and a **click** makes it current.
+With [`usePointer`](/base/pointer) running and `interactive`: **hover** marks a step that can be chosen and a **click** focuses it and makes it current.
 
 ## Touch
 

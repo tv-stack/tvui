@@ -160,7 +160,7 @@ The caret never goes past the first empty cell, so a code is always typed in ord
 
 ## Mouse and pointer
 
-With [`usePointer`](/base/pointer) running, hover focuses the field. A press puts the caret on the cell under the pointer (or the first empty one, if that is earlier) and opens the keyboard.
+With [`usePointer`](/base/pointer) running, hover marks the field. A press focuses it, puts the caret on the cell under the pointer (or the first empty one, if that is earlier) and opens the keyboard.
 
 ## Touch
 

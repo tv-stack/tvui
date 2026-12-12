@@ -50,7 +50,8 @@ export function TitleDetail(props: TitleDetailProps) {
     <Box width={width()} height={height()} color={theme.colors.background} clip>
       <Artwork src={props.backdrop} width={width()} height={height()} radius={0} color={theme.colors.background} />
       <Box width={width()} height={height()} color={withAlpha(theme.colors.background, 0.78)} />
-      <List orientation="vertical" x={inset} y={inset} width={width() - 2 * inset} gap={theme.spacing.xl} scroll="auto" autofocus={props.autofocus ?? true}>
+      {/* The bottom padding: scrolled to its end in this clipping box, the last row keeps the inset below it. */}
+      <List orientation="vertical" x={inset} y={inset} width={width() - 2 * inset} gap={theme.spacing.xl} padding={[0, 0, inset, 0]} scroll="auto" autofocus={props.autofocus ?? true}>
         <Box direction="row" gap={theme.spacing.xl} width={width() - 2 * inset}>
           <Show when={props.poster}>
             <Artwork src={props.poster} title={props.title} width={posterWidth} height={posterWidth * 1.5} />

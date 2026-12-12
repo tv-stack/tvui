@@ -158,7 +158,7 @@ Outside an alert, `AlertAction` is a plain Button.
 
 ## Mouse and pointer
 
-With [`usePointer`](/base/pointer), an action works like any Button: hovering it focuses it and pauses the countdown, and a click presses it. Touch taps press it too.
+With [`usePointer`](/base/pointer), an action works like any Button: hovering it marks it and, with the adapter's `hover`, pauses the countdown, and a click focuses and presses it. Touch taps press it too.
 
 ## Accessibility
 

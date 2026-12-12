@@ -76,7 +76,7 @@ Helpers: `cardSize(variant, width)` returns the artwork size, `cardHeight(theme,
 
 ## Mouse and pointer
 
-With [`usePointer`](/base/pointer) running, hovering a card focuses it and a click presses it, as with every Focusable.
+With [`usePointer`](/base/pointer) running, hovering a card shows the theme's hover look (a thin border, unlike the focus ring) and leaves the focus where it is; a click focuses and presses it, as with every Focusable.
 
 ## Accessibility
 

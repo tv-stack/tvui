@@ -184,7 +184,7 @@ Every [base Sidebar](/base/sidebar#props) prop except `itemStyle`, `itemTransiti
 
 ## Mouse and pointer
 
-With [`usePointer`](/base/pointer) running: **hover** focuses an item (and opens an `"auto"` sidebar), a **click** goes to the page or toggles a branch, and the **wheel** moves through the items.
+With [`usePointer`](/base/pointer) running: **hover** marks an item, a **click** focuses it (which opens an `"auto"` sidebar) and goes to the page or toggles a branch, and the **wheel** moves through the items.
 
 ## Touch
 

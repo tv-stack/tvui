@@ -264,7 +264,7 @@ Focus entering the group goes to the checked radio, or to the first one when non
 
 With [`usePointer`](/base/pointer) running:
 
-- **Hover** moves focus to a radio, which shows its focus background and ring.
+- **Hover** shows a radio's hover look; the focus stays where it is.
 - **Click** checks it, the same path as OK.
 - **Wheel** moves focus through the group, like the arrow keys.
 - **Disabled:** a disabled radio ignores hover and click.

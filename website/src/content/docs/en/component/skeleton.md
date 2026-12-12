@@ -161,7 +161,7 @@ Every `Skeleton` prop except `shape`, `height`, `children` and `focusable`, plus
 
 ## Mouse and pointer
 
-With [`usePointer`](/base/pointer), hovering a focusable placeholder focuses it and shows the ring. Other placeholders ignore the pointer.
+With [`usePointer`](/base/pointer), hovering a focusable placeholder shows the hover look; a click focuses it. Other placeholders ignore the pointer.
 
 ## Accessibility
 

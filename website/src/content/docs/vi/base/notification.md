@@ -86,7 +86,7 @@ Toast không bao giờ nhận focus, trừ khi toast có `focus: true`. Khi focu
 
 ## Chuột và con trỏ
 
-Các chồng chỉ chiếm phần diện tích mà các toast của chúng che. Rê chuột chuyển focus vào một toast (với `hover` của adapter), giữ bộ hẹn giờ của nó; khi nó đi, focus quay lại.
+Các chồng chỉ chiếm phần diện tích mà các toast của chúng che. Một cú click chuyển focus vào một toast, giữ bộ hẹn giờ của nó; khi nó đi, focus quay lại. Chỉ rê chuột thì không chuyển focus.
 
 ## Cảm ứng
 

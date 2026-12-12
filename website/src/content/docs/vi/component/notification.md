@@ -264,7 +264,7 @@ Toast không nhận focus trừ khi đặt `focus`; remote vẫn di chuyển tro
 
 ## Chuột và con trỏ
 
-Khi [`usePointer`](/base/pointer) đang chạy, hành động và nút × của toast nhận rê chuột và click; một toast có `onPress` nhận click ở bất kỳ đâu trên nó. Khi con trỏ ở trên một toast, việc đếm ngược của nó tạm dừng, và nó trả focus lại khi đóng. Toast chỉ chiếm phần diện tích chúng che: ứng dụng xung quanh vẫn nhận con trỏ như bình thường.
+Khi [`usePointer`](/base/pointer) đang chạy, hành động và nút × của toast nhận rê chuột và click; một toast có `onPress` nhận click ở bất kỳ đâu trên nó. Khi focus ở trên một toast (sau một cú click), việc đếm ngược của nó tạm dừng, và nó trả focus lại khi đóng. Toast chỉ chiếm phần diện tích chúng che: ứng dụng xung quanh vẫn nhận con trỏ như bình thường.
 
 ## Cảm ứng
 

@@ -5,7 +5,7 @@ group: Base
 order: 14
 ---
 
-`usePointer` turns on pointer input for the whole app: an LG Magic Remote, a desktop mouse, a trackpad or touch. The adapter supplies it: `@tvui-kit/adapter-solidtv` runs @solidtv/solid's `useMouse`, which hit-tests the node tree, and every tvui component is built to work with it. The remote keeps working exactly as before; the pointer is another way to move the same focus.
+`usePointer` turns on pointer input for the whole app: an LG Magic Remote, a desktop mouse, a trackpad or touch. The adapter supplies it: `@tvui-kit/adapter-solidtv` hit-tests the node tree, and every tvui component is built to work with it. The remote keeps working exactly as before. The key focus and the pointer stay apart: hovering only marks what is under the pointer, and the focus moves only by a key, a click or a tap.
 
 ## Import
 
@@ -47,31 +47,31 @@ usePointer({ enabled: pointerOn });
 | --- | --- | --- | --- |
 | `enabled` | `boolean \| () => boolean` | `true` | `false` turns the pointer off for the whole app. An accessor turns it on and off as it changes; while it is off no pointer listener is attached. |
 | `root` | `HostNode` | the app's root node | The node whose subtree the pointer hit-tests, from a `ref` (an `ElementNode` under adapter-solidtv). |
-| `throttle` | `number` | `100` | While the pointer moves, at most one hover per this many milliseconds. |
+| `throttle` | `number` | `100` | While the pointer moves, the hover look moves at most once per this many milliseconds. |
 | `respectClipping` | `boolean` | `false` | Hit-test children drawn outside their parent's bounds. Only a box with `clip` cuts its subtree off. |
 
 ## What the pointer does
 
-- **Hover** moves focus to the focusable component under the pointer: the same focus the remote moves, with the same `$focus` style and announcement. Focus and hover never disagree. In a [List](/base/list), hovering an item also makes it the list's `selected` item.
-- **Click** presses the component under the pointer, through the same path as Enter: a [Button](/base/button) calls `onPress`, a [Toggle](/base/toggle), [Switch](/components/switch) or [Checkbox](/components/checkbox) flips. A tap on a touch screen is a click.
+- **Hover** gives the focusable component under the pointer the `$hover` state, and nothing else: the focus stays where it was, and so does a [List](/base/list)'s `selected` item. The next arrow key moves on from the focus, wherever the pointer is. A real key also takes the hover look away (the cursor usually hides then); the next move of the mouse brings it back. The focused component keeps its ring and shows no hover look.
+- **Click** focuses the component under the pointer and presses it, through the same path as Enter, as a click does in a desktop app: a [Button](/base/button) calls `onPress`, a [Toggle](/base/toggle), [Switch](/components/switch) or [Checkbox](/components/checkbox) flips. Each list around it selects it, so the next arrow key moves on from there. A tap on a touch screen is a click.
 - **Press and drag** go to a component that takes them, such as an [Input](/base/input#touch-and-selection): a drag selects text, a tap edits, a long press selects a word. Anywhere else a swipe scrolls the page as usual.
-- **Wheel** sends arrow keys to whatever has focus, so it scrolls a list exactly as the remote does. Wheel down and up are Down and Up; a sideways wheel or trackpad swipe is Right and Left. Wheel events within 250 ms come to one step. A list with a [Scroll Bar](/base/scroll-bar) (and the adapter's `scroll`) takes the wheel over it first and scrolls by pixels instead.
-- **Disabled** components are not hit by the pointer: hovering one leaves focus where it was, and clicking one does nothing.
+- **Wheel** sends arrow keys to whatever has focus, so it scrolls a list exactly as the remote does (the hover look stays). Wheel down and up are Down and Up; a sideways wheel or trackpad swipe is Right and Left. Wheel events within 250 ms come to one step. A list with a [Scroll Bar](/base/scroll-bar) (and the adapter's `scroll`) takes the wheel over it first and scrolls by pixels instead.
+- **Disabled** components are not hit by the pointer: hovering one shows nothing, and clicking one does nothing.
 - A node with `alpha` 0 is not hit either.
 
 ## Turning it off
 
 - **App-wide:** do not call `usePointer`, or pass `enabled: false` (or an accessor that returns `false`).
-- **Per component:** there is no per-component switch. Hover focuses any focusable component under the pointer; a component leaves the pointer's reach only when it is disabled.
+- **Per component:** there is no per-component switch. Hover marks any focusable component under the pointer; a component leaves the pointer's reach only when it is disabled. To change or hide its hover look, give its style sheet a `$hover` of its own (`$hover: {}` shows nothing).
 
 ## Adapters
 
-`usePointer` calls the adapter's `usePointer`. Under `@tvui-kit/adapter-solidtv` it is @solidtv/solid's `useMouse` plus a sideways wheel as Left and Right, and a layer that follows mouse and touch presses for a `Focusable` with `onPointerDown`; it needs `useFocusManager` running. The test adapter records the options and does nothing else.
+`usePointer` calls the adapter's `usePointer`. Under `@tvui-kit/adapter-solidtv` it sets the `$hover` state on the node under the mouse, focuses and presses on a click, turns the wheel into the arrow keys, and follows mouse and touch presses for a `Focusable` with `onPointerDown`; it needs `useFocusManager` running. The test adapter records the options and does nothing else.
 
 ## Accessibility
 
-The pointer changes nothing for the announcer: hovering a component focuses it, and focus is what is announced.
+Hovering announces nothing: only focus is announced, and hovering does not move it. A click focuses the component, so it is announced as when the remote moves there.
 
 ## Theme tokens
 
-None. Hover shows the focus style, so the `focus` tokens of the [theme](/components/theme) style hover too.
+Under a [theme](/components/theme), every `Focusable` whose style sheet has no `$hover` of its own gets the theme's hover look: a border half `focus.ringWidth` wide (at least 2) in `colors.mutedForeground`. It is thinner and greyer than the focus ring (`focus.ringWidth` in `colors.ring`), so a hovered item never looks focused, in the dark and the light theme. Without a theme there is no default hover look.

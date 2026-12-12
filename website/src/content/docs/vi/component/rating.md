@@ -185,7 +185,7 @@ Mọi prop của [Rating của base](/base/rating) trừ `size`, `spacing`, `emp
 
 Khi [`usePointer`](/base/pointer) đang chạy:
 
-- **Rê chuột** focus rating và hiện thử giá trị dưới con trỏ; rời đi sẽ trả lại giá trị.
+- **Rê chuột** đánh dấu rating và hiện thử giá trị dưới con trỏ (với `hover` của adapter); rời đi sẽ trả lại giá trị. Focus vẫn ở chỗ cũ.
 - **Click** đặt giá trị dưới con trỏ; click vào giá trị hiện tại sẽ xóa nó (trừ khi `clearable={false}`).
 - **Kéo** qua các biểu tượng hiện thử khi di chuyển; thả ra sẽ đặt giá trị.
 - Rating **bị vô hiệu hóa** và **chỉ đọc** bỏ qua con trỏ.

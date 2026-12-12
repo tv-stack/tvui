@@ -136,7 +136,7 @@ Mọi prop của [Empty base](/base/empty#props) trừ `media`, `title`, `descri
 
 ## Chuột và con trỏ
 
-Các nút của nó hoạt động như mọi [Button](/components/button): hover sẽ focus, click hoặc chạm sẽ bấm. Phần còn lại bỏ qua con trỏ.
+Các nút của nó hoạt động như mọi [Button](/components/button): hover sẽ đánh dấu, click hoặc chạm sẽ chuyển focus và bấm. Phần còn lại bỏ qua con trỏ.
 
 ## Trợ năng
 

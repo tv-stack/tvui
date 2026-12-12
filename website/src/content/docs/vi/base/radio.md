@@ -179,7 +179,7 @@ Mọi prop của [Focusable](/base/host#focusable) trừ `onPress`, cùng với:
 
 ## Chuột và con trỏ
 
-Khi [`usePointer`](/base/pointer) đang chạy, rê chuột lên một radio sẽ focus nó, và một cú click hay một cú chạm sẽ chọn nó, cùng con đường với OK; con lăn di chuyển focus trong nhóm. Radio bị vô hiệu hóa bỏ qua con trỏ.
+Khi [`usePointer`](/base/pointer) đang chạy, rê chuột lên một radio sẽ đánh dấu nó, và một cú click hay một cú chạm sẽ chuyển focus tới nó và chọn nó, cùng con đường với OK; con lăn di chuyển focus trong nhóm. Radio bị vô hiệu hóa bỏ qua con trỏ.
 
 ## Trợ năng
 
