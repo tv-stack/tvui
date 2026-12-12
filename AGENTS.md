@@ -30,12 +30,20 @@ Other folders:
 - `scripts/publish-site.sh` (pushes a built site to another repository's branch) and `website/scripts/redirect-site.mjs` (writes the `/tvui` redirect site): used by the Pages workflow.
 - `scripts/size-check.mjs`, `scripts/size/*.tsx` and `scripts/size-baseline.json`: the bundle-size check.
 - `test/conformance.tsx`: the adapter conformance suite. Every adapter runs it (`packages/adapter-test/src/conformance.test.ts`, `packages/adapter-solidtv/test/conformance.test.ts`).
+- `tsconfig.base.json` (compiler options), `tsconfig.source.json` (adds `paths` from every
+  `@tvui-kit/*` import and subpath to its `src`). Each package's `tsconfig.json`, used by
+  `pnpm typecheck`, extends `tsconfig.source.json`, so typecheck reads sources and needs no build.
+  Its `tsconfig.build.json`, used to emit `dist` types, extends `tsconfig.base.json` and resolves
+  the other packages through their built `dist`. A new package gets `paths` entries there; a new
+  subpath that follows the existing folder shape needs none.
+- `pnpm-workspace.yaml` `overrides`: versions forced on dependencies of dependencies to fix
+  `pnpm audit` advisories. Keep `pnpm audit` free of critical and high advisories.
 - `rolldown.shared.js`: the build config every package uses (`packageConfig`) and the Solid JSX transform (`solidJsx`). Vitest and the website previews use it too.
 
 ## Commands
 
-The repo uses pnpm 10 (`packageManager: pnpm@10.10.0`) and Node 22 or later (CI uses 24). Run
-every command from the repo root.
+The repo uses pnpm 10 (`packageManager: pnpm@10.10.0`) and Node 22.23.4 or later (CI uses 24;
+the website's Astro refuses older Node). Run every command from the repo root.
 
 ```bash
 # Install
@@ -44,7 +52,7 @@ pnpm install --frozen-lockfile
 # Build every package and the website (the website build also checks docs formatting, translations and links)
 pnpm build
 
-# Typecheck every package and the website previews
+# Typecheck every package and the website previews (from source: no build needed)
 pnpm typecheck
 
 # Run all unit tests (Vitest; packages run from source, no build needed)
@@ -52,6 +60,9 @@ pnpm test
 
 # Run the tests of one folder or file
 pnpm vitest run packages/base/src/tag
+
+# Show the console output of passing tests too (Vitest hides it when an agent runs it)
+pnpm vitest run --reporter=default
 
 # Bundle-size check (run `pnpm build` first: it measures the built dist)
 pnpm size
@@ -172,6 +183,11 @@ The focus model is described in the `tvui-focus-navigation` skill. In short:
   own. Optional tokens (`success`, `warning`, `info`, `overlay`, `caret`) need a fallback in the
   component (see `toneColors`).
 - Colors are `#rrggbbaa` strings; transparent is `"#00000000"`.
+- The fills go one step apart, in this order: `background`, `surface`, `muted`, `secondary`. A
+  component that puts one fill on another (a badge on a track, an active item next to a focused
+  one) picks two different steps. Every text color reads at 4.5:1 or more on the fills it sits on,
+  in both themes, the tone fallbacks included. `packages/component/src/theme/Theme.test.tsx` checks
+  both rules.
 - Styled components read the theme with `useTheme()` from `packages/component/src/theme` (dark
   by default). Base components take a look through props and read tokens only for defaults.
 - State looks go in one style sheet: base values plus `$focus`, `$pressed`, `$disabled`
@@ -207,6 +223,9 @@ Commit `Number Input and OTP Input` on `main` is a complete example.
   `## Mouse and pointer` section.
 - A demo app gets a card in the apps gallery (one entry in `website/src/apps.ts`) and an intro page;
   see the `tvui-deploy` skill.
+- Base previews read their colors from the frame's theme through `usePalette()` / `useLook()` in
+  `website/src/previews/base/look.ts`, so they read in dark and light. See the
+  `tvui-component-docs` skill.
 - Pages describe tvui only. Do not compare it with, or name, other UI libraries.
 
 ## Commits and pull requests

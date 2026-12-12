@@ -1,20 +1,11 @@
 // Live versions of the examples on docs/base/carousel.
 import { For } from "solid-js";
-import {
-  Box,
-  Carousel,
-  CarouselContent,
-  CarouselItem,
-  CarouselNext,
-  CarouselPagination,
-  CarouselPrevious,
-  Icon,
-  Image,
-  useCarousel,
-} from "@tvui-kit/base";
+import { Box, Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPagination, CarouselPrevious, Icon, Image, useCarousel } from "@tvui-kit/base";
 import { chevronLeft, chevronRight } from "@tvui-kit/base/icons";
 import { img, titles } from "../assets";
+import { usePalette } from "./look";
 
+// The arrows sit on the picture: a dark disc with a light chevron, whatever the page's theme.
 const button = {
   width: 64,
   height: 64,
@@ -29,37 +20,41 @@ const button = {
   $disabled: { alpha: 0.3 },
 } as const;
 
-export const usage = () => (
-  <Carousel count={titles.length} label="Featured" itemLabel={(i) => titles[i]!.title} width={1120} height={720}>
-    <CarouselContent width={1120} height={630} autofocus>
-      <For each={titles}>
-        {(t) => (
-          <CarouselItem>
-            <Image src={img(`${t.id}-wide.jpg`)} width={1120} height={630} />
-          </CarouselItem>
-        )}
-      </For>
-    </CarouselContent>
-    <CarouselPrevious x={24} y={283} style={button}>
-      <Icon icon={chevronLeft} size={36} color="#fafafaff" />
-    </CarouselPrevious>
-    <CarouselNext x={1032} y={283} style={button}>
-      <Icon icon={chevronRight} size={36} color="#fafafaff" />
-    </CarouselNext>
-    <CarouselPagination x={484} y={666} gap={12} markerSize={() => ({ width: 24, height: 24 })}>
-      {(_, selected) => <Box width={24} height={24} radius={12} color={selected() ? "#fafafaff" : "#525252ff"} />}
-    </CarouselPagination>
-  </Carousel>
-);
+export const usage = () => {
+  const p = usePalette();
+  return (
+    <Carousel count={titles.length} label="Featured" itemLabel={(i) => titles[i]!.title} width={1120} height={720}>
+      <CarouselContent width={1120} height={630} autofocus>
+        <For each={titles}>
+          {(t) => (
+            <CarouselItem>
+              <Image src={img(`${t.id}-wide.jpg`)} width={1120} height={630} />
+            </CarouselItem>
+          )}
+        </For>
+      </CarouselContent>
+      <CarouselPrevious x={24} y={283} style={button}>
+        <Icon icon={chevronLeft} size={36} color="#fafafaff" />
+      </CarouselPrevious>
+      <CarouselNext x={1032} y={283} style={button}>
+        <Icon icon={chevronRight} size={36} color="#fafafaff" />
+      </CarouselNext>
+      <CarouselPagination x={484} y={666} gap={12} markerSize={() => ({ width: 24, height: 24 })}>
+        {(_, selected) => <Box width={24} height={24} radius={12} color={selected() ? p.text : p.line} />}
+      </CarouselPagination>
+    </Carousel>
+  );
+};
 
 function Poster(props: { index: number; id: string }) {
   const c = useCarousel();
+  const p = usePalette();
   const ring = () => c.focused() && c.selected() === props.index;
   return (
     <CarouselItem>
       <Image src={img(`${props.id}-tall.jpg`)} width={288} height={432} />
       {/* A border is drawn outside its box: inset by its width, it lines the poster's edge. */}
-      <Box x={4} y={4} width={280} height={424} border={{ width: ring() ? 4 : 0, color: "#3b82f6ff" }} />
+      <Box x={4} y={4} width={280} height={424} border={{ width: ring() ? 4 : 0, color: p.accent }} />
     </CarouselItem>
   );
 }

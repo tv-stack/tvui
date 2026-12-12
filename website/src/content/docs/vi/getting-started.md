@@ -16,17 +16,19 @@ Các package chỉ hỗ trợ ESM. Bộ kit (`@tvui-kit/component`, `@tvui-kit/b
 ## Cài bộ kit có sẵn style
 
 ```sh
-pnpm add @tvui-kit/component @tvui-kit/adapter-solidtv @solidtv/solid @solidtv/renderer solid-js
+pnpm add @tvui-kit/component @tvui-kit/adapter-solidtv @solidtv/solid@^2.0.0-1 @solidtv/renderer solid-js
 ```
 
 `@tvui-kit/component` tự kéo theo `@tvui-kit/base` và `@tvui-kit/core`.
+
+Phiên bản của `@solidtv/solid` được ghi rõ vì tag `latest` của nó vẫn là dòng 1.x, viết cho Solid 1; dòng 2.x mà adapter cần là bản prerelease, và `pnpm add @solidtv/solid` không tự chọn nó.
 
 ## Chỉ cài phần nền tảng
 
 Nếu ứng dụng của bạn tự quản lý component và giao diện của mình, hãy chỉ cài package base, kèm adapter:
 
 ```sh
-pnpm add @tvui-kit/base @tvui-kit/adapter-solidtv @solidtv/solid @solidtv/renderer solid-js
+pnpm add @tvui-kit/base @tvui-kit/adapter-solidtv @solidtv/solid@^2.0.0-1 @solidtv/renderer solid-js
 ```
 
 ## Biên dịch JSX cho renderer của TV

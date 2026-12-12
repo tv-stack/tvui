@@ -16,17 +16,19 @@ The packages are ESM-only. The kit (`@tvui-kit/component`, `@tvui-kit/base`) lis
 ## Install the styled kit
 
 ```sh
-pnpm add @tvui-kit/component @tvui-kit/adapter-solidtv @solidtv/solid @solidtv/renderer solid-js
+pnpm add @tvui-kit/component @tvui-kit/adapter-solidtv @solidtv/solid@^2.0.0-1 @solidtv/renderer solid-js
 ```
 
 `@tvui-kit/component` brings `@tvui-kit/base` and `@tvui-kit/core` with it.
+
+The version of `@solidtv/solid` is written out because its `latest` tag is still the 1.x line, built for Solid 1; the 2.x line the adapter needs is a prerelease that `pnpm add @solidtv/solid` alone does not pick.
 
 ## Install only the foundation
 
 If your app owns its components and visual style, install the base package alone, with the adapter:
 
 ```sh
-pnpm add @tvui-kit/base @tvui-kit/adapter-solidtv @solidtv/solid @solidtv/renderer solid-js
+pnpm add @tvui-kit/base @tvui-kit/adapter-solidtv @solidtv/solid@^2.0.0-1 @solidtv/renderer solid-js
 ```
 
 ## Compile JSX for the TV renderer

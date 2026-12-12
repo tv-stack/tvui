@@ -19,8 +19,9 @@ import { Frame, type StageFactory } from "../frame";
 export const start: StageFactory = async ({ Preview, theme, target }) => {
   // useMouse reads the ratio from here to map pointer positions onto the stage.
   Config.rendererOptions = { appWidth: 1920, appHeight: 1080, deviceLogicalPixelRatio: innerWidth / 1920 };
-  // Unstyled (base) text uses the app font, as in an app that sets it once.
+  // Unstyled (base) text uses the app font and the theme's text color, as in an app that sets them once.
   Config.fontSettings.fontFamily = theme.typography.fontFamily;
+  Config.fontSettings.color = theme.colors.foreground;
 
   // The Input pages show the opt-in menus and file paste, the overlay pages dialogs, popovers and
   // notifications, the media pages images and icons: the extensions they need from the adapter.

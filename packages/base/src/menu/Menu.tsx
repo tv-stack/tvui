@@ -18,6 +18,7 @@ import {
   HostList,
   Overlay,
   Text,
+  useActiveNode,
   useAnnounce,
   useBounds,
   useFocus,
@@ -168,7 +169,11 @@ export interface MenuProps {
   wrap?: boolean;
   /** The menu's name, announced when it opens (`"Sort"`). */
   label?: string;
-  /** Focus goes back to `anchor` when the menu closes by a key or a choice. Default `true`. */
+  /**
+   * Focus goes back to `anchor` (without one, to what had focus as the menu opened) when the menu
+   * closes by a key or a choice. A press outside moves focus there too when it is still on the
+   * menu, whatever this is: the pointer may give it elsewhere after. Default `true`.
+   */
   restoreFocus?: boolean;
   look?: MenuLook;
   /** Draws an item's content your own way. Default: icon or mark, label, description, hint. */
@@ -208,6 +213,12 @@ function OpenMenu(props: MenuProps): Element {
   const bounds = useBounds();
   const stage = useViewport();
   const announce = useAnnounce();
+  const activeNode = useActiveNode();
+  // What had focus as the menu opened: where focus goes back to when there is no anchor.
+  const opener = untrack(activeNode);
+  // Set once the menu has gone: work queued before (a submenu's first focus) is then skipped.
+  let closed = false;
+  onCleanup(() => (closed = true));
   const look = () => props.look ?? {};
   const fontSize = () => look().fontSize ?? 26;
   const pad = () => look().padding ?? 8;
@@ -306,18 +317,28 @@ function OpenMenu(props: MenuProps): Element {
     return !!e && isItem(e) && !e.disabled;
   };
   const focusItem = (level: number, index: number | null) => {
+    if (closed) return;
     const node = index === null ? undefined : nodes[level]?.[index];
     if (node) focus(node);
   };
-  /** Where focus goes when a panel opens: its checked option, else its first enabled item. */
+  /** Where focus goes when a panel opens: its checked option, else its first enabled item. `null` once it has closed. */
   const initial = (level: number) => {
-    const entries = panels()[level]!.entries;
+    const entries = panels()[level]?.entries;
+    if (closed || !entries) return null;
     const chosen = entries.findIndex((e) => e.type === "radio" && e.checked && !e.disabled);
     return chosen >= 0 ? chosen : edgeIndex(entries.length, "first", enabledIn(level));
   };
 
+  /** Whether the focus is on one of the menu's items. */
+  const focusInside = () => {
+    const current = activeNode();
+    return !!current && nodes.some((level) => level?.includes(current));
+  };
   const close = (reason: "select" | "key" | "outside") => {
-    if (reason !== "outside" && props.restoreFocus !== false && props.anchor) focus(props.anchor);
+    const back = props.anchor ?? opener ?? undefined;
+    // A press outside leaves focus where the pointer puts it, but never on the items about to go:
+    // the next OK would choose a hidden item.
+    if (back && (reason === "outside" ? focusInside() : props.restoreFocus !== false)) focus(back);
     props.onClose(reason);
   };
   const closeLevel = (level: number) => {
@@ -338,8 +359,9 @@ function OpenMenu(props: MenuProps): Element {
   let query = "";
   let queryTimer: ReturnType<typeof setTimeout> | undefined;
   const onKeyDown = (level: number, index: number) => (e: HostKeyEvent) => {
-    const entries = panels()[level]!.entries;
-    const entry = entries[index]!;
+    const entries = panels()[level]?.entries;
+    const entry = entries?.[index];
+    if (closed || !entries || !entry) return false;
     switch (e.key) {
       case "Escape":
       case "Back":
@@ -380,8 +402,8 @@ function OpenMenu(props: MenuProps): Element {
   };
 
   const choose = (level: number, index: number) => {
-    const entry = panels()[level]!.entries[index]!;
-    if (!isItem(entry) || entry.disabled) return;
+    const entry = panels()[level]?.entries[index];
+    if (closed || !entry || !isItem(entry) || entry.disabled) return;
     if (entry.type === "submenu") return openSubmenu(level, index);
     if (entry.type === "checkbox") {
       if (entry.keepOpen === false) close("select");

@@ -23,7 +23,7 @@ test("danger by default, ringed in the background color, with the theme's motion
 test("tones, sizes, a dot half the height, an icon", async () => {
   const { root } = await mount(() => <Badge dot tone="success" size="lg" />);
   expect(root.get("width")).toBe(20);
-  expect(root.children[0]!.get("color")).toBe("#16a34aff");
+  expect(root.children[0]!.get("color")).toBe("#15803dff");
   const { root: icon, host } = await mount(() => <Badge icon={<Icon icon={check} size={14} color="#fafafaff" />} tone="info" size="sm" />);
   expect(icon.get("width")).toBe(24);
   expect(icon.children[0]!.get("color")).toBe("#2563ebff");
