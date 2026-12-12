@@ -341,7 +341,7 @@ The bar says nothing and is never focused: a screen reader follows the focus, wh
 
 ## Adapters
 
-It needs the adapter's optional `scroll` (see [Host components](/base/host#scrolling)). Under `@tvui-kit/adapter-solidtv` it comes from `@tvui-kit/adapter-solidtv/scroll`, installed with `createRendererWith([scroll])`. Without it, the bar draws nothing and the lists work as before. `drag` also needs the adapter's drag scrolling: under `@tvui-kit/adapter-solidtv`, `dragScroll` from `@tvui-kit/adapter-solidtv/drag-scroll`, after `scroll`. Without it, `drag` does nothing. `nearestVisible`, from `@tvui-kit/adapter-solidtv/focus-entry`, after `scroll`, has the remote go on from what shows after a pointer scroll.
+It needs the adapter's optional `scroll` (see [Host components](/base/host#scrolling)). Under `@tvui-kit/adapter-solidtv` it comes from `@tvui-kit/adapter-solidtv/scroll`, installed with `createRendererWith([scroll])`. Without it, the bar draws nothing and the lists work as before. `drag` also needs the adapter's drag scrolling: under `@tvui-kit/adapter-solidtv`, `dragScroll` from `@tvui-kit/adapter-solidtv/drag-scroll`, after `scroll`. Without it, `drag` does nothing. `nearestVisible`, from `@tvui-kit/adapter-solidtv/focus-entry`, after `scroll`, has a key into a list the pointer scrolled land on what shows there.
 
 ## Theme tokens
 

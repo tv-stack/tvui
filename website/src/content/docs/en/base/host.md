@@ -193,6 +193,21 @@ An adapter may accept props of its own library through TypeScript declaration me
 
 `Box` and `Text` take no focus. `Focusable` takes focus; see [Button](/base/button).
 
+### The focus look under the pointer
+
+On a TV the focus look (the ring, and anything a style sheet's `$focus` changes) always shows: it is where the remote is. On a desktop or a phone, an app can hide it while the mouse, a finger or a pointer remote is in use, the way a browser shows `:focus-visible` to keys alone. The focus does not move: the focused item keeps it, each list keeps its selection, and only its look goes. The next key shows it again on the item the key goes to (an arrow moves on as usual, in the same press; **OK** presses the focused item, unless the pointer scrolled it out of view, which brings it back first). Shift, Control, Alt and Meta alone keep it hidden. Hover keeps its own look, on the focused item too, and a click focuses what it hits without the focus look.
+
+Under `@tvui-kit/adapter-solidtv` it is the `focusVisible` extension, which runs with the pointer (`usePointer`):
+
+```tsx
+import { createRendererWith } from "@tvui-kit/adapter-solidtv";
+import { focusVisible } from "@tvui-kit/adapter-solidtv/focus-visible";
+
+const { render } = createRendererWith([focusVisible]);
+```
+
+Without `usePointer`, nothing of it runs, and an app that does not import it does not ship it. A look a component draws from its own focus state rather than from a `$focus` style (a slider's value, a number input's border) still follows the focus.
+
 ## Accessibility
 
 `Focusable` announces its `label` when it receives focus. `useAnnounce` speaks anything else, such as a screen title when the screen opens.

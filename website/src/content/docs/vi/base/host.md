@@ -193,6 +193,21 @@ Adapter có thể nhận props của chính thư viện nó dùng thông qua dec
 
 `Box` và `Text` không nhận focus. `Focusable` nhận focus; xem [Button](/base/button).
 
+### Dáng focus khi dùng con trỏ
+
+Trên TV, dáng focus (viền, và mọi thứ mà `$focus` của một style sheet thay đổi) luôn hiện: đó là chỗ của remote. Trên máy tính hay điện thoại, ứng dụng có thể ẩn nó khi chuột, ngón tay hoặc remote có con trỏ đang được dùng, như trình duyệt chỉ hiện `:focus-visible` cho bàn phím. Focus không dời đi: mục có focus vẫn giữ nó, mỗi danh sách vẫn giữ mục đã chọn, chỉ dáng của nó mất đi. Phím kế tiếp hiện lại dáng đó trên mục mà phím đi tới (một phím mũi tên đi tiếp như thường lệ, trong cùng một lần nhấn; **OK** nhấn mục có focus, trừ khi con trỏ đã cuộn nó khỏi tầm nhìn, khi đó nó được đưa trở lại trước). Shift, Control, Alt và Meta nhấn riêng không làm hiện lại. Hover vẫn giữ dáng của riêng nó, kể cả trên mục có focus, và một cú click focus thứ nó trúng mà không có dáng focus.
+
+Với `@tvui-kit/adapter-solidtv`, đó là phần mở rộng `focusVisible`, chạy cùng con trỏ (`usePointer`):
+
+```tsx
+import { createRendererWith } from "@tvui-kit/adapter-solidtv";
+import { focusVisible } from "@tvui-kit/adapter-solidtv/focus-visible";
+
+const { render } = createRendererWith([focusVisible]);
+```
+
+Không có `usePointer` thì không phần nào của nó chạy, và ứng dụng không import nó thì không phải mang nó theo. Một dáng mà component tự vẽ từ trạng thái focus của riêng nó thay vì từ style `$focus` (giá trị của một slider, viền của một number input) vẫn theo focus.
+
 ## Trợ năng
 
 `Focusable` đọc `label` của nó khi nhận focus. `useAnnounce` đọc bất kỳ nội dung nào khác, chẳng hạn tiêu đề màn hình khi màn hình mở ra.

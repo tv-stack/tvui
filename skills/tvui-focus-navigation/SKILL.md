@@ -139,6 +139,12 @@ focus restores it. When the platform asks for reduced motion, check `useReducedM
   A click or a tap focuses the focusable (each list around it selects it) and presses it like OK.
   The wheel moves lists like the arrows. Nothing needs the pointer: never put an action only on
   hover or on a click, and never make hover move focus.
+- Opt-in `focusVisible` (`@tvui-kit/adapter-solidtv/focus-visible`, runs with `usePointer`) hides the
+  focus look while the pointer is in use (mouse move, button, wheel, touch) by taking `$focus` off
+  the focused node, and gives it back at the next real key (not a lone modifier) before the key acts.
+  Focus and `selected` never change for it; hover shows on the focused node meanwhile. Looks drawn
+  from a component's own focus signal are not hidden. Test it through `node.states.has("$focus")`
+  (`packages/adapter-solidtv/test/focus-visible.test.tsx`).
 - The hover look: under a theme, base `Focusable` adds to a style sheet without its own `$hover`
   a border half `focus.ringWidth` wide (at least 2) in `colors.mutedForeground`, with a base
   border of width 0. It stays distinct from the ring; the focused node shows no hover look (its

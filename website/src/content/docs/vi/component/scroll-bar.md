@@ -341,7 +341,7 @@ Thanh không nói gì và không bao giờ có focus: trình đọc màn hình �
 
 ## Adapter
 
-Nó cần `scroll` không bắt buộc của adapter (xem [Host components](/base/host#cuộn)). Với `@tvui-kit/adapter-solidtv`, nó đến từ `@tvui-kit/adapter-solidtv/scroll`, cài bằng `createRendererWith([scroll])`. Không có nó, thanh không vẽ gì và các danh sách hoạt động như trước. `drag` còn cần khả năng kéo để cuộn của adapter: với `@tvui-kit/adapter-solidtv`, đó là `dragScroll` từ `@tvui-kit/adapter-solidtv/drag-scroll`, đặt sau `scroll`. Không có nó, `drag` không làm gì. `nearestVisible`, từ `@tvui-kit/adapter-solidtv/focus-entry`, đặt sau `scroll`, cho remote đi tiếp từ thứ đang hiện sau một lần con trỏ cuộn.
+Nó cần `scroll` không bắt buộc của adapter (xem [Host components](/base/host#cuộn)). Với `@tvui-kit/adapter-solidtv`, nó đến từ `@tvui-kit/adapter-solidtv/scroll`, cài bằng `createRendererWith([scroll])`. Không có nó, thanh không vẽ gì và các danh sách hoạt động như trước. `drag` còn cần khả năng kéo để cuộn của adapter: với `@tvui-kit/adapter-solidtv`, đó là `dragScroll` từ `@tvui-kit/adapter-solidtv/drag-scroll`, đặt sau `scroll`. Không có nó, `drag` không làm gì. `nearestVisible`, từ `@tvui-kit/adapter-solidtv/focus-entry`, đặt sau `scroll`, cho một phím đi vào danh sách mà con trỏ đã cuộn rơi vào thứ đang hiện ở đó.
 
 ## Theme token
 

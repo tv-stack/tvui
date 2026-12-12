@@ -21,7 +21,7 @@ below it:
 | `@tvui-kit/base`            | `packages/base`            | Unstyled behavior: focus, keys, state, accessibility and the host contract (`src/host`). Its components draw only through host components (`Box`, `Text`, `Focusable`, `HostList`, …). Their look comes from the props you pass.                                                  |
 | `@tvui-kit/component`       | `packages/component`       | The styled kit: each base component with the theme's look (`darkTheme`, `lightTheme`, `useTheme` in `src/theme/Theme.tsx`).                                                                                                                                                       |
 | `@tvui-kit/block`           | `packages/block`           | OTT screen blocks built from the styled components: `Card`, `ContentRail`, `HeroBanner`, `CardGrid`, `TopNav`, `SideNav`, `TitleDetail`, `EpisodeList`, `PlayerControls`, `SearchPanel`, `ProfilePicker`, `SettingsList`, states. One subpath per block (`@tvui-kit/block/rail`). |
-| `@tvui-kit/adapter-solidtv` | `packages/adapter-solidtv` | The adapter for `@solidtv/solid`: host components, focus, pointer, announcer, and opt-in extensions (`overlay`, `image`, `focus-scope`, `hover`, `clipboard`, `right-click`, `paste-files`, `motion`, `scroll`, `drag-scroll`, `focus-entry`, `touch`), one module each. Built in: the focus reveal (`src/reveal.ts`) and `view`/`onScroll` (`src/view.ts`).                                         |
+| `@tvui-kit/adapter-solidtv` | `packages/adapter-solidtv` | The adapter for `@solidtv/solid`: host components, focus, pointer, announcer, and opt-in extensions (`overlay`, `image`, `focus-scope`, `hover`, `clipboard`, `right-click`, `paste-files`, `motion`, `scroll`, `drag-scroll`, `focus-entry`, `focus-visible`, `touch`), one module each. Built in: the focus reveal (`src/reveal.ts`) and `view`/`onScroll` (`src/view.ts`).                                         |
 | `@tvui-kit/adapter-test`    | `packages/adapter-test`    | A private, headless adapter for unit tests. Host nodes become plain records and a small focus engine drives Enter and the arrows. Not published.                                                                                                                                  |
 
 Other folders:
@@ -187,6 +187,15 @@ The focus model is described in the `tvui-focus-navigation` skill. In short:
   presses it. The hover look is shared: under a theme, base `Focusable`
   (`packages/base/src/host/components.ts`) gives a style sheet without its own `$hover` a border
   half `focus.ringWidth` wide in `colors.mutedForeground`. Never make hover move focus.
+- The focus look under the pointer is opt-in: the adapter's `focusVisible`
+  (`@tvui-kit/adapter-solidtv/focus-visible`, a pointer extension, so it runs only with `usePointer`)
+  takes the `$focus` state off the focused node while the mouse moves, a button goes down, the wheel
+  turns or a finger touches, and puts it back at the next real key other than Shift, Control, Alt or
+  Meta, before the key acts (an arrow moves on in the same press). The focus itself and every list's
+  `selected` stay; hover then shows on the focused node too, and focus a click gives lands without the
+  look. Only the focused node's own state goes: a look a component draws from its own focus signal
+  (Slider, Number Input) stays. The OTT app turns it on (`apps/ott/src/main.tsx`). Never hide the
+  focus by moving it or by a style of your own.
 - The mouse cursor is built into the adapter's pointer (`packages/adapter-solidtv/src/cursor.ts`):
   `pointer` over what a click presses (the node hover marks) and over a scroll bar, `grab` over the
   rest of a list `dragScroll` drags, `grabbing` while it drags, the page's own cursor elsewhere and

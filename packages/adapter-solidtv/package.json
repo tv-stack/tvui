@@ -61,6 +61,10 @@
     "./focus-entry": {
       "types": "./dist/focus-entry.d.ts",
       "import": "./dist/focus-entry.js"
+    },
+    "./focus-visible": {
+      "types": "./dist/focus-visible.d.ts",
+      "import": "./dist/focus-visible.js"
     }
   },
   "scripts": {

@@ -203,7 +203,9 @@ pointer on something that is not a TV). What it does there, and what a new app s
 - **Back to the remote**: the app adds `nearestVisible` (`@tvui-kit/adapter-solidtv/focus-entry`,
   after `scroll`): after the mouse or a finger scrolled a rail, a key that enters that rail lands on
   the card that shows nearest the focus instead of scrolling back to the remembered one (an arrow
-  always moves one step from the focus, even when it was scrolled away). Leave
+  always moves one step from the focus, even when it was scrolled away). It also adds `focusVisible`
+  (`@tvui-kit/adapter-solidtv/focus-visible`): the focus ring hides while the mouse or a finger is in
+  use and comes back at the next key; on a TV, with no pointer, it never runs. Leave
   it out to keep the default (the remembered card, scrolled into place).
 - **Touch** comes from the adapter's `touch` extension, after `scroll` and `dragScroll`
   (`apps/ott/src/main.tsx`), and bars with `drag` and `show: "scroll"` (`apps/ott/src/scrollbars.ts`):

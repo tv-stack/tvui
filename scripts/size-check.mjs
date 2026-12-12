@@ -33,7 +33,7 @@ const write = process.argv.includes("--write");
 // app that does not use one must not ship any of them. So do the navigation components (a folder in
 // base and component, a file in core).
 const FEATURE =
-  /\/(input\/(context-menu|touch-menu|edit-menu|tokens)|select\/search|scroll-bar|keyboard\/layouts|keyboard-layouts|edit-commands|text-tokens|image|icon|icons|avatar|badge|tag|label|carousel|grid-layout|grid-edit|progress|spinner|skeleton|shimmer|motion|alert|empty|overlay|dialog|alert-dialog|sheet|popover|tooltip|notification|toast)\/|\/dist\/(icon|avatar|badge|highlight|image|carousel|grid)\.js$|\/(progress|loop|motion|feedback|scroll|drag-scroll|touch|focus-entry)\.js$|\/dist\/(tabs|pagination|stepper|menu|sidebar|navigation)\/|\/core\/dist\/(tabs|pagination|stepper|menu|popup|tree|focus-group)\.js/;
+  /\/(input\/(context-menu|touch-menu|edit-menu|tokens)|select\/search|scroll-bar|keyboard\/layouts|keyboard-layouts|edit-commands|text-tokens|image|icon|icons|avatar|badge|tag|label|carousel|grid-layout|grid-edit|progress|spinner|skeleton|shimmer|motion|alert|empty|overlay|dialog|alert-dialog|sheet|popover|tooltip|notification|toast)\/|\/dist\/(icon|avatar|badge|highlight|image|carousel|grid)\.js$|\/(progress|loop|motion|feedback|scroll|drag-scroll|touch|focus-entry|focus-visible)\.js$|\/dist\/(tabs|pagination|stepper|menu|sidebar|navigation)\/|\/core\/dist\/(tabs|pagination|stepper|menu|popup|tree|focus-group)\.js/;
 // Paths of components a plain app does not use: their modules must be shaken out.
 const UNUSED = /\/(radio|slider|rating|select|number-input|otp-input|keyboard)\/|\/core\/dist\/(range|slider|choice|select|number|otp|keyboard)\.js$/;
 // The opt-in keyboard layouts: only an app named keyboard-<something> may hold them (keyboard.tsx,
@@ -49,6 +49,8 @@ const DRAG_SCROLL = /\/adapter-solidtv\/dist\/drag-scroll\.js$/;
 const TOUCH = /\/adapter-solidtv\/dist\/touch\.js$/;
 // The adapter's nearest-visible focus entry: only the app named for it (focus-entry) may hold it.
 const FOCUS_ENTRY = /\/adapter-solidtv\/dist\/focus-entry\.js$/;
+// The adapter's focus-visible extension: only the app named for it (focus-visible) may hold it.
+const FOCUS_VISIBLE = /\/adapter-solidtv\/dist\/focus-visible\.js$/;
 // Growth of a plain app that still counts as noise: 1% of its baseline. The plain Input carries the
 // extension point itself (the `extensions` loop, the props an extension adds to the focusable, the
 // paste data argument, a caret blink that follows its prop); every feature lives in its own module.
@@ -138,6 +140,10 @@ for (const file of apps) {
   if (!name.endsWith("-touch")) {
     const held = r.modules.filter((m) => TOUCH.test(m.replaceAll("\\", "/")));
     if (held.length) errors.push(`${name} contains the touch extension it does not import:\n    ${held.join("\n    ")}`);
+  }
+  if (name !== "focus-visible") {
+    const held = r.modules.filter((m) => FOCUS_VISIBLE.test(m.replaceAll("\\", "/")));
+    if (held.length) errors.push(`${name} contains the focus-visible extension it does not import:\n    ${held.join("\n    ")}`);
   }
   if (name !== "focus-entry") {
     const held = r.modules.filter((m) => FOCUS_ENTRY.test(m.replaceAll("\\", "/")));

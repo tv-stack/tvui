@@ -10,6 +10,7 @@ import { hover } from "@tvui-kit/adapter-solidtv/hover";
 import { scroll } from "@tvui-kit/adapter-solidtv/scroll";
 import { dragScroll } from "@tvui-kit/adapter-solidtv/drag-scroll";
 import { nearestVisible } from "@tvui-kit/adapter-solidtv/focus-entry";
+import { focusVisible } from "@tvui-kit/adapter-solidtv/focus-visible";
 import { touch } from "@tvui-kit/adapter-solidtv/touch";
 import { darkTheme, usePointer } from "@tvui-kit/component";
 import { App } from "./App";
@@ -23,9 +24,11 @@ Config.fontSettings.fontFamily = darkTheme.typography.fontFamily;
 // On anything with a touch screen (a phone, a tablet, a laptop with a touch screen beside its mouse),
 // `touch` makes a finger work as in a native app: a tap presses with no hover look, a swipe scrolls and
 // glides, and the page neither pans nor zooms; the mouse goes on working beside it. A TV gets neither.
-// `nearestVisible`: after the pointer scrolled a rail, a grid or the page, the remote goes on from the
+// `nearestVisible`: after the pointer scrolled a rail, a grid or the page, a key into it lands on the
 // card that shows nearest the focus instead of scrolling back to the one the list remembered.
-const extensions = hasTouch() ? [hover, scroll, dragScroll, nearestVisible, touch] : [hover, scroll, dragScroll, nearestVisible];
+// `focusVisible`: while the mouse or a finger is in use the focus ring hides (focus stays put), and the
+// next key shows it again. It runs only once the pointer moves: a TV remote's keys never hide it.
+const extensions = [hover, scroll, dragScroll, nearestVisible, focusVisible, ...(hasTouch() ? [touch] : [])];
 const { render, renderer } = createRendererWith(extensions, undefined, "app");
 registerDefaultShaders(renderer as Parameters<typeof registerDefaultShaders>[0]);
 
