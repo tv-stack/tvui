@@ -254,7 +254,7 @@ import { rightClick } from "@tvui-kit/adapter-solidtv/right-click";
 const { render } = createRendererWith([overlay, rightClick]);
 ```
 
-Without `overlay`, the menu is not drawn. Rounded corners draw through @solidtv/solid's default shaders (`registerDefaultShaders`).
+Without `overlay`, the menu is not drawn. Under `@tvui-kit/adapter-solidtv`, rounded corners draw through @solidtv/solid's default shaders (`registerDefaultShaders`).
 
 ## Theme tokens
 

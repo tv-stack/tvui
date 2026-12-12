@@ -1,35 +1,39 @@
 ---
 title: Bắt đầu
-description: Cài các package và một adapter, rồi render màn hình đầu tiên.
+description: Cài bộ kit và một adapter, rồi render màn hình đầu tiên.
 group: Guide
 order: 1
 ---
 
 ## Yêu cầu
 
-Các package chỉ hỗ trợ ESM. Bộ kit (`@tvui-kit/component`, `@tvui-kit/base`) khai báo một peer dependency là `solid-js` ^2.0.5. Để vẽ được cần một [adapter](/docs/adapters); adapter hiện có là `@tvui-kit/adapter-solidtv`, với các peer dependency sau:
-
-- `@solidtv/solid` ^2.0.0-1
-- `@solidtv/renderer` ^2.1.0
-- `solid-js` ^2.0.5
+Các package chỉ hỗ trợ ESM. Bộ kit (`@tvui-kit/component`, `@tvui-kit/base`, `@tvui-kit/block`) khai báo một peer dependency là `solid-js` ^2.0.5, và không phụ thuộc vào thư viện giao diện TV nào. Để vẽ được cần một [adapter](/docs/adapters), adapter mang theo thư viện của riêng nó.
 
 ## Cài bộ kit có sẵn style
 
 ```sh
-pnpm add @tvui-kit/component @tvui-kit/adapter-solidtv @solidtv/solid@^2.0.0-1 @solidtv/renderer solid-js
+pnpm add @tvui-kit/component solid-js
 ```
 
 `@tvui-kit/component` tự kéo theo `@tvui-kit/base` và `@tvui-kit/core`.
 
-Phiên bản của `@solidtv/solid` được ghi rõ vì tag `latest` của nó vẫn là dòng 1.x, viết cho Solid 1; dòng 2.x mà adapter cần là bản prerelease, và `pnpm add @solidtv/solid` không tự chọn nó.
-
 ## Chỉ cài phần nền tảng
 
-Nếu ứng dụng của bạn tự quản lý component và giao diện của mình, hãy chỉ cài package base, kèm adapter:
+Nếu ứng dụng của bạn tự quản lý component và giao diện của mình, hãy chỉ cài package base:
 
 ```sh
-pnpm add @tvui-kit/base @tvui-kit/adapter-solidtv @solidtv/solid@^2.0.0-1 @solidtv/renderer solid-js
+pnpm add @tvui-kit/base solid-js
 ```
+
+## Thêm adapter
+
+Adapter hiện có là `@tvui-kit/adapter-solidtv`. Nó vẽ bằng @solidtv/solid và @solidtv/renderer, được khai báo là peer dependency (`@solidtv/solid` ^2.0.0-1, `@solidtv/renderer` ^2.1.0), nên hãy cài chúng cùng adapter:
+
+```sh
+pnpm add @tvui-kit/adapter-solidtv @solidtv/solid@^2.0.0-1 @solidtv/renderer
+```
+
+Phiên bản của `@solidtv/solid` được ghi rõ vì tag `latest` của nó vẫn là dòng 1.x, viết cho Solid 1; dòng 2.x mà adapter cần là bản prerelease, và `pnpm add @solidtv/solid` không tự chọn nó.
 
 ## Biên dịch JSX cho renderer của TV
 

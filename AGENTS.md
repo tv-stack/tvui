@@ -9,6 +9,8 @@ tvui is a UI kit for TV apps: components driven by a remote control (arrow keys,
 drawn on a 1920x1080 stage, with an optional pointer and touch. The kit is written for
 Solid 2 (`solid-js` ^2.0.5). It does not depend on any one TV renderer: it draws through an
 **adapter**. The adapter available today runs it on `@solidtv/solid` and `@solidtv/renderer`.
+The kit packages (core, base, component, block) list only `solid-js` as a peer and never import
+`@solidtv/*`; only `@tvui-kit/adapter-solidtv` depends on it.
 
 The packages are published under the `@tvui-kit` scope. Each layer depends only on the layers
 below it:
@@ -228,6 +230,10 @@ Commit `Number Input and OTP Input` on `main` is a complete example.
   `website/src/previews/base/look.ts`, so they read in dark and light. See the
   `tvui-component-docs` skill.
 - Pages describe tvui only. Do not compare it with, or name, other UI libraries.
+- Install commands list exactly what each package needs: the kit with `solid-js` only
+  (`pnpm add @tvui-kit/component solid-js`), and the adapter as its own step
+  (`pnpm add @tvui-kit/adapter-solidtv @solidtv/solid@^2.0.0-1 @solidtv/renderer`). Never say or imply that
+  the kit needs `@solidtv/solid`; say "Under `@tvui-kit/adapter-solidtv`, …" for what that adapter does.
 
 ## Commits and pull requests
 

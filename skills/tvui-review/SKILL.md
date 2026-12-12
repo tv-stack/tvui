@@ -31,6 +31,8 @@ files, not only the hunks.
       only the look.
 - [ ] Adapter-only code is in `packages/adapter-solidtv`; a host contract change is in
       `packages/base/src/host/types.ts` with conformance specs in `test/conformance.tsx`.
+- [ ] No kit `package.json` (core, base, component, block) gains `@solidtv/*` in its dependencies
+      or peers, and no doc or install command says the kit needs it (only the adapter does).
 
 ### Focus and keys (see the `tvui-focus-navigation` skill)
 
