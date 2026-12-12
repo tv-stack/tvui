@@ -85,7 +85,7 @@ export const numberPads = () => {
         {(pad) => {
           const [value, setValue] = createSignal("");
           return (
-            <Box direction="column" gap={16}>
+            <Box direction="column" gap={16} width={280}>
               <Caption>{pad.name}</Caption>
               <Keyboard layouts={[pad.layout]} value={value()} onValueChange={setValue} />
               <Caption>{pad.layout === pinLayout ? "•".repeat(value().length) || "Enter a PIN" : value() || "Type a number"}</Caption>

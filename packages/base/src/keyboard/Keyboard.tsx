@@ -260,9 +260,13 @@ export function Keyboard(props: KeyboardProps): Element {
       while (p < a.length && p < b.length && a[p] === b[p]) p++;
       let s = 0;
       while (s < a.length - p && s < b.length - p && a[a.length - 1 - s] === b[b.length - 1 - s]) s++;
+      const text = b.slice(p, b.length - s);
       field.select({ anchor: p, focus: a.length - s });
-      field.insert(b.slice(p, b.length - s));
-      if (field.value() === b) field.select(next.selection);
+      field.insert(text);
+      // The insert leaves the caret after the text; a mark puts it at the word's end instead. (The
+      // field's value signal is read only after a flush, so this goes by the edit, not by it.)
+      const after = p + text.length;
+      if (next.selection.anchor !== after || next.selection.focus !== after) field.select(next.selection);
       return;
     }
     own = next;

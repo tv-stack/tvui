@@ -270,6 +270,28 @@ test("onKey hears every key first and can take it; Vietnamese tones mark the wor
   expect(onValueChange).toHaveBeenLastCalledWith("hòa");
 });
 
+test("bound: a tone on a word in an Input leaves the caret at the word's end", async () => {
+  const onValueChange = vi.fn();
+  const { host } = await mount(() => {
+    const target = createKeyboardTarget();
+    return (
+      <HostList orientation="vertical">
+        <Input label="Title" defaultValue="hoa" onValueChange={onValueChange} extensions={[target.input]} />
+        <Keyboard autofocus look={look} target={target} layouts={[vietnameseLayout]} />
+      </HostList>
+    );
+  });
+  await tick();
+  // ă → the first tone key (sắc), with no flush in between: the next key must type after the word.
+  host.key("down");
+  host.key("enter");
+  host.key("down");
+  host.key("down");
+  walkRight(host, "s");
+  host.key("enter");
+  expect(onValueChange).toHaveBeenLastCalledWith("hóas", "hóas");
+});
+
 test("disabled keys ignore OK", async () => {
   const onValueChange = vi.fn();
   const { root } = await setup({ disabled: true, onValueChange });

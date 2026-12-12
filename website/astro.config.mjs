@@ -118,7 +118,10 @@ export default defineConfig({
       hexColors(/\/(src\/previews|packages\/[^/]+\/src)\//),
     ],
     // ui-sdk's components and any core entry the site imports must share one copy of @ui-sdk/core.
-    optimizeDeps: { exclude: ["@ui-sdk/core"] },
+    // @solidtv/solid ships .jsx, which only the solidJsx plugin above compiles: the dev server's
+    // dependency pre-bundling would compile it as React JSX ("React is not defined" in every
+    // preview with a List), so it is served as it is.
+    optimizeDeps: { exclude: ["@ui-sdk/core", "@solidtv/solid"] },
     // Bundle ui-sdk into the server build so its Solid source ("solid" export condition) is compiled
     // for SSR, rather than Node loading its browser build.
     resolve: {
