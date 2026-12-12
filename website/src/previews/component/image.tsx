@@ -67,7 +67,7 @@ export const look = () => {
   );
 };
 
-/** A focusable poster: the Button scales and rings, the image fills it. */
+/** A focusable poster: the Button rings, the image fills it. */
 function Poster(props: { id: string; title: string; onPress?: () => void }) {
   const theme = useTheme();
   return (
@@ -78,11 +78,9 @@ function Poster(props: { id: string; title: string; onPress?: () => void }) {
       height={360}
       style={{
         radius: theme.radius.md,
-        scale: 1,
         border: { width: 0, color: theme.colors.ring },
-        $focus: { scale: theme.focus.scale, border: { width: theme.focus.ringWidth, color: theme.colors.ring } },
+        $focus: { border: { width: theme.focus.ringWidth, color: theme.colors.ring } },
       }}
-      transition={{ scale: { duration: theme.motion.duration, easing: theme.motion.easing } }}
     >
       <Image src={img(`${props.id}-tall.jpg`)} alt={props.title} width={240} height={360} />
     </Focusable>

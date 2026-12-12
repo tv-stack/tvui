@@ -20,7 +20,7 @@ test("theme keys: muted characters, secondary actions, primary Done, sized from 
   expect(one.get("width")).toBe(size);
   expect(one.get("height")).toBe(size);
   expect(one.get("color")).toBe(c.muted);
-  expect(one.get("scale")).toBe(darkTheme.focus.scale);
+  expect(one.get("scale")).toBe(1);
   expect(one.get("border")).toEqual({ width: darkTheme.focus.ringWidth, color: c.ring });
   expect(key("Space").get("color")).toBe(c.secondary);
   expect(key("Done").get("color")).toBe(c.primary);

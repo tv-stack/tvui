@@ -80,7 +80,7 @@ Props you pass override the built-in style, for example `width={320}` for a fixe
 
 | State | Look |
 | --- | --- |
-| `$focus` | Scales to `focus.scale` (animated over `motion.duration` with `motion.easing`) and draws a `focus.ringWidth` border in `colors.ring`. |
+| `$focus` | Draws a `focus.ringWidth` border in `colors.ring`. No scale: the size stays the same, so nothing around it moves. A theme with `focus.scale` above 1 makes it grow ([Theme](/components/theme)). |
 | `$disabled` | 40% opacity. |
 
 ## Focus and remote keys
@@ -93,7 +93,7 @@ Props you pass override the built-in style, for example `width={320}` for a fixe
 
 With [`usePointer`](/base/pointer) running:
 
-- **Hover** moves focus to the button, so it shows the focus scale and ring; there is no separate hover look.
+- **Hover** moves focus to the button, so it shows the focus ring; there is no separate hover look.
 - **Click** calls `onPress`, the same path as Enter.
 - **Disabled:** a disabled button ignores hover and click.
 - **Turning it off:** the pointer is off until the app calls [`usePointer`](/base/pointer); `usePointer({ enabled: false })` or an `enabled` accessor turns it off app-wide. There is no per-component switch: only a disabled component is out of the pointer's reach.

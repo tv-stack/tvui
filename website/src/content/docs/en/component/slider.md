@@ -220,7 +220,7 @@ Every [base Slider](/base/slider) prop except its look props, plus:
 | State | Look |
 | --- | --- |
 | idle | Track `colors.muted`, filled part `colors.primary`, thumbs `colors.primaryForeground` with a 3 px `colors.primary` outline. Label `colors.mutedForeground`. |
-| focused | The active thumb grows by `focus.scale`, its outline becomes the `focus.ringWidth` ring in `colors.ring` and its center fills; the label turns `colors.foreground`. |
+| focused | The active thumb keeps its size (it grows only with a theme `focus.scale` above 1), its outline becomes the `focus.ringWidth` ring in `colors.ring` and its center fills; the label turns `colors.foreground`. |
 | dragging | The dragged thumb looks focused. |
 | disabled | 40% opacity. |
 

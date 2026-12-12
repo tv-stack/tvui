@@ -80,7 +80,7 @@ Props bạn truyền vào sẽ ghi đè style có sẵn, ví dụ `width={320}` 
 
 | Trạng thái | Giao diện |
 | --- | --- |
-| `$focus` | Phóng to tới `focus.scale` (animation trong `motion.duration` với `motion.easing`) và vẽ viền dày `focus.ringWidth` màu `colors.ring`. |
+| `$focus` | Vẽ viền dày `focus.ringWidth` màu `colors.ring`. Không phóng to: kích thước giữ nguyên nên không có gì xung quanh dịch chuyển. Theme có `focus.scale` lớn hơn 1 sẽ làm nó to lên ([Theme](/components/theme)). |
 | `$disabled` | Độ mờ đục 40%. |
 
 ## Focus và phím remote
@@ -93,7 +93,7 @@ Props bạn truyền vào sẽ ghi đè style có sẵn, ví dụ `width={320}` 
 
 Khi [`usePointer`](/base/pointer) đang chạy:
 
-- **Rê chuột** chuyển focus tới nút, nên nút hiện hiệu ứng phóng to và vòng focus; không có giao diện hover riêng.
+- **Rê chuột** chuyển focus tới nút, nên nút hiện vòng focus; không có giao diện hover riêng.
 - **Click** gọi `onPress`, cùng con đường với Enter.
 - **Bị vô hiệu hóa:** nút bị vô hiệu hóa bỏ qua hover và click.
 - **Tắt con trỏ:** con trỏ tắt cho tới khi ứng dụng gọi [`usePointer`](/base/pointer); `usePointer({ enabled: false })` hoặc một accessor `enabled` sẽ tắt nó trên toàn ứng dụng. Không có công tắc riêng cho từng component: chỉ component bị vô hiệu hóa mới nằm ngoài tầm với của con trỏ.

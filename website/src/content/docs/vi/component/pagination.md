@@ -105,7 +105,7 @@ Nhận mọi prop của [Pagination của base](/base/pagination#props) trừ `b
 | --- | --- |
 | trang | Số màu `colors.foreground`, không có nền. |
 | trang hiện tại | Nền `colors.primary`, số màu `primaryForeground`; trong `dots`, một chấm `primary` dài. |
-| `$focus` | Nền `colors.surface` (`primary` ở trang hiện tại), viền `focus.ringWidth` màu `colors.ring` và `focus.scale`. |
+| `$focus` | Nền `colors.surface` (`primary` ở trang hiện tại), viền `focus.ringWidth` màu `colors.ring`. Không phóng to: kích thước giữ nguyên nên không có gì xung quanh dịch chuyển. Theme có `focus.scale` lớn hơn 1 sẽ làm nó to lên ([Theme](/components/theme)). |
 | `$disabled` | Độ mờ 40%: Trước ở trang đầu, Sau ở trang cuối, mọi nút khi có `disabled`. |
 
 Các nút điều khiển được vẽ bằng `<`, `>`, `|<` và `>|`, font nào cũng có; `renderControl` vẽ theo cách của bạn.

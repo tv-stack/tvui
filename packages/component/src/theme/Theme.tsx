@@ -12,7 +12,8 @@ const shared: Omit<ThemeTokens, "colors"> = {
     md: { fontSize: 30, lineHeight: 40 },
     lg: { fontSize: 40, lineHeight: 52 },
   },
-  focus: { ringWidth: 4, scale: 1.08 },
+  // No scale on focus: the ring shows it. An app that wants focused controls to grow sets `scale` above 1.
+  focus: { ringWidth: 4, scale: 1 },
   motion: { duration: 200, easing: "ease-out" },
 };
 

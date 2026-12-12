@@ -60,7 +60,7 @@ Với `@tvui-kit/adapter-solidtv`, các hàm xử lý riêng của @solidtv/soli
 | `$focus` | Nút đang có focus (do focus engine của adapter đặt). |
 | `$disabled` | `disabled` là true. |
 
-Định style cho một trạng thái bằng một key bắt đầu với `$` trong `style`, ví dụ `style={{ scale: 1, $focus: { scale: 1.1 } }}`. Với mỗi key mà một trạng thái đặt, hãy cho nó một giá trị cơ bản trong cùng `style` (ở đây là `scale: 1`): khi rời trạng thái, key được khôi phục từ đó, còn key không có giá trị cơ bản sẽ giữ giá trị của trạng thái.
+Định style cho một trạng thái bằng một key bắt đầu với `$` trong `style`, ví dụ `style={{ border: { width: 0, color: ring }, $focus: { border: { width: 4, color: ring } } }}`. Với mỗi key mà một trạng thái đặt, hãy cho nó một giá trị cơ bản trong cùng `style` (ở đây là `border` với width 0): khi rời trạng thái, key được khôi phục từ đó, còn key không có giá trị cơ bản sẽ giữ giá trị của trạng thái.
 
 ## Focus và phím remote
 

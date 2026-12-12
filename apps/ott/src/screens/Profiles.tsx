@@ -3,11 +3,12 @@ import { ProfilePicker } from "@tvui-kit/block/profile-picker";
 import { profiles } from "../data";
 import { paths, reset } from "../router";
 import { profileId, setProfileId } from "../state";
+import { stage } from "../desktop";
 
 export function Profiles() {
   const theme = useTheme();
   return (
-    <Box width={1920} height={1080} color={theme.colors.background}>
+    <Box width={stage.width} height={stage.height} color={theme.colors.background}>
       <ProfilePicker
         profiles={profiles}
         selected={profileId()}

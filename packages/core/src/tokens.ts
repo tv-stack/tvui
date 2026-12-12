@@ -48,7 +48,7 @@ export interface ThemeTokens {
   focus: {
     /** Width of the focus ring, in pixels. */
     ringWidth: number;
-    /** Scale applied to a focused control. */
+    /** Scale applied to a focused control. The kit's themes use 1 (no scale); set it above 1, such as 1.08, to make focused controls grow. */
     scale: number;
   };
   motion: {
@@ -70,5 +70,22 @@ export interface ThemeTokens {
   caret?: {
     /** Milliseconds per blink phase, or `false` for a steady caret (some platforms' accessibility settings ask for one). */
     blink?: number | false;
+  };
+  /**
+   * Scroll bars (`@tvui-kit/component/scroll-bar`). Optional, and so is each field: without them a
+   * bar is 8 pixels thick (16 while the pointer is over it or drags it), with a `mutedForeground`
+   * thumb (`foreground` while active) on a `muted` track, and a thumb never shorter than 48.
+   */
+  scrollBar?: {
+    /** Thickness at rest, in pixels. */
+    thickness?: number;
+    /** Thickness while the pointer is over the bar or drags it. */
+    hoverThickness?: number;
+    /** The shortest the thumb gets. */
+    minThumb?: number;
+    track?: Color;
+    thumb?: Color;
+    /** The thumb while the pointer is over the bar or drags it. */
+    thumbActive?: Color;
   };
 }

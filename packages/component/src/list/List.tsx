@@ -2,7 +2,7 @@ import { merge } from "solid-js";
 import { List as BaseList, VirtualList as BaseVirtualList, type ListProps, type VirtualListProps } from "@tvui-kit/base";
 import { useTheme } from "../theme";
 
-export type { ListProps, VirtualListProps, ListScroll } from "@tvui-kit/base";
+export type { ListProps, VirtualListProps, ListScroll, ScrollBarFeature, ScrollBarSlot } from "@tvui-kit/base";
 
 /** The base List with the theme's medium spacing between items; an explicit `gap` wins. */
 export function List(props: ListProps) {

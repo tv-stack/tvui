@@ -5,6 +5,7 @@ import { LoadingState } from "@tvui-kit/block/states";
 import { movies, series, type Title } from "../data";
 import { paths, push } from "../router";
 import { Shell } from "./Shell";
+import { bars } from "../scrollbars";
 
 /** A category: all the movies or all the series, in a grid. Shows a skeleton while it "loads". */
 export function Browse(props: { kind: "movies" | "series" }) {
@@ -26,6 +27,7 @@ export function Browse(props: { kind: "movies" | "series" }) {
             showText
             width={1856}
             height={900}
+            scrollBar={bars}
             onSelect={(t: Title) => push(paths.title(t.id))}
           />
         </Show>

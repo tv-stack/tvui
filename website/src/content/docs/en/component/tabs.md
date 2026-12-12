@@ -5,7 +5,7 @@ group: Component
 order: 50
 ---
 
-`Tabs` is a styled tab bar for a page's top navigation or a screen's sections: `underline` (a line under the selected tab), `pill`, `segmented` (a track the selected tab sits raised in) or `outline`. The focused tab gets the theme's ring and focus scale, a badge is drawn as a small pill after the label, and a long label is cut short with an ellipsis. It is the [base Tabs](/base/tabs) with the theme's look, so the keys, the pointer and the announcements are the same.
+`Tabs` is a styled tab bar for a page's top navigation or a screen's sections: `underline` (a line under the selected tab), `pill`, `segmented` (a track the selected tab sits raised in) or `outline`. The focused tab gets the theme's focus ring (no scale), a badge is drawn as a small pill after the label, and a long label is cut short with an ellipsis. It is the [base Tabs](/base/tabs) with the theme's look, so the keys, the pointer and the announcements are the same.
 
 ## Import
 
@@ -152,10 +152,10 @@ Every [base Tabs](/base/tabs#props) prop except `tabStyle`, `fontFamily`, `fontS
 | --- | --- |
 | idle | Text in `colors.mutedForeground`. |
 | selected | `underline`: text in `colors.foreground` and a 4 px `colors.primary` line under it. `pill`: a `colors.primary` fill with `primaryForeground` text. `segmented`: raised on `colors.background` in a `colors.secondary` track. `outline`: a 2 px `colors.border` frame. |
-| `$focus` | `colors.surface` fill, the `focus.ringWidth` ring in `colors.ring` and `focus.scale`; text in `colors.foreground`. |
+| `$focus` | `colors.surface` fill and the `focus.ringWidth` ring in `colors.ring`; text in `colors.foreground`. No scale: the size stays the same, so nothing around it moves. A theme with `focus.scale` above 1 makes it grow ([Theme](/components/theme)). |
 | `$disabled` | 40% opacity. |
 
-The scale and the fill fade over `motion.duration`.
+The fill fades over `motion.duration`.
 
 A badge is a small pill after the label: `colors.secondary` with `secondaryForeground` text, `primaryForeground` with `primary` text on a selected `pill` tab, and `colors.background` with `foreground` text on an idle tab of the `segmented` track, so it never takes the fill it sits on.
 

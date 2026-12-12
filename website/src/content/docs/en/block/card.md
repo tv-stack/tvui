@@ -5,7 +5,7 @@ group: Block
 order: 40
 ---
 
-`Card` is the tile every rail and grid is made of: artwork that scales up with a focus ring, an optional progress bar for something already started, and the title and subtitle under it. `poster` cards are 2:3 and show their title only on a placeholder without an image (and announce it); `landscape` cards are 16:9 with the text below. `Artwork`, the picture with a placeholder that cards draw, is exported too, for backdrops and other pictures.
+`Card` is the tile every rail and grid is made of: artwork with a focus ring (no scale unless the theme opts in), an optional progress bar for something already started, and the title and subtitle under it. `poster` cards are 2:3 and show their title only on a placeholder without an image (and announce it); `landscape` cards are 16:9 with the text below. `Artwork`, the picture with a placeholder that cards draw, is exported too, for backdrops and other pictures.
 
 ## Import
 
@@ -65,7 +65,7 @@ Helpers: `cardSize(variant, width)` returns the artwork size, `cardHeight(theme,
 
 | State | Look |
 | --- | --- |
-| `$focus` | The artwork scales to `focus.scale` (animated with `motion`) and draws a `focus.ringWidth` ring in `colors.ring`. |
+| `$focus` | The artwork draws a `focus.ringWidth` ring in `colors.ring`. No scale: the size stays the same, so nothing around it moves. A theme with `focus.scale` above 1 makes it grow ([Theme](/components/theme)). |
 | `$disabled` | 40% opacity; skipped by navigation. |
 | Started (`progress` between 0 and 1) | A bar along the artwork's bottom edge: `colors.secondary` track, `colors.ring` fill. |
 

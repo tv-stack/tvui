@@ -1,5 +1,6 @@
 import { expect, test, vi } from "vitest";
 import { mount } from "@tvui-kit/adapter-test";
+import { Box, type ScrollBarFeature, type ScrollBarSlot } from "@tvui-kit/component";
 import { SettingsList, cycle, type SettingsItem } from ".";
 
 test("cycle wraps both ways", () => {
@@ -35,4 +36,15 @@ test("toggle, choice and link rows; Back leaves", async () => {
   expect(onAccount).toHaveBeenCalledOnce();
   host.keyDown("Back");
   expect(onBack).toHaveBeenCalledOnce();
+});
+
+test("a scrollBar feature gets the list and its right edge", async () => {
+  const slots: ScrollBarSlot[] = [];
+  const feature: ScrollBarFeature = (slot) => (slots.push(slot), <Box width={1} height={1} />);
+  const { root } = await mount(() => (
+    <SettingsList x={64} height={600} items={[{ kind: "link", id: "a", label: "A", onPress: () => {} }]} scrollBar={feature} />
+  ));
+  const slot = slots[0]!;
+  expect(slot.target()).toBe(root.find((n) => n.kind === "list"));
+  expect([root.props.x, slot.orientation, slot.width, slot.height]).toEqual([64, "vertical", 1200, 600]);
 });

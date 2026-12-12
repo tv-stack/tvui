@@ -27,7 +27,7 @@ export {
 export type KeyboardSize = "sm" | "md" | "lg";
 
 /**
- * `"filled"` (the default): keys on `muted` and `secondary` fills, the focus ring and scale on the
+ * `"filled"` (the default): keys on `muted` and `secondary` fills, the focus ring on the
  * focused key. `"outline"`: keys with no fill, a `border` outline and `radius.md` corners, the
  * focused one filled in `foreground` with its text in `background`, and action keys' text as large
  * as the characters.
@@ -46,7 +46,7 @@ export interface KeyboardProps extends BaseKeyboardProps {
 /**
  * The keys' look in `theme` at `size`: square keys as tall as a line of `typography[size]` plus
  * `spacing.sm` above and below, `muted` character keys, `secondary` action keys, `primary` for Done
- * and Shift or Caps lock while on, and the focus ring and scale. With `variant` `"outline"`, see
+ * and Shift or Caps lock while on, and the focus ring. With `variant` `"outline"`, see
  * `KeyboardVariant`.
  */
 export function keyboardLook(theme: ThemeTokens, size: KeyboardSize = "md", variant: KeyboardVariant = "filled"): KeyboardLook {
@@ -89,7 +89,7 @@ export function keyboardLook(theme: ThemeTokens, size: KeyboardSize = "md", vari
 
 /**
  * An on-screen keyboard with the theme's look, built on the base
- * Keyboard: keys sized from the type scale on a `surface` panel, the focus ring and scale on the
+ * Keyboard: keys sized from the type scale on a `surface` panel, the focus ring on the
  * focused key. The arrows move by where keys are on screen, a layout switch keeps focus in place,
  * and OK types into the bound Input or the keyboard's own value.
  */

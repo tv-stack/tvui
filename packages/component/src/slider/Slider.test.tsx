@@ -20,7 +20,7 @@ test("label and value above the track; the value follows the keys; the thumb gro
   expect(onValueChange).toHaveBeenLastCalledWith(41);
   expect(header!.children[1]!.text).toBe("41%");
   const thumb = track!.children.at(-1)!.children[0]!;
-  expect(thumb.get("scale")).toBe(darkTheme.focus.scale);
+  expect(thumb.get("scale")).toBe(1);
   expect(thumb.get("border")).toEqual({ width: darkTheme.focus.ringWidth, color: c.ring });
   host.setFocused(null);
   flush();

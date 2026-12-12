@@ -19,7 +19,7 @@ apps/<name>/
   public/fonts/     # the MSDF font atlas (and the .woff for the Canvas2D fallback)
   src/
     main.tsx        # renderer, fonts, focus manager, pointer; renders <Router>
-    App.tsx         # the router's root layout: theme, the 1920x1080 frame, remote Back
+    App.tsx         # the router's root layout: theme, the frame (`stage` from desktop.ts), scroll bars, remote Back
     router.tsx      # routes, typed paths, push / showSection / reset / back
     focus-memory.ts # gives the focus back when a screen is shown again
     data.ts state.ts
@@ -124,6 +124,9 @@ Rules the OTT app follows:
   content loads late; a key pressed meanwhile cancels it). The lists follow the focus, so the rail
   scrolls back to the card. `push` and the replaces forget the target entry's focus, so a screen
   opened anew starts at its `autofocus`.
+- **No page scroll**: the document never scrolls (`apps/ott/index.html`, `desktop.ts`); every
+  scroll is inside the canvas. `createRouter` gets `scrollRestoration: false`, since there is no
+  page scroll for the router to keep; the focus memory brings the list scroll back instead.
 - **404 restore**: a static host has no file at `/preview/title/x`. GitHub Pages serves the
   site's `404.html`, which goes back to the app with `?route=title/x`
   (`website/src/pages/404.astro`). `router.tsx` puts the URL back with `history.replaceState`
@@ -135,7 +138,8 @@ Rules the OTT app follows:
 ## Screens and blocks
 
 A screen is a few blocks from `@tvui-kit/block` (one subpath each, such as
-`@tvui-kit/block/rail`) and components from `@tvui-kit/component` in a 1920x1080 `Box`. Give one
+`@tvui-kit/block/rail`) and components from `@tvui-kit/component` in a `Box` of the stage's size (`stage.width` x
+`stage.height`, at least 1920x1080; see `apps/ott/src/desktop.ts`). Give one
 control `autofocus`. Put a top bar and the content in one vertical `List` (`screens/Shell.tsx`)
 so Up and Down move between them. Read the block's docs page for its props and keys. Call
 `push(paths.x(...))` from `onSelect` and `onPress`, and pass `back` to a block's `onBack`.

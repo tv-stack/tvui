@@ -76,7 +76,7 @@ Trên một bề mặt, `variant="subtle"` giảm một nửa độ đậm:
 
 ### Một hàng mà remote di chuyển được
 
-Các khung giữ chỗ `focusable` nhận focus với viền và độ phóng của theme, để người dùng di chuyển dọc hàng trước khi poster tải xong. Poster thay thế khung đang được focus sẽ nhận lại focus:
+Các khung giữ chỗ `focusable` nhận focus với viền của theme, để người dùng di chuyển dọc hàng trước khi poster tải xong. Poster thay thế khung đang được focus sẽ nhận lại focus:
 
 <tv-preview name="component/skeleton/rail"></tv-preview>
 
@@ -131,7 +131,7 @@ Nhận mọi prop của [Skeleton base](/base/skeleton#props) trừ `color`, `hi
 | `size` | `"sm" \| "md" \| "lg"` | `"md"` | Cỡ chữ mà dòng `text` đại diện. |
 | `variant` | `"default" \| "subtle"` | `"default"` | `subtle` đậm một nửa, dùng trên bề mặt. |
 | `animation` | `"pulse" \| "shimmer" \| "none"` | `"pulse"` | Xem [Skeleton base](/base/skeleton#hiệu-ứng). |
-| `focusable` | `boolean` | `false` | Nhận focus, có viền và độ phóng. |
+| `focusable` | `boolean` | `false` | Nhận focus, có viền. |
 | `label` | `string` | `"Loading"` | Với `focusable`, thứ được đọc. |
 | `width`, `height` | `number` | | Kích thước của khung giữ chỗ. |
 
@@ -151,7 +151,7 @@ Nhận mọi prop của `Skeleton` trừ `shape`, `height`, `children` và `focu
 | --- | --- |
 | pulse | `colors.secondary`, độ trong suốt từ 100% xuống 50% rồi trở lại mỗi 2 giây. |
 | shimmer | Một dải `colors.foreground` ở 8% đi qua khối. |
-| `$focus` (với `focusable`) | Phóng tới `focus.scale` với viền `focus.ringWidth` màu `colors.ring`. |
+| `$focus` (với `focusable`) | Viền `focus.ringWidth` màu `colors.ring`. Không phóng to: kích thước giữ nguyên nên không có gì xung quanh dịch chuyển. Theme có `focus.scale` lớn hơn 1 sẽ làm nó to lên ([Theme](/components/theme)). |
 | giảm chuyển động | Shimmer thành nhấp nháy. |
 
 ## Focus và phím remote

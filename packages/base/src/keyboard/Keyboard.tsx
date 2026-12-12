@@ -116,7 +116,7 @@ export interface KeyboardLook {
   border?: Border;
   /** The side of a key's icon (a key with `icon`). Default `fontSize`. */
   iconSize?: number;
-  /** What focus changes on a key: the `$focus` state of its style sheet. Default: scale 1.1 and a blue border. */
+  /** What focus changes on a key: the `$focus` state of its style sheet. Default: a 4 px blue border, no scale. */
   focus?: BoxStyle;
   /** Transitions of every key (`scale`, `color`). Default none. */
   transition?: BoxProps["transition"];
@@ -390,7 +390,7 @@ export function Keyboard(props: KeyboardProps): Element {
       const at = pending ?? (props.autofocus && rects() === initial ? firstKey(geometry()) : null);
       return !!at && at.row === rect.row && at.index === rect.index;
     });
-    const focusStyle = () => look().focus ?? { scale: 1.1, border: { width: 4, color: "#3b82f6ff" } };
+    const focusStyle = () => look().focus ?? { border: { width: 4, color: "#3b82f6ff" } };
     const ink = () => (isFocused() && look().focusTextColor ? look().focusTextColor! : color());
     return (
       <Focusable

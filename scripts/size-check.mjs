@@ -12,7 +12,8 @@
 // - Each block app (block-<name>.tsx) imports one block of @tvui-kit/block: it may contain only that
 //   block's modules and those of the blocks it is built from (BLOCK_DEPS), and no opt-in Input
 //   module. block-root-hero imports the hero from the package root, to show the root tree-shakes the same.
-//   An opt-in module of a block (pointer-seek) may appear only in the app named after it.
+//   An opt-in module of a block (pointer-seek) may appear only in the app named after it, and a
+//   block's scroll bar only in a block app named <block>-scroll-bar.
 //
 // Run `pnpm build` first. `--write` records the current plain sizes as the baseline.
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
@@ -26,12 +27,13 @@ const baselineFile = fileURLToPath(new URL("./size-baseline.json", import.meta.u
 const write = process.argv.includes("--write");
 // Paths of the opt-in feature modules, in the packages' dist: the Input's features, the Select's
 // search, the Keyboard's opt-in layouts, the components a plain Input app does not import, their
-// core helpers (grid editing too), the icon set, the loop clock and the adapter's image and motion modules. The overlay components
+// core helpers (grid editing too), the icon set, the loop clock, the scroll bar (its folder in core, base
+// and component, and the adapter's scroll module) and the adapter's image and motion modules. The overlay components
 // (dialogs, sheets, popovers, tooltips, notifications) and what they share count as features too: an
 // app that does not use one must not ship any of them. So do the navigation components (a folder in
 // base and component, a file in core).
 const FEATURE =
-  /\/(input\/(context-menu|touch-menu|edit-menu|tokens)|select\/search|keyboard\/layouts|keyboard-layouts|edit-commands|text-tokens|image|icon|icons|avatar|badge|tag|label|carousel|grid-layout|grid-edit|progress|spinner|skeleton|shimmer|motion|alert|empty|overlay|dialog|alert-dialog|sheet|popover|tooltip|notification|toast)\/|\/dist\/(icon|avatar|badge|highlight|image|carousel|grid)\.js$|\/(progress|loop|motion|feedback)\.js$|\/dist\/(tabs|pagination|stepper|menu|sidebar|navigation)\/|\/core\/dist\/(tabs|pagination|stepper|menu|popup|tree|focus-group)\.js/;
+  /\/(input\/(context-menu|touch-menu|edit-menu|tokens)|select\/search|scroll-bar|keyboard\/layouts|keyboard-layouts|edit-commands|text-tokens|image|icon|icons|avatar|badge|tag|label|carousel|grid-layout|grid-edit|progress|spinner|skeleton|shimmer|motion|alert|empty|overlay|dialog|alert-dialog|sheet|popover|tooltip|notification|toast)\/|\/dist\/(icon|avatar|badge|highlight|image|carousel|grid)\.js$|\/(progress|loop|motion|feedback|scroll)\.js$|\/dist\/(tabs|pagination|stepper|menu|sidebar|navigation)\/|\/core\/dist\/(tabs|pagination|stepper|menu|popup|tree|focus-group)\.js/;
 // Paths of components a plain app does not use: their modules must be shaken out.
 const UNUSED = /\/(radio|slider|rating|select|number-input|otp-input|keyboard)\/|\/core\/dist\/(range|slider|choice|select|number|otp|keyboard)\.js$/;
 // The opt-in keyboard layouts: only an app named keyboard-<something> may hold them (keyboard.tsx,
@@ -64,9 +66,13 @@ const BLOCK_DEPS = {
   states: ["states", "card"],
   "root-hero": ["hero", "card"],
   "player-controls-pointer-seek": ["player-controls"],
+  "rail-scroll-bar": ["rail", "card"],
 };
 // Opt-in modules inside a block: absent from every block app but the one named after it.
 const BLOCK_OPT_IN = /\/block\/dist\/player-controls\/pointer-seek\//;
+// What a block's scroll bar brings (the bar, the adapter's scroll module, the reduced-motion check):
+// allowed only in a block app named <block>-scroll-bar.
+const SCROLL_BAR_CODE = /\/scroll-bar\/|\/adapter-solidtv\/dist\/(scroll|motion)\.js$|\/base\/dist\/motion\//;
 const BLOCK_MODULE = /\/block\/dist\/(?:([^/]+)\/)?[^/]+\.js$/;
 
 async function measure(file) {
@@ -114,7 +120,8 @@ for (const file of apps) {
     if (extra.length) errors.push(`${name} contains other blocks' modules:\n    ${extra.join("\n    ")}`);
     const optIn = block.endsWith("-pointer-seek") ? [] : paths.filter((m) => BLOCK_OPT_IN.test(m));
     if (optIn.length) errors.push(`${name} contains an opt-in block module it does not import:\n    ${optIn.join("\n    ")}`);
-    const leaked = paths.filter((m) => FEATURE.test(m));
+    const bar = block.endsWith("-scroll-bar");
+    const leaked = paths.filter((m) => FEATURE.test(m) && !(bar && SCROLL_BAR_CODE.test(m)));
     if (leaked.length) errors.push(`${name} contains opt-in Input modules:\n    ${leaked.join("\n    ")}`);
   }
   if (!name.startsWith("keyboard-")) {

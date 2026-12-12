@@ -50,7 +50,7 @@ import { ProfilePicker, initials } from "@tvui-kit/block/profile-picker";
 
 | State | Look |
 | --- | --- |
-| `$focus` | The avatar scales to `focus.scale` with a ring. |
+| `$focus` | The avatar draws the ring. No scale: the size stays the same, so nothing around it moves. A theme with `focus.scale` above 1 makes it grow ([Theme](/components/theme)). |
 | No image | Initials on `color` (default `colors.secondary`). |
 
 ## Focus and remote keys

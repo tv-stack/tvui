@@ -1,0 +1,238 @@
+---
+title: Scroll Bar
+description: An opt-in scroll bar drawn in the app, for lists the mouse scrolls on a desktop or with a pointer remote.
+group: Component
+order: 24
+---
+
+`ScrollBar` draws a scroll bar for a [List](/components/list) inside the app's own canvas: a track along the list's viewport and a thumb as long as the share of the content that shows, as far along as the list has scrolled. The mouse drags the thumb, a click on the track pages, and the wheel or a trackpad scrolls the list by pixels. It is for apps that also run in a desktop browser or with a pointer remote: it shows while the pointer is in use and hides after a remote key, so a TV driven by the remote never shows it. It is the base [Scroll Bar](/base/scroll-bar) in the theme's look.
+
+It is opt-in: it lives in its own subpath, and an app that never imports it ships none of its code.
+
+## Import
+
+```tsx
+import {
+  ScrollBar,
+  ScrollBarProvider,
+  scrollBar,
+} from "@tvui-kit/component/scroll-bar";
+```
+
+It needs the adapter's `scroll` extension. Under `@tvui-kit/adapter-solidtv`:
+
+```tsx
+import { createRendererWith } from "@tvui-kit/adapter-solidtv";
+import { scroll } from "@tvui-kit/adapter-solidtv/scroll";
+
+const { render } = createRendererWith([scroll]);
+```
+
+## Usage
+
+Give the bar the list's node (from its `ref`) and its place: a vertical bar at the right edge of the box the list scrolls in, as tall as it. Move the mouse over the list, or turn the wheel:
+
+<tv-preview name="component/scroll-bar/usage"></tv-preview>
+
+```tsx
+const [list, setList] = createSignal<HostNode>();
+
+<Box width={900} height={560} clip>
+  <List ref={setList} orientation="vertical" gap={8} autofocus>
+    {settings.map((label) => (
+      <Switch label={label} width={840} justify="space-between" />
+    ))}
+  </List>
+  <ScrollBar target={list} x={884} height={560} show="always" />
+</Box>;
+```
+
+The list keeps scrolling by focus as before: the remote never reaches the bar. The bar follows the list however it moves, by focus, by the wheel or by a drag.
+
+### A row
+
+`orientation="horizontal"` puts the bar under a row. Without a `width`, the bar is as long as the row's viewport:
+
+<tv-preview name="component/scroll-bar/row"></tv-preview>
+
+```tsx
+const [row, setRow] = createSignal<HostNode>();
+
+<Box width={1400} height={140}>
+  <List ref={setRow} autofocus>
+    {episodes.map((episode) => (
+      <Button>{episode.title}</Button>
+    ))}
+  </List>
+  <ScrollBar
+    target={row}
+    orientation="horizontal"
+    y={100}
+    width={1400}
+    show="always"
+  />
+</Box>;
+```
+
+### Only with the pointer
+
+By default (`show="pointer"`) the bar shows once the mouse moves or the wheel turns, and fades out at the next remote key. Press an arrow key here, then move the mouse:
+
+<tv-preview name="component/scroll-bar/pointer"></tv-preview>
+
+```tsx
+<ScrollBar target={list} x={884} height={560} />;
+```
+
+`show="scroll"` shows it only while the list moves (and for `hideDelay` milliseconds after, 1000 by default) or while the pointer is over it, the remote's scrolling included. `show="always"` keeps it on. None of them draws a bar when everything fits.
+
+### In a block
+
+The blocks that scroll a list take a `scrollBar` prop: [ContentRail](/blocks/rail), [ContinueWatchingRail](/blocks/continue-watching), [CardGrid](/blocks/grid), [EpisodeList](/blocks/episodes) and [SettingsList](/blocks/settings-list). Pass `scrollBar()`: the block puts the bar in place, over a vertical list's right edge. A row (a rail) draws no bar by default: it still takes the wheel with Shift, a sideways swipe and the remote. `scrollBar({ horizontal: true })` draws one under its cards. The block only knows the prop's type, so a block without a bar carries no bar code.
+
+```tsx
+const bar = scrollBar({ horizontal: true });
+
+<ContentRail
+  title="Trending now"
+  width={1856}
+  items={titles}
+  scrollBar={bar}
+/>;
+```
+
+`scrollBar(options)` takes every `ScrollBar` prop but `target`, `orientation`, `x`, `y`, `width` and `height`, plus `placement` and `horizontal`. The feature is a function of a slot (the list, its orientation and its viewport in the container), which a screen of your own can call too:
+
+<tv-preview name="component/scroll-bar/feature"></tv-preview>
+
+```tsx
+const bar = scrollBar({ show: "always" });
+const [list, setList] = createSignal<HostNode>();
+
+<Box width={900} height={560} clip>
+  <List ref={setList} orientation="vertical" gap={8} autofocus>
+    {settings.map((label) => (
+      <Button width={840}>{label}</Button>
+    ))}
+  </List>
+  {bar({
+    target: list,
+    orientation: "vertical",
+    x: 0,
+    y: 0,
+    width: 900,
+    height: 560,
+  })}
+</Box>;
+```
+
+### Turn them all off
+
+`ScrollBarProvider` is the app-wide switch: every bar below it is drawn only while `enabled` is on, and it follows a change at once, so a "Show scroll bars" setting can flip it. Off, no bar is drawn and none takes the pointer; the wheel and the trackpad still scroll.
+
+```tsx
+import { ScrollBarProvider } from "@tvui-kit/component/scroll-bar";
+
+const [showBars, setShowBars] = createSignal(true);
+
+<ScrollBarProvider enabled={showBars()}>
+  <App />
+</ScrollBarProvider>;
+```
+
+Without a provider, the bars are on.
+
+### Only on a desktop
+
+A TV app that also runs in a desktop browser can turn the bars on there only, as the [OTT app](/blocks/ott-demo) does:
+
+```tsx
+const desktop =
+  !/Web0S|Tizen|SMART-TV/i.test(navigator.userAgent) &&
+  matchMedia("(hover: hover) and (pointer: fine)").matches;
+
+export const bars = desktop ? scrollBar() : undefined;
+
+<ContentRail items={titles} width={1856} scrollBar={bars} />;
+```
+
+## Wheel and trackpad
+
+With the bar on a list, the wheel and the trackpad scroll that list by pixels, as a web page scrolls, instead of stepping its focus:
+
+- A mouse wheel's notch eases over 200 ms; lines and pages (`deltaMode` 1 and 2) become pixels first. Notches that come while the list is still moving add up.
+- A trackpad's deltas are followed as they come, the platform's momentum included. The list moves once per frame, to where all the events of that frame go.
+- A vertical list takes the up-and-down wheel. A row takes a sideways swipe, or the wheel with Shift held.
+- The innermost list under the pointer takes a gesture first (a rail inside a page takes a sideways swipe, the page the up-and-down wheel) and keeps it until the gesture ends. At its end it stops, without jitter; the next gesture goes on to the list around it.
+- While the pointer scrolls, focus stays where it is. The first remote key after it (an arrow or **OK**) brings the focused item back into view, eased, and does nothing else; the next key moves on from there.
+- With reduced motion (the platform's setting, or the theme's `motion.reduced`), notches, pages and that return jump instead of easing.
+
+`wheel={false}` leaves the wheel to the lists, which then step their focus as the arrow keys do.
+
+## Props
+
+Every [base Scroll Bar](/base/scroll-bar#props) prop except `track`, `thumb` and `thumbActive`, which come from the theme. The base props:
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `target` | `HostNode \| (() => HostNode \| undefined) \| undefined` | required | The List it follows and scrolls, from its `ref`. A function is read in a reactive scope, so the bar can come before the list mounts. |
+| `orientation` | `"vertical" \| "horizontal"` | `"vertical"` | The list's direction. Read once. |
+| `show` | `"pointer" \| "scroll" \| "always" \| "never"` | `"pointer"` | When it shows. `never` draws nothing, and the wheel still scrolls. Never when everything fits. |
+| `hideDelay` | `number` | `1000` | Milliseconds it stays after the list stops, with `show="scroll"`. |
+| `thickness` | `number` | `scrollBar.thickness`, else 8 | Thickness of the track and thumb at rest. |
+| `hoverThickness` | `number` | `scrollBar.hoverThickness`, else 16 | Thickness while the pointer is over the bar or drags it, and the bar's width (or height) for the pointer. |
+| `minThumb` | `number` | `scrollBar.minThumb`, else 48 | The shortest the thumb gets. |
+| `motion` | `Motion` | `motion.duration`, `motion.easing` | How the bar fades and grows. None while motion is reduced. |
+| `wheel` | `boolean` | `true` | The wheel and the trackpad scroll the list while the pointer is over it. Read once. |
+| `onScroll` | `(offset: number) => void` | | Called with the offset the bar scrolled the list to. |
+| `x`, `y` | `number` | | The bar's place. |
+| `width`, `height` | `number` | | A vertical bar's `height` is its length (default: the list's viewport) and `width` its breadth (default `hoverThickness`); the other way round for a row. |
+
+`scrollBar(options)` takes the same props but `target`, `orientation`, `x`, `y`, `width` and `height`, plus:
+
+| Option | Type | Default | Description |
+| --- | --- | --- | --- |
+| `placement` | `"inside" \| "outside"` | `"inside"` for a vertical list, `"outside"` for a row | `inside` draws the bar over the viewport's far edge, `outside` just past it (under a row's cards). |
+| `horizontal` | `boolean` | `false` | Draw a bar on a row (a rail) too. Off, a row draws none and still takes the wheel with Shift and sideways swipes. |
+
+## States
+
+| State | Look |
+| --- | --- |
+| Hidden | `alpha` 0: in key mode with `show="pointer"`, when the list is still with `show="scroll"`, or when everything fits. |
+| Shown | A `colors.muted` track and a `colors.mutedForeground` thumb, `thickness` thick against the far edge. |
+| Hover, drag | Both grow to `hoverThickness`; the thumb turns `colors.foreground`. |
+
+Fading and growing use `motion.duration` and `motion.easing`.
+
+## Focus and remote keys
+
+It takes no focus and no keys: the remote scrolls the list by moving its focus, as before. After the pointer scrolled a list, the first **Up**, **Down**, **Left**, **Right** or **OK** brings the focused item back into view instead of acting, and hides the bar.
+
+## Mouse and pointer
+
+With [`usePointer`](/base/pointer) running:
+
+- **Hover** over the bar thickens it. It does not move focus to what is under it.
+- **Drag** the thumb: the list follows, by the content's length over the room the thumb has to move.
+- **Click** the track before or after the thumb: the list pages that way by 90% of its viewport, eased. The click does not press what is under the bar.
+- **Wheel** and **trackpad**: see [Wheel and trackpad](#wheel-and-trackpad).
+
+## Accessibility
+
+The bar says nothing and is never focused: a screen reader follows the focus, which the remote moves item by item. The list's items announce themselves as before.
+
+## Adapters
+
+It needs the adapter's optional `scroll` (see [Host components](/base/host#scrolling)). Under `@tvui-kit/adapter-solidtv` it comes from `@tvui-kit/adapter-solidtv/scroll`, installed with `createRendererWith([scroll])`. Without it, the bar draws nothing and the lists work as before.
+
+## Theme tokens
+
+`scrollBar.thickness`, `scrollBar.hoverThickness`, `scrollBar.minThumb`, `scrollBar.track`, `scrollBar.thumb` and `scrollBar.thumbActive`, all optional; without them `colors.muted` (track), `colors.mutedForeground` (thumb), `colors.foreground` (active thumb), 8, 16 and 48. `motion.duration` and `motion.easing` for the fade and the growth.
+
+```tsx
+const theme = {
+  ...darkTheme,
+  scrollBar: { thickness: 6, hoverThickness: 14, thumb: "#737373ff" },
+};
+```

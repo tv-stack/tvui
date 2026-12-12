@@ -1,0 +1,238 @@
+---
+title: Scroll Bar
+description: Thanh cuộn tự chọn, vẽ trong ứng dụng, cho các danh sách mà chuột cuộn trên máy tính hoặc với remote có con trỏ.
+group: Component
+order: 24
+---
+
+`ScrollBar` vẽ một thanh cuộn cho một [List](/components/list) ngay trong canvas của ứng dụng: một rãnh dọc theo viewport của danh sách và một con chạy dài bằng phần nội dung đang hiện, nằm ở vị trí tương ứng với quãng danh sách đã cuộn. Chuột kéo con chạy, một cú click trên rãnh lật một trang, còn con lăn hoặc bàn di chuột cuộn danh sách theo từng điểm ảnh. Nó dành cho các ứng dụng chạy cả trên trình duyệt máy tính hoặc với remote có con trỏ: thanh hiện khi con trỏ đang được dùng và ẩn sau một phím remote, nên một TV chỉ điều khiển bằng remote sẽ không bao giờ thấy nó. Đây là [Scroll Bar](/base/scroll-bar) của base với giao diện của theme.
+
+Nó là tính năng tự chọn: nằm trong subpath riêng, và ứng dụng không import nó thì không mang theo chút mã nào của nó.
+
+## Import
+
+```tsx
+import {
+  ScrollBar,
+  ScrollBarProvider,
+  scrollBar,
+} from "@tvui-kit/component/scroll-bar";
+```
+
+Nó cần extension `scroll` của adapter. Với `@tvui-kit/adapter-solidtv`:
+
+```tsx
+import { createRendererWith } from "@tvui-kit/adapter-solidtv";
+import { scroll } from "@tvui-kit/adapter-solidtv/scroll";
+
+const { render } = createRendererWith([scroll]);
+```
+
+## Cách dùng
+
+Đưa cho thanh node của danh sách (từ `ref` của nó) và vị trí của thanh: một thanh dọc ở cạnh phải của hộp mà danh sách cuộn bên trong, cao bằng hộp đó. Di chuột lên danh sách, hoặc lăn con lăn:
+
+<tv-preview name="component/scroll-bar/usage"></tv-preview>
+
+```tsx
+const [list, setList] = createSignal<HostNode>();
+
+<Box width={900} height={560} clip>
+  <List ref={setList} orientation="vertical" gap={8} autofocus>
+    {settings.map((label) => (
+      <Switch label={label} width={840} justify="space-between" />
+    ))}
+  </List>
+  <ScrollBar target={list} x={884} height={560} show="always" />
+</Box>;
+```
+
+Danh sách vẫn cuộn theo focus như trước: remote không bao giờ tới được thanh. Thanh đi theo danh sách dù nó di chuyển bằng cách nào: theo focus, bằng con lăn hay bằng cách kéo.
+
+### Một hàng
+
+`orientation="horizontal"` đặt thanh dưới một hàng. Không có `width`, thanh dài bằng viewport của hàng:
+
+<tv-preview name="component/scroll-bar/row"></tv-preview>
+
+```tsx
+const [row, setRow] = createSignal<HostNode>();
+
+<Box width={1400} height={140}>
+  <List ref={setRow} autofocus>
+    {episodes.map((episode) => (
+      <Button>{episode.title}</Button>
+    ))}
+  </List>
+  <ScrollBar
+    target={row}
+    orientation="horizontal"
+    y={100}
+    width={1400}
+    show="always"
+  />
+</Box>;
+```
+
+### Chỉ khi có con trỏ
+
+Mặc định (`show="pointer"`), thanh hiện khi chuột di chuyển hoặc con lăn quay, và mờ đi ở phím remote kế tiếp. Bấm một phím mũi tên ở đây, rồi di chuột:
+
+<tv-preview name="component/scroll-bar/pointer"></tv-preview>
+
+```tsx
+<ScrollBar target={list} x={884} height={560} />;
+```
+
+`show="scroll"` chỉ hiện thanh khi danh sách đang di chuyển (và thêm `hideDelay` mili giây sau đó, mặc định 1000) hoặc khi con trỏ nằm trên thanh, kể cả khi remote cuộn. `show="always"` luôn hiện. Không chế độ nào vẽ thanh khi mọi thứ đều vừa.
+
+### Trong một block
+
+Các block cuộn một danh sách nhận prop `scrollBar`: [ContentRail](/blocks/rail), [ContinueWatchingRail](/blocks/continue-watching), [CardGrid](/blocks/grid), [EpisodeList](/blocks/episodes) và [SettingsList](/blocks/settings-list). Truyền `scrollBar()`: block tự đặt thanh vào chỗ, đè lên cạnh phải của danh sách dọc. Mặc định một hàng (một rail) không vẽ thanh: nó vẫn nhận con lăn kèm Shift, cú vuốt ngang và remote. `scrollBar({ horizontal: true })` vẽ một thanh dưới các thẻ của nó. Block chỉ biết kiểu của prop, nên block không có thanh thì không mang theo mã của thanh.
+
+```tsx
+const bar = scrollBar({ horizontal: true });
+
+<ContentRail
+  title="Trending now"
+  width={1856}
+  items={titles}
+  scrollBar={bar}
+/>;
+```
+
+`scrollBar(options)` nhận mọi prop của `ScrollBar` trừ `target`, `orientation`, `x`, `y`, `width` và `height`, thêm `placement`. Tính năng này là một hàm của một slot (danh sách, hướng của nó và viewport của nó trong container), và màn hình của bạn cũng có thể gọi nó:
+
+<tv-preview name="component/scroll-bar/feature"></tv-preview>
+
+```tsx
+const bar = scrollBar({ show: "always" });
+const [list, setList] = createSignal<HostNode>();
+
+<Box width={900} height={560} clip>
+  <List ref={setList} orientation="vertical" gap={8} autofocus>
+    {settings.map((label) => (
+      <Button width={840}>{label}</Button>
+    ))}
+  </List>
+  {bar({
+    target: list,
+    orientation: "vertical",
+    x: 0,
+    y: 0,
+    width: 900,
+    height: 560,
+  })}
+</Box>;
+```
+
+### Tắt tất cả
+
+`ScrollBarProvider` là công tắc chung cho cả ứng dụng: mọi thanh bên dưới nó chỉ được vẽ khi `enabled` bật, và nó theo thay đổi ngay lập tức, nên một tùy chọn "Hiện thanh cuộn" có thể bật tắt nó. Khi tắt, không thanh nào được vẽ và không thanh nào nhận con trỏ; con lăn và bàn di chuột vẫn cuộn.
+
+```tsx
+import { ScrollBarProvider } from "@tvui-kit/component/scroll-bar";
+
+const [showBars, setShowBars] = createSignal(true);
+
+<ScrollBarProvider enabled={showBars()}>
+  <App />
+</ScrollBarProvider>;
+```
+
+Không có provider thì các thanh đều bật.
+
+### Chỉ trên máy tính
+
+Một ứng dụng TV cũng chạy trên trình duyệt máy tính có thể chỉ bật thanh cuộn ở đó, như [ứng dụng OTT](/blocks/ott-demo):
+
+```tsx
+const desktop =
+  !/Web0S|Tizen|SMART-TV/i.test(navigator.userAgent) &&
+  matchMedia("(hover: hover) and (pointer: fine)").matches;
+
+export const bars = desktop ? scrollBar() : undefined;
+
+<ContentRail items={titles} width={1856} scrollBar={bars} />;
+```
+
+## Con lăn và bàn di chuột
+
+Khi danh sách có thanh cuộn, con lăn và bàn di chuột cuộn danh sách đó theo từng điểm ảnh, như một trang web, thay vì chuyển focus từng bước:
+
+- Một nấc con lăn chuột chuyển động mượt trong 200 ms; dòng và trang (`deltaMode` 1 và 2) được đổi sang điểm ảnh trước. Các nấc tới khi danh sách còn đang di chuyển được cộng dồn.
+- Delta của bàn di chuột được bám theo ngay khi tới, kể cả quán tính của nền tảng. Danh sách di chuyển một lần mỗi khung hình, tới chỗ mà mọi sự kiện của khung hình đó cộng lại.
+- Danh sách dọc nhận con lăn lên xuống. Một hàng nhận cú vuốt ngang, hoặc con lăn khi giữ Shift.
+- Danh sách trong cùng dưới con trỏ nhận một cử chỉ trước (một hàng trong một trang nhận cú vuốt ngang, trang nhận con lăn lên xuống) và giữ nó tới khi cử chỉ kết thúc. Ở cuối, nó dừng lại, không giật; cử chỉ kế tiếp chuyển sang danh sách bao quanh.
+- Khi con trỏ đang cuộn, focus giữ nguyên chỗ. Phím remote đầu tiên sau đó (một phím mũi tên hoặc **OK**) đưa mục đang có focus trở lại tầm nhìn một cách mượt mà, và không làm gì khác; phím kế tiếp đi tiếp từ đó.
+- Khi giảm chuyển động (cài đặt của nền tảng, hoặc `motion.reduced` của theme), các nấc, các trang và lần đưa trở lại đó nhảy thẳng thay vì chuyển động mượt.
+
+`wheel={false}` để con lăn lại cho các danh sách, khi đó chúng chuyển focus từng bước như các phím mũi tên.
+
+## Props
+
+Mọi prop của [Scroll Bar base](/base/scroll-bar#props) trừ `track`, `thumb` và `thumbActive`, vốn lấy từ theme. Các prop của base:
+
+| Prop | Kiểu | Mặc định | Mô tả |
+| --- | --- | --- | --- |
+| `target` | `HostNode \| (() => HostNode \| undefined) \| undefined` | bắt buộc | List mà thanh đi theo và cuộn, từ `ref` của nó. Một hàm được đọc trong phạm vi phản ứng, nên thanh có thể có trước khi danh sách được mount. |
+| `orientation` | `"vertical" \| "horizontal"` | `"vertical"` | Hướng của danh sách. Đọc một lần. |
+| `show` | `"pointer" \| "scroll" \| "always" \| "never"` | `"pointer"` | Khi nào thanh hiện. `never` không vẽ gì, và con lăn vẫn cuộn. Không bao giờ hiện khi mọi thứ đều vừa. |
+| `hideDelay` | `number` | `1000` | Số mili giây thanh còn hiện sau khi danh sách dừng, với `show="scroll"`. |
+| `thickness` | `number` | `scrollBar.thickness`, nếu không có thì 8 | Độ dày của rãnh và con chạy khi nghỉ. |
+| `hoverThickness` | `number` | `scrollBar.hoverThickness`, nếu không có thì 16 | Độ dày khi con trỏ nằm trên thanh hoặc đang kéo nó, và là bề rộng (hoặc chiều cao) của thanh với con trỏ. |
+| `minThumb` | `number` | `scrollBar.minThumb`, nếu không có thì 48 | Độ dài ngắn nhất của con chạy. |
+| `motion` | `Motion` | `motion.duration`, `motion.easing` | Cách thanh mờ dần và lớn lên. Không có khi giảm chuyển động. |
+| `wheel` | `boolean` | `true` | Con lăn và bàn di chuột cuộn danh sách khi con trỏ nằm trên nó. Đọc một lần. |
+| `onScroll` | `(offset: number) => void` | | Được gọi với offset mà thanh đã cuộn danh sách tới. |
+| `x`, `y` | `number` | | Vị trí của thanh. |
+| `width`, `height` | `number` | | Với thanh dọc, `height` là chiều dài (mặc định: viewport của danh sách) và `width` là bề rộng (mặc định `hoverThickness`); với một hàng thì ngược lại. |
+
+`scrollBar(options)` nhận cùng các prop trừ `target`, `orientation`, `x`, `y`, `width` và `height`, thêm:
+
+| Tùy chọn | Kiểu | Mặc định | Mô tả |
+| --- | --- | --- | --- |
+| `placement` | `"inside" \| "outside"` | `"inside"` cho danh sách dọc, `"outside"` cho một hàng | `inside` vẽ thanh đè lên cạnh xa của viewport, `outside` vẽ ngay bên ngoài nó (dưới các thẻ của một hàng). |
+| `horizontal` | `boolean` | `false` | Vẽ cả thanh cho một hàng (một rail). Khi tắt, hàng không có thanh và vẫn nhận con lăn kèm Shift và cú vuốt ngang. |
+
+## Trạng thái
+
+| Trạng thái | Giao diện |
+| --- | --- |
+| Ẩn | `alpha` 0: ở chế độ phím với `show="pointer"`, khi danh sách đứng yên với `show="scroll"`, hoặc khi mọi thứ đều vừa. |
+| Hiện | Rãnh `colors.muted` và con chạy `colors.mutedForeground`, dày `thickness`, sát cạnh xa. |
+| Hover, kéo | Cả hai dày lên `hoverThickness`; con chạy chuyển sang `colors.foreground`. |
+
+Việc mờ dần và lớn lên dùng `motion.duration` và `motion.easing`.
+
+## Focus và phím remote
+
+Thanh không nhận focus và không nhận phím: remote cuộn danh sách bằng cách di chuyển focus, như trước. Sau khi con trỏ đã cuộn một danh sách, phím **Up**, **Down**, **Left**, **Right** hoặc **OK** đầu tiên đưa mục đang có focus trở lại tầm nhìn thay vì thực hiện hành động của nó, và ẩn thanh.
+
+## Chuột và con trỏ
+
+Khi [`usePointer`](/base/pointer) đang chạy:
+
+- **Hover** trên thanh làm nó dày lên. Nó không chuyển focus tới thứ nằm bên dưới.
+- **Kéo** con chạy: danh sách đi theo, theo tỉ lệ chiều dài nội dung trên khoảng mà con chạy có thể di chuyển.
+- **Click** vào rãnh trước hoặc sau con chạy: danh sách lật một trang theo hướng đó, bằng 90% viewport, chuyển động mượt. Cú click không nhấn thứ nằm dưới thanh.
+- **Con lăn** và **bàn di chuột**: xem [Con lăn và bàn di chuột](#con-lăn-và-bàn-di-chuột).
+
+## Trợ năng
+
+Thanh không nói gì và không bao giờ có focus: trình đọc màn hình đi theo focus, thứ mà remote di chuyển từng mục một. Các mục của danh sách vẫn tự đọc nhãn của mình như trước.
+
+## Adapter
+
+Nó cần `scroll` không bắt buộc của adapter (xem [Host components](/base/host#cuộn)). Với `@tvui-kit/adapter-solidtv`, nó đến từ `@tvui-kit/adapter-solidtv/scroll`, cài bằng `createRendererWith([scroll])`. Không có nó, thanh không vẽ gì và các danh sách hoạt động như trước.
+
+## Theme token
+
+`scrollBar.thickness`, `scrollBar.hoverThickness`, `scrollBar.minThumb`, `scrollBar.track`, `scrollBar.thumb` và `scrollBar.thumbActive`, đều không bắt buộc; khi không có thì dùng `colors.muted` (rãnh), `colors.mutedForeground` (con chạy), `colors.foreground` (con chạy khi đang dùng), 8, 16 và 48. `motion.duration` và `motion.easing` cho việc mờ dần và lớn lên.
+
+```tsx
+const theme = {
+  ...darkTheme,
+  scrollBar: { thickness: 6, hoverThickness: 14, thumb: "#737373ff" },
+};
+```

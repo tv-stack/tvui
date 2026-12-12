@@ -1,6 +1,6 @@
 import { expect, test, vi } from "vitest";
 import { mount, type TestNode } from "@tvui-kit/adapter-test";
-import { darkTheme } from "@tvui-kit/component";
+import { ThemeProvider, darkTheme } from "@tvui-kit/component";
 import { Artwork, Card, cardHeight, cardLabel, cardSize } from ".";
 
 const item = { id: 1, title: "Harbor Lights", subtitle: "S1 · E2", image: "poster.jpg", progress: 0.42 };
@@ -10,7 +10,20 @@ test("sizes: posters are 2:3, landscape cards 16:9", () => {
   expect(cardSize("poster")).toEqual({ width: 240, height: 360 });
   expect(cardSize("landscape", 320)).toEqual({ width: 320, height: 180 });
   expect(cardHeight(darkTheme, "poster")).toBe(360);
-  expect(cardHeight(darkTheme, "landscape")).toBe(225 + darkTheme.spacing.xs + 2 * darkTheme.typography.sm.lineHeight);
+  // The artwork, the title and the subtitle, with a gap between each.
+  expect(cardHeight(darkTheme, "landscape")).toBe(225 + 2 * darkTheme.spacing.xs + 2 * darkTheme.typography.sm.lineHeight);
+});
+
+test("a theme with focus.scale above 1 makes the focused card grow", async () => {
+  const grow = { ...darkTheme, focus: { ...darkTheme.focus, scale: 1.08 } };
+  const { root } = await mount(() => (
+    <ThemeProvider theme={grow}>
+      <Card item={item} />
+    </ThemeProvider>
+  ));
+  const tile = focusable(root);
+  tile.focus();
+  expect(tile.get("scale")).toBe(1.08);
 });
 
 test("label: title, subtitle and progress", () => {
@@ -18,14 +31,14 @@ test("label: title, subtitle and progress", () => {
   expect(cardLabel({ id: 2, title: "Quiet Field" })).toBe("Quiet Field");
 });
 
-test("a poster card: focus scales it with the ring, Enter presses, progress bar drawn", async () => {
+test("a poster card: focus draws the ring without scaling, Enter presses, progress bar drawn", async () => {
   const onPress = vi.fn();
   const { root } = await mount(() => <Card item={item} onPress={onPress} />);
   const tile = focusable(root);
   expect(tile.label).toBe(cardLabel(item));
   expect(tile.get("scale")).toBe(1);
   tile.focus();
-  expect(tile.get("scale")).toBe(darkTheme.focus.scale);
+  expect(tile.get("scale")).toBe(1);
   expect(tile.get("border")).toEqual({ width: darkTheme.focus.ringWidth, color: darkTheme.colors.ring });
   tile.press();
   expect(onPress).toHaveBeenCalledOnce();

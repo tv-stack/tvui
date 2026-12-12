@@ -108,8 +108,11 @@ The host contract is in `packages/base/src/host/types.ts`. Read the JSDoc of `Fo
 
 ## Look of focus
 
-In the styled kit, focus is `scale: theme.focus.scale` plus a `theme.focus.ringWidth` border in
-`theme.colors.ring`, on the `$focus` state of the style sheet, animated with `theme.motion`.
+In the styled kit, focus is a `theme.focus.ringWidth` border in `theme.colors.ring` plus
+`scale: theme.focus.scale`, on the `$focus` state of the style sheet, animated with `theme.motion`.
+`focus.scale` is 1 in `darkTheme` and `lightTheme`: by default focus does not scale, and the ring
+shows it without moving anything. An app that wants focused controls to grow sets `focus.scale`
+above 1 in its theme; components, blocks, previews and apps never hard-code a focus scale.
 Give a base value for every key `$focus` sets (`scale: 1`, `border: { width: 0, … }`), so losing
 focus restores it. When the platform asks for reduced motion, check `useReducedMotion()`
 (`packages/base/src/motion/index.ts`).
@@ -119,6 +122,19 @@ focus restores it. When the platform asks for reduced motion, check `useReducedM
 - Pointer input is off until the app calls `usePointer()`. With it, hover moves focus to a
   focusable, a click presses it like OK, and the wheel moves lists like the arrows. Nothing
   needs the pointer: never put an action only on hover or on a click.
+- With the adapter's `scroll` extension and a Scroll Bar on a list (`scrollBar` prop or
+  `<ScrollBar target>`), the wheel and the trackpad scroll that list by pixels instead, and focus
+  stays where it was: the innermost list that can still move along the wheel's axis takes the
+  gesture (Shift or a sideways swipe scrolls a rail). The next arrow or OK first scrolls the focused
+  item back into view and is consumed (`revealFocus`). Pointer scrolling must never move focus.
+  A row's `scrollBar()` draws no bar unless `horizontal: true`, and `ScrollBarProvider enabled={false}`
+  hides every bar; in both cases the list still takes the wheel. A hidden bar takes no pointer, so
+  hover and clicks reach the cards under it.
+- Pointer scrolling and remote scrolling share one position. The `scroll` extension writes it at
+  once, past the key transition `@solidtv/solid` leaves on a list after a remote move, and stops a
+  key animation still running; the wheel moves only the way its delta points, so a list the remote
+  left past an end is never pulled back (`scrollListTo` in `packages/adapter-solidtv/src/scroll.ts`,
+  `wheelScroll` in core).
 - `onPointerDown` / `onPointerMove` / `onPointerUp` are for drags (a slider's thumb, text
   selection). Return `true` from `onPointerDown` to take the press.
 - A disabled focusable ignores the pointer; a non-focusable never receives it.

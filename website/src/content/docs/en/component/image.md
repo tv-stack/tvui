@@ -138,7 +138,7 @@ A picture that cannot load (a wrong address, the network) shows an image icon an
 
 ### Focusable posters
 
-A row of posters is the most common screen of a TV app. Each poster is a [Focusable](/base/host#focusable) (or a base [Button](/base/button)) with the picture inside: the focusable takes focus, scales and rings; the picture fills it. Give the focusable the title as its `label`, since the picture says nothing to the announcer:
+A row of posters is the most common screen of a TV app. Each poster is a [Focusable](/base/host#focusable) (or a base [Button](/base/button)) with the picture inside: the focusable takes focus and draws the ring; the picture fills it. Give the focusable the title as its `label`, since the picture says nothing to the announcer:
 
 <tv-preview name="component/image/posters"></tv-preview>
 
@@ -153,14 +153,11 @@ function Poster(props: { id: string; title: string; onPress?: () => void }) {
       height={360}
       style={{
         radius: theme.radius.md,
-        scale: 1,
         border: { width: 0, color: theme.colors.ring },
         $focus: {
-          scale: theme.focus.scale,
           border: { width: theme.focus.ringWidth, color: theme.colors.ring },
         },
       }}
-      transition={{ scale: { duration: theme.motion.duration } }}
     >
       <Image
         src={`/images/${props.id}-tall.jpg`}

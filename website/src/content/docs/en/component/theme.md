@@ -83,7 +83,7 @@ Both themes share everything except colors.
 | `spacing` | `xs` 8, `sm` 16, `md` 24, `lg` 40, `xl` 64 |
 | `typography.fontFamily` | `"Roboto"` (load it in your app as your adapter requires; with adapter-solidtv, @solidtv/solid's `loadFonts`) |
 | `typography.sm` / `md` / `lg` | 24/32, 30/40, 40/52 (font size / line height) |
-| `focus` | `ringWidth` 4, `scale` 1.08 |
+| `focus` | `ringWidth` 4, `scale` 1 (no scale on focus) |
 | `motion` | `duration` 200 ms, `easing` `"ease-out"`; `reduced` not set. Set `reduced: true` for less motion in every loading indicator ([Progress](/components/progress), [Spinner](/components/spinner), [Skeleton](/components/skeleton), [Shimmer](/components/shimmer)). |
 | `caret` | not set: a caret blinks 500 ms per phase. Set `caret: { blink: false }` for a steady caret in every [Input](/components/input#caret-blink). |
 
@@ -106,7 +106,19 @@ Both themes share everything except colors.
 
 ## Focus and remote keys
 
-The theme handles no keys. `focus.scale` and `focus.ringWidth` with `colors.ring` define how every styled component looks when focused.
+The theme handles no keys. `focus.ringWidth` with `colors.ring` defines how every styled component looks when focused: a ring, with no change of size, so nothing around the focused control moves.
+
+`focus.scale` is 1 in both themes, so focused controls do not grow. To make them grow (buttons, tags, tabs, keys, cards, profile tiles and every other styled control), set it above 1 in your theme. A grown tile covers part of its neighbours and the text above it, so leave room around tiles in rows and grids:
+
+```tsx
+const grow: ThemeTokens = {
+  ...darkTheme,
+  focus: { ...darkTheme.focus, scale: 1.08 },
+};
+<ThemeProvider theme={grow}>
+  <App />
+</ThemeProvider>;
+```
 
 ## Adapters
 

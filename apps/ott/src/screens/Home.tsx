@@ -5,6 +5,7 @@ import { ContentRail } from "@tvui-kit/block/rail";
 import { factsOf, genres, history, titles, type HistoryItem, type Title } from "../data";
 import { paths, push, watchPath } from "../router";
 import { Shell } from "./Shell";
+import { bars } from "../scrollbars";
 
 const open = (t: Title) => push(paths.title(t.id));
 const resume = (h: HistoryItem) => push(watchPath(h.titleId, h.episodeId));
@@ -32,10 +33,10 @@ export function Home() {
           </>
         }
       />
-      <ContinueWatchingRail x={64} width={1856} items={history} onSelect={resume} />
-      <ContentRail x={64} width={1856} title="Trending now" items={titles.slice(1, 13)} onSelect={open} />
+      <ContinueWatchingRail x={64} width={1856} items={history} onSelect={resume} scrollBar={bars} />
+      <ContentRail x={64} width={1856} title="Trending now" items={titles.slice(1, 13)} onSelect={open} scrollBar={bars} />
       {genres.slice(0, 4).map((genre) => (
-        <ContentRail x={64} width={1856} title={genre} items={titles.filter((t) => t.genres.includes(genre))} onSelect={open} />
+        <ContentRail x={64} width={1856} title={genre} items={titles.filter((t) => t.genres.includes(genre))} onSelect={open} scrollBar={bars} />
       ))}
     </Shell>
   );

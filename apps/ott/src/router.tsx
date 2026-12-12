@@ -45,6 +45,8 @@ const home = () => "home";
 
 export const Router = createRouter({
   base: appRoot,
+  // The document never scrolls (./desktop.ts): every scroll is in the canvas, so no page scroll to keep.
+  scrollRestoration: false,
   routes: [
     { path: "/", component: Profiles },
     { path: "/home", component: Home },

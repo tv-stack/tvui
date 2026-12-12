@@ -21,13 +21,13 @@ below it:
 | `@tvui-kit/base`            | `packages/base`            | Unstyled behavior: focus, keys, state, accessibility and the host contract (`src/host`). Its components draw only through host components (`Box`, `Text`, `Focusable`, `HostList`, …). Their look comes from the props you pass.                                                  |
 | `@tvui-kit/component`       | `packages/component`       | The styled kit: each base component with the theme's look (`darkTheme`, `lightTheme`, `useTheme` in `src/theme/Theme.tsx`).                                                                                                                                                       |
 | `@tvui-kit/block`           | `packages/block`           | OTT screen blocks built from the styled components: `Card`, `ContentRail`, `HeroBanner`, `CardGrid`, `TopNav`, `SideNav`, `TitleDetail`, `EpisodeList`, `PlayerControls`, `SearchPanel`, `ProfilePicker`, `SettingsList`, states. One subpath per block (`@tvui-kit/block/rail`). |
-| `@tvui-kit/adapter-solidtv` | `packages/adapter-solidtv` | The adapter for `@solidtv/solid`: host components, focus, pointer, announcer, and opt-in extensions (`overlay`, `image`, `focus-scope`, `hover`, `clipboard`, `right-click`, `paste-files`, `motion`), one module each.                                                           |
+| `@tvui-kit/adapter-solidtv` | `packages/adapter-solidtv` | The adapter for `@solidtv/solid`: host components, focus, pointer, announcer, and opt-in extensions (`overlay`, `image`, `focus-scope`, `hover`, `clipboard`, `right-click`, `paste-files`, `motion`, `scroll`), one module each.                                                 |
 | `@tvui-kit/adapter-test`    | `packages/adapter-test`    | A private, headless adapter for unit tests. Host nodes become plain records and a small focus engine drives Enter and the arrows. Not published.                                                                                                                                  |
 
 Other folders:
 
 - `website/`: the docs site (Astro). Pages are in `website/src/content/docs/{en,vi}/{base,component,block}/*.md`, plus guide pages in `en/` and `vi/`. Live previews are in `website/src/previews/{base,component,block}/<page>.tsx`. The site also has the apps gallery (`/apps`, from `website/src/apps.ts`) and each app's intro page (`website/src/pages/apps/<slug>.astro` and its `vi/` twin); the built app itself is copied in at `/apps/<slug>/preview/`.
-- `apps/ott/`: the OTT app (Vite), built from the blocks. It routes with `@solidjs/router` 2 (`apps/ott/src/router.tsx`: one route per screen, `push`/`showSection`/`back` over the router's `navigate`, focus given back on Back by `apps/ott/src/focus-memory.ts`; `vite.config.js` maps `@solidjs/web/server-functions` to the no-op `src/no-server-functions.ts`, which the router would otherwise bundle), and `apps/ott/vite.config.js` builds it for `<BASE_PATH>/apps/ott/preview/` when `BASE_PATH` is set (or `OTT_BASE`), relative otherwise.
+- `apps/ott/`: the OTT app (Vite), built from the blocks. It routes with `@solidjs/router` 2 (`apps/ott/src/router.tsx`: one route per screen, `push`/`showSection`/`back` over the router's `navigate`, focus given back on Back by `apps/ott/src/focus-memory.ts`; `vite.config.js` maps `@solidjs/web/server-functions` to the no-op `src/no-server-functions.ts`, which the router would otherwise bundle), and `apps/ott/vite.config.js` builds it for `<BASE_PATH>/apps/ott/preview/` when `BASE_PATH` is set (or `OTT_BASE`), relative otherwise. In a browser the stage covers the window and the document never scrolls (`apps/ott/src/desktop.ts`, `apps/ott/index.html`): every scroll happens inside the canvas.
 - `.github/workflows/ci.yml` runs build, typecheck, tests and the size check on every pull request. `.github/workflows/pages.yml` deploys the site, built with `BASE_PATH=/tvui`, to this repository's own Pages on every push to `main`: https://tv-stack.github.io/tvui/. The org's homepage (https://tv-stack.github.io/) and its apps gallery (`/apps`) live in the `tv-stack/tv-stack.github.io` repository, which this repository does not write to. See the `tvui-deploy` skill.
 - `scripts/size-check.mjs`, `scripts/size/*.tsx` and `scripts/size-baseline.json`: the bundle-size check.
 - `test/conformance.tsx`: the adapter conformance suite. Every adapter runs it (`packages/adapter-test/src/conformance.test.ts`, `packages/adapter-solidtv/test/conformance.test.ts`).
@@ -122,7 +122,7 @@ does not cover it.
   `<topic>.test.ts` beside it, exported from `packages/core/src/index.ts`.
 - Optional features are subpath exports (`@tvui-kit/component/select/search`,
   `@tvui-kit/base/input/context-menu`, `@tvui-kit/core/icons`, `@tvui-kit/component/keyboard/layouts`,
-  `@tvui-kit/adapter-solidtv/image`). Each one
+  `@tvui-kit/component/scroll-bar`, `@tvui-kit/adapter-solidtv/image`). Each one
   is listed in `exports` of its `package.json`, and the build reads its entry points from there (see
   `packageConfig` in `rolldown.shared.js`). Every package is `"sideEffects": false`. See the
   `tvui-opt-in-features` skill.
@@ -179,14 +179,19 @@ The focus model is described in the `tvui-focus-navigation` skill. In short:
   jump to the first or last enabled item in a group (`edgeKey`, `packages/core/src/focus-group.ts`).
 - Overlays hold focus in a `FocusScope` (with `trap` for dialogs), and give it back when they
   close.
+- The wheel, the trackpad and the Scroll Bar (`@tvui-kit/component/scroll-bar`, with the adapter's
+  `scroll` extension) scroll a list by pixels and never move focus. The next remote key brings the
+  focused item back into view first (`revealFocus` in `packages/adapter-solidtv/src/scroll.ts`).
+  A row's `scrollBar()` takes the wheel and draws no bar unless `horizontal: true`; `ScrollBarProvider`
+  (`enabled`) turns every bar below it off at runtime, and the wheel still scrolls.
 
 ### Theme tokens
 
 - `ThemeTokens` (`packages/core/src/tokens.ts`) are semantic: `colors.primary`, `colors.surface`,
   `colors.ring`, `radius.sm`, `spacing.md`, `typography.md`, `focus.scale`, `focus.ringWidth`,
   `motion.duration`, `motion.easing`. A component reads meanings; it never adds a token field of its
-  own. Optional tokens (`success`, `warning`, `info`, `overlay`, `caret`) need a fallback in the
-  component (see `toneColors`).
+  own. Optional tokens (`success`, `warning`, `info`, `overlay`, `caret`, `scrollBar`) need a fallback
+  in the component (see `toneColors`).
 - Colors are `#rrggbbaa` strings; transparent is `"#00000000"`.
 - The fills go one step apart, in this order: `background`, `surface`, `muted`, `secondary`. A
   component that puts one fill on another (a badge on a track, an active item next to a focused
@@ -197,8 +202,13 @@ The focus model is described in the `tvui-focus-navigation` skill. In short:
   by default). Base components take a look through props and read tokens only for defaults.
 - State looks go in one style sheet: base values plus `$focus`, `$pressed`, `$disabled`
   overrides. Give a base value for every key a state sets, so leaving the state restores it. The
-  focused look is `scale: theme.focus.scale` with a `theme.focus.ringWidth` border in
-  `colors.ring`; disabled is `alpha: 0.4`. Animate with `transition` using `motion.duration` and
+  focused look is a `theme.focus.ringWidth` border in `colors.ring`, plus
+  `scale: theme.focus.scale`; disabled is `alpha: 0.4`.
+- Focus does not scale by default: `focus.scale` is 1 in `darkTheme` and `lightTheme`, so the
+  ring (and any fill change) shows focus and nothing around the control moves. An app opts in by
+  setting `focus.scale` above 1 in its theme (`{ ...darkTheme, focus: { ...darkTheme.focus, scale:
+1.08 } }`). Never hard-code a focus scale in a component, a block, a preview or an app; read
+  `theme.focus.scale` (a base default has none). Animate with `transition` using `motion.duration` and
   `motion.easing`.
 
 ### Accessibility

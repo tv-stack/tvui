@@ -76,7 +76,7 @@ On a surface, `variant="subtle"` halves the fill:
 
 ### A rail the remote can move along
 
-`focusable` placeholders take focus with the theme's ring and scale, so the user can move along the row before the posters load. The poster that replaces the focused placeholder takes the focus over:
+`focusable` placeholders take focus with the theme's ring, so the user can move along the row before the posters load. The poster that replaces the focused placeholder takes the focus over:
 
 <tv-preview name="component/skeleton/rail"></tv-preview>
 
@@ -131,7 +131,7 @@ Every [base Skeleton](/base/skeleton#props) prop except `color`, `highlight` and
 | `size` | `"sm" \| "md" \| "lg"` | `"md"` | The type size a `text` line stands for. |
 | `variant` | `"default" \| "subtle"` | `"default"` | `subtle` fills at half strength, for a surface. |
 | `animation` | `"pulse" \| "shimmer" \| "none"` | `"pulse"` | See the [base Skeleton](/base/skeleton#animations). |
-| `focusable` | `boolean` | `false` | Takes focus, with the ring and scale. |
+| `focusable` | `boolean` | `false` | Takes focus, with the ring. |
 | `label` | `string` | `"Loading"` | With `focusable`, what is announced. |
 | `width`, `height` | `number` | | The placeholder's size. |
 
@@ -151,7 +151,7 @@ Every `Skeleton` prop except `shape`, `height`, `children` and `focusable`, plus
 | --- | --- |
 | pulse | `colors.secondary`, opacity from 100% to 50% and back every 2 seconds. |
 | shimmer | A band of `colors.foreground` at 8% crosses the block. |
-| `$focus` (with `focusable`) | Scales to `focus.scale` with a `focus.ringWidth` ring in `colors.ring`. |
+| `$focus` (with `focusable`) | A `focus.ringWidth` ring in `colors.ring`. No scale: the size stays the same, so nothing around it moves. A theme with `focus.scale` above 1 makes it grow ([Theme](/components/theme)). |
 | reduced motion | A shimmer pulses instead. |
 
 ## Focus and remote keys

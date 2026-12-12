@@ -214,7 +214,7 @@ Mọi prop của [Box](/base/host#box), cộng thêm `index` (`number`, bắt bu
 | Có focus | Mục đang chọn có viền `colors.ring`. |
 | Đang chọn | Chấm của nó là một viên thuốc rộng màu `colors.primary`. |
 | Ở đầu cuối | Nút trước hoặc sau mờ đi (khi không có `loop`). |
-| Nút có focus (di chuột) | `focus.scale` và viền. |
+| Nút có focus (di chuột) | Viền; không phóng to trừ khi `focus.scale` của theme lớn hơn 1. |
 
 ## Focus và phím remote
 

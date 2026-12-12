@@ -17,7 +17,7 @@ export interface SkeletonProps extends OmitProps<BaseSkeletonProps, "color" | "h
 
 /**
  * A styled loading placeholder in `colors.secondary`: a block, a circle or a line of text that pulses
- * (or shimmers) until the content arrives. A `focusable` one shows the focus ring and scale.
+ * (or shimmers) until the content arrives. A `focusable` one shows the focus ring.
  */
 export function Skeleton(props: SkeletonProps): Element {
   const theme = useTheme();

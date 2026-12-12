@@ -7,6 +7,7 @@ import { pointerSeek } from "@tvui-kit/block/player-controls/pointer-seek";
 import { byId, history } from "../data";
 import { back } from "../router";
 import { subtitles, setSubtitles } from "../state";
+import { stage } from "../desktop";
 
 /**
  * The player. The "video" is a placeholder: the title's backdrop, slowly zooming, under a clock that
@@ -42,7 +43,7 @@ export function Player(props: { id: string; episodeId?: string }) {
   });
   const subtitle = trailer ? "Trailer" : episode ? `S${episode.season} · E${episode.number} · ${episode.title}` : undefined;
   return (
-    <Box width={1920} height={1080} color="#000000ff" clip>
+    <Box width={stage.width} height={stage.height} color="#000000ff" clip>
       <Box width={1920} height={1080} scale={zoom() ? 1.06 : 1} transition={{ scale: { duration: 8000, easing: "linear" } }}>
         <Artwork src={title?.backdrop} width={1920} height={1080} radius={0} color={theme.colors.surface} />
       </Box>

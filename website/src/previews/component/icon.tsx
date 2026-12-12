@@ -74,9 +74,8 @@ export const inButtons = () => {
     padding: [0, theme.spacing.md],
     radius: theme.radius.md,
     color: theme.colors.secondary,
-    scale: 1,
     border: { width: 0, color: theme.colors.ring },
-    $focus: { scale: theme.focus.scale, border: { width: theme.focus.ringWidth, color: theme.colors.ring } },
+    $focus: { border: { width: theme.focus.ringWidth, color: theme.colors.ring } },
   } as const;
   return (
     <List autofocus>

@@ -126,7 +126,7 @@ Without a name, a person icon on `colors.muted` stands in; `placeholder` draws y
 
 ### Profile picker
 
-The "Who's watching?" screen: each profile is a round focusable that scales and rings on focus, with the avatar inside and the name below. The focusable's `label` is the person's name:
+The "Who's watching?" screen: each profile is a round focusable with a ring on focus, with the avatar inside and the name below. The focusable's `label` is the person's name:
 
 <tv-preview name="component/avatar/profiles"></tv-preview>
 
@@ -142,14 +142,11 @@ function Profile(props: { name: string; src?: string; onPress: () => void }) {
         height={192}
         style={{
           radius: 96,
-          scale: 1,
           border: { width: 0, color: theme.colors.ring },
           $focus: {
-            scale: theme.focus.scale,
             border: { width: theme.focus.ringWidth, color: theme.colors.ring },
           },
         }}
-        transition={{ scale: { duration: theme.motion.duration } }}
       >
         <Avatar name={props.name} src={props.src} size="xl" />
       </Focusable>

@@ -4,6 +4,9 @@ import type { ElementNode } from "@solidtv/solid";
 import { Box, ThemeProvider, darkTheme } from "@tvui-kit/component";
 import { back, bindNavigation, depth } from "./router";
 import { useFocusMemory } from "./focus-memory";
+import { stage } from "./desktop";
+import { ScrollBarProvider } from "@tvui-kit/component/scroll-bar";
+import { showScrollBars } from "./state";
 
 /**
  * The app's frame, the router's root layout: one screen at a time (`children`, the route's
@@ -23,9 +26,11 @@ export function App(props: { children?: Element }) {
   const goBack = () => runWithOwner(null, back);
   return (
     <ThemeProvider theme={darkTheme}>
-      <Box ref={(n: ElementNode) => (frame = n)} width={1920} height={1080} color={darkTheme.colors.background} onBack={goBack} onEscape={goBack}>
-        {props.children}
-      </Box>
+      <ScrollBarProvider enabled={showScrollBars()}>
+        <Box ref={(n: ElementNode) => (frame = n)} width={stage.width} height={stage.height} color={darkTheme.colors.background} onBack={goBack} onEscape={goBack}>
+          {props.children}
+        </Box>
+      </ScrollBarProvider>
     </ThemeProvider>
   );
 }

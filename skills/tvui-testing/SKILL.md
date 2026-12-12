@@ -30,8 +30,8 @@ Test behavior and contracts, not every prop. A component's tests cover:
 - **Base**: whether it takes focus, what OK and the other keys do, which states it sets
   (`$pressed`, `$disabled`), what it announces, controlled and uncontrolled state, disabled skips
   presses (`packages/base/src/tag/Tag.test.tsx`).
-- **Component**: that the theme reaches the nodes: colors, sizes, radius, the focus scale and
-  ring, per variant, tone and size, read from `darkTheme` and never typed as literals
+- **Component**: that the theme reaches the nodes: colors, sizes, radius, the focus ring (and
+  `scale` staying 1 on focus with the default themes), per variant, tone and size, read from `darkTheme` and never typed as literals
   (`packages/component/src/tag/Tag.test.tsx`).
 - **Adapter**: that the real renderer gets what the kit asked for
   (`packages/adapter-solidtv/test/component-button.test.tsx`).
@@ -103,6 +103,14 @@ nodes again.
 when the app needs extensions. Use it to check what reaches the renderer: `el.color`,
 `el.style?.$focus`, `el.announce`, a node's `onEnter`. Each mount starts with nothing focused, so a
 layer's opener is never a node left over from an earlier test.
+
+`packages/adapter-solidtv/test/scroll.test.tsx` tests the `scroll` extension (wheel, trackpad,
+Scroll Bar drag, chaining, `revealFocus`). It replaces `requestAnimationFrame` with a fake clock
+(the extension's frame loop runs only when a test advances it) and gives each child an explicit
+`y`, because the harness does not lay children out. The base `ScrollBar` tests use a fake
+`HostScroll` instead (`packages/base/src/scroll-bar/ScrollBar.test.tsx`), and the scroll math is
+plain core tests (`packages/core/src/scroll-bar/scroll-bar.test.ts`). The `scroll` member of the
+host contract has no conformance spec: the test adapter has no layout to measure.
 
 ## Conformance suite
 
