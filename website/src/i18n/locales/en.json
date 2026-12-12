@@ -97,7 +97,7 @@
     "remote": "Remote or keyboard",
     "remoteArrows": "Arrow keys move the focus.",
     "remoteEnter": "Enter opens, plays or presses.",
-    "remoteBack": "Escape or Backspace goes back, like a remote's Back.",
+    "remoteBack": "Escape or Backspace goes back, like a remote's Back. On a screen opened from a link, it goes to the screen above it: the player to its title, a title to Home.",
     "remoteType": "On Search, typing letters fills the query.",
     "mouse": "Mouse or trackpad",
     "mouseHover": "Pointing at something focuses it; a click presses it.",

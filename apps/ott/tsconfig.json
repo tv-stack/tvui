@@ -2,6 +2,7 @@
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
     "noEmit": true,
+    "declaration": false,
     "types": ["vite/client"],
     "paths": {
       "@tvui-kit/core": ["../../packages/core/src/index.ts"],

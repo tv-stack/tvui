@@ -1,52 +1,30 @@
-import { Show, runWithOwner } from "solid-js";
+import { runWithOwner, type Element } from "solid-js";
+import { useLocation } from "@solidjs/router";
+import type { ElementNode } from "@solidtv/solid";
 import { Box, ThemeProvider, darkTheme } from "@tvui-kit/component";
-import { back, route, type Route } from "./router";
-import { Home } from "./screens/Home";
-import { Browse } from "./screens/Browse";
-import { TitleScreen } from "./screens/TitleScreen";
-import { Player } from "./screens/Player";
-import { Search } from "./screens/Search";
-import { Settings } from "./screens/Settings";
-import { Message } from "./screens/Message";
-import { Profiles } from "./screens/Profiles";
-
-function Screen(props: { route: Route }) {
-  const r = props.route;
-  switch (r.name) {
-    case "profiles":
-      return <Profiles />;
-    case "home":
-      return <Home />;
-    case "movies":
-    case "series":
-      return <Browse kind={r.name} />;
-    case "search":
-      return <Search />;
-    case "settings":
-      return <Settings />;
-    case "title":
-      return <TitleScreen id={r.id} />;
-    case "player":
-      return <Player id={r.id} episodeId={r.episodeId} />;
-    case "message":
-      return <Message kind={r.kind} />;
-  }
-}
+import { back, bindNavigation, depth } from "./router";
+import { useFocusMemory } from "./focus-memory";
 
 /**
- * The app: one screen at a time, remounted on every navigation so it takes focus with `autofocus`.
- * Back (a remote's Back, Escape or Backspace) that no block handled pops the screen stack.
+ * The app's frame, the router's root layout: one screen at a time (`children`, the route's
+ * screen). Back (a remote's Back, Escape or Backspace) that no block handled goes back (see
+ * `back` in ./router). Going back to a screen gives the focus back to the control that had it.
  */
-export function App() {
+export function App(props: { children?: Element }) {
+  bindNavigation();
+  const location = useLocation();
+  let frame: ElementNode | undefined;
+  useFocusMemory(
+    () => frame,
+    () => ({ pathname: location.pathname, depth: (location.state as { ott?: number } | null)?.ott ?? depth() }),
+  );
   // The focus manager calls key handlers under its owner, where Solid refuses signal writes: run the
   // navigation with none, as the kit's own components run app callbacks.
   const goBack = () => runWithOwner(null, back);
   return (
     <ThemeProvider theme={darkTheme}>
-      <Box width={1920} height={1080} color={darkTheme.colors.background} onBack={goBack} onEscape={goBack}>
-        <Show when={route()} keyed>
-          {(r) => <Screen route={r} />}
-        </Show>
+      <Box ref={(n: ElementNode) => (frame = n)} width={1920} height={1080} color={darkTheme.colors.background} onBack={goBack} onEscape={goBack}>
+        {props.children}
       </Box>
     </ThemeProvider>
   );

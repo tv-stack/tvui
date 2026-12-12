@@ -5,7 +5,7 @@ import { EpisodeList } from "@tvui-kit/block/episodes";
 import { ContentRail } from "@tvui-kit/block/rail";
 import { ErrorState } from "@tvui-kit/block/states";
 import { byId, factsOf, history, similarTo } from "../data";
-import { back, push } from "../router";
+import { back, paths, push, watchPath } from "../router";
 import { inList, toggleList } from "../state";
 
 export function TitleScreen(props: { id: string }) {
@@ -27,23 +27,23 @@ export function TitleScreen(props: { id: string }) {
               <>
                 <Button
                   label={`${started() ? "Resume" : "Play"} ${t().title}`}
-                  onPress={() => push({ name: "player", id: t().id, episodeId: started()?.episodeId })}
+                  onPress={() => push(watchPath(t().id, started()?.episodeId))}
                 >
                   {started() ? "Resume" : "Play"}
                 </Button>
                 <Button variant="secondary" label={inList(t().id) ? "Remove from my list" : "Add to my list"} onPress={() => toggleList(t().id)}>
                   {inList(t().id) ? "In my list" : "My list"}
                 </Button>
-                <Button variant="ghost" onPress={() => push({ name: "player", id: t().id, episodeId: "trailer" })}>
+                <Button variant="ghost" onPress={() => push(watchPath(t().id, "trailer"))}>
                   Trailer
                 </Button>
               </>
             }
           >
             <Show when={t().seasons}>
-              {(seasons) => <EpisodeList seasons={seasons()} width={1792} cardWidth={360} onSelect={(e) => push({ name: "player", id: t().id, episodeId: String(e.id) })} />}
+              {(seasons) => <EpisodeList seasons={seasons()} width={1792} cardWidth={360} onSelect={(e) => push(watchPath(t().id, String(e.id)))} />}
             </Show>
-            <ContentRail title="More like this" width={1792} items={similarTo(t())} onSelect={(o) => push({ name: "title", id: o.id })} />
+            <ContentRail title="More like this" width={1792} items={similarTo(t())} onSelect={(o) => push(paths.title(o.id))} />
           </TitleDetail>
         );
       }}

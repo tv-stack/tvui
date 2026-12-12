@@ -2,7 +2,7 @@ import { createMemo, createSignal } from "solid-js";
 import { Box } from "@tvui-kit/component";
 import { SearchPanel } from "@tvui-kit/block/search";
 import { titles } from "../data";
-import { back, push } from "../router";
+import { back, paths, push } from "../router";
 import { Shell } from "./Shell";
 
 export function Search() {
@@ -15,7 +15,7 @@ export function Search() {
   return (
     <Shell section="search">
       <Box x={64} width={1792} height={920}>
-        <SearchPanel query={query()} onQueryChange={setQuery} results={results()} columns={5} cardWidth={200} height={900} onBack={back} onSelect={(t) => push({ name: "title", id: t.id })} />
+        <SearchPanel query={query()} onQueryChange={setQuery} results={results()} columns={5} cardWidth={200} height={900} onBack={back} onSelect={(t) => push(paths.title(t.id))} />
       </Box>
     </Shell>
   );

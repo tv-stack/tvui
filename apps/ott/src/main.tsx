@@ -8,7 +8,7 @@ import { createRendererWith } from "@tvui-kit/adapter-solidtv";
 import { hover } from "@tvui-kit/adapter-solidtv/hover";
 import { darkTheme, usePointer } from "@tvui-kit/component";
 import { App } from "./App";
-import { appRoot } from "./router";
+import { Router, appRoot } from "./router";
 
 Config.rendererOptions = { appWidth: 1920, appHeight: 1080, deviceLogicalPixelRatio: stageRatio() };
 Config.fontSettings.fontFamily = darkTheme.typography.fontFamily;
@@ -36,7 +36,7 @@ render(() => {
   // A mouse or a pointer remote works too: hover focuses, click presses, the wheel steps lists.
   usePointer();
   setupDesktop(document.getElementById("app")!);
-  return <App />;
+  return <Router>{(props) => <App>{props.children}</App>}</Router>;
 });
 
 // For end-to-end checks: the focused node.

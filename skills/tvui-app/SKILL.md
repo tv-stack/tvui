@@ -1,0 +1,155 @@
+---
+name: tvui-app
+description: Build or change an app made with tvui-kit under apps/<name> (the OTT app is the example) - project layout, the Vite setup and the base path for GitHub Pages, routes with @solidjs/router for a TV (screen stack, remote Back, deep links, the 404 restore, focus given back on Back), screens made of @tvui-kit/block, and adding the app to the gallery and the deploy. Use when asked to start a new app, add or change a screen or a route in apps/ott, or fix navigation, Back or deep links in an app.
+---
+
+# Build an app with tvui-kit
+
+Read `AGENTS.md` first. `apps/ott` is the working example of everything here: copy from it.
+Commands run from the repo root.
+
+## Layout
+
+```
+apps/<name>/
+  index.html        # the stage's host <div id="app">; picks WebGL or the Canvas2D fallback
+  package.json      # private; "name": "<name>"; dev, build, preview, typecheck scripts
+  tsconfig.json     # extends tsconfig.base.json, "declaration": false, paths to packages/*/src
+  vite.config.js    # base path, the Solid JSX transform, hex colors, aliases to the sources
+  public/fonts/     # the MSDF font atlas (and the .woff for the Canvas2D fallback)
+  src/
+    main.tsx        # renderer, fonts, focus manager, pointer; renders <Router>
+    App.tsx         # the router's root layout: theme, the 1920x1080 frame, remote Back
+    router.tsx      # routes, typed paths, push / showSection / reset / back
+    focus-memory.ts # gives the focus back when a screen is shown again
+    data.ts state.ts
+    screens/<Screen>.tsx
+```
+
+- The app depends on `@tvui-kit/*` as `workspace:*`, `solid-js`, `@solidtv/solid`,
+  `@solidtv/renderer`, `@solidjs/router` and `@solidjs/web` (a peer of the router). The kit
+  packages never import the router or a renderer: routing is the app's own business.
+- `tsconfig.json` sets `"declaration": false`: an app emits no types, and the router's inferred
+  types cannot be named in a declaration.
+
+## Vite and the base path
+
+`apps/ott/vite.config.js` is the template:
+
+- `solidJsx(...)` from `rolldown.shared.js` compiles the app's and the packages' `.tsx` (and
+  `@solidtv/solid`'s `.jsx`, which also stays out of `optimizeDeps`).
+- `hexColors` turns `"#rrggbbaa"` literals into the renderer's numbers.
+- The `resolve.alias` list runs the packages from `src`, so a change to a block shows at once.
+- `base`: `OTT_BASE` if set; else, when `BASE_PATH` is set (the Pages build), the app's place in
+  the site, `<BASE_PATH>/apps/<name>/preview/`; else `"./"`, so the build runs from any folder
+  (a TV's local files). An absolute base is what lets a reload at a deep link find the scripts.
+
+## Routes on a TV
+
+The stage is a canvas: there are no `<a>` elements, so the router's link handling never applies.
+Screens move with the router's `navigate` only. `@solidjs/router` 2.0.1 is the version for Solid
+2 (`@solidtv/solid` lists it as an optional peer). Its parts used here are `createRouter`,
+`defineRoute`, `useNavigate`, `useLocation`, `Router.match` and the typed `Router.paths`.
+
+```tsx
+// router.tsx (shape; see apps/ott/src/router.tsx)
+export const appRoot = import.meta.env.BASE_URL.startsWith("/")
+  ? import.meta.env.BASE_URL
+  : location.pathname.replace(/[^/]*$/, "");
+
+export const Router = createRouter({
+  base: appRoot,
+  routes: [
+    { path: "/", component: Profiles },
+    { path: "/home", component: Home },
+    defineRoute({
+      path: "/title/:id",
+      info: { parent: () => "home" },
+      component: (p) => (
+        <Show when={p.location.pathname} keyed>
+          {(_path) => <TitleScreen id={p.params.id} />}
+        </Show>
+      ),
+    }),
+    { path: "*", component: () => (replace(appRoot, 0), undefined) },
+  ],
+});
+```
+
+```tsx
+// main.tsx: the root layout is the router's render-prop child
+render(() => <Router>{(props) => <App>{props.children}</App>}</Router>);
+```
+
+Rules the OTT app follows:
+
+- **One route per screen**, each path under `base: appRoot`. Two screens a section can switch
+  between are two routes (`/movies`, `/series`), so each mounts anew and takes the focus.
+- **Same route, other params** (another title, another episode): wrap the screen in a keyed
+  `<Show>` on `p.location.pathname`, so it mounts again and `autofocus` runs.
+- **URLs**: `Router.paths` builds them with the base: `paths.title(id)`. An optional param stops a
+  call (`paths.watch(id)(episode)`; `paths.watch(id)(undefined)` writes `undefined`), so give such
+  a route a small helper (`watchPath`). The root is `appRoot` (with its slash), not `paths()`.
+- **Navigate from handlers**: `useNavigate()` only works during a component's setup. The root
+  layout calls `bindNavigation()`, which keeps it for `push`, `showSection`, `reset` and `back`.
+  The focus manager calls key handlers under an owner where Solid refuses signal writes: run
+  navigation from a key handler with `runWithOwner(null, back)`, as `App.tsx` does (the kit's own
+  components already call `onPress` and `onSelect` that way).
+- **Screen stack**: `push(to)` opens a screen over this one, as a new history entry with
+  `state: { ott: depth + 1 }`; `showSection(name)` and the other replaces keep the depth. The
+  depth counts the entries the app added above the one it was opened at, read from
+  `history.state.ott`.
+- **Remote Back** (`onBack` and `onEscape` on the root frame, reached only when no block took the
+  key): with a depth above 0, `history.back()`, so remote Back and the browser's Back are the same
+  step. At depth 0 (a deep link), open the route's parent in place: each route names it in
+  `info.parent` (typed by augmenting `RouteInfo`), found with `Router.match(location.pathname)`.
+  Return `false` on a screen without a parent (Home, the profiles), so the key goes on to the
+  platform.
+- **Start over** (`reset`, after picking a profile): `history.go(-depth)`, then replace the first
+  entry with the target once `popstate` has come, so Back from Home does not walk into the old
+  screens.
+- **Focus given back**: `focus-memory.ts` keeps, per history entry (depth and path), the way from
+  the frame to the focused node (child indexes), from `activeElement`. When an entry that kept
+  one is shown again, it focuses that node once it exists (up to two seconds, for a screen whose
+  content loads late; a key pressed meanwhile cancels it). The lists follow the focus, so the rail
+  scrolls back to the card. `push` and the replaces forget the target entry's focus, so a screen
+  opened anew starts at its `autofocus`.
+- **404 restore**: a static host has no file at `/preview/title/x`. GitHub Pages serves the
+  site's `404.html`, which goes back to the app with `?route=title/x`
+  (`website/src/pages/404.astro`). `router.tsx` puts the URL back with `history.replaceState`
+  at module load, before the router reads it. An unknown path falls to the `*` route, which
+  replaces it with the root. The 404 page's `location.replace` drops `history.state`, so on Pages
+  a reload counts as depth 0: Back then opens the parent, and the kept focus (held in memory) is
+  gone. Under `pnpm dev` a reload keeps the state and Back walks the history.
+
+## Screens and blocks
+
+A screen is a few blocks from `@tvui-kit/block` (one subpath each, such as
+`@tvui-kit/block/rail`) and components from `@tvui-kit/component` in a 1920x1080 `Box`. Give one
+control `autofocus`. Put a top bar and the content in one vertical `List` (`screens/Shell.tsx`)
+so Up and Down move between them. Read the block's docs page for its props and keys. Call
+`push(paths.x(...))` from `onSelect` and `onPress`, and pass `back` to a block's `onBack`.
+
+## Check it
+
+```bash
+pnpm --filter <name> typecheck
+pnpm --filter <name> dev          # http://localhost:5174 for ott
+BASE_PATH=/tvui pnpm --filter "website..." build
+```
+
+Then serve `website/dist` under `/tvui` with a server that answers a missing file with
+`404.html`, as Pages does (`astro preview` does not), and in a browser at
+`/tvui/apps/<name>/preview/`: open every screen; use the browser's Back and Forward; reload on a
+deep link (`.../preview/watch/<id>/<episode>`) and press Escape until Home; go back from a title
+to the rail and see the same card focused. `globalThis.__active()` (set in `main.tsx`) returns
+the focused node, whose `announce` is its label.
+
+Report the app's bundle size from `pnpm --filter <name> build` when a dependency changes.
+
+## Gallery and deploy
+
+Follow the `tvui-deploy` skill: an entry in `website/src/apps.ts`, the intro pages, the website's
+`devDependencies` and the copy hook in `website/astro.config.mjs`, the 404 redirect for the
+app's preview path, and the entry in the org's gallery. Give the app a docs page like
+`website/src/content/docs/en/block/ott-demo.md` (and its `vi` twin).

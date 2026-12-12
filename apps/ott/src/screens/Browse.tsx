@@ -3,7 +3,7 @@ import { Box } from "@tvui-kit/component";
 import { CardGrid } from "@tvui-kit/block/grid";
 import { LoadingState } from "@tvui-kit/block/states";
 import { movies, series, type Title } from "../data";
-import { push } from "../router";
+import { paths, push } from "../router";
 import { Shell } from "./Shell";
 
 /** A category: all the movies or all the series, in a grid. Shows a skeleton while it "loads". */
@@ -26,7 +26,7 @@ export function Browse(props: { kind: "movies" | "series" }) {
             showText
             width={1856}
             height={900}
-            onSelect={(t: Title) => push({ name: "title", id: t.id })}
+            onSelect={(t: Title) => push(paths.title(t.id))}
           />
         </Show>
       </Box>

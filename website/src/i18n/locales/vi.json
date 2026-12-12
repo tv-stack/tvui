@@ -97,7 +97,7 @@
     "remote": "Remote hoặc bàn phím",
     "remoteArrows": "Phím mũi tên di chuyển tiêu điểm.",
     "remoteEnter": "Enter để mở, phát hoặc nhấn.",
-    "remoteBack": "Escape hoặc Backspace để quay lại, như nút Back của remote.",
+    "remoteBack": "Escape hoặc Backspace để quay lại, như nút Back của remote. Ở màn hình mở từ một đường dẫn, nó về màn hình phía trên: trình phát về trang phim, trang phim về Trang chủ.",
     "remoteType": "Ở màn Tìm kiếm, gõ chữ để nhập từ khóa.",
     "mouse": "Chuột hoặc trackpad",
     "mouseHover": "Trỏ vào một mục để chọn nó; nhấp để nhấn.",

@@ -3,7 +3,7 @@
 import type { Element } from "solid-js";
 import { Box, Button, List, Text, useTheme } from "@tvui-kit/component";
 import { TopNav } from "@tvui-kit/block/top-nav";
-import { push, showSection, type Section } from "../router";
+import { appRoot, push, showSection, type Section } from "../router";
 import { profile } from "../state";
 
 const sections = [
@@ -30,7 +30,7 @@ export function Shell(props: { section: Section; children: Element; focusNav?: b
           onActivate={(id) => id !== props.section && showSection(id as Section)}
           start={<Text fontFamily={theme.typography.fontFamily} fontSize={theme.typography.lg.fontSize} color={theme.colors.foreground}>OTT</Text>}
           end={
-            <Button variant="ghost" size="sm" label={`Profile: ${profile().name}. Switch profile`} onPress={() => push({ name: "profiles" })}>
+            <Button variant="ghost" size="sm" label={`Profile: ${profile().name}. Switch profile`} onPress={() => push(appRoot)}>
               {profile().name}
             </Button>
           }
