@@ -3,12 +3,12 @@ import { HeroBanner } from "@tvui-kit/block/hero";
 import { ContinueWatchingRail } from "@tvui-kit/block/continue-watching";
 import { ContentRail } from "@tvui-kit/block/rail";
 import { factsOf, genres, history, titles, type HistoryItem, type Title } from "../data";
-import { push } from "../router";
+import { paths, push, watchPath } from "../router";
 import { Shell } from "./Shell";
 import { bars } from "../scrollbars";
 
-const open = (t: Title) => push({ name: "title", id: t.id });
-const resume = (h: HistoryItem) => push({ name: "player", id: h.titleId, episodeId: h.episodeId });
+const open = (t: Title) => push(paths.title(t.id));
+const resume = (h: HistoryItem) => push(watchPath(h.titleId, h.episodeId));
 const featured = titles[0]!;
 
 export function Home() {
@@ -24,7 +24,7 @@ export function Home() {
         height={600}
         actions={
           <>
-            <Button label={`Play ${featured.title}`} onPress={() => push({ name: "player", id: featured.id })}>
+            <Button label={`Play ${featured.title}`} onPress={() => push(watchPath(featured.id))}>
               Play
             </Button>
             <Button variant="secondary" onPress={() => open(featured)}>

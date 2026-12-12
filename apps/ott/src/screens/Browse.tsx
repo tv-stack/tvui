@@ -3,7 +3,7 @@ import { Box } from "@tvui-kit/component";
 import { CardGrid } from "@tvui-kit/block/grid";
 import { LoadingState } from "@tvui-kit/block/states";
 import { movies, series, type Title } from "../data";
-import { push } from "../router";
+import { paths, push } from "../router";
 import { Shell } from "./Shell";
 import { bars } from "../scrollbars";
 
@@ -28,7 +28,7 @@ export function Browse(props: { kind: "movies" | "series" }) {
             width={1856}
             height={900}
             scrollBar={bars}
-            onSelect={(t: Title) => push({ name: "title", id: t.id })}
+            onSelect={(t: Title) => push(paths.title(t.id))}
           />
         </Show>
       </Box>

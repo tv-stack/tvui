@@ -9,7 +9,7 @@ import { hover } from "@tvui-kit/adapter-solidtv/hover";
 import { scroll } from "@tvui-kit/adapter-solidtv/scroll";
 import { darkTheme, usePointer } from "@tvui-kit/component";
 import { App } from "./App";
-import { appRoot } from "./router";
+import { Router, appRoot } from "./router";
 
 Config.rendererOptions = { appWidth: stage.width, appHeight: stage.height, deviceLogicalPixelRatio: stage.ratio };
 Config.fontSettings.fontFamily = darkTheme.typography.fontFamily;
@@ -38,7 +38,7 @@ render(() => {
   // A mouse or a pointer remote works too: hover focuses, click presses, the wheel scrolls what has a
   // scroll bar and steps the other lists.
   usePointer();
-  return <App />;
+  return <Router>{(props) => <App>{props.children}</App>}</Router>;
 });
 
 // For end-to-end checks: the focused node.

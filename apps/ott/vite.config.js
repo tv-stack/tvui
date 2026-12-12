@@ -29,6 +29,9 @@ export default defineConfig({
   plugins: [solidJsx(/\/(apps\/ott\/src|packages\/[^/]+\/src)\/.*\.tsx$|\/@solidtv\/solid\/.*\.jsx$/), hexColors],
   resolve: {
     alias: [
+      // The router imports the server-functions client for server functions the app does not
+      // have; it does not tree-shake (the Router root reaches it): a no-op module stands in.
+      { find: /^@solidjs\/web\/server-functions$/, replacement: src("src/no-server-functions.ts") },
       { find: /^@tvui-kit\/core$/, replacement: src("../../packages/core/src/index.ts") },
       { find: /^@tvui-kit\/base\/jsx-runtime$/, replacement: src("../../packages/base/src/jsx-runtime.ts") },
       { find: /^@tvui-kit\/base$/, replacement: src("../../packages/base/src/index.ts") },

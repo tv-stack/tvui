@@ -1,0 +1,61 @@
+---
+title: Ứng dụng OTT
+description: Một ứng dụng xem phim chạy được, ghép từ các block.
+group: Block
+order: 60
+---
+
+`apps/ott` trong repository là một ứng dụng xem phim nhỏ, làm từ các block và các component của kit, để xem chúng chạy cùng nhau và để bắt đầu một ứng dụng của bạn. Ứng dụng chạy trong trình duyệt ở 1920×1080 (co theo cửa sổ) và điều khiển bằng phím mũi tên, Enter, Escape (hoặc Backspace) như nút Back của remote, hoặc bằng chuột.
+
+Thử ngay trên trang này: [trang OTT](/apps/ott) giới thiệu các màn hình và cách điều khiển, còn [bản xem thử](/apps/ott/preview/) chạy chính ứng dụng.
+
+## Chạy ứng dụng
+
+```sh
+pnpm install
+# http://localhost:5174
+pnpm --filter ott dev
+# file tĩnh trong apps/ott/dist
+pnpm --filter ott build
+```
+
+## Màn hình
+
+| Màn hình | Block |
+| --- | --- |
+| Hồ sơ | `ProfilePicker` |
+| Trang chủ | `TopNav`, `HeroBanner`, `ContinueWatchingRail`, `ContentRail` |
+| Phim lẻ, Phim bộ | `TopNav`, `CardGrid`, `LoadingState` |
+| Trang phim | `TitleDetail`, `EpisodeList`, `ContentRail` |
+| Trình phát | `PlayerControls` trên một video giả lập (ảnh nền và đồng hồ) |
+| Tìm kiếm | `SearchPanel` |
+| Cài đặt | `SettingsList`, `EmptyState` |
+
+## Cách ghép ứng dụng
+
+- **Route**: ứng dụng định tuyến bằng `@solidjs/router` 2 (`createRouter` trong `apps/ott/src/router.tsx`), mỗi màn hình một route dưới base của bản build: `/`, `/home`, `/movies`, `/series`, `/search`, `/settings`, `/title/:id`, `/watch/:id/:episode?` và `/message/:kind`. Nút Back và Forward của trình duyệt đều chạy, và đường dẫn tới một màn hình có thể chia sẻ hoặc tải lại. Sân khấu là một canvas, không có thẻ link nào, nên màn hình chuyển bằng `navigate` của router, qua ba hàm: `push` mở một màn hình đè lên màn hiện tại (thêm một mục lịch sử), `showSection` hiện một mục của thanh trên thay cho màn hiện tại, và `back` để quay lại.
+- **Back**: một bộ xử lý phím ở gốc ứng dụng biến Escape và Backspace thành Back, trừ khi một block đã xử lý phím đó. Khi ứng dụng đã thêm mục lịch sử, Back chính là Back của trình duyệt. Ở mục lịch sử mà ứng dụng được mở (một đường dẫn được chia sẻ hoặc dấu trang), Back mở màn hình cha thay cho màn hiện tại, do `info.parent` của route chỉ ra: trình phát về trang phim, trang phim về Trang chủ. Ở Trang chủ và màn hồ sơ, Back không làm gì.
+- **Tiêu điểm**: mỗi màn hình khi mount đặt `autofocus` vào điều khiển đầu tiên; thanh trên và nội dung nằm trong một `List` dọc, nên Lên và Xuống chuyển giữa hai phần. Khi quay lại một màn hình, tiêu điểm trở về đúng điều khiển đã giữ nó, ví dụ thẻ phim bạn vừa mở trong một hàng (`apps/ott/src/focus-memory.ts`).
+- **Dữ liệu** là giả: tên phim, nội dung và tên người đều hư cấu, ảnh là ảnh minh họa từ Lorem Picsum, dùng miễn phí theo Unsplash License. Không có thương hiệu hay logo thật.
+- **Trình phát**: video là giả lập; các nút điều khiển ẩn sau ba giây không bấm phím và hiện lại khi bấm bất kỳ phím nào.
+
+## Chuột và máy tính
+
+- **Chuột và phím** luôn khớp nhau: di chuột đưa ứng dụng vào chế độ con trỏ, trong đó trỏ vào là chọn và nhấp là nhấn; một phím mũi tên đưa về chế độ phím và ẩn con trỏ. Chế độ nằm ở `<html data-input="pointer|key">`.
+- **Cuộn**: sân khấu co theo chiều rộng cửa sổ, nên cửa sổ thấp sẽ có thanh cuộn bình thường và trang cuộn như mọi trang web. Con lăn cuộn trang trước; khi trang không cuộn thêm được theo hướng đó, nó chuyển qua các hàng phim. Ở chế độ phím, di chuyển tiêu điểm sẽ cuộn trang để giữ nó trong tầm nhìn.
+- **Trình phát**: nhấp hoặc kéo trên thanh thời gian để tua, qua [`pointerSeek`](/blocks/player-controls#mouse-and-pointer) (tùy chọn); di chuột làm hiện các nút điều khiển.
+- Đổi chiều rộng cửa sổ sẽ tải lại trang, để dựng sân khấu theo tỉ lệ mới.
+
+## Xuất bản
+
+Trang tài liệu xuất bản ứng dụng cùng với nó: [thư viện ứng dụng](/apps) của trang liệt kê ứng dụng, trang giới thiệu ở `/apps/ott`, và bản build ở `/apps/ott/preview/`. Trang được phục vụ tại `tv-stack.github.io/tvui`, nên ứng dụng ở https://tv-stack.github.io/tvui/apps/ott/preview/. Trang chủ của tổ chức tại `tv-stack.github.io` liệt kê mọi dự án tv-stack, và thư viện tại https://tv-stack.github.io/apps liệt kê ứng dụng của chúng; nó chuyển các địa chỉ cũ `/apps/ott` và `/apps/ott/preview/` về ứng dụng ở đây. Một lần build làm cả hai, như workflow Pages chạy:
+
+```sh
+# Build trang và ứng dụng
+BASE_PATH=/tvui \
+  pnpm --filter "website..." build
+```
+
+- Website phụ thuộc vào package `ott`, nên bản build làm ứng dụng trước. `apps/ott/vite.config.js` đọc cùng `BASE_PATH` và build ứng dụng cho `<base>/apps/ott/preview/`. `OTT_BASE` đặt một đường dẫn khác. Không có cả hai, ứng dụng dùng URL tương đối và chạy từ bất kỳ thư mục nào.
+- Bản build của trang chép `apps/ott/dist` vào `website/dist/apps/ott/preview/`. Nó dừng lại nếu ứng dụng được build cho một đường dẫn khác.
+- Host tĩnh không có file ở URL của một màn hình, như `/apps/ott/preview/title/northern-line`. GitHub Pages trả về `404.html` của trang ở đó, và trang này đưa trình duyệt về ứng dụng với `?route=title/northern-line`. Ứng dụng đặt lại URL trước khi router đọc nó, nên router mở đúng màn hình đó.

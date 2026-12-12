@@ -1,7 +1,7 @@
 import { Box, useTheme } from "@tvui-kit/component";
 import { ProfilePicker } from "@tvui-kit/block/profile-picker";
 import { profiles } from "../data";
-import { reset } from "../router";
+import { paths, reset } from "../router";
 import { profileId, setProfileId } from "../state";
 import { stage } from "../desktop";
 
@@ -14,7 +14,7 @@ export function Profiles() {
         selected={profileId()}
         onSelect={(p) => {
           setProfileId(String(p.id));
-          reset({ name: "home" });
+          reset(paths.home);
         }}
         onAdd={() => {}}
       />

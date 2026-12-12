@@ -15,7 +15,7 @@ const others = LOCALES.filter((l) => l !== DEFAULT_LOCALE);
 const pick = `(function(d){var m=location.pathname.slice(${JSON.stringify(base.length)}).match(/^\\/([a-z]{2})(\\/|$)/);if(m&&${JSON.stringify(others)}.indexOf(m[1])>=0)d.lang=m[1]})(document.documentElement)`;
 // The OTT app (/apps/ott/preview/) is a single-page app: a URL it opened (…/preview/title/x) has no
 // file, so a reload lands here. Send it back to the app, which opens that screen from ?route=
-// (apps/ott/src/router.ts), before anything is drawn.
+// (apps/ott/src/router.tsx), before the router reads the URL.
 const app = `${base}/apps/ott/preview/`;
 const toApp = `(function(p,l){if(l.pathname.indexOf(p)===0&&l.pathname.length>p.length)l.replace(p+"?route="+encodeURIComponent(l.pathname.slice(p.length))+l.hash)})(${JSON.stringify(app)},location)`;
 const show = `.not-found{display:none}${LOCALES.map((l) => `html:lang(${l}) .not-found:lang(${l})`).join(",")}{display:block}`;

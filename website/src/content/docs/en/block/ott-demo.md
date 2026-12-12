@@ -13,8 +13,10 @@ Try it on this site: the [OTT page](/apps/ott) shows the screens and the control
 
 ```sh
 pnpm install
-pnpm --filter ott dev    # http://localhost:5174
-pnpm --filter ott build  # static files in apps/ott/dist
+# http://localhost:5174
+pnpm --filter ott dev
+# static files in apps/ott/dist
+pnpm --filter ott build
 ```
 
 ## Screens
@@ -31,8 +33,9 @@ pnpm --filter ott build  # static files in apps/ott/dist
 
 ## How it is put together
 
-- **Screens** are a stack in a signal: opening a title pushes it, Back pops it. In a browser the top screen is also the URL (`/title/<id>`, `/watch/<id>/<episode>`, `/movies`...), so the browser's Back and Forward work and a link to a screen can be shared or reloaded. A key handler at the root of the app turns Escape and Backspace into Back, unless a block handled it first.
-- **Focus**: each screen mounts with `autofocus` on its first control; the top bar and the content sit in a vertical `List`, so Up and Down move between them.
+- **Routes**: the app routes with `@solidjs/router` 2 (`createRouter` in `apps/ott/src/router.tsx`), one route per screen under the build's base: `/`, `/home`, `/movies`, `/series`, `/search`, `/settings`, `/title/:id`, `/watch/:id/:episode?` and `/message/:kind`. The browser's Back and Forward work, and a link to a screen can be shared or reloaded. The stage is a canvas with no links in it, so screens move with the router's `navigate`, through three helpers: `push` opens a screen over this one (a new history entry), `showSection` shows a top-bar section in its place, and `back` goes back.
+- **Back**: a key handler at the root of the app turns Escape and Backspace into Back, unless a block handled it first. While the app has added history entries, Back is the browser's Back. On the entry the app was opened at (a shared link or a bookmark), it opens the screen's parent in its place, named by the route's `info.parent`: the player leads to the title, the title to Home. On Home and on the profiles, Back does nothing.
+- **Focus**: each screen mounts with `autofocus` on its first control; the top bar and the content sit in a vertical `List`, so Up and Down move between them. Going back to a screen gives the focus back to the control that had it, such as the card you opened in a rail (`apps/ott/src/focus-memory.ts`).
 - **Data** is made up: titles, synopses and people's names are invented, and the pictures are placeholder photos from Lorem Picsum, free to use under the Unsplash License. There are no real brands or logos.
 - **Player**: the video is a placeholder; the controls hide after three seconds without a key and come back on any key.
 
@@ -48,9 +51,11 @@ pnpm --filter ott build  # static files in apps/ott/dist
 The docs site publishes the app with it: the site's [apps gallery](/apps) lists it, the intro page is at `/apps/ott`, and the built app at `/apps/ott/preview/`. The site is served at `tv-stack.github.io/tvui`, so the app is at https://tv-stack.github.io/tvui/apps/ott/preview/. The org's homepage at `tv-stack.github.io` lists every tv-stack project, and its gallery at https://tv-stack.github.io/apps lists their apps; it sends the older `/apps/ott` and `/apps/ott/preview/` addresses to the app here. One build does both, as the Pages workflow runs it:
 
 ```sh
-BASE_PATH=/tvui pnpm --filter "website..." build  # the site and the app, in website/dist
+# The site and the app, built
+BASE_PATH=/tvui \
+  pnpm --filter "website..." build
 ```
 
 - The website depends on the `ott` package, so the build makes the app first. `apps/ott/vite.config.js` reads the same `BASE_PATH` and builds the app for `<base>/apps/ott/preview/`. `OTT_BASE` sets another path. Without either, the app uses relative URLs and runs from any folder.
 - The site's build copies `apps/ott/dist` into `website/dist/apps/ott/preview/`. It stops if the app was built for another path.
-- A static host has no file at a screen's URL, such as `/apps/ott/preview/title/northern-line`. GitHub Pages serves the site's `404.html` there, and that page sends the browser back to the app with `?route=title/northern-line`. The app then opens that screen and puts the URL back.
+- A static host has no file at a screen's URL, such as `/apps/ott/preview/title/northern-line`. GitHub Pages serves the site's `404.html` there, and that page sends the browser back to the app with `?route=title/northern-line`. The app puts the URL back before the router reads it, so the router opens that screen.

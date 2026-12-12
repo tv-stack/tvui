@@ -28,7 +28,7 @@ this repository's own Pages (source: **GitHub Actions**):
 
 Deep links into an app (`/tvui/apps/ott/preview/title/northern-line`) have no file; Pages serves
 `404.html`, whose first script (`website/src/pages/404.astro`) sends them back to the app as
-`?route=title/northern-line`, and the app's router opens that screen and puts the URL back.
+`?route=title/northern-line`; the app puts the URL back and its router opens that screen (see the `tvui-app` skill).
 
 ## The org's homepage and gallery
 
