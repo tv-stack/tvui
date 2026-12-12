@@ -658,6 +658,8 @@ A keyboard adds the usual editing keys: Shift with the arrows selects; Ctrl (or 
 
 Editing opens the platform's text entry, so a TV's or a phone's on-screen keyboard comes up and input methods for languages like Vietnamese, Chinese or Korean compose text in the field.
 
+While the pointer is in use under an adapter that hides the focus look (`focusVisible` under `@tvui-kit/adapter-solidtv`), the field's ring (its border in `colors.ring`) is not drawn either. The focus stays where it is, and the next key draws it again (see [Host components](/base/host#the-focus-look-under-the-pointer)).
+
 ## Mouse and pointer
 
 With [`usePointer`](/base/pointer) running:

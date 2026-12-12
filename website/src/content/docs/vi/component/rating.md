@@ -181,6 +181,8 @@ Mọi prop của [Rating của base](/base/rating) trừ `size`, `spacing`, `emp
 | **Up** / **Down** | Không bị giữ lại: chúng chuyển focus. |
 | **Enter** / OK, **Back** | Không bị giữ lại. |
 
+Khi con trỏ đang được dùng với một adapter ẩn dáng focus (`focusVisible` với `@tvui-kit/adapter-solidtv`), dáng focus của các ngôi sao cũng không được vẽ. Focus vẫn ở nguyên chỗ, và phím kế tiếp vẽ lại nó (xem [Host components](/base/host#dáng-focus-khi-dùng-con-trỏ)).
+
 ## Chuột và con trỏ
 
 Khi [`usePointer`](/base/pointer) đang chạy:

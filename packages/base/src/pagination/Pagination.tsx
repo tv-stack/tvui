@@ -9,7 +9,7 @@ import {
   type PaginationItem,
   type PaginationWords,
 } from "@tvui-kit/core";
-import { Focusable, HostList, Text, useFocus, type HostKeyEvent, type HostNode, type ListProps, type BoxProps, type OmitProps } from "../host";
+import { Focusable, HostList, Text, useFocus, type HostKeyEvent, type HostNode, type ListProps, type BoxProps, type OmitProps, useFocusVisible } from "../host";
 import { Inert, FIT, styleFor, type StyleFor } from "../navigation";
 
 export type { PaginationItem, PaginationWords } from "@tvui-kit/core";
@@ -109,6 +109,8 @@ export function Pagination(props: PaginationProps) {
   const focus = useFocus();
   const words = () => props.words ?? PAGINATION_WORDS;
   const [focused, setFocused] = createSignal<string | undefined>();
+  // The focus look shows only while the focus is visible (not while the pointer is in use).
+  const shown = useFocusVisible();
   const items = createMemo<PaginationItem[]>(() =>
     props.pages === false ? [] : paginationItems({ page: state.page(), total: props.total, siblings: props.siblings, boundaries: props.boundaries }),
   );
@@ -183,7 +185,7 @@ export function Pagination(props: PaginationProps) {
       page: 0,
       control: p.control,
       current: false,
-      focused: focused() === p.control,
+      focused: shown() && focused() === p.control,
       disabled: controlDisabled(p.control),
     }));
     return (
@@ -218,7 +220,7 @@ export function Pagination(props: PaginationProps) {
             const s = createMemo<PaginationButtonState>(() => ({
               page: page(),
               current: page() === state.page(),
-              focused: focused() === `slot${slot}`,
+              focused: shown() && focused() === `slot${slot}`,
               disabled: !!props.disabled || page() === 0,
             }));
             return (

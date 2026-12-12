@@ -206,7 +206,15 @@ import { focusVisible } from "@tvui-kit/adapter-solidtv/focus-visible";
 const { render } = createRendererWith([focusVisible]);
 ```
 
-Without `usePointer`, nothing of it runs, and an app that does not import it does not ship it. A look a component draws from its own focus state rather than from a `$focus` style (a slider's value, a number input's border) still follows the focus.
+Without `usePointer`, nothing of it runs, and an app that does not import it does not ship it. A look a component draws from its own focus state rather than from a `$focus` style (a slider's label, a number input's border, a menu's focused item) hides too: the adapter's optional `focusVisible()` says whether the focus look shows, and such a component reads it with `useFocusVisible()`, which is always `true` under an adapter without it. A component of your own does the same:
+
+```tsx
+import { useFocusVisible } from "@tvui-kit/base";
+
+const shown = useFocusVisible();
+const borderColor = () =>
+  shown() && focused() ? theme.colors.ring : theme.colors.border;
+```
 
 ## Accessibility
 

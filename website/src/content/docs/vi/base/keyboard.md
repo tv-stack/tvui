@@ -285,6 +285,8 @@ Logic nằm trong `@tvui-kit/core`, không có Solid: `keyboardGeometry` (vị t
 
 Mỗi phím là một `Focusable` trong một `Box`, không nằm trong `List`: bàn phím tự di chuyển focus bằng `useFocus`, theo hình học của nó. Sau khi đổi bố cục, phím nằm dưới tâm phím vừa nhấn (nếu không có thì phím gần nhất) nhận focus (`autofocus` trên phím mới); Shift và Caps lock chỉ đổi nhãn.
 
+Khi con trỏ đang được dùng với một adapter ẩn dáng focus (`focusVisible` với `@tvui-kit/adapter-solidtv`), `focusTextColor` của phím có focus (và `focused` trong `renderKey`) cũng không được vẽ. Focus vẫn ở nguyên chỗ, và phím kế tiếp vẽ lại nó (xem [Host components](/base/host#dáng-focus-khi-dùng-con-trỏ)).
+
 ## Chuột và con trỏ
 
 Khi [`usePointer`](/base/pointer) đang chạy, rê chuột lên một phím sẽ đánh dấu nó và click sẽ chuyển focus tới nó và nhấn nó; các phím mũi tên đi tiếp từ phím đang có focus.

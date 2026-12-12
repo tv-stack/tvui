@@ -13,6 +13,7 @@ import {
   type InputProps as BaseInputProps,
   type OmitProps,
   type TextField,
+  useFocusVisible,
 } from "@tvui-kit/base";
 import { useTheme } from "../theme";
 
@@ -114,6 +115,8 @@ export function Input(props: InputProps) {
   const showReveal = () => !!props.masked && !!props.revealable && !props.disabled;
   const width = () => props.width ?? 640;
   const focusWithin = () => fieldFocused() || buttonFocused();
+  // The focus look shows only while the focus is visible (not while the pointer is in use).
+  const shown = useFocusVisible();
   // The field's width: what the frame has left after its padding and buttons (set outright: some
   // layouts grow a box only beside others, and the field is often alone).
   const revealWidth = () =>
@@ -121,8 +124,8 @@ export function Input(props: InputProps) {
   const fieldWidth = () =>
     width() - 2 * padX() - (showClear() ? button() + theme.spacing.xs : 0) - (showReveal() ? Math.ceil(revealWidth()) + theme.spacing.xs : 0);
 
-  const borderColor = () => (invalid() ? c.destructive : focusWithin() ? c.ring : c.border);
-  const borderWidth = () => (props.appearance === false ? 0 : focusWithin() ? theme.focus.ringWidth : 2);
+  const borderColor = () => (invalid() ? c.destructive : shown() && focusWithin() ? c.ring : c.border);
+  const borderWidth = () => (props.appearance === false ? 0 : shown() && focusWithin() ? theme.focus.ringWidth : 2);
 
   const text = (content: () => string, color: () => Color, token = type) => (
     <Text fontFamily={theme.typography.fontFamily} fontSize={token().fontSize} lineHeight={token().lineHeight} color={color()}>

@@ -233,6 +233,8 @@ An item's `MenuItemState` (for `item`): `focused`, `disabled`, `checked` (a chec
 
 On the trigger: **OK** opens a menu button's menu; **Menu** (`ContextMenu`) or **Shift+F10** opens a context menu.
 
+While the pointer is in use under an adapter that hides the focus look (`focusVisible` under `@tvui-kit/adapter-solidtv`), the focused item's `focusColor` and `focusTextColor` (and the `focused` state of a custom item) is not drawn either. The focus stays where it is, and the next key draws it again (see [Host components](/base/host#the-focus-look-under-the-pointer)).
+
 ## Mouse and pointer
 
 With [`usePointer`](/base/pointer) running:

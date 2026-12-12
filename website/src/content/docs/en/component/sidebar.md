@@ -182,6 +182,8 @@ Every [base Sidebar](/base/sidebar#props) prop except `itemStyle`, `itemTransiti
 | **Right** | Opens a branch or steps into it; on a plain item, back to the content. |
 | **Left** | Closes a branch or goes to its parent. |
 
+While the pointer is in use under an adapter that hides the focus look (`focusVisible` under `@tvui-kit/adapter-solidtv`), the focused row's look is not drawn either. The focus stays where it is, and the next key draws it again (see [Host components](/base/host#the-focus-look-under-the-pointer)).
+
 ## Mouse and pointer
 
 With [`usePointer`](/base/pointer) running: **hover** marks an item, a **click** focuses it (which opens an `"auto"` sidebar) and goes to the page or toggles a branch, and the **wheel** moves through the items.

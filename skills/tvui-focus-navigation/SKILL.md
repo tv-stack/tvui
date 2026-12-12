@@ -142,8 +142,10 @@ focus restores it. When the platform asks for reduced motion, check `useReducedM
 - Opt-in `focusVisible` (`@tvui-kit/adapter-solidtv/focus-visible`, runs with `usePointer`) hides the
   focus look while the pointer is in use (mouse move, button, wheel, touch) by taking `$focus` off
   the focused node, and gives it back at the next real key (not a lone modifier) before the key acts.
-  Focus and `selected` never change for it; hover shows on the focused node meanwhile. Looks drawn
-  from a component's own focus signal are not hidden. Test it through `node.states.has("$focus")`
+  Focus and `selected` never change for it; hover shows on the focused node meanwhile. The adapter's
+  `focusVisible()` turns `false` meanwhile; a component that draws a focus look from its own focus
+  signal gates it with `useFocusVisible()` from base (always `true` without the extension), so every
+  focus look hides alike. Test it through `node.states.has("$focus")`
   (`packages/adapter-solidtv/test/focus-visible.test.tsx`).
 - The hover look: under a theme, base `Focusable` adds to a style sheet without its own `$hover`
   a border half `focus.ringWidth` wide (at least 2) in `colors.mutedForeground`, with a base

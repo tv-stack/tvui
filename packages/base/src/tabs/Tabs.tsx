@@ -1,6 +1,6 @@
 import { For, createMemo, createSignal, omit, onSettled, untrack, type Accessor, type Element } from "solid-js";
 import { TAB_WORDS, edgeIndex, edgeKey, tabLabel, type Color, type TabWords, type TabsActivation } from "@tvui-kit/core";
-import { Focusable, HostList, Text, useFocus, type HostKeyEvent, type HostNode, type ListProps, type BoxProps, type OmitProps } from "../host";
+import { Focusable, HostList, Text, useFocus, type HostKeyEvent, type HostNode, type ListProps, type BoxProps, type OmitProps, useFocusVisible } from "../host";
 import { createFocusWithin, FIT, styleFor, type StyleFor } from "../navigation";
 
 export type { TabWords, TabsActivation } from "@tvui-kit/core";
@@ -96,6 +96,8 @@ export function Tabs(props: TabsProps) {
   const focus = useFocus();
   const nodes = new Map<string, HostNode>();
   const [focused, setFocused] = createSignal<string | undefined>();
+  // The focus look shows only while the focus is visible (not while the pointer is in use).
+  const shown = useFocusVisible();
   const [, onWithin] = createFocusWithin();
   let timer: ReturnType<typeof setTimeout> | undefined;
   onSettled(() => () => clearTimeout(timer));
@@ -157,7 +159,7 @@ export function Tabs(props: TabsProps) {
           const state = createMemo<TabState>(() => ({
             index: index(),
             selected: tabs.value() === item.value,
-            focused: focused() === item.value,
+            focused: shown() && focused() === item.value,
             disabled: !!props.disabled || !!item.disabled,
           }));
           return (

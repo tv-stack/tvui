@@ -25,6 +25,7 @@ import {
   type HostKeyEvent,
   type HostNode,
   type OmitProps,
+  useFocusVisible,
 } from "../host";
 
 export type { SelectEntry, SelectGroup, SelectItem, SelectOption } from "@tvui-kit/core";
@@ -376,6 +377,8 @@ function Menu<V>(m: MenuProps<V>, k: Metrics): Element {
   const props = m.props;
   // The focused row, by identity: a search makes new rows, and the old one's blur must not clear the new one's focus.
   const [focused, setFocused] = createSignal<object | null>(null);
+  // The focus look shows only while the focus is visible (not while the pointer is in use).
+  const shown = useFocusVisible();
   const nodes: (HostNode | undefined)[] = [];
   let searchNode: HostNode | undefined;
   const anchor = m.anchor();
@@ -462,7 +465,7 @@ function Menu<V>(m: MenuProps<V>, k: Metrics): Element {
   const row = (entry: SelectEntry<V | null>, index: number) => {
     const option = entry.option;
     const key = {};
-    const on = () => focused() === key;
+    const on = () => shown() && focused() === key;
     const selected = () => m.isSelected(option);
     const fg = () => (option.disabled ? k.muted() : on() ? (k.look().focusTextColor ?? k.textColor()) : k.textColor());
     const radius = () => Math.max(0, (k.look().radius ?? 12) - k.pad() / 2);

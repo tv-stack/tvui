@@ -26,6 +26,7 @@ import {
   useViewport,
   type HostKeyEvent,
   type HostNode,
+  useFocusVisible,
 } from "../host";
 import { Inert } from "../navigation";
 
@@ -414,6 +415,8 @@ function OpenMenu(props: MenuProps): Element {
   };
 
   const [focused, setFocused] = createSignal<string>("");
+  // The focus look shows only while the focus is visible (not while the pointer is in use).
+  const shown = useFocusVisible();
   const name = untrack(() => props.label);
   if (name) announce(`${name}, menu`);
   // After the overlay has put itself on top of the app (a microtask after it is made).
@@ -446,7 +449,7 @@ function OpenMenu(props: MenuProps): Element {
                     const item = () => entry() as MenuItem;
                     const key = `${level}:${index}`;
                     const state = createMemo<MenuItemState>(() => ({
-                      focused: focused() === key,
+                      focused: shown() && focused() === key,
                       disabled: kind() === "item" && !!item().disabled,
                       checked: checked(entry()) || (entry().type === "submenu" && path()[level] === index),
                       level,

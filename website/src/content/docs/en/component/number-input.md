@@ -214,6 +214,8 @@ Every [base Number Input](/base/number-input#props) prop except its look props (
 
 Only a number can be typed: digits, one decimal mark and a leading minus when `min` is unset or below 0.
 
+While the pointer is in use under an adapter that hides the focus look (`focusVisible` under `@tvui-kit/adapter-solidtv`), the field's ring (its border in `colors.ring`) is not drawn either. The focus stays where it is, and the next key draws it again (see [Host components](/base/host#the-focus-look-under-the-pointer)).
+
 ## Mouse and pointer
 
 With [`usePointer`](/base/pointer) running, hover marks a button or the field. A press on a button steps once, and held it repeats (after 400 ms, every 80 ms). A press on the field edits it and places the caret.

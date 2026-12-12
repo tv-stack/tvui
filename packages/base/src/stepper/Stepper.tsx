@@ -1,6 +1,6 @@
 import { For, Show, createMemo, createSignal, omit, untrack, type Accessor, type Element } from "solid-js";
 import { STEP_WORDS, canSelectStep, stepLabel, stepStatus, type Color, type Orientation, type StepStatus, type StepWords } from "@tvui-kit/core";
-import { Box, Focusable, HostList, Text, useMeasureText, type BoxProps, type BoxStyleSheet, type OmitProps } from "../host";
+import { Box, Focusable, HostList, Text, useMeasureText, type BoxProps, type BoxStyleSheet, type OmitProps, useFocusVisible } from "../host";
 import { Inert, styleFor, type StyleFor } from "../navigation";
 
 export type { StepStatus, StepWords } from "@tvui-kit/core";
@@ -130,6 +130,8 @@ const marks: Record<StepStatus, (n: number, icon?: string) => string> = {
 export function Stepper(props: StepperProps) {
   const stepper = createStepper(props);
   const [focused, setFocused] = createSignal(-1);
+  // The focus look shows only while the focus is visible (not while the pointer is in use).
+  const shown = useFocusVisible();
   const vertical = () => props.orientation === "vertical";
   const below = () => props.labelPlacement === "bottom";
   // A vertical stepper lines its steps up on the start edge; labels below hang from the top.
@@ -193,7 +195,7 @@ export function Stepper(props: StepperProps) {
       index: p.index(),
       count: props.steps.length,
       status: stepper.status(p.index()),
-      focused: focused() === p.index(),
+      focused: shown() && focused() === p.index(),
       selectable: !props.disabled && stepper.selectable(p.index()),
     }));
     const look = () => styleFor(props.stepStyle, state()) as BoxStyleSheet | undefined;

@@ -132,6 +132,8 @@ A pointer's preview is passed to `item` as `preview`.
 - **Home** / **End**: 0 / `count`.
 - **Up**, **Down**, **Enter** and **Back** are not consumed.
 
+While the pointer is in use under an adapter that hides the focus look (`focusVisible` under `@tvui-kit/adapter-solidtv`), the `focused` that each item gets is not drawn either. The focus stays where it is, and the next key draws it again (see [Host components](/base/host#the-focus-look-under-the-pointer)).
+
 ## Mouse and pointer
 
 With [`usePointer`](/base/pointer) running, hover marks the rating and previews the value under the pointer (with the adapter's `hover`) (counting the gap after an item with it). A press takes the pointer: moves preview, and the release sets the value, or clears it when it is the current one and `clearable`. A touch drag does not scroll the page; a canceled press sets nothing.

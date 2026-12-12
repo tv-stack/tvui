@@ -177,6 +177,8 @@ Every [Focusable](/base/host#focusable) prop except `children`, `onPress`, `onKe
 - **Enter** / OK chooses the focused option. Letters jump the same way as on the field, or with `search`, type into the search.
 - **Back** / **Escape** closes the menu without a change. Focus goes back to the field when the menu closes.
 
+While the pointer is in use under an adapter that hides the focus look (`focusVisible` under `@tvui-kit/adapter-solidtv`), the focused option's `focusColor` and `focusTextColor` (and `focused` in `renderItem`) is not drawn either. The focus stays where it is, and the next key draws it again (see [Host components](/base/host#the-focus-look-under-the-pointer)).
+
 ## Mouse and pointer
 
 With [`usePointer`](/base/pointer) running, a click or a tap on the field opens the menu, hovering an option marks it, a click or a tap chooses it, the wheel moves through the options, and a press outside the menu closes it.

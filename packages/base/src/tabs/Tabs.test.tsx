@@ -1,6 +1,6 @@
 import { expect, test, vi } from "vitest";
 import { createSignal, flush } from "solid-js";
-import { mount } from "@tvui-kit/adapter-test";
+import { createTestHost, mount } from "@tvui-kit/adapter-test";
 import { Button } from "../button";
 import { List } from "../list";
 import { Tabs, type TabItem } from "./Tabs";
@@ -99,4 +99,29 @@ test("a tab's look and content follow its state", async () => {
   expect(root.children[1]!.get("color")).toBe("#00ff00ff");
   expect(root.children[1]!.children[0]!.label).toBe("Movies (focused)");
   expect(host.focused()).toBe(root.children[1]);
+});
+
+test("the focused tab's look hides while the adapter says the focus is not visible (the pointer in use), and focus stays", async () => {
+  const [visible, setVisible] = createSignal(true);
+  const host = Object.assign(createTestHost(), { focusVisible: visible });
+  const { root } = await mount(
+    () => (
+      <Tabs
+        items={items.slice(0, 2)}
+        tabStyle={(s) => ({ color: s.selected ? "#ff0000ff" : s.focused ? "#00ff00ff" : "#000000ff" })}
+        tab={(item, state) => <Button label={`${item.label}${state().focused ? " (focused)" : ""}`} />}
+      />
+    ),
+    host,
+  );
+  root.children[1]!.focus();
+  expect(root.children[1]!.get("color")).toBe("#00ff00ff");
+  setVisible(false);
+  flush();
+  expect(root.children[1]!.get("color")).toBe("#000000ff");
+  expect(root.children[1]!.children[0]!.label).toBe("Movies");
+  expect(host.focused()).toBe(root.children[1]);
+  setVisible(true);
+  flush();
+  expect(root.children[1]!.children[0]!.label).toBe("Movies (focused)");
 });

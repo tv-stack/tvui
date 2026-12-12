@@ -8,7 +8,7 @@
     "gzip": 8090
   },
   "plain-component": {
-    "min": 44704,
-    "gzip": 16207
+    "min": 44780,
+    "gzip": 16227
   }
 }

@@ -353,6 +353,8 @@ The opt-in layouts are in `@tvui-kit/component/keyboard/layouts`: `alphabetLayou
 
 After a layout key, focus goes to the key of the new layout under the center of the one pressed (or else the nearest), so `?123` and `ABC` sit under each other. Shift changes the labels only; focus does not move.
 
+While the pointer is in use under an adapter that hides the focus look (`focusVisible` under `@tvui-kit/adapter-solidtv`), the focused key's look is not drawn either. The focus stays where it is, and the next key draws it again (see [Host components](/base/host#the-focus-look-under-the-pointer)).
+
 ## Mouse and pointer
 
 With [`usePointer`](/base/pointer) running, hover marks a key and a click focuses and presses it, as OK does. The arrows go on from the focused key, not the one under the pointer.

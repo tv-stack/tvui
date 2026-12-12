@@ -193,8 +193,11 @@ The focus model is described in the `tvui-focus-navigation` skill. In short:
   turns or a finger touches, and puts it back at the next real key other than Shift, Control, Alt or
   Meta, before the key acts (an arrow moves on in the same press). The focus itself and every list's
   `selected` stay; hover then shows on the focused node too, and focus a click gives lands without the
-  look. Only the focused node's own state goes: a look a component draws from its own focus signal
-  (Slider, Number Input) stays. The OTT app turns it on (`apps/ott/src/main.tsx`). Never hide the
+  look. The adapter's optional `focusVisible()` turns `false` meanwhile (`HostAdapter.focusVisible`),
+  and every component that draws a focus look from its own focus state reads it through
+  `useFocusVisible()` (`packages/base/src/host/components.ts`; always `true` without the extension):
+  Tabs, Pagination, Sidebar, Rating, Stepper, Menu, Select, the edit menu, OTP Input, Slider, Keyboard,
+  and the styled Input, Number Input, Slider and Carousel. The OTT app turns it on (`apps/ott/src/main.tsx`). Never hide the
   focus by moving it or by a style of your own.
 - The mouse cursor is built into the adapter's pointer (`packages/adapter-solidtv/src/cursor.ts`):
   `pointer` over what a click presses (the node hover marks) and over a scroll bar, `grab` over the
@@ -295,7 +298,9 @@ The focus model is described in the `tvui-focus-navigation` skill. In short:
 - State looks go in one style sheet: base values plus `$focus`, `$pressed`, `$disabled`
   overrides. Give a base value for every key a state sets, so leaving the state restores it. The
   focused look is a `theme.focus.ringWidth` border in `colors.ring`, plus
-  `scale: theme.focus.scale`; disabled is `alpha: 0.4`.
+  `scale: theme.focus.scale`; disabled is `alpha: 0.4`. A focus look that cannot go in the style
+  sheet (drawn from a focus signal: a border on a frame, a text color, a `focused` handed to a render
+  prop) is drawn only while `useFocusVisible()` is `true`, so it hides with the ring under the pointer.
 - Focus does not scale by default: `focus.scale` is 1 in `darkTheme` and `lightTheme`, so the
   ring (and any fill change) shows focus and nothing around the control moves. An app opts in by
   setting `focus.scale` above 1 in its theme (`{ ...darkTheme, focus: { ...darkTheme.focus, scale:

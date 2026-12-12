@@ -181,6 +181,8 @@ Every [base Rating](/base/rating) prop except `size`, `spacing`, `emptyColor`, `
 | **Up** / **Down** | Not consumed: they move focus. |
 | **Enter** / OK, **Back** | Not consumed. |
 
+While the pointer is in use under an adapter that hides the focus look (`focusVisible` under `@tvui-kit/adapter-solidtv`), the focused look of the stars is not drawn either. The focus stays where it is, and the next key draws it again (see [Host components](/base/host#the-focus-look-under-the-pointer)).
+
 ## Mouse and pointer
 
 With [`usePointer`](/base/pointer) running:

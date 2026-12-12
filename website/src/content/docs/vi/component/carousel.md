@@ -227,6 +227,8 @@ Mọi prop của [Box](/base/host#box), cộng thêm `index` (`number`, bắt bu
 
 Các nút và chấm dành cho con trỏ: remote không bao giờ dừng ở chúng, và một phím mũi tên trên chúng trả focus về viewport.
 
+Khi con trỏ đang được dùng với một adapter ẩn dáng focus (`focusVisible` với `@tvui-kit/adapter-solidtv`), viền focus của mục đang chọn cũng không được vẽ. Focus vẫn ở nguyên chỗ, và phím kế tiếp vẽ lại nó (xem [Host components](/base/host#dáng-focus-khi-dùng-con-trỏ)).
+
 ## Chuột và con trỏ
 
 Di chuột lên một nút hay một chấm để đánh dấu nó rồi click. Kéo hoặc vuốt viewport: khi thả nó dừng ở mục gần nhất, và một cú hất đi ít nhất một mục. Chạm một mục để chọn, chạm mục đang chọn để bấm nó. Con lăn đi qua các mục.

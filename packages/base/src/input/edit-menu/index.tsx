@@ -3,7 +3,7 @@
 // drawn in the adapter's overlay. Opt-in: nothing here is in an app that does not import it.
 import { createComponent, createMemo, createRenderEffect, createSignal, untrack, type Accessor, type Element } from "solid-js";
 import { EDIT_COMMAND_LABELS, editCommands, type EditCommand } from "@tvui-kit/core/edit-commands";
-import { Box, Focusable, HostList, Overlay, Text, useBounds, useClipboard, useFocus, useMeasureText, type HostKeyEvent, type HostNode } from "../../host";
+import { Box, Focusable, HostList, Overlay, Text, useBounds, useClipboard, useFocus, useMeasureText, type HostKeyEvent, type HostNode, useFocusVisible } from "../../host";
 import { selectionRange, type Color } from "@tvui-kit/core";
 import type { TextField, TextFieldPlace, TextFieldProps } from "../createTextField";
 
@@ -89,6 +89,8 @@ export function EditMenu(props: EditMenuProps): Element {
   const x = () => Math.max(0, props.placement === "above" ? props.x - width() / 2 : props.x);
   const y = () => Math.max(0, props.placement === "above" ? props.y - height() : props.y);
   const [focused, setFocused] = createSignal(-1);
+  // The focus look shows only while the focus is visible (not while the pointer is in use).
+  const shown = useFocusVisible();
   const onKeyDown = (e: HostKeyEvent) => {
     if (e.key !== "Escape" && e.key !== "Back") return false;
     props.onClose("key");
@@ -110,7 +112,7 @@ export function EditMenu(props: EditMenuProps): Element {
               align="center"
               padding={[0, itemPad()]}
               radius={Math.max(0, (look().radius ?? 12) - pad() / 2)}
-              color={focused() === i ? (look().focusColor ?? "#3b82f6ff") : "#00000000"}
+              color={shown() && focused() === i ? (look().focusColor ?? "#3b82f6ff") : "#00000000"}
               onFocusChange={(on) => setFocused((f) => (on ? i : f === i ? -1 : f))}
               onKeyDown={onKeyDown}
               onPress={item.onSelect}
@@ -118,7 +120,7 @@ export function EditMenu(props: EditMenuProps): Element {
               <Text
                 fontFamily={look().fontFamily}
                 fontSize={fontSize()}
-                color={focused() === i ? (look().focusTextColor ?? look().textColor ?? "#fafafaff") : (look().textColor ?? "#fafafaff")}
+                color={shown() && focused() === i ? (look().focusTextColor ?? look().textColor ?? "#fafafaff") : (look().textColor ?? "#fafafaff")}
               >
                 {item.label}
               </Text>

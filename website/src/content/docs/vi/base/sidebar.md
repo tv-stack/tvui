@@ -199,6 +199,8 @@ Khi thu lại, các nhãn mờ dần và các nhánh hiện như đang đóng; t
 
 Với `side="right"`, Trái và Phải đổi chỗ cho nhau. Focus đi vào sidebar ở trang hiện tại.
 
+Khi con trỏ đang được dùng với một adapter ẩn dáng focus (`focusVisible` với `@tvui-kit/adapter-solidtv`), trạng thái `focused` của mỗi hàng cũng không được vẽ. Focus vẫn ở nguyên chỗ, và phím kế tiếp vẽ lại nó (xem [Host components](/base/host#dáng-focus-khi-dùng-con-trỏ)).
+
 ## Chuột và con trỏ
 
 Khi [`usePointer`](/base/pointer) đang chạy:

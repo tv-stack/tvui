@@ -158,6 +158,8 @@ The code logic is in `@tvui-kit/core`, with no Solid in it: `otpInsert`, `otpBac
 
 The caret never goes past the first empty cell, so a code is always typed in order. On focus the caret goes to the first empty cell; with `clearOnFocus` the code is cleared.
 
+While the pointer is in use under an adapter that hides the focus look (`focusVisible` under `@tvui-kit/adapter-solidtv`), the active cell's border and caret (and `active` and `focused` in `renderCell`) is not drawn either. The focus stays where it is, and the next key draws it again (see [Host components](/base/host#the-focus-look-under-the-pointer)).
+
 ## Mouse and pointer
 
 With [`usePointer`](/base/pointer) running, hover marks the field. A press focuses it, puts the caret on the cell under the pointer (or the first empty one, if that is earlier) and opens the keyboard.

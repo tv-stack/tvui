@@ -233,6 +233,8 @@ Mọi mục còn nhận `icon` (một glyph trước nhãn), `hint`, `descriptio
 
 Trên trigger: **OK** mở menu của nút menu; **Menu** (`ContextMenu`) hoặc **Shift+F10** mở menu ngữ cảnh.
 
+Khi con trỏ đang được dùng với một adapter ẩn dáng focus (`focusVisible` với `@tvui-kit/adapter-solidtv`), `focusColor` và `focusTextColor` của mục có focus (và trạng thái `focused` của một mục tự vẽ) cũng không được vẽ. Focus vẫn ở nguyên chỗ, và phím kế tiếp vẽ lại nó (xem [Host components](/base/host#dáng-focus-khi-dùng-con-trỏ)).
+
 ## Chuột và con trỏ
 
 Khi [`usePointer`](/base/pointer) đang chạy:

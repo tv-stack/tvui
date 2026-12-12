@@ -230,6 +230,8 @@ Vượt quá `maxHeight` thì menu cuộn để giữ mục đang focus trong kh
 | **Back** / **Escape** | Đóng một tầng; focus quay về nút. |
 | Một chữ cái | Nhảy tới mục kế tiếp bắt đầu bằng chữ đó. |
 
+Khi con trỏ đang được dùng với một adapter ẩn dáng focus (`focusVisible` với `@tvui-kit/adapter-solidtv`), nền và chữ của mục có focus cũng không được vẽ. Focus vẫn ở nguyên chỗ, và phím kế tiếp vẽ lại nó (xem [Host components](/base/host#dáng-focus-khi-dùng-con-trỏ)).
+
 ## Chuột và con trỏ
 
 Khi [`usePointer`](/base/pointer) đang chạy: **hover** đánh dấu một mục, **click** chọn mục, **click ra ngoài** đóng menu, và **cuộn chuột** cuộn menu dài. **Click chuột phải** mở menu ngữ cảnh tại con trỏ (với module `rightClick`).

@@ -24,7 +24,7 @@ import {
   type ShiftState,
   type TextEditState,
 } from "@tvui-kit/core";
-import { Box, Focusable, Text, useAnnounce, useFocus, type Border, type BoxProps, type BoxStyle, type HostKeyEvent, type HostNode, type OmitProps } from "../host";
+import { Box, Focusable, Text, useAnnounce, useFocus, type Border, type BoxProps, type BoxStyle, type HostKeyEvent, type HostNode, type OmitProps, useFocusVisible } from "../host";
 import type { TextField, TextFieldExtension, TextFieldProps } from "../input/createTextField";
 
 export type { KeyboardAction, KeyboardKey, KeyboardLayout, KeyPosition } from "@tvui-kit/core";
@@ -220,6 +220,8 @@ const isCharacter = (a: KeyboardAction) => a.type === "char";
  */
 export function Keyboard(props: KeyboardProps): Element {
   const focusNode = useFocus();
+  // The focus look shows only while the focus is visible (not while the pointer is in use).
+  const shown = useFocusVisible();
   const say = useAnnounce();
   const look = () => props.look ?? {};
   const metrics = () => ({ keyWidth: look().keyWidth ?? 64, keyHeight: look().keyHeight ?? 64, gap: look().gap ?? 8 });
@@ -391,7 +393,7 @@ export function Keyboard(props: KeyboardProps): Element {
       return !!at && at.row === rect.row && at.index === rect.index;
     });
     const focusStyle = () => look().focus ?? { border: { width: 4, color: "#3b82f6ff" } };
-    const ink = () => (isFocused() && look().focusTextColor ? look().focusTextColor! : color());
+    const ink = () => (shown() && isFocused() && look().focusTextColor ? look().focusTextColor! : color());
     return (
       <Focusable
         x={rect.x}
@@ -431,7 +433,7 @@ export function Keyboard(props: KeyboardProps): Element {
         }}
       >
         {props.renderKey ? (
-          props.renderKey({ key: rect.key, label: label(), focused: isFocused(), active: active(), character, width: rect.width, height: rect.height })
+          props.renderKey({ key: rect.key, label: label(), focused: shown() && isFocused(), active: active(), character, width: rect.width, height: rect.height })
         ) : rect.key.icon && iconRenderer() ? (
           iconRenderer()!(rect.key.icon, {
             get size() {

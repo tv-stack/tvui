@@ -497,6 +497,8 @@ Khi ô nhập có focus nhưng chưa chỉnh sửa, các phím mũi tên di chuy
 
 Với bàn phím: Shift+mũi tên, Shift+Home và Shift+End để chọn; Ctrl hoặc Alt với các mũi tên, Backspace và Delete làm việc theo từ; Home và End tới hai đầu dòng, Ctrl+Home và Ctrl+End tới hai đầu giá trị; Ctrl+A chọn tất cả; Ctrl+Z, Ctrl+Y và Ctrl+Shift+Z hoàn tác và làm lại (văn bản gõ được hoàn tác theo từng đợt); Ctrl+C, Ctrl+X và Ctrl+V dùng clipboard. Trên Mac, Cmd thay cho Ctrl, và Cmd với các mũi tên tới hai đầu. Tab được để lại cho ứng dụng.
 
+Khi con trỏ đang được dùng với một adapter ẩn dáng focus (`focusVisible` với `@tvui-kit/adapter-solidtv`), mục có focus của menu chỉnh sửa cũng không được vẽ. Focus vẫn ở nguyên chỗ, và phím kế tiếp vẽ lại nó (xem [Host components](/base/host#dáng-focus-khi-dùng-con-trỏ)).
+
 ## Chuột và con trỏ
 
 Khi [`usePointer`](/base/pointer) đang chạy:

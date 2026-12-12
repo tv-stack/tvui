@@ -565,6 +565,13 @@ export interface HostAdapter {
    */
   hasFocusable?(node: HostNode): boolean;
   /**
+   * Whether the focus look shows now: `false` while the pointer (a mouse, a finger, a pointer remote)
+   * is in use, `true` again at the next key. Reactive. The adapter hides the `$focus` style itself;
+   * a component that draws a focus look from its own focus state reads this through
+   * `useFocusVisible`. Optional: without it, the focus look always shows (a TV).
+   */
+  focusVisible?(): boolean;
+  /**
    * Draws an image in a box. Optional: the components that show images (Image, Avatar, Icon) draw
    * their fallback without it.
    */

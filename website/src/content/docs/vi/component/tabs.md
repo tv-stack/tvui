@@ -165,6 +165,8 @@ Badge là một viên nhỏ sau nhãn: nền `colors.secondary` với chữ `sec
 - **OK** chọn tab đang focus, trừ khi `activation="automatic"` đã chọn rồi.
 - Focus đi vào thanh ở tab đang chọn.
 
+Khi con trỏ đang được dùng với một adapter ẩn dáng focus (`focusVisible` với `@tvui-kit/adapter-solidtv`), nền và chữ của tab có focus cũng không được vẽ. Focus vẫn ở nguyên chỗ, và phím kế tiếp vẽ lại nó (xem [Host components](/base/host#dáng-focus-khi-dùng-con-trỏ)).
+
 ## Chuột và con trỏ
 
 Khi [`usePointer`](/base/pointer) đang chạy, **hover** đánh dấu một tab, **click** chuyển focus tới và chọn nó và **cuộn chuột** di chuyển dọc thanh. Tab bị vô hiệu hoá bỏ qua chúng.

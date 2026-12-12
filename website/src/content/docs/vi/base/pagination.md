@@ -182,6 +182,8 @@ Nhận `total`, `page`, `defaultPage` và `onPageChange`; trả về `page()` (l
 
 Sau khi đổi trang, focus tới trang hiện tại mới; một nút điều khiển giữ focus trừ khi lần đổi trang vô hiệu hoá nó (Sau ở trang cuối), khi đó focus chuyển tới trang hiện tại.
 
+Khi con trỏ đang được dùng với một adapter ẩn dáng focus (`focusVisible` với `@tvui-kit/adapter-solidtv`), trạng thái `focused` của mỗi control cũng không được vẽ. Focus vẫn ở nguyên chỗ, và phím kế tiếp vẽ lại nó (xem [Host components](/base/host#dáng-focus-khi-dùng-con-trỏ)).
+
 ## Chuột và con trỏ
 
 Khi [`usePointer`](/base/pointer) đang chạy:

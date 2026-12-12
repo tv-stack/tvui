@@ -177,6 +177,8 @@ Nhận mọi prop của [Focusable](/base/host#focusable) trừ `children`, `onP
 - **Enter** / OK chọn lựa chọn đang có focus. Các chữ cái nhảy giống như trên ô, hoặc với `search`, gõ vào ô tìm kiếm.
 - **Back** / **Escape** đóng menu mà không đổi gì. Focus quay về ô khi menu đóng.
 
+Khi con trỏ đang được dùng với một adapter ẩn dáng focus (`focusVisible` với `@tvui-kit/adapter-solidtv`), `focusColor` và `focusTextColor` của lựa chọn có focus (và `focused` trong `renderItem`) cũng không được vẽ. Focus vẫn ở nguyên chỗ, và phím kế tiếp vẽ lại nó (xem [Host components](/base/host#dáng-focus-khi-dùng-con-trỏ)).
+
 ## Chuột và con trỏ
 
 Khi [`usePointer`](/base/pointer) đang chạy, click hay chạm vào ô mở menu, rê chuột lên một lựa chọn sẽ đánh dấu nó, click hay chạm sẽ chọn nó, con lăn di chuyển qua các lựa chọn, và một cú bấm bên ngoài menu sẽ đóng nó.

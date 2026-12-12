@@ -323,6 +323,8 @@ Every [base Select](/base/select) prop except `style` is accepted (`items`, `val
 
 When the menu closes, focus goes back to the field.
 
+While the pointer is in use under an adapter that hides the focus look (`focusVisible` under `@tvui-kit/adapter-solidtv`), the focused option's fill and text is not drawn either. The focus stays where it is, and the next key draws it again (see [Host components](/base/host#the-focus-look-under-the-pointer)).
+
 ## Mouse and pointer
 
 With [`usePointer`](/base/pointer) running:

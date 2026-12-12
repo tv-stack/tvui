@@ -132,6 +132,8 @@ Giá trị xem thử của con trỏ được truyền cho `item` dưới dạng
 - **Home** / **End**: 0 / `count`.
 - **Up**, **Down**, **Enter** và **Back** không bị giữ lại.
 
+Khi con trỏ đang được dùng với một adapter ẩn dáng focus (`focusVisible` với `@tvui-kit/adapter-solidtv`), `focused` mà mỗi mục nhận cũng không được vẽ. Focus vẫn ở nguyên chỗ, và phím kế tiếp vẽ lại nó (xem [Host components](/base/host#dáng-focus-khi-dùng-con-trỏ)).
+
 ## Chuột và con trỏ
 
 Khi [`usePointer`](/base/pointer) đang chạy, rê chuột sẽ đánh dấu rating và hiện thử giá trị dưới con trỏ (với `hover` của adapter) (khoảng trống sau một biểu tượng được tính cùng biểu tượng đó). Một lần bấm giữ con trỏ lại: di chuyển sẽ hiện thử, và thả ra sẽ đặt giá trị, hoặc xóa nó khi đó là giá trị hiện tại và `clearable`. Kéo bằng cảm ứng không làm trang cuộn; một lần bấm bị hủy không đặt gì.

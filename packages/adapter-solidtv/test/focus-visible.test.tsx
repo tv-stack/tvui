@@ -87,3 +87,13 @@ test("without the extension (a TV), the mouse and the wheel never hide the focus
   await pointer.wheel(0, 120);
   expect(shows(first!)).toBe(true);
 });
+
+test("the adapter's focusVisible() follows it, for the looks components draw from their own focus state", async () => {
+  const adapter = extendAdapter(solidtv, focusVisible);
+  await row(adapter);
+  expect(adapter.focusVisible?.()).toBe(true);
+  await pointer.move(1500, 900);
+  expect(adapter.focusVisible?.()).toBe(false);
+  await press("ArrowRight", 39);
+  expect(adapter.focusVisible?.()).toBe(true);
+});

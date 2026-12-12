@@ -165,6 +165,8 @@ A badge is a small pill after the label: `colors.secondary` with `secondaryForeg
 - **OK** selects the focused tab, unless `activation="automatic"` already did.
 - Focus comes into the bar on the selected tab.
 
+While the pointer is in use under an adapter that hides the focus look (`focusVisible` under `@tvui-kit/adapter-solidtv`), the focused tab's fill and text is not drawn either. The focus stays where it is, and the next key draws it again (see [Host components](/base/host#the-focus-look-under-the-pointer)).
+
 ## Mouse and pointer
 
 With [`usePointer`](/base/pointer) running, **hover** marks a tab, a **click** focuses and selects it and the **wheel** moves along the bar. A disabled tab ignores them.

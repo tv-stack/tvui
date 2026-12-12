@@ -214,6 +214,8 @@ Mọi prop của [Number Input của base](/base/number-input#props) trừ các 
 
 Chỉ gõ được một số: chữ số, một dấu thập phân và một dấu trừ ở đầu khi `min` không đặt hoặc nhỏ hơn 0.
 
+Khi con trỏ đang được dùng với một adapter ẩn dáng focus (`focusVisible` với `@tvui-kit/adapter-solidtv`), viền focus của ô (đường viền màu `colors.ring`) cũng không được vẽ. Focus vẫn ở nguyên chỗ, và phím kế tiếp vẽ lại nó (xem [Host components](/base/host#dáng-focus-khi-dùng-con-trỏ)).
+
 ## Chuột và con trỏ
 
 Khi [`usePointer`](/base/pointer) đang chạy, rê chuột sẽ đánh dấu một nút hoặc ô. Bấm một nút sẽ bước một lần, và giữ thì lặp lại (sau 400 ms, cứ 80 ms một lần). Bấm vào ô sẽ sửa nó và đặt caret.

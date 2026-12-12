@@ -176,6 +176,8 @@ The thumb the remote moves, and a thumb being dragged, are passed to `thumb` as 
 | **Home** / **End** | To `min` / `max`. |
 | **Enter** / OK | A range: switches the active thumb. |
 
+While the pointer is in use under an adapter that hides the focus look (`focusVisible` under `@tvui-kit/adapter-solidtv`), the active thumb's `thumbFocusColor` (and `active` in `thumb`) is not drawn either. The focus stays where it is, and the next key draws it again (see [Host components](/base/host#the-focus-look-under-the-pointer)).
+
 ## Mouse and pointer
 
 With [`usePointer`](/base/pointer) running, hover marks the slider. A press focuses it, takes the nearer thumb (between two on the same spot, the one that can move that way), jumps it there and follows the drag beyond the slider's bounds; the release calls `onValueCommit`. A touch drag keeps the page from scrolling. A press the platform cancels restores the value it started from.

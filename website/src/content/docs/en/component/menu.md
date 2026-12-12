@@ -230,6 +230,8 @@ Past `maxHeight` the menu scrolls to keep the focused item in view. Typing a let
 | **Back** / **Escape** | Closes a level; focus goes back to the button. |
 | A letter | Jumps to the next item starting with it. |
 
+While the pointer is in use under an adapter that hides the focus look (`focusVisible` under `@tvui-kit/adapter-solidtv`), the focused item's fill and text is not drawn either. The focus stays where it is, and the next key draws it again (see [Host components](/base/host#the-focus-look-under-the-pointer)).
+
 ## Mouse and pointer
 
 With [`usePointer`](/base/pointer) running: **hover** marks an item, a **click** chooses it, a **click outside** closes the menu, and the **wheel** scrolls a long one. A **right click** opens a context menu at the pointer (with the `rightClick` module).
