@@ -10,10 +10,11 @@ import { overlay } from "../src/overlay";
 import { rightClick } from "../src/right-click";
 import { hover } from "../src/hover";
 import { clipboard } from "../src/clipboard";
+import { image } from "../src/image";
 import { motion } from "../src/motion";
 
 // Every extension: the suite covers the whole contract.
-const adapter = extendAdapter(solidtv, overlay, rightClick, hover, clipboard, motion);
+const adapter = extendAdapter(solidtv, overlay, rightClick, hover, clipboard, image, motion);
 const OVERLAY_Z = 100000;
 
 const FIELD: Record<ProbeStyleKey, string> = {
@@ -27,6 +28,7 @@ const FIELD: Record<ProbeStyleKey, string> = {
   alpha: "alpha",
   scale: "scale",
   border: "border",
+  rotation: "rotation",
 };
 
 const color = (value: unknown) => (typeof value === "number" || typeof value === "string" ? numberToColor(value as number | Color) : value);
@@ -43,7 +45,20 @@ const probeNode = (el: ElementNode): ProbeNode & { el: ElementNode } => ({
   },
   label: () => el.announce as string | undefined,
   has: (state) => el.states.has(state),
+  image: () => {
+    if (!("src" in el) || el.src === undefined) return null;
+    const mode = (el.textureOptions as { resizeMode?: { type: "contain" | "cover" } } | undefined)?.resizeMode?.type;
+    return { src: (el.src as string | null) ?? undefined, fit: mode ?? "fill", tint: color(el.color) as string, svg: el.imageType === "svg" };
+  },
 });
+
+// The renderer's texture events, as a node with `onEvent` hears them once its image settles.
+const emit = (node: unknown, name: "loaded" | "failed", payload: object) => {
+  const el = (node as { el: ElementNode }).el;
+  const handler = (el.onEvent as Record<string, Function> | undefined)?.[name];
+  handler?.call(el, el, payload);
+  flush();
+};
 
 const CODES: Record<string, number> = { Enter: 13, Escape: 27, Backspace: 8, ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39, ArrowDown: 40 };
 const KEYS = { enter: ["Enter", 13], left: ["ArrowLeft", 37], up: ["ArrowUp", 38], right: ["ArrowRight", 39], down: ["ArrowDown", 40] } as const;
@@ -102,6 +117,8 @@ runConformance("solidtv", {
         if (!node) return pointer.mouseOut();
         pointer.mouseMove(...abs(node, x, y));
       },
+      loadImage: async (node, width, height) => emit(node, "loaded", { type: "texture", dimensions: { w: width, h: height } }),
+      failImage: async (node) => emit(node, "failed", { type: "texture", error: new Error("failed") }),
       pressOutside: async () => {
         pointer.mouseDown(1919, 1079);
         await pointer.mouseUp(1919, 1079);

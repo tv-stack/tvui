@@ -3,7 +3,7 @@ import { listStep, nextListIndex, type Direction, type Orientation } from "@tvui
 import type { BoxStyle, HostLayout, HostPointerEvent, StateName } from "@tvui-kit/base";
 import type { TestHost } from "./adapter";
 
-export type TestNodeKind = "box" | "text" | "focusable" | "list" | "virtual" | "overlay";
+export type TestNodeKind = "box" | "text" | "focusable" | "list" | "virtual" | "overlay" | "image";
 
 const STATE_ORDER: StateName[] = ["$focus", "$pressed", "$disabled"];
 
@@ -234,6 +234,23 @@ export class TestNode {
   #canTakeFocus(): boolean {
     if (this.kind === "focusable") return !this.disabled;
     return this.children.some((c) => c.#canTakeFocus());
+  }
+
+  /**
+   * An image node's image arrives, as a platform's loader reports it: `onLoad` with its own size.
+   * The test adapter loads nothing itself: a test decides when an image loads or fails.
+   */
+  load(width = 100, height = 100): void {
+    if (this.kind !== "image") throw new Error(`load: a ${this.kind} node is not an image`);
+    this.props.onLoad?.({ width, height });
+    flush();
+  }
+
+  /** An image node's image cannot load: `onError`. */
+  fail(message = "image failed to load"): void {
+    if (this.kind !== "image") throw new Error(`fail: a ${this.kind} node is not an image`);
+    this.props.onError?.(new Error(message));
+    flush();
   }
 
   /** Moves focus inside this list one step in `direction`. False when the list does not move. */

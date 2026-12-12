@@ -65,13 +65,15 @@ export interface BoxStyle {
   alpha?: number;
   /** Uniform scale about the center. */
   scale?: number;
+  /** Rotation about the center, in radians, clockwise. */
+  rotation?: number;
   /** Cuts children off at the box's bounds. */
   clip?: boolean;
   hidden?: boolean;
 }
 
 /** The properties a transition can animate. */
-export type TransitionProp = "x" | "y" | "width" | "height" | "scale" | "alpha" | "color";
+export type TransitionProp = "x" | "y" | "width" | "height" | "scale" | "alpha" | "color" | "rotation";
 
 export interface Motion {
   /** In milliseconds. */
@@ -322,6 +324,36 @@ export interface OverlayProps {
   anchor?: HostNode;
 }
 
+/**
+ * How an image fills its box: `fill` stretches it to the box, `contain` shows all of it (letterboxed),
+ * `cover` fills the box and crops what overflows.
+ */
+export type ImageFit = "fill" | "contain" | "cover";
+
+/** An image's own size, in pixels, once it has loaded. */
+export interface ImageSize {
+  width: number;
+  height: number;
+}
+
+/**
+ * A box that draws an image: a URL (`https:`, a path, a `data:` URL) the platform decodes. Give it a
+ * size: an image does not size its box. The box's `color` tints the image (white keeps its colors),
+ * so a single-color image, such as an icon, takes any color.
+ */
+export interface HostImageProps extends BoxProps {
+  /** The image's address. `undefined` or `""` draws nothing. */
+  src?: string;
+  /** Default `"fill"`. */
+  fit?: ImageFit;
+  /** The source is an SVG, when its address does not end in `.svg` (a `data:` URL). */
+  svg?: boolean;
+  /** Called when the image has loaded, with its own size; again for each new `src`. */
+  onLoad?: (size: ImageSize) => void;
+  /** Called when the image cannot load (a bad address, a network error, an undecodable file). */
+  onError?: (error: Error) => void;
+}
+
 /** What the platform's text entry is asked to edit. */
 export interface TextInputSession {
   value: string;
@@ -398,6 +430,11 @@ export interface HostAdapter {
   bounds?(node: HostNode): HostLayout;
   /** The platform clipboard. Optional: without it, menus use the kit's own clipboard. */
   clipboard?: HostClipboard;
+  /**
+   * Draws an image in a box. Optional: the components that show images (Image, Avatar, Icon) draw
+   * their fallback without it.
+   */
+  Image?: Component<HostImageProps>;
   /**
    * Calls `callback` before every frame the platform draws, with the time in milliseconds, until the
    * returned function is called: the clock of looping animations (a spinner, a shimmer). Optional:

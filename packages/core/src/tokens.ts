@@ -26,12 +26,18 @@ export interface ThemeTokens {
     border: Color;
     /** Focus ring. */
     ring: Color;
-    /** Accent of an informational message (an Alert). Optional: components fall back on `ring`. */
-    info?: Color;
-    /** Accent of a success message. Optional: components fall back on a green of their own. */
+    /**
+     * Status colors, for alerts, badges, tags and icons that say something went well, needs care, or
+     * is news. Optional: without them (the built-in dark and light themes leave them unset) those
+     * components use a green (`#16a34a`), an amber (`#f59e0b`) and a blue (`#2563eb`) that read on
+     * both, and an Alert picks its accent for a light or a dark background.
+     */
     success?: Color;
-    /** Accent of a warning. Optional: components fall back on an amber of their own. */
+    successForeground?: Color;
     warning?: Color;
+    warningForeground?: Color;
+    info?: Color;
+    infoForeground?: Color;
   };
   radius: { sm: number; md: number; lg: number; full: number };
   spacing: { xs: number; sm: number; md: number; lg: number; xl: number };

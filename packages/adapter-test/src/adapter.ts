@@ -61,6 +61,8 @@ export interface TestHost extends HostAdapter {
    */
   clipboardData: HostPasteData;
   clipboardDenied: boolean;
+  /** The image nodes mounted now, in the order they mounted. Drive them with `load()` and `fail()`. */
+  readonly images: TestNode[];
   /** The overlays mounted now. */
   readonly overlays: TestNode[];
   /** A pointer press on the stage outside every node (empty space): each overlay hears `onPressOutside`. */
@@ -97,6 +99,10 @@ export function createTestHost(): TestHost {
 
   const node = (kind: TestNodeKind) => (props: Record<string, any>) => {
     const created = new TestNode(kind, props, host, () => props.children);
+    if (kind === "image") {
+      host.images.push(created);
+      onCleanup(() => host.images.splice(host.images.indexOf(created), 1));
+    }
     if (kind === "overlay") {
       host.overlays.push(created);
       onCleanup(() => host.overlays.splice(host.overlays.indexOf(created), 1));
@@ -137,6 +143,7 @@ export function createTestHost(): TestHost {
     },
     Box: node("box"),
     Text: node("text"),
+    Image: node("image") as HostAdapter["Image"],
     Focusable: node("focusable"),
     List: node("list"),
     VirtualList: (props) => {
@@ -204,6 +211,7 @@ export function createTestHost(): TestHost {
     clipboardData: { text: "", files: [] },
     clipboardDenied: false,
     overlays: [],
+    images: [],
     time: 0,
     frames(callback) {
       frameCallbacks.add(callback);
