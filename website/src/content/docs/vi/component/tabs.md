@@ -167,7 +167,7 @@ Badge là một viên nhỏ sau nhãn: nền `colors.secondary` với chữ `sec
 
 ## Chuột và con trỏ
 
-Khi [`usePointer`](/base/pointer) đang chạy, **hover** chuyển focus tới một tab, **click** chọn nó và **cuộn chuột** di chuyển dọc thanh. Tab bị vô hiệu hoá bỏ qua chúng.
+Khi [`usePointer`](/base/pointer) đang chạy, **hover** đánh dấu một tab, **click** chuyển focus tới và chọn nó và **cuộn chuột** di chuyển dọc thanh. Tab bị vô hiệu hoá bỏ qua chúng.
 
 ## Cảm ứng
 

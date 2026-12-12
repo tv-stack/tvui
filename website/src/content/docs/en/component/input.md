@@ -662,7 +662,7 @@ Editing opens the platform's text entry, so a TV's or a phone's on-screen keyboa
 
 With [`usePointer`](/base/pointer) running:
 
-- **Hover** moves focus to the field, and shows the ring.
+- **Hover** shows the field's hover look; the focus stays where it is.
 - **Click** focuses the field, starts editing and puts the caret under the pointer.
 - **Drag** selects from the press to the pointer; a one-line field scrolls as the drag passes its edge.
 - **Shift+click** extends the selection to the pointer.

@@ -119,9 +119,16 @@ focus restores it. When the platform asks for reduced motion, check `useReducedM
 
 ## Pointer and touch
 
-- Pointer input is off until the app calls `usePointer()`. With it, hover moves focus to a
-  focusable, a click presses it like OK, and the wheel moves lists like the arrows. Nothing
-  needs the pointer: never put an action only on hover or on a click.
+- Pointer input is off until the app calls `usePointer()`. With it, hover gives the focusable
+  under the pointer the `$hover` state and never moves, steals or clears the key focus (nor a
+  list's `selected`), so the next arrow moves on from the focus; a real key clears the hover look.
+  A click or a tap focuses the focusable (each list around it selects it) and presses it like OK.
+  The wheel moves lists like the arrows. Nothing needs the pointer: never put an action only on
+  hover or on a click, and never make hover move focus.
+- The hover look: under a theme, base `Focusable` adds to a style sheet without its own `$hover`
+  a border half `focus.ringWidth` wide (at least 2) in `colors.mutedForeground`, with a base
+  border of width 0. It stays distinct from the ring; the focused node shows no hover look (its
+  `$focus`, added later, wins). Give a style sheet its own `$hover` to change it.
 - With the adapter's `scroll` extension and a Scroll Bar on a list (`scrollBar` prop or
   `<ScrollBar target>`), the wheel and the trackpad scroll that list by pixels instead, and focus
   stays where it was: the innermost list that can still move along the wheel's axis takes the

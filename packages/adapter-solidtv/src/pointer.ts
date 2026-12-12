@@ -1,12 +1,10 @@
 import { createEffect, createRoot, getOwner, onCleanup, runWithOwner } from "solid-js";
-import { rootNode, type ElementNode } from "@solidtv/solid";
-import { useMouse } from "@solidtv/solid/primitives";
+import { Config, isFocused, rootNode, type ElementNode } from "@solidtv/solid";
 import type { PointerOptions } from "@tvui-kit/base";
-import { usePresses } from "./press";
+import { focusNode, hitPath, usePresses } from "./press";
 
-// Horizontal wheel steps, throttled as useMouse throttles the vertical ones: the events within
-// 250ms come to one key press, 250ms after the first, in the direction of the last.
 const WHEEL_THROTTLE = 250;
+const HOVER = "$hover";
 
 function keyEvent(type: "keydown" | "keyup", key: string, keyCode: number): KeyboardEvent {
   const event = new KeyboardEvent(type, { key, keyCode, which: keyCode, bubbles: true } as KeyboardEventInit);
@@ -19,22 +17,27 @@ function keyEvent(type: "keydown" | "keyup", key: string, keyCode: number): Keyb
   return event;
 }
 
-/** Maps a sideways wheel or trackpad swipe to Left/Right, as useMouse maps the vertical wheel to Up/Down. */
-function useHorizontalWheel(): void {
-  let deltaX = 0;
+/**
+ * The wheel and the trackpad as the arrow keys, throttled: the events within 250ms come to one key
+ * press, 250ms after the first, along the axis and in the direction of the last.
+ */
+function useWheel(): void {
+  let last: WheelEvent | undefined;
   let pending: ReturnType<typeof setTimeout> | undefined;
   let release: ReturnType<typeof setTimeout> | undefined;
   const step = () => {
     pending = undefined;
-    const [key, code] = deltaX < 0 ? ["ArrowLeft", 37] : ["ArrowRight", 39];
+    const e = last!;
+    const sideways = Math.abs(e.deltaX) > Math.abs(e.deltaY);
+    const delta = sideways ? e.deltaX : e.deltaY;
+    if (delta === 0) return;
+    const [key, code] = sideways ? (delta < 0 ? ["ArrowLeft", 37] : ["ArrowRight", 39]) : delta < 0 ? ["ArrowUp", 38] : ["ArrowDown", 40];
     document.body.dispatchEvent(keyEvent("keydown", key as string, code as number));
     clearTimeout(release);
     release = setTimeout(() => document.body.dispatchEvent(keyEvent("keyup", key as string, code as number)), WHEEL_THROTTLE);
   };
   const onWheel = (e: WheelEvent) => {
-    // A mostly vertical event is useMouse's to handle.
-    if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
-    deltaX = e.deltaX;
+    last = e;
     pending ??= setTimeout(step, WHEEL_THROTTLE);
   };
   window.addEventListener("wheel", onWheel, { passive: true });
@@ -45,22 +48,99 @@ function useHorizontalWheel(): void {
   });
 }
 
+const ratio = () => Config.rendererOptions?.deviceLogicalPixelRatio || 1;
+
+/** The innermost node under a client point that a click presses: a kit Focusable, or an app's node with `onEnter` or `onMouseClick`. */
+function pressableAt(root: ElementNode, clientX: number, clientY: number, respectClipping: boolean): ElementNode | undefined {
+  const path = hitPath(root, clientX / ratio(), clientY / ratio(), respectClipping);
+  for (let i = path.length - 1; i >= 0; i--) if (path[i]!.onEnter || path[i]!.onMouseClick) return path[i];
+  return undefined;
+}
+
+/**
+ * Hover and click. The node under the mouse takes the `$hover` state while it does not hold the
+ * focus, at most once per `throttle` ms; it never takes the focus, and a real key clears it. A
+ * click focuses the node under it and presses it: its `onMouseClick` (a kit Focusable's presses at
+ * once), else a synthetic Enter.
+ */
+function useHoverAndClick(root: ElementNode, throttle: number, respectClipping: boolean): void {
+  const owner = getOwner();
+  let hovered: ElementNode | undefined;
+  let point: [number, number] | undefined;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let moved = false;
+  const set = (node: ElementNode | undefined) => {
+    if (hovered && hovered !== node) hovered.states.remove(HOVER);
+    hovered = node;
+    // The focused node shows its ring; its $focus, added later, wins once it is focused while hovered.
+    if (node && !isFocused(node) && !node.states.has(HOVER)) node.states.add(HOVER);
+  };
+  const hover = () => point && set(pressableAt(root, point[0], point[1], respectClipping));
+  const tick = () => {
+    timer = undefined;
+    if (!moved) return;
+    moved = false;
+    hover();
+    timer = setTimeout(tick, throttle);
+  };
+  const onMove = (e: MouseEvent) => {
+    point = [e.clientX, e.clientY];
+    if (timer !== undefined) return void (moved = true);
+    hover();
+    timer = setTimeout(tick, throttle);
+  };
+  const onOut = (e: MouseEvent) => {
+    // The pointer left the page.
+    if (!e.relatedTarget) set(undefined);
+  };
+  const onKey = (e: KeyboardEvent) => {
+    // A real key goes back to the remote: the hover look goes with the pointer (the wheel's arrows are synthetic).
+    if (e.isTrusted !== false) set(undefined);
+  };
+  const onClick = (e: MouseEvent) => {
+    const node = pressableAt(root, e.clientX, e.clientY, respectClipping);
+    if (!node) return;
+    runWithOwner(owner, () => {
+      focusNode(node);
+      if (typeof node.onMouseClick === "function") return void node.onMouseClick(e, node);
+      setTimeout(() => {
+        document.dispatchEvent(keyEvent("keydown", "Enter", 13));
+        setTimeout(() => document.body.dispatchEvent(keyEvent("keyup", "Enter", 13)), 1);
+      }, 1);
+    });
+  };
+  const listeners: [string, EventListener, AddEventListenerOptions | boolean][] = [
+    ["mousemove", onMove as EventListener, { passive: true }],
+    ["mouseout", onOut as EventListener, true],
+    ["click", onClick as EventListener, false],
+  ];
+  for (const [type, fn, opts] of listeners) window.addEventListener(type, fn, opts);
+  document.addEventListener("keydown", onKey as EventListener, true);
+  onCleanup(() => {
+    clearTimeout(timer);
+    set(undefined);
+    for (const [type, fn, opts] of listeners) window.removeEventListener(type, fn, opts);
+    document.removeEventListener("keydown", onKey as EventListener, true);
+  });
+}
+
 function start(options: PointerOptions): () => void {
   return createRoot((dispose) => {
     const root = (options.root as ElementNode | undefined) ?? rootNode;
     const respectClipping = options.respectClipping ?? false;
-    // First, so a press a field takes is the field's before useMouse sees it.
+    // First, so a press a field takes is the field's before the click below sees it.
     usePresses(root, respectClipping);
-    useMouse(root, options.throttle ?? 100, { respectClipping });
-    useHorizontalWheel();
+    useHoverAndClick(root, options.throttle ?? 100, respectClipping);
+    useWheel();
     return dispose;
   });
 }
 
 /**
- * The adapter's pointer: @solidtv/solid's `useMouse` (hover focuses, a click presses like Enter,
- * the vertical wheel sends Up/Down), a sideways wheel as Left/Right, and presses and drags by mouse
- * and touch for a Focusable with `onPointerDown` (see ./press). Apps call the kit's
+ * The adapter's pointer: hover shows `$hover` on the node under the mouse and never moves focus, a
+ * click focuses and presses, the wheel sends the arrows, and presses and drags by mouse and touch
+ * go to a Focusable with `onPointerDown` (see ./press). Key focus and hover stay apart: the next
+ * arrow moves on from the focus, wherever the mouse is. Apps call the kit's
  * `usePointer`, which lands here; it needs `useFocusManager` running.
  */
 export function usePointer(options: PointerOptions = {}): void {
@@ -69,7 +149,7 @@ export function usePointer(options: PointerOptions = {}): void {
     if (enabled) onCleanup(start(options));
     return;
   }
-  // The effect phase has no owner; start under the caller's so useMouse's handlers run in it.
+  // The effect phase has no owner; start under the caller's so the pointer's handlers run in it.
   const owner = getOwner();
   createEffect(enabled, (on) => (on ? runWithOwner(owner, () => start(options)) : undefined));
 }

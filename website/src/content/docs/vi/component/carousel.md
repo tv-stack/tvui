@@ -214,7 +214,8 @@ Mọi prop của [Box](/base/host#box), cộng thêm `index` (`number`, bắt bu
 | Có focus | Mục đang chọn có viền `colors.ring`. |
 | Đang chọn | Chấm của nó là một viên thuốc rộng màu `colors.primary`. |
 | Ở đầu cuối | Nút trước hoặc sau mờ đi (khi không có `loop`). |
-| Nút có focus (di chuột) | Viền; không phóng to trừ khi `focus.scale` của theme lớn hơn 1. |
+| Nút có focus | Viền; không phóng to trừ khi `focus.scale` của theme lớn hơn 1. |
+| Nút dưới con trỏ | Giao diện hover của theme: một viền mảnh màu `mutedForeground`. |
 
 ## Focus và phím remote
 
@@ -228,7 +229,7 @@ Các nút và chấm dành cho con trỏ: remote không bao giờ dừng ở ch�
 
 ## Chuột và con trỏ
 
-Di chuột lên một nút hay một chấm rồi click. Kéo hoặc vuốt viewport: khi thả nó dừng ở mục gần nhất, và một cú hất đi ít nhất một mục. Chạm một mục để chọn, chạm mục đang chọn để bấm nó. Con lăn đi qua các mục.
+Di chuột lên một nút hay một chấm để đánh dấu nó rồi click. Kéo hoặc vuốt viewport: khi thả nó dừng ở mục gần nhất, và một cú hất đi ít nhất một mục. Chạm một mục để chọn, chạm mục đang chọn để bấm nó. Con lăn đi qua các mục.
 
 ## Trợ năng
 

@@ -66,7 +66,7 @@ To hide the controls after a few seconds, pass `visible={false}` from a timer th
 
 ## Mouse and pointer
 
-With [`usePointer`](/base/pointer) running, hovering a control focuses it and a click presses it. Moving the mouse is not a key, so call `onActivity` from a `mousemove` listener too if the controls hide on a timer.
+With [`usePointer`](/base/pointer) running, hovering a control shows its hover look and a click focuses and presses it. Moving the mouse is not a key, so call `onActivity` from a `mousemove` listener too if the controls hide on a timer.
 
 Clicking or dragging on the timeline to seek is opt-in, so an app driven only by a remote does not ship it. Import `pointerSeek` from its own subpath and pass it in `timelineExtensions`:
 

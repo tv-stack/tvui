@@ -119,7 +119,7 @@ Mọi prop của [Focusable](/base/host#focusable) trừ `children` và `onPress
 
 ## Chuột và con trỏ
 
-Click làm điều OK làm. Hover chuyển focus tới nó với adapter báo được hover.
+Click làm điều OK làm. Hover gán `$hover` cho nó; focus vẫn ở chỗ cũ.
 
 ## Trợ năng
 

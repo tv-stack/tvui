@@ -129,7 +129,7 @@ A shimmer clips its children to the block (`clip`).
 
 ## Mouse and pointer
 
-With [`usePointer`](/base/pointer), hovering a focusable placeholder moves focus to it, as for any control; a click calls `onPress` if set. A placeholder that is not focusable ignores the pointer.
+With [`usePointer`](/base/pointer), hovering a focusable placeholder gives it `$hover`, as for any control; a click focuses it and calls `onPress` if set. A placeholder that is not focusable ignores the pointer.
 
 ## Accessibility
 

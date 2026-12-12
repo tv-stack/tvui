@@ -35,8 +35,8 @@ addEventListener("keydown", (e) => {
 render(() => {
   useFocusManager();
   setupDesktop();
-  // A mouse or a pointer remote works too: hover focuses, click presses, the wheel scrolls what has a
-  // scroll bar and steps the other lists.
+  // A mouse or a pointer remote works too: hover shows a hover look and leaves the key focus alone,
+  // a click focuses and presses, the wheel scrolls what has a scroll bar and steps the other lists.
   usePointer();
   return <Router>{(props) => <App>{props.children}</App>}</Router>;
 });

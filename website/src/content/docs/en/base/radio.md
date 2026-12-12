@@ -179,7 +179,7 @@ Every [Focusable](/base/host#focusable) prop except `onPress`, plus:
 
 ## Mouse and pointer
 
-With [`usePointer`](/base/pointer) running, hovering a radio focuses it and a click or a tap checks it, the same path as OK; the wheel moves focus through the group. A disabled radio ignores the pointer.
+With [`usePointer`](/base/pointer) running, hovering a radio marks it and a click or a tap focuses and checks it, the same path as OK; the wheel moves focus through the group. A disabled radio ignores the pointer.
 
 ## Accessibility
 

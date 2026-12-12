@@ -358,7 +358,7 @@ Phím mũi tên không bao giờ rời khỏi dialog (`trap`), và không gì ph
 
 Khi [`usePointer`](/base/pointer) đang chạy:
 
-- **Rê chuột** chuyển focus tới nút dưới con trỏ, chỉ bên trong dialog.
+- **Rê chuột** đánh dấu nút dưới con trỏ, chỉ bên trong dialog; click chuyển focus tới nó và bấm nó.
 - **Click** nhấn một nút; một ô nhập bắt đầu chỉnh sửa.
 - **Click bên ngoài** bảng sẽ đóng dialog (`reason` là `"outside"`), trừ khi `closeOnPressOutside` là `false`. Ứng dụng phía sau không nhận rê chuột hay lần nhấn nào khi một dialog đang mở, dù có lớp phủ hay không.
 - **Con lăn** và **kéo** cuộn một phần thân cuộn.
@@ -383,7 +383,7 @@ import { overlay } from "@tvui-kit/adapter-solidtv/overlay";
 const { render } = createRendererWith([overlay, focusScope]);
 ```
 
-Thêm cả `hover`, để con trỏ chuyển focus khi lướt qua các nút. Trang [Dialog base](/base/dialog#adapter) có chi tiết.
+Thêm cả `hover`, cho các component phản hồi khi con trỏ lướt qua (`onHover`). Trang [Dialog base](/base/dialog#adapter) có chi tiết.
 
 ## Theme token
 

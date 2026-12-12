@@ -100,7 +100,7 @@ Takes `ToggleStateProps` (`pressed`, `defaultPressed`, `onPressedChange`) and re
 
 With [`usePointer`](/base/pointer) running:
 
-- **Hover** moves focus to the toggle.
+- **Hover** gives the toggle `$hover`; the focus stays where it is. A click focuses and flips it.
 - **Click** flips it and calls `onPressedChange`, the same path as Enter.
 - **Disabled:** a disabled toggle ignores hover and click.
 - **Turning it off:** the pointer is off until the app calls [`usePointer`](/base/pointer); `usePointer({ enabled: false })` or an `enabled` accessor turns it off app-wide. There is no per-component switch: only a disabled component is out of the pointer's reach.

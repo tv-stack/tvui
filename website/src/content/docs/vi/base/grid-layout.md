@@ -183,7 +183,7 @@ Mọi prop của [Focusable](/base/host#focusable) trừ `x`, `y`, `width` và `
 
 ## Chuột và con trỏ
 
-Một cú click bấm mục; di chuột lên đưa focus tới nó. Khi đang sửa, kéo một mục để di chuyển nó (nó đi theo con trỏ, các mục khác nhường chỗ) và kéo góc dưới bên phải để đổi cỡ. Thả xuống thì lưu bố cục; một lần kéo bị huỷ đặt mục về chỗ cũ.
+Một cú click chuyển focus tới mục và bấm nó; di chuột lên đánh dấu nó. Khi đang sửa, kéo một mục để di chuyển nó (nó đi theo con trỏ, các mục khác nhường chỗ) và kéo góc dưới bên phải để đổi cỡ. Thả xuống thì lưu bố cục; một lần kéo bị huỷ đặt mục về chỗ cũ.
 
 ## Trợ năng
 

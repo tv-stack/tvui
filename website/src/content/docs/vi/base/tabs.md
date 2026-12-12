@@ -248,7 +248,7 @@ Focus đi vào thanh ở tab đang chọn, từ bất kỳ hướng nào.
 
 Khi [`usePointer`](/base/pointer) đang chạy:
 
-- **Hover** chuyển focus tới một tab; với activation automatic, tab đó được chọn sau `activationDelay`.
+- **Hover** gán `$hover` cho một tab; focus vẫn ở chỗ cũ. Click chuyển focus tới tab và chọn nó.
 - **Click** chọn tab, giống như OK.
 - **Cuộn chuột** trên thanh di chuyển dọc thanh, như phím mũi tên.
 - **Bị vô hiệu hoá:** tab bị vô hiệu hoá bỏ qua hover và click.

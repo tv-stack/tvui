@@ -18,7 +18,7 @@ export interface TooltipProps extends DisclosureProps, OmitProps<FocusScopeProps
   content: Element | string;
   /** The trigger: a button, an icon button, any focusable. */
   children?: Element;
-  /** Milliseconds focus (or the pointer, which focuses) rests on the trigger before it shows. Default 500. */
+  /** Milliseconds focus rests on the trigger before it shows. Default 500. */
   delay?: number;
   /** Milliseconds it stays after focus leaves. Default 150. */
   closeDelay?: number;
@@ -53,7 +53,7 @@ let lastClosedAt = -Infinity;
 
 /**
  * An unstyled tooltip: a short hint next to its trigger once focus has rested on it (`delay`), by the
- * remote or by the pointer, which focuses what it hovers; a tap focuses too. It goes when focus
+ * remote, a click or a tap (hovering alone does not move focus, so it does not show it). It goes when focus
  * leaves, and on Back or Escape. It never takes focus and lets the pointer through. Moving to the
  * next trigger soon after shows that one's at once.
  */

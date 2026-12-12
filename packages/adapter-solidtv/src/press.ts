@@ -1,8 +1,9 @@
-// Presses and drags for the solidtv adapter. useMouse only reports clicks; a text field needs the
-// press itself, the moves after it and the release, by mouse and by touch. This layer hit-tests a
-// press, hands it to the kit Focusable under it (its onPointerDown), and when that takes it, follows
-// the press until it ends (onPointerMove, onPointerUp), keeping it from useMouse meanwhile: hover
-// does not move focus during a drag, and the click that ends it is not a second press.
+// Presses and drags for the solidtv adapter. The pointer's click handler (./pointer) only sees
+// clicks; a text field needs the press itself, the moves after it and the release, by mouse and by
+// touch. This layer hit-tests a press, hands it to the kit Focusable under it (its onPointerDown),
+// and when that takes it, follows the press until it ends (onPointerMove, onPointerUp), keeping it
+// from the hover and click handlers meanwhile: hover does not mark other nodes during a drag, and
+// the click that ends it is not a second press.
 import { onCleanup, runWithOwner } from "solid-js";
 import { Config, ElementNode, isFocused } from "@solidtv/solid";
 import type { FocusableProps, HostPointerEvent, HostPointerType, HostPointerUpEvent } from "@tvui-kit/base";
@@ -27,6 +28,18 @@ export function setPressTarget(node: ElementNode, target: PressTarget): void {
 }
 
 export const pressTarget = (node: ElementNode) => targets.get(node);
+
+/**
+ * Gives `node` the focus from the pointer: each list around it first selects the child that holds
+ * it, so the next arrow moves on from there (focus set from outside does not move a list's `selected`).
+ */
+export function focusNode(node: ElementNode): void {
+  if (isFocused(node)) return;
+  for (let child = node, list = node.parent; list; child = list, list = list.parent) {
+    if (list.selected !== undefined) list.selected = list.children.indexOf(child);
+  }
+  node.setFocus();
+}
 
 /** Whether this layer already offered the press behind a click on `node` (and forgets it). */
 export function takeOffered(node: ElementNode): boolean {
@@ -124,7 +137,7 @@ interface TouchLike {
 }
 
 /**
- * Listens for presses on the window, ahead of useMouse (capture phase, and registered first), for
+ * Listens for presses on the window, ahead of the pointer's click handler (capture phase, and registered first), for
  * the subtree of `root`. Call it under an owner; it stops with it.
  */
 export function usePresses(root: ElementNode, respectClipping: boolean): void {
@@ -149,7 +162,7 @@ export function usePresses(root: ElementNode, respectClipping: boolean): void {
     const node = targetAt(root, clientX / ratio(), clientY / ratio(), respectClipping);
     if (!node) return false;
     const target = targets.get(node)!;
-    if (!isFocused(node)) node.setFocus();
+    focusNode(node);
     offered.set(node, Date.now());
     press = { node, target, type, touch, clicks, shift, x: clientX, y: clientY };
     const taken = runWithOwner(null, () => target.down(event(clientX, clientY))) === true;
@@ -162,7 +175,7 @@ export function usePresses(root: ElementNode, respectClipping: boolean): void {
     if (!p) return;
     const up: HostPointerUpEvent = { ...event(clientX, clientY), ...(canceled ? { canceled } : {}) };
     press = null;
-    // The click the browser sends after this release was this press: useMouse must not press again.
+    // The click the browser sends after this release was this press: the click handler must not press again.
     suppressClick = Date.now() + COMPAT_MOUSE;
     runWithOwner(null, () => p.target.up(up));
   }
@@ -180,7 +193,7 @@ export function usePresses(root: ElementNode, respectClipping: boolean): void {
   const onMouseMove = (e: MouseEvent) => {
     if (press?.type !== "mouse") return;
     runWithOwner(null, () => press!.target.move(event(e.clientX, e.clientY)));
-    // While a press is held, hover does not move focus.
+    // While a press is held, hover does not mark other nodes.
     e.stopImmediatePropagation();
   };
   const onMouseUp = (e: MouseEvent) => {
@@ -217,7 +230,7 @@ export function usePresses(root: ElementNode, respectClipping: boolean): void {
     press.y = touch.clientY;
     const kept = runWithOwner(null, () => press!.target.move(event(touch.clientX, touch.clientY))) === true;
     if (!kept) return;
-    // The field drags a selection: the page does not scroll, and hover does not move focus.
+    // The field drags a selection: the page does not scroll, and hover does not mark other nodes.
     if (e.cancelable) e.preventDefault();
     e.stopImmediatePropagation();
   };

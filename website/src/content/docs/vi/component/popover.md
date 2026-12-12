@@ -257,7 +257,7 @@ Mọi prop của [Popover base](/base/popover#props) đều được nhận, v�
 
 ## Chuột và con trỏ
 
-Khi [`usePointer`](/base/pointer) đang chạy, rê chuột chuyển focus bên trong nó, click để nhấn, và một cú click ở bất kỳ đâu bên ngoài sẽ đóng nó (trừ khi `closeOnPressOutside` là `false`). Click vào trigger khi nó đang mở sẽ đóng nó thay vì mở lại. Click chuột phải với `openAt` mở nó tại con trỏ.
+Khi [`usePointer`](/base/pointer) đang chạy, rê chuột đánh dấu thứ nằm dưới con trỏ bên trong nó, click để chuyển focus và nhấn, và một cú click ở bất kỳ đâu bên ngoài sẽ đóng nó (trừ khi `closeOnPressOutside` là `false`). Click vào trigger khi nó đang mở sẽ đóng nó thay vì mở lại. Click chuột phải với `openAt` mở nó tại con trỏ.
 
 ## Cảm ứng
 
@@ -269,7 +269,7 @@ Focus đi vào popover khi nó mở: `title` của nó được đọc lên (ho�
 
 ## Adapter
 
-Nó cần `Overlay`, `FocusScope` và `bounds` (vị trí của nút trên stage) từ adapter: các module `overlay` và `focusScope` của `@tvui-kit/adapter-solidtv` (bounds có sẵn). `rightClick` thêm click chuột phải cho `openAt`, `hover` chuyển focus theo con trỏ.
+Nó cần `Overlay`, `FocusScope` và `bounds` (vị trí của nút trên stage) từ adapter: các module `overlay` và `focusScope` của `@tvui-kit/adapter-solidtv` (bounds có sẵn). `rightClick` thêm click chuột phải cho `openAt`, `hover` báo khi con trỏ lướt qua một focusable (`onHover`).
 
 ## Theme token
 

@@ -186,7 +186,7 @@ After a page change, focus goes to the new current page; a control keeps it unle
 
 With [`usePointer`](/base/pointer) running:
 
-- **Hover** moves focus to a button.
+- **Hover** gives a button `$hover`; the focus stays where it is.
 - **Click** goes to the page, the same path as OK.
 - **Wheel** over the buttons moves between them.
 - **Disabled:** disabled controls and gaps ignore hover and click.

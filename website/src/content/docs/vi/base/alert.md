@@ -158,7 +158,7 @@ Bên ngoài một alert, `AlertAction` là một Button bình thường.
 
 ## Chuột và con trỏ
 
-Với [`usePointer`](/base/pointer), một action hoạt động như mọi Button: hover vào sẽ focus nó và tạm dừng đếm ngược, click sẽ bấm nó. Chạm trên màn hình cảm ứng cũng bấm nó.
+Với [`usePointer`](/base/pointer), một action hoạt động như mọi Button: hover vào sẽ đánh dấu nó và, với `hover` của adapter, tạm dừng đếm ngược, click sẽ chuyển focus tới nó và bấm nó. Chạm trên màn hình cảm ứng cũng bấm nó.
 
 ## Trợ năng
 

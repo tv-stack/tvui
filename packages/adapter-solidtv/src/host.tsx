@@ -7,7 +7,7 @@ import { toNodeProps } from "./translate";
 import { toHostKey, type KeyLike } from "./text";
 import { setPressTarget, takeOffered, type PressTarget } from "./press";
 
-// The focus manager and useMouse call handlers under their owner, where Solid 2.0 refuses signal
+// The focus manager and the pointer call handlers under their owner, where Solid 2.0 refuses signal
 // writes; app callbacks run with none, as an ordinary event handler runs.
 const call = <A extends unknown[]>(fn: ((...args: A) => void) | undefined, ...args: A) => {
   if (fn) runWithOwner(null, () => fn(...args));
@@ -90,7 +90,7 @@ export function Text(props: TextProps): Element {
 }
 
 /**
- * A focusable kit box: Enter, or a click from useMouse, calls `onPress`; a press it takes in
+ * A focusable kit box: Enter, or a click from the pointer (./pointer), calls `onPress`; a press it takes in
  * `onPointerDown` is followed by `onPointerMove` and `onPointerUp` (see ./press). `disabled` sets
  * @solidtv/solid's `skipFocus` (Row, Column and Grid navigation skip it) and the `$disabled` state;
  * `label` is what the announcer reads. `onKeyDown` hears every key first, through the focus
@@ -157,8 +157,8 @@ export function Focusable(props: FocusableProps): Element {
         if ((props.onKeyPress as Function | undefined)?.apply(this, args)) return true;
         return keyDown(args[0]);
       }}
-      // useMouse calls this for a click on the focused node. Pressing here, not through the
-      // synthetic Enter useMouse would otherwise send a tick later, keeps a click synchronous.
+      // The pointer (./pointer, or an app's own useMouse) calls this for a click on the node. Pressing
+      // here, not through a synthetic Enter a tick later, keeps a click synchronous.
       onMouseClick={function (this: ElementNode, event, node) {
         props.onMouseClick?.call(this, event, node);
         if (props.disabled) return;

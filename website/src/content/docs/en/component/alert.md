@@ -182,7 +182,7 @@ Every [base Alert](/base/alert#props) prop except `children`, `color`, `style`, 
 
 ## Mouse and pointer
 
-Hovering a button focuses it and pauses the countdown; a click or a tap presses it. The rest of the alert ignores the pointer.
+Hovering a button marks it and, with the adapter's `hover`, pauses the countdown; a click or a tap focuses and presses it. The rest of the alert ignores the pointer.
 
 ## Accessibility
 

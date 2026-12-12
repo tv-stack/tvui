@@ -73,7 +73,7 @@ Nó không nhận focus. Focus đi vào các con của nó bắt đầu thời g
 
 ## Chuột và con trỏ
 
-Lớp của nó là inert: con trỏ đi xuyên qua nó. Rê chuột lên một con chuyển focus tới đó (với `hover` của adapter), làm tooltip hiện như với remote.
+Lớp của nó là inert: con trỏ đi xuyên qua nó. Rê chuột lên một con không chuyển focus, nên không làm tooltip hiện; một cú click hay một cú chạm chuyển focus tới nó, và tooltip hiện.
 
 ## Cảm ứng
 

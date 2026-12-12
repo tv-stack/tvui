@@ -129,7 +129,7 @@ Shimmer cắt các phần tử con theo biên của khối (`clip`).
 
 ## Chuột và con trỏ
 
-Với [`usePointer`](/base/pointer), hover lên một khung giữ chỗ focusable sẽ chuyển focus tới nó, như mọi control; click gọi `onPress` nếu có. Khung giữ chỗ không focusable bỏ qua con trỏ.
+Với [`usePointer`](/base/pointer), hover lên một khung giữ chỗ focusable sẽ gán `$hover` cho nó, như mọi control; click chuyển focus tới nó và gọi `onPress` nếu có. Khung giữ chỗ không focusable bỏ qua con trỏ.
 
 ## Trợ năng
 

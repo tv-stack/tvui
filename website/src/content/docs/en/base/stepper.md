@@ -181,7 +181,7 @@ Focus comes in on the current step. The stepper does not scroll: keep it short e
 
 With [`usePointer`](/base/pointer) running and `interactive`:
 
-- **Hover** moves focus to a step that can be chosen.
+- **Hover** gives a step that can be chosen `$hover`; the focus stays where it is.
 - **Click** makes it current, the same path as OK.
 - **Disabled:** steps that cannot be chosen ignore hover and click.
 

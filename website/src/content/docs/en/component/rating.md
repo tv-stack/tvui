@@ -185,7 +185,7 @@ Every [base Rating](/base/rating) prop except `size`, `spacing`, `emptyColor`, `
 
 With [`usePointer`](/base/pointer) running:
 
-- **Hover** focuses the rating and previews the value under the pointer; leaving restores the value.
+- **Hover** marks the rating and previews the value under the pointer (with the adapter's `hover`); leaving restores the value. The focus stays where it is.
 - **Click** sets the value under the pointer; a click on the current value clears it (unless `clearable={false}`).
 - **Drag** across the items previews as it goes; the release sets the value.
 - **Disabled** and **read-only** ratings ignore the pointer.

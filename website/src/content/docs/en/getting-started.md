@@ -112,7 +112,7 @@ import { Box, Text } from "@tvui-kit/component";
 
 ## Mouse and pointer
 
-On TVs with a pointer (the LG Magic Remote) or in a desktop browser, call [`usePointer`](/base/pointer) once at the root. Hovering a component then focuses it, a click presses it, and the wheel scrolls lists as the arrow keys do:
+On TVs with a pointer (the LG Magic Remote) or in a desktop browser, call [`usePointer`](/base/pointer) once at the root. Hovering a component then shows its hover look (the focus stays put), a click focuses and presses it, and the wheel scrolls lists as the arrow keys do:
 
 ```tsx
 import { useFocusManager } from "@solidtv/solid/primitives";

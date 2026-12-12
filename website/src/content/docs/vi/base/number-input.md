@@ -177,7 +177,7 @@ Hàng này là một list: Left và Right di chuyển giữa nút −, ô và n�
 
 ## Chuột và con trỏ
 
-Khi [`usePointer`](/base/pointer) đang chạy, rê chuột sẽ focus một nút hoặc ô. Bấm một nút sẽ bước một lần, và giữ 400 ms thì cứ 80 ms lặp lại một lần cho tới khi thả. Bấm vào ô sẽ sửa nó như mọi [Input](/base/input#chuột-và-con-trỏ).
+Khi [`usePointer`](/base/pointer) đang chạy, rê chuột sẽ đánh dấu một nút hoặc ô. Bấm một nút sẽ bước một lần, và giữ 400 ms thì cứ 80 ms lặp lại một lần cho tới khi thả. Bấm vào ô sẽ sửa nó như mọi [Input](/base/input#chuột-và-con-trỏ).
 
 ## Cảm ứng
 

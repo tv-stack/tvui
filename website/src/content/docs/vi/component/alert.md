@@ -182,7 +182,7 @@ Mọi prop của [Alert base](/base/alert#props) trừ `children`, `color`, `sty
 
 ## Chuột và con trỏ
 
-Hover vào một nút sẽ focus nó và tạm dừng đếm ngược; click hoặc chạm sẽ bấm nó. Phần còn lại của alert bỏ qua con trỏ.
+Hover vào một nút sẽ đánh dấu nó và, với `hover` của adapter, tạm dừng đếm ngược; click hoặc chạm sẽ chuyển focus tới nó và bấm nó. Phần còn lại của alert bỏ qua con trỏ.
 
 ## Trợ năng
 

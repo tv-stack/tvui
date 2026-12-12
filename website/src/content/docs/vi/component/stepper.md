@@ -164,7 +164,7 @@ Không có `interactive` thì stepper không nhận focus. Khi có:
 
 ## Chuột và con trỏ
 
-Khi [`usePointer`](/base/pointer) đang chạy và có `interactive`: **hover** focus một bước chọn được và **click** biến nó thành bước hiện tại.
+Khi [`usePointer`](/base/pointer) đang chạy và có `interactive`: **hover** đánh dấu một bước chọn được và **click** chuyển focus tới nó và biến nó thành bước hiện tại.
 
 ## Cảm ứng
 

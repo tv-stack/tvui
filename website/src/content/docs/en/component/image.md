@@ -285,7 +285,7 @@ An image takes no focus and handles no keys. Put it in a focusable to press it w
 
 ## Mouse and pointer
 
-An image does not take hover or clicks itself; the focusable around it does, with [`usePointer`](/base/pointer) running: hover moves focus to it, a click or a tap presses it.
+An image does not take hover or clicks itself; the focusable around it does, with [`usePointer`](/base/pointer) running: hover marks it, a click or a tap focuses and presses it.
 
 ## Accessibility
 

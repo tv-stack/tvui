@@ -178,7 +178,7 @@ Núm mà remote di chuyển, và núm đang được kéo, được truyền cho
 
 ## Chuột và con trỏ
 
-Khi [`usePointer`](/base/pointer) đang chạy, rê chuột sẽ focus thanh trượt. Một lần bấm lấy núm gần hơn (giữa hai núm cùng một chỗ, lấy núm có thể đi theo hướng đó), đưa nó tới đó và theo lần kéo ra cả ngoài phạm vi thanh trượt; thả ra gọi `onValueCommit`. Kéo bằng cảm ứng không làm trang cuộn. Một lần bấm bị nền tảng hủy đưa giá trị về như lúc bắt đầu.
+Khi [`usePointer`](/base/pointer) đang chạy, rê chuột sẽ đánh dấu thanh trượt. Một lần bấm chuyển focus tới nó, lấy núm gần hơn (giữa hai núm cùng một chỗ, lấy núm có thể đi theo hướng đó), đưa nó tới đó và theo lần kéo ra cả ngoài phạm vi thanh trượt; thả ra gọi `onValueCommit`. Kéo bằng cảm ứng không làm trang cuộn. Một lần bấm bị nền tảng hủy đưa giá trị về như lúc bắt đầu.
 
 ## Trợ năng
 

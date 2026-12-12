@@ -160,7 +160,7 @@ Caret không bao giờ đi quá ô trống đầu tiên, nên mã luôn được
 
 ## Chuột và con trỏ
 
-Khi [`usePointer`](/base/pointer) đang chạy, rê chuột sẽ focus ô nhập. Bấm sẽ đặt caret ở ô dưới con trỏ (hoặc ô trống đầu tiên, nếu ô đó ở trước) và mở bàn phím.
+Khi [`usePointer`](/base/pointer) đang chạy, rê chuột sẽ đánh dấu ô nhập. Bấm sẽ chuyển focus tới nó, đặt caret ở ô dưới con trỏ (hoặc ô trống đầu tiên, nếu ô đó ở trước) và mở bàn phím.
 
 ## Cảm ứng
 

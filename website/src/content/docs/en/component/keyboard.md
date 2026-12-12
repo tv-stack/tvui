@@ -355,7 +355,7 @@ After a layout key, focus goes to the key of the new layout under the center of 
 
 ## Mouse and pointer
 
-With [`usePointer`](/base/pointer) running, hover focuses a key and a click presses it, as OK does.
+With [`usePointer`](/base/pointer) running, hover marks a key and a click focuses and presses it, as OK does. The arrows go on from the focused key, not the one under the pointer.
 
 ## Accessibility
 

@@ -35,12 +35,34 @@ describe("pointer", () => {
     return list;
   };
 
-  test("hover focuses and selects the item under the pointer", async () => {
+  test("hover marks the item under the pointer without focusing or selecting it", async () => {
     const list = mount("horizontal");
     await pointer.focus(list);
     await pointer.move(2 * step + 50, 50);
-    expect(list.selected).toBe(2);
+    expect(list.selected).toBe(0);
+    expect(pointer.active()).toBe(list.children[0]);
+    expect(list.children[2]!.states.has("$hover")).toBe(true);
+  });
+
+  test("hover, arrows and clicks mixed: focus moves only by key or click", async () => {
+    const list = mount("vertical");
+    await pointer.focus(list);
+    await pointer.move(50, 2 * step + 50);
+    await pointer.key("ArrowDown", 40);
+    expect(pointer.active()).toBe(list.children[1]);
+    // The pointer rests on Three: a real key took its hover look away, the next move brings it back.
+    expect(list.children[2]!.states.has("$hover")).toBe(false);
+    await pointer.move(50, 2 * step + 60);
+    expect(list.children[2]!.states.has("$hover")).toBe(true);
+    await pointer.key("ArrowUp", 38);
+    expect(pointer.active()).toBe(list.children[0]);
+    await pointer.click(50, 2 * step + 60);
     expect(pointer.active()).toBe(list.children[2]);
+    // Focused while hovered: the ring wins (its state is the later one).
+    const states = [...list.children[2]!.states];
+    expect(states.indexOf("$focus")).toBeGreaterThan(states.indexOf("$hover"));
+    await pointer.key("ArrowUp", 38);
+    expect(pointer.active()).toBe(list.children[1]);
   });
 
   test("click presses the item under the pointer", async () => {

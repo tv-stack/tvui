@@ -7,7 +7,7 @@ order: 30
 
 `Tooltip` gọi tên việc một nút làm khi riêng nút đó không nói được: một biểu tượng trên thanh công cụ của trình phát, một huy hiệu, một điều khiển cần một chữ để hiểu. Nó hiện cạnh nút nửa giây sau khi nút nhận focus, và biến mất khi focus đi chỗ khác. Bản thân nó không bao giờ nhận focus, nên remote vẫn di chuyển như thể nó không có ở đó. Nó được xây dựng trên [Tooltip](/base/tooltip) của base, với màu đảo ngược: màu chữ chính của theme làm màu nền và màu nền của theme làm màu chữ.
 
-Trên TV, focus đóng vai trò của việc rê chuột trên máy tính: tooltip đi theo focus, dù focus được chuyển bằng D-pad, bằng chuột lướt qua nút, hay bằng một cú chạm.
+Trên TV, focus đóng vai trò của việc rê chuột trên máy tính: tooltip đi theo focus, dù focus được chuyển bằng D-pad, một cú click hay một cú chạm.
 
 ## Import
 
@@ -186,7 +186,7 @@ Tooltip không có phím riêng và không bao giờ nhận focus; các phím m�
 
 ## Chuột và con trỏ
 
-Khi [`usePointer`](/base/pointer) đang chạy cùng module `hover` của adapter, rê chuột lên một nút chuyển focus tới nút đó, nên tooltip của nó hiện sau thời gian chờ và biến mất khi con trỏ đi chỗ khác. Bản thân tooltip không nhận con trỏ: một cú click lên nó tới thứ nằm bên dưới.
+Khi [`usePointer`](/base/pointer) đang chạy, rê chuột lên một nút chỉ đánh dấu nó: focus, và do đó tooltip, vẫn ở chỗ cũ. Một cú click chuyển focus tới nút, nên tooltip của nó hiện sau thời gian chờ. Bản thân tooltip không nhận con trỏ: một cú click lên nó tới thứ nằm bên dưới.
 
 ## Cảm ứng
 
@@ -198,7 +198,7 @@ Khi nó hiện, văn bản (hoặc `announcement`) được đọc sau nhãn c�
 
 ## Adapter
 
-Nó cần `Overlay`, `FocusScope` và `bounds` từ adapter: các module `overlay` và `focusScope` của `@tvui-kit/adapter-solidtv`; `hover` để rê chuột làm nó hiện.
+Nó cần `Overlay`, `FocusScope` và `bounds` từ adapter: các module `overlay` và `focusScope` của `@tvui-kit/adapter-solidtv`; con trỏ không cần gì thêm: nó đi theo focus.
 
 ## Theme token
 

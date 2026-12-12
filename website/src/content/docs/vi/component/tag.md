@@ -238,7 +238,7 @@ Tag thường không nhận focus. Một control:
 
 ## Chuột và con trỏ
 
-Khi [`usePointer`](/base/pointer) đang chạy, hover chuyển focus tới tag là control, và click hoặc chạm làm điều OK làm. Tag bị vô hiệu bỏ qua cả hai; tag thường không nhận input con trỏ.
+Khi [`usePointer`](/base/pointer) đang chạy, hover đánh dấu tag là control, và click hoặc chạm chuyển focus tới nó và làm điều OK làm. Tag bị vô hiệu bỏ qua cả hai; tag thường không nhận input con trỏ.
 
 ## Trợ năng
 

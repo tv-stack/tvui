@@ -179,7 +179,7 @@ Every [Focusable](/base/host#focusable) prop except `children`, `onPress`, `onKe
 
 ## Mouse and pointer
 
-With [`usePointer`](/base/pointer) running, a click or a tap on the field opens the menu, hovering an option focuses it, a click or a tap chooses it, the wheel moves through the options, and a press outside the menu closes it.
+With [`usePointer`](/base/pointer) running, a click or a tap on the field opens the menu, hovering an option marks it, a click or a tap chooses it, the wheel moves through the options, and a press outside the menu closes it.
 
 ## Accessibility
 

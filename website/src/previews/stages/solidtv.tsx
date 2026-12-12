@@ -18,7 +18,7 @@ import { usePointer } from "@tvui-kit/component";
 import { Frame, type StageFactory } from "../frame";
 
 export const start: StageFactory = async ({ Preview, theme, target }) => {
-  // useMouse reads the ratio from here to map pointer positions onto the stage.
+  // The pointer reads the ratio from here to map pointer positions onto the stage.
   Config.rendererOptions = { appWidth: 1920, appHeight: 1080, deviceLogicalPixelRatio: innerWidth / 1920 };
   // Unstyled (base) text uses the app font and the theme's text color, as in an app that sets them once.
   Config.fontSettings.fontFamily = theme.typography.fontFamily;
@@ -41,7 +41,7 @@ export const start: StageFactory = async ({ Preview, theme, target }) => {
 
   render(() => {
     useFocusManager();
-    // Hover focuses, click presses, the wheel steps lists: as in an app with a mouse or Magic Remote.
+    // Hover marks, click focuses and presses, the wheel steps lists: as in an app with a mouse or Magic Remote.
     usePointer();
     // flexBoundary is @solidtv/solid's own: the frame keeps its size whatever its content.
     return <Frame tokens={theme} Preview={Preview} flexBoundary="fixed" />;

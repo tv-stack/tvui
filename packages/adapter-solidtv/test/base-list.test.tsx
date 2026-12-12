@@ -28,10 +28,11 @@ describe("pointer", () => {
 
   const cell = (props: { disabled?: boolean; onPress?: () => void } = {}) => <Button width={100} height={100} {...props} />;
 
-  test("hover focuses the item under the pointer and selects it", async () => {
+  test("hover marks an item without selecting it; the arrows go on from the focus, a click moves it", async () => {
     let list!: ElementNode;
     pointer = mountWithPointer(() => (
-      <List ref={list} gap={0} width={300} height={100}>
+      <List ref={list} gap={0} width={400} height={100}>
+        {cell()}
         {cell()}
         {cell()}
         {cell()}
@@ -40,8 +41,18 @@ describe("pointer", () => {
     await pointer.focus(list);
     expect(list.selected).toBe(0);
     await pointer.move(250, 50);
-    expect(list.selected).toBe(2);
+    expect(list.selected).toBe(0);
+    expect(pointer.active()).toBe(list.children[0]);
+    expect(list.children[2]!.states.has("$hover")).toBe(true);
+    // Right moves on from the focus, not from the hovered item.
+    await pointer.key("ArrowRight", 39);
+    expect(pointer.active()).toBe(list.children[1]);
+    // A click focuses the item under the pointer; the next arrow goes on from there.
+    await pointer.click(250, 50);
     expect(pointer.active()).toBe(list.children[2]);
+    expect(list.selected).toBe(2);
+    await pointer.key("ArrowRight", 39);
+    expect(pointer.active()).toBe(list.children[3]);
   });
 
   test("click presses the item under the pointer", async () => {
