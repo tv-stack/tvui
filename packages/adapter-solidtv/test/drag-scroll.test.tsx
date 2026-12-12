@@ -139,3 +139,27 @@ test("without drag on the bar, a press and move scrolls nothing", async () => {
   await pointer.mouseUp(600, 400);
   expect(list().y ?? 0).toBe(0);
 });
+
+test("a row whose content fits never drags", async () => {
+  vi.stubGlobal("requestAnimationFrame", (cb: (t: number) => void) => setTimeout(() => cb(Date.now()), 16));
+  let row!: ElementNode;
+  pointer = mountWithPointer(
+    () => (
+      <Box width={1920} height={1080}>
+        <List ref={row} x={150} gap={0} width={1000} height={80}>
+          {[0, 1, 2, 3, 4].map((i) => (
+            <Button label={`Tab ${i}`} x={i * 200} width={200} height={80} />
+          ))}
+        </List>
+        <ScrollBar target={() => row} orientation="horizontal" y={80} width={1770} drag />
+      </Box>
+    ),
+    {},
+    adapter,
+  );
+  await pointer.move(500, 40);
+  pointer.mouseDown(500, 40);
+  pointer.mouseMove(300, 40);
+  await pointer.mouseUp(300, 40);
+  expect(row.x).toBe(150);
+});
