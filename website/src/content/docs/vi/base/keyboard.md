@@ -133,7 +133,7 @@ Các hành động là `char`, `text`, `space`, `backspace`, `clear`, `left`, `r
 
 ### Phím có icon
 
-Một phím có `icon` (một `IconData`, chẳng hạn từ `@tvui-kit/core/icons`) vẽ một [Icon](/base/icon) bằng màu chữ của nó thay cho nhãn; `renderKey` vẫn nhận nhãn đó, và tên được đọc không đổi. `alphanumericGridLayout`, từ `@tvui-kit/base/keyboard/layouts`, hiện Shift, Space và Delete bằng icon, trên một lưới 12 cột bằng nhau. `border` của giao diện vẽ viền quanh mọi phím, và `focusTextColor` là màu chữ và icon của phím đang focus khi `focus` tô kín nó:
+Một phím có thể có `icon` (một `IconData`, chẳng hạn từ `@tvui-kit/core/icons`). Việc vẽ icon là opt-in, nên bàn phím không có icon thì không mang theo code icon nào: `keyIcon` từ `@tvui-kit/base/keyboard/icons` vẽ nó bằng component [Icon](/base/icon), theo màu chữ của phím, thay cho nhãn. Truyền nó vào `keyIcon` của Keyboard, hoặc tạo một bố cục tự mang nó bằng `withKeyIcons(layout)`. Không có cả hai, phím hiện nhãn của nó. `renderKey` vẫn nhận nhãn đó, và tên được đọc không đổi. `alphanumericGridLayout`, từ `@tvui-kit/base/keyboard/layouts`, được tạo bằng `withKeyIcons`: nó hiện Shift, Space và Delete bằng icon, trên một lưới 12 cột bằng nhau, không cần import gì thêm (bản trong `@tvui-kit/core/keyboard-layouts` chỉ là dữ liệu). `border` của giao diện vẽ viền quanh mọi phím, và `focusTextColor` là màu chữ và icon của phím đang focus khi `focus` tô kín nó:
 
 <tv-preview name="base/keyboard/grid"></tv-preview>
 
@@ -152,12 +152,29 @@ import { space } from "@tvui-kit/core/icons";
     focusTextColor: "#09090bff",
   }}
 />;
-
-// Một phím của riêng bạn có icon:
-const spaceKey = { ...actionKey({ type: "space" }, 3), icon: space };
 ```
 
-Icon chỉ đi theo những bố cục dùng chúng: mỗi icon là một export riêng.
+Một bố cục của riêng bạn có icon:
+
+```tsx
+import { keyIcon, withKeyIcons } from "@tvui-kit/base/keyboard/icons";
+import { space } from "@tvui-kit/core/icons";
+
+const spaceKey = { ...actionKey({ type: "space" }, 3), icon: space };
+const myLayout = withKeyIcons({
+  id: "abc",
+  name: "Letters",
+  rows: [chars("abc"), [spaceKey]],
+});
+
+// Hoặc giữ bố cục là dữ liệu và truyền hàm vẽ:
+<Keyboard
+  layouts={[{ id: "abc", name: "Letters", rows: [chars("abc"), [spaceKey]] }]}
+  keyIcon={keyIcon}
+/>;
+```
+
+Mỗi icon là một export riêng, và code icon chỉ đi theo `keyIcon`: bàn phím không vẽ icon nào thì không phải trả cho cả hai.
 
 ### Dùng riêng
 
@@ -224,6 +241,7 @@ Mọi prop của [Box](/base/host#box) trừ `children`, `width` và `height` (c
 | `disabled` | `boolean` | `false` | Các phím bỏ qua OK và con trỏ, với `$disabled`. |
 | `look` | `KeyboardLook` | | Giao diện các phím, bên dưới. |
 | `renderKey` | `(key: KeyboardKeyState) => Element` | | Vẽ bên trong một phím. |
+| `keyIcon` | `KeyIconRenderer` | của bố cục, nếu không thì không có | Vẽ icon của các phím: `keyIcon` từ `@tvui-kit/base/keyboard/icons`. Không có nó, phím có icon hiện nhãn của nó. |
 
 ### `KeyboardLook`
 

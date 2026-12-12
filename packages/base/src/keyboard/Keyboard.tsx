@@ -14,6 +14,7 @@ import {
   keyText,
   nextShiftState,
   type Color,
+  type IconData,
   type KeyboardAction,
   type KeyboardDirection,
   type KeyboardKey,
@@ -24,7 +25,6 @@ import {
   type TextEditState,
 } from "@tvui-kit/core";
 import { Box, Focusable, Text, useAnnounce, useFocus, type Border, type BoxProps, type BoxStyle, type HostKeyEvent, type HostNode, type OmitProps } from "../host";
-import { Icon } from "../icon";
 import type { TextField, TextFieldExtension, TextFieldProps } from "../input/createTextField";
 
 export type { KeyboardAction, KeyboardKey, KeyboardLayout, KeyPosition } from "@tvui-kit/core";
@@ -122,6 +122,24 @@ export interface KeyboardLook {
   transition?: BoxProps["transition"];
 }
 
+/** What a {@link KeyIconRenderer} gets: the side to draw at, the color (it changes with focus), the key's label. */
+export interface KeyIconState {
+  size: number;
+  color: Color;
+  label: string;
+}
+
+/**
+ * Draws the `icon` of a key. `keyIcon` from `@tvui-kit/base/keyboard/icons` draws it with the
+ * [Icon](/base/icon) component; without one, a key with an icon shows its label.
+ */
+export type KeyIconRenderer = (icon: IconData, state: KeyIconState) => Element;
+
+/** A layout that draws its keys' icons itself, as `withKeyIcons` makes one. */
+export interface KeyboardLayoutWithIcons extends KeyboardLayout {
+  keyIcon?: KeyIconRenderer;
+}
+
 /** What `renderKey` gets for each key. */
 export interface KeyboardKeyState {
   key: KeyboardKey;
@@ -179,6 +197,12 @@ export interface KeyboardProps extends OmitProps<BoxProps, "children" | "width" 
   look?: KeyboardLook;
   /** Draws a key's content (inside its box). Default: its label. */
   renderKey?: (state: KeyboardKeyState) => Element;
+  /**
+   * Draws the keys' icons (a key with `icon`), such as `keyIcon` from
+   * `@tvui-kit/base/keyboard/icons`. A layout made with `withKeyIcons` brings its own. Without
+   * either, a key with an icon shows its label, and the app ships no icon code.
+   */
+  keyIcon?: KeyIconRenderer;
 }
 
 const DIRECTIONS: Record<string, KeyboardDirection> = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right" };
@@ -203,6 +227,7 @@ export function Keyboard(props: KeyboardProps): Element {
 
   const [ownLayout, setOwnLayout] = createSignal(untrack(() => props.defaultLayout));
   const layout = createMemo(() => findLayout(layouts(), props.layout ?? ownLayout())!);
+  const iconRenderer = () => props.keyIcon ?? (layout() as KeyboardLayoutWithIcons).keyIcon;
   const width = createMemo(() => keyboardWidth(layouts(), metrics()));
 
   const [shift, setShift] = createSignal<ShiftState>({ shift: false, caps: false });
@@ -344,6 +369,7 @@ export function Keyboard(props: KeyboardProps): Element {
     "disabled",
     "look",
     "renderKey",
+    "keyIcon",
   );
 
   const key = (rect: KeyRect) => {
@@ -406,8 +432,18 @@ export function Keyboard(props: KeyboardProps): Element {
       >
         {props.renderKey ? (
           props.renderKey({ key: rect.key, label: label(), focused: isFocused(), active: active(), character, width: rect.width, height: rect.height })
-        ) : rect.key.icon ? (
-          <Icon icon={rect.key.icon} size={look().iconSize ?? look().fontSize ?? 28} color={ink()} label={label()} />
+        ) : rect.key.icon && iconRenderer() ? (
+          iconRenderer()!(rect.key.icon, {
+            get size() {
+              return look().iconSize ?? look().fontSize ?? 28;
+            },
+            get color() {
+              return ink();
+            },
+            get label() {
+              return label();
+            },
+          })
         ) : (
           <Text fontFamily={look().fontFamily} fontSize={fontSize()} color={ink()}>
             {label()}

@@ -37,6 +37,9 @@ const UNUSED = /\/(radio|slider|rating|select|number-input|otp-input|keyboard)\/
 // The opt-in keyboard layouts: only an app named keyboard-<something> may hold them (keyboard.tsx,
 // with the default layouts only, must not).
 const KEYBOARD_LAYOUTS = /\/(keyboard\/layouts|keyboard-layouts)\//;
+// Icon code (the Icon component, the icon set, the keyboard's icon plug-in): a keyboard app holds it
+// only when it imports a layout with icons or the plug-in (keyboard-grid, keyboard-all-layouts).
+const ICON_CODE = /\/base\/dist\/icon\/|\/core\/dist\/icons\/|\/keyboard\/icons\//;
 // Growth of a plain app that still counts as noise: 1% of its baseline. The plain Input carries the
 // extension point itself (the `extensions` loop, the props an extension adds to the focusable, the
 // paste data argument, a caret blink that follows its prop); every feature lives in its own module.
@@ -117,6 +120,10 @@ for (const file of apps) {
   if (!name.startsWith("keyboard-")) {
     const layouts = r.modules.filter((m) => KEYBOARD_LAYOUTS.test(m.replaceAll("\\", "/")));
     if (layouts.length) errors.push(`${name} contains opt-in keyboard layouts it does not import:\n    ${layouts.join("\n    ")}`);
+  }
+  if (name.startsWith("keyboard") && !/grid|all-layouts|icons/.test(name)) {
+    const icons = r.modules.filter((m) => ICON_CODE.test(m.replaceAll("\\", "/")));
+    if (icons.length) errors.push(`${name} contains icon code it does not use:\n    ${icons.join("\n    ")}`);
   }
   if (name.startsWith("plain-")) {
     const leaked = r.modules.filter((m) => FEATURE.test(m.replaceAll("\\", "/")) || UNUSED.test(m.replaceAll("\\", "/")));

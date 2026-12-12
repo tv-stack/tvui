@@ -72,7 +72,7 @@ import { alphabetLayout } from "@tvui-kit/component/keyboard/layouts";
 
 ### Lưới chữ và số
 
-`alphanumericGridLayout` là một lưới 12 cột bằng nhau: `a` đến `l`, `m` đến `x`, rồi `y`, `z` và `0` đến `9`. Hàng cuối có `#$%` (sang trang ký hiệu), Shift, `@`, `.`, Space rộng, Clear và Delete. Shift, Space và Delete hiện icon (`arrowUpFromLine`, `space` và `deleteLeft` từ `@tvui-kit/core/icons`). Bố cục không có phím Done; Back rời bàn phím. Id của nó là `"abc"`, nên phím `ABC` của trang ký hiệu quay về đúng nó. `variant="outline"` vẽ phím có viền và tô kín phím đang focus:
+`alphanumericGridLayout` là một lưới 12 cột bằng nhau: `a` đến `l`, `m` đến `x`, rồi `y`, `z` và `0` đến `9`. Hàng cuối có `#$%` (sang trang ký hiệu), Shift, `@`, `.`, Space rộng, Clear và Delete. Shift, Space và Delete hiện icon (`arrowUpFromLine`, `space` và `deleteLeft` từ `@tvui-kit/core/icons`), do chính bố cục này vẽ: chỉ app nào import nó mới mang theo code icon. Bố cục không có phím Done; Back rời bàn phím. Id của nó là `"abc"`, nên phím `ABC` của trang ký hiệu quay về đúng nó. `variant="outline"` vẽ phím có viền và tô kín phím đang focus:
 
 <tv-preview name="component/keyboard/grid"></tv-preview>
 
@@ -325,6 +325,7 @@ Mọi prop của [Keyboard của base](/base/keyboard#props), với `look` lấy
 | `disabled` | `boolean` | `false` | Các phím bỏ qua OK và con trỏ, bị làm mờ. |
 | `look` | `KeyboardLook` | từ theme | Ghi đè giao diện các phím. |
 | `renderKey` | `(key: KeyboardKeyState) => Element` | | Vẽ bên trong một phím. |
+| `keyIcon` | `KeyIconRenderer` | của bố cục, nếu không thì không có | Vẽ icon của các phím: `keyIcon` từ `@tvui-kit/component/keyboard/icons`. `alphanumericGridLayout` tự mang hàm vẽ của nó; xem [Phím có icon](/base/keyboard#phím-có-icon). |
 
 `keyboardLook(theme, size, variant)` trả về giao diện bàn phím đang dùng, để bắt đầu một giao diện của riêng bạn. `createKeyboardTarget()`, `chars`, `actionKey`, `layoutKey`, `bottomRow`, `qwertyLayout`, `symbolsLayout`, `symbolsMoreLayout` và `defaultKeyboardLayouts` cũng được export.
 

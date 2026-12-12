@@ -144,16 +144,49 @@ const overlap = (r: KeyRect, span: KeySpan | undefined) => (span ? Math.max(0, M
  * one whose span overlaps `span` more, then the right-hand one (the lower one across rows).
  */
 function tieBreak(best: KeyRect, rect: KeyRect, span: KeySpan | undefined, prefer: KeyboardAction | undefined): KeyRect {
-  if (prefer) {
-    const a = sameAction(best.key.action, prefer);
-    const b = sameAction(rect.key.action, prefer);
-    if (a !== b) return a ? best : rect;
-  }
+  const a = !!prefer && sameAction(best.key.action, prefer);
+  if (a !== (!!prefer && sameAction(rect.key.action, prefer))) return a ? best : rect;
   const d = overlap(rect, span) - overlap(best, span);
   if (Math.abs(d) > EPSILON) return d > 0 ? rect : best;
-  if (rect.row !== best.row) return rect.row > best.row ? rect : best;
-  return rect.x > best.x ? rect : best;
+  return rect.row > best.row || (rect.row === best.row && rect.x > best.x) ? rect : best;
 }
+
+/** The key that takes focus with the lowest `score`; ties as {@link tieBreak} breaks them. */
+function pick(rects: readonly KeyRect[], score: (rect: KeyRect) => number, span?: KeySpan, prefer?: KeyboardAction): KeyRect | null {
+  let best: KeyRect | null = null;
+  let low = Infinity;
+  for (const rect of rects) {
+    if (!isFocusableKey(rect.key)) continue;
+    const s = score(rect);
+    if (s < low - EPSILON) {
+      best = rect;
+      low = s;
+    } else if (best && s <= low + EPSILON) best = tieBreak(best, rect, span, prefer);
+  }
+  return best;
+}
+
+/**
+ * Whether `v` is in the cell of `items[i]` along one axis: its span from `start` for `size`, and
+ * half the gap on each side it shares with a neighbour.
+ */
+function inCell<T>(items: readonly T[], i: number, v: number, start: (t: T) => number, size: (t: T) => number): boolean {
+  const it = items[i]!;
+  const prev = items[i - 1];
+  const next = items[i + 1];
+  const lo = prev ? (start(prev) + size(prev) + start(it)) / 2 : start(it);
+  const hi = next ? (start(it) + size(it) + start(next)) / 2 : start(it) + size(it);
+  return v >= lo - EPSILON && v <= hi + EPSILON;
+}
+
+const inColumn = (row: readonly KeyRect[], rect: KeyRect, x: number) =>
+  inCell(
+    row,
+    row.indexOf(rect),
+    x,
+    (r) => r.x,
+    (r) => r.width,
+  );
 
 /**
  * The key of `row` under the vertical line at `x`: the one whose cell (its span, and half the gap
@@ -162,17 +195,7 @@ function tieBreak(best: KeyRect, rect: KeyRect, span: KeySpan | undefined, prefe
  * right-hand one. `null` when no key that takes focus is under the line (a shorter, centered row).
  */
 export function keyUnder(row: readonly KeyRect[], x: number, span?: KeySpan, prefer?: KeyboardAction): KeyRect | null {
-  let best: KeyRect | null = null;
-  row.forEach((rect, i) => {
-    if (!isFocusableKey(rect.key)) return;
-    const prev = row[i - 1];
-    const next = row[i + 1];
-    const left = prev ? (prev.x + prev.width + rect.x) / 2 : rect.x;
-    const right = next ? (rect.x + rect.width + next.x) / 2 : rect.x + rect.width;
-    if (x < left - EPSILON || x > right + EPSILON) return;
-    best = best ? tieBreak(best, rect, span, prefer) : rect;
-  });
-  return best;
+  return pick(row, (r) => (inColumn(row, r, x) ? 0 : Infinity), span, prefer);
 }
 
 /**
@@ -180,19 +203,7 @@ export function keyUnder(row: readonly KeyRect[], x: number, span?: KeySpan, pre
  * more, then the right-hand one. `null` when the row has no key that takes focus.
  */
 export function nearestInRow(row: readonly KeyRect[], x: number, span?: KeySpan): KeyRect | null {
-  let best: KeyRect | null = null;
-  let bestDistance = Infinity;
-  for (const rect of row) {
-    if (!isFocusableKey(rect.key)) continue;
-    const d = Math.abs(centerX(rect) - x);
-    if (d < bestDistance - EPSILON) {
-      best = rect;
-      bestDistance = d;
-    } else if (best && Math.abs(d - bestDistance) <= EPSILON) {
-      best = tieBreak(best, rect, span, undefined);
-    }
-  }
-  return best;
+  return pick(row, (r) => Math.abs(centerX(r) - x), span);
 }
 
 export type KeyboardDirection = "up" | "down" | "left" | "right";
@@ -221,7 +232,8 @@ export function keyboardMove(geometry: KeyboardGeometry, from: KeyPosition, dire
     const span = { left: current.x, right: current.x + current.width };
     for (let r = from.row + step; r >= 0 && r < geometry.rows.length; r += step) {
       const target = geometry.rows[r]!;
-      const hit = keyUnder(target, x, span) ?? nearestInRow(target, x, span);
+      // The key under the line scores below any distance.
+      const hit = pick(target, (k) => (inColumn(target, k, x) ? -1 : Math.abs(centerX(k) - x)), span);
       if (hit) return { row: hit.row, index: hit.index };
     }
     return null;
@@ -264,34 +276,16 @@ export interface KeyPlace {
 export function keyboardNearest(geometry: KeyboardGeometry, point: KeyPlace, prefer?: KeyboardAction): KeyPosition | null {
   const span = point.width !== undefined ? { left: point.x - point.width / 2, right: point.x + point.width / 2 } : undefined;
   const rows = geometry.rows;
-  // The row under the point: its cell holds `point.y`.
-  let under: KeyRect | null = null;
-  rows.forEach((row, i) => {
-    const first = row[0];
-    if (!first) return;
-    const prev = rows[i - 1]?.[0];
-    const next = rows[i + 1]?.[0];
-    const top = prev ? (prev.y + prev.height + first.y) / 2 : first.y;
-    const bottom = next ? (first.y + first.height + next.y) / 2 : first.y + first.height;
-    if (point.y < top - EPSILON || point.y > bottom + EPSILON) return;
-    const hit = keyUnder(row, point.x, span, prefer);
-    if (hit) under = under ? tieBreak(under, hit, span, prefer) : hit;
-  });
-  if (under) return { row: (under as KeyRect).row, index: (under as KeyRect).index };
-  let best: KeyRect | null = null;
-  let bestDistance = Infinity;
-  for (const row of rows) {
-    for (const rect of row) {
-      if (!isFocusableKey(rect.key)) continue;
-      const d = Math.hypot(centerX(rect) - point.x, centerY(rect) - point.y);
-      if (d < bestDistance - EPSILON) {
-        best = rect;
-        bestDistance = d;
-      } else if (best && Math.abs(d - bestDistance) <= EPSILON) {
-        best = tieBreak(best, rect, span, prefer);
-      }
-    }
-  }
+  // A key under the point scores below any distance.
+  const under = (r: KeyRect) =>
+    inCell(
+      rows,
+      r.row,
+      point.y,
+      (row) => row[0]?.y ?? 0,
+      (row) => row[0]?.height ?? 0,
+    ) && inColumn(rows[r.row]!, r, point.x);
+  const best = pick(rows.flat(), (r) => (under(r) ? -1 : Math.hypot(centerX(r) - point.x, centerY(r) - point.y)), span, prefer);
   return best ? { row: best.row, index: best.index } : null;
 }
 

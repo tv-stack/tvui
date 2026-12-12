@@ -133,7 +133,7 @@ The actions are `char`, `text`, `space`, `backspace`, `clear`, `left`, `right`, 
 
 ### Keys with icons
 
-A key with an `icon` (an `IconData`, such as one from `@tvui-kit/core/icons`) draws an [Icon](/base/icon) in its text color in place of its label; the label is still what `renderKey` gets, and the spoken name does not change. `alphanumericGridLayout`, from `@tvui-kit/base/keyboard/layouts`, shows Shift, Space and Delete as icons, on a grid of 12 equal columns. The look's `border` outlines every key, and `focusTextColor` is the text and icon color of a focused key whose `focus` fills it:
+A key can have an `icon` (an `IconData`, such as one from `@tvui-kit/core/icons`). Drawing it is opt-in, so a keyboard with no icons ships no icon code: `keyIcon` from `@tvui-kit/base/keyboard/icons` draws it with the [Icon](/base/icon) component, in the key's text color, in place of its label. Pass it as the Keyboard's `keyIcon`, or make a layout that brings it with `withKeyIcons(layout)`. Without either, the key shows its label. The label is still what `renderKey` gets, and the spoken name does not change. `alphanumericGridLayout`, from `@tvui-kit/base/keyboard/layouts`, is made with `withKeyIcons`: it shows Shift, Space and Delete as icons, on a grid of 12 equal columns, with nothing more to import (the one in `@tvui-kit/core/keyboard-layouts` is data only). The look's `border` outlines every key, and `focusTextColor` is the text and icon color of a focused key whose `focus` fills it:
 
 <tv-preview name="base/keyboard/grid"></tv-preview>
 
@@ -152,12 +152,29 @@ import { space } from "@tvui-kit/core/icons";
     focusTextColor: "#09090bff",
   }}
 />;
-
-// A key of your own with an icon:
-const spaceKey = { ...actionKey({ type: "space" }, 3), icon: space };
 ```
 
-The icons ship only with the layouts that use them: each one is its own export.
+A layout of your own with icons:
+
+```tsx
+import { keyIcon, withKeyIcons } from "@tvui-kit/base/keyboard/icons";
+import { space } from "@tvui-kit/core/icons";
+
+const spaceKey = { ...actionKey({ type: "space" }, 3), icon: space };
+const myLayout = withKeyIcons({
+  id: "abc",
+  name: "Letters",
+  rows: [chars("abc"), [spaceKey]],
+});
+
+// Or keep the layout as data and pass the renderer:
+<Keyboard
+  layouts={[{ id: "abc", name: "Letters", rows: [chars("abc"), [spaceKey]] }]}
+  keyIcon={keyIcon}
+/>;
+```
+
+Each icon is its own export, and the icon code ships only with `keyIcon`: a keyboard that draws no icon pays for neither.
 
 ### Standalone
 
@@ -224,6 +241,7 @@ Every [Box](/base/host#box) prop except `children`, `width` and `height` (the ke
 | `disabled` | `boolean` | `false` | The keys ignore OK and the pointer, with `$disabled`. |
 | `look` | `KeyboardLook` | | The keys' look, below. |
 | `renderKey` | `(key: KeyboardKeyState) => Element` | | Draws inside a key. |
+| `keyIcon` | `KeyIconRenderer` | the layout's, else none | Draws the keys' icons: `keyIcon` from `@tvui-kit/base/keyboard/icons`. Without it, a key with an icon shows its label. |
 
 ### `KeyboardLook`
 

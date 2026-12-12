@@ -72,7 +72,7 @@ import { alphabetLayout } from "@tvui-kit/component/keyboard/layouts";
 
 ### Letters and numbers grid
 
-`alphanumericGridLayout` is a grid of 12 equal columns: `a` to `l`, `m` to `x`, then `y`, `z` and `0` to `9`. The last row has `#$%` (to the symbols), Shift, `@`, `.`, a wide Space, Clear and Delete. Shift, Space and Delete show icons (`arrowUpFromLine`, `space` and `deleteLeft` from `@tvui-kit/core/icons`). There is no Done key; Back leaves the keyboard. Its id is `"abc"`, so the symbols' `ABC` key comes back to it. `variant="outline"` draws keys with an outline and fills the focused one:
+`alphanumericGridLayout` is a grid of 12 equal columns: `a` to `l`, `m` to `x`, then `y`, `z` and `0` to `9`. The last row has `#$%` (to the symbols), Shift, `@`, `.`, a wide Space, Clear and Delete. Shift, Space and Delete show icons (`arrowUpFromLine`, `space` and `deleteLeft` from `@tvui-kit/core/icons`), which this layout draws itself: only an app that imports it ships the icon code. There is no Done key; Back leaves the keyboard. Its id is `"abc"`, so the symbols' `ABC` key comes back to it. `variant="outline"` draws keys with an outline and fills the focused one:
 
 <tv-preview name="component/keyboard/grid"></tv-preview>
 
@@ -325,6 +325,7 @@ Every [base Keyboard](/base/keyboard#props) prop, with `look` from the theme, pl
 | `disabled` | `boolean` | `false` | The keys ignore OK and the pointer, dimmed. |
 | `look` | `KeyboardLook` | from the theme | Overrides the keys' look. |
 | `renderKey` | `(key: KeyboardKeyState) => Element` | | Draws inside a key. |
+| `keyIcon` | `KeyIconRenderer` | the layout's, else none | Draws the keys' icons: `keyIcon` from `@tvui-kit/component/keyboard/icons`. `alphanumericGridLayout` brings its own; see [Keys with icons](/base/keyboard#keys-with-icons). |
 
 `keyboardLook(theme, size, variant)` returns the look the keyboard uses, to start a look of your own from. `createKeyboardTarget()`, `chars`, `actionKey`, `layoutKey`, `bottomRow`, `qwertyLayout`, `symbolsLayout`, `symbolsMoreLayout` and `defaultKeyboardLayouts` are exported too.
 

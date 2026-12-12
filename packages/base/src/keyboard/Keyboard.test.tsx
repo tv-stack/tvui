@@ -2,7 +2,10 @@ import { flush } from "solid-js";
 import { expect, test, vi } from "vitest";
 import { mount, type TestHost } from "@tvui-kit/adapter-test";
 import { actionKey, chars, qwertyLayout, symbolsLayout, symbolsMoreLayout, type KeyboardLayout } from "@tvui-kit/core";
-import { vietnameseLayout } from "@tvui-kit/base/keyboard/layouts";
+import { alphanumericGridLayout as coreGrid } from "@tvui-kit/core/keyboard-layouts";
+import { space } from "@tvui-kit/core/icons";
+import { alphanumericGridLayout, vietnameseLayout } from "@tvui-kit/base/keyboard/layouts";
+import { keyIcon, withKeyIcons } from "@tvui-kit/base/keyboard/icons";
 import { HostList } from "../host";
 import { Input } from "../input";
 import { Keyboard, createKeyboardTarget, type KeyboardProps } from "./Keyboard";
@@ -309,4 +312,28 @@ test("disabled keys ignore OK", async () => {
   expect(key.disabled).toBe(true);
   key.press();
   expect(onValueChange).not.toHaveBeenCalled();
+});
+
+test("icons are opt-in: keyIcon, or a layout made with withKeyIcons, draws them; else the label", async () => {
+  const withIcon: KeyboardLayout = { id: "i", name: "i", rows: [[...chars("a"), { ...actionKey({ type: "space" }, 2), icon: space }]] };
+  const spaceKey = (root: Awaited<ReturnType<typeof mount>>["root"]) => root.find((n) => n.kind === "focusable" && n.label === "Space")!;
+  // No renderer: the label.
+  const plain = await mount(() => <Keyboard look={{ fontSize: 30 }} layouts={[withIcon]} />);
+  expect(spaceKey(plain.root).find((n) => n.kind === "image")).toBeUndefined();
+  expect(spaceKey(plain.root).find((n) => n.kind === "text")!.text).toBe("Space");
+  // keyIcon as a prop: an Icon at fontSize, in the text color.
+  const prop = await mount(() => <Keyboard look={{ fontSize: 30, textColor: "#123456ff" }} keyIcon={keyIcon} layouts={[withIcon]} />);
+  const image = spaceKey(prop.root).find((n) => n.kind === "image")!;
+  expect(image.props.width).toBe(30);
+  expect(image.props.color).toBe("#123456ff");
+  expect(spaceKey(prop.root).find((n) => n.kind === "text")).toBeUndefined();
+  // A layout that brings its own: withKeyIcons, and the grid of @tvui-kit/base/keyboard/layouts.
+  const own = await mount(() => <Keyboard layouts={[withKeyIcons(withIcon)]} />);
+  expect(spaceKey(own.root).find((n) => n.kind === "image")).toBeDefined();
+  for (const layout of [alphanumericGridLayout, coreGrid]) {
+    const { root } = await mount(() => <Keyboard layouts={[layout]} />);
+    const icons = ["Shift, off", "Space", "Delete"].filter((label) => root.find((n) => n.kind === "focusable" && n.label === label)!.find((n) => n.kind === "image"));
+    // The core layout is data only: with no renderer its keys show their labels.
+    expect(icons).toHaveLength(layout === coreGrid ? 0 : 3);
+  }
 });
