@@ -76,12 +76,12 @@
     "org": "một dự án của tv-stack"
   },
   "ott": {
-    "title": "Ứng dụng OTT mẫu",
-    "kicker": "Ứng dụng mẫu · @tvui-kit/block",
+    "title": "OTT",
+    "kicker": "Ứng dụng · @tvui-kit/block",
     "headline": "Một ứng dụng xem phim, ghép từ các block.",
     "lead": "Một ứng dụng xem video theo yêu cầu nhỏ, chỉ dùng các component của tvui-kit và các block màn hình của @tvui-kit/block: hồ sơ, trang chủ, duyệt, trang phim, trình phát, tìm kiếm và cài đặt. Ứng dụng chạy ngay trong trình duyệt, trên cùng khung 1920×1080 như trên TV.",
     "open": "Mở bản xem thử",
-    "docs": "Đọc về ứng dụng mẫu",
+    "docs": "Đọc cách nó được xây dựng",
     "source": "Mã nguồn",
     "screensKicker": "Màn hình",
     "screensTitle": "Có gì bên trong",
@@ -111,7 +111,7 @@
   "apps": {
     "title": "Ứng dụng",
     "kicker": "Xây bằng tvui-kit",
-    "headline": "Ứng dụng mẫu",
+    "headline": "Ứng dụng",
     "lead": "Các ứng dụng làm bằng tvui-kit, để thử ngay trong trình duyệt bằng phím mũi tên hoặc chuột, và để đọc làm ví dụ.",
     "about": "Giới thiệu",
     "open": "Mở bản xem thử",

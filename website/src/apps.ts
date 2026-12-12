@@ -1,6 +1,6 @@
 import type { Locale } from "./i18n";
 
-// The demo apps the site shows on /apps, one entry each. Adding an app to the gallery is one more
+// The apps the site shows on /apps, one entry each. Adding an app to the gallery is one more
 // entry here, plus its screenshot in public/apps/<slug>/ (see the tvui-deploy skill). An app built
 // in this repository (apps/<slug>) also gets an intro page (src/pages/apps/<slug>.astro and its vi
 // twin) and is copied into the site at /apps/<slug>/preview/ by astro.config.mjs.
@@ -22,7 +22,7 @@ export interface DemoApp {
 export const DEMO_APPS: DemoApp[] = [
   {
     slug: "ott",
-    name: { en: "OTT demo", vi: "Ứng dụng OTT mẫu" },
+    name: { en: "OTT", vi: "OTT" },
     description: {
       en: "A streaming app made from @tvui-kit/block screen blocks: profiles, home rails, a title's page with episodes, a player, search and settings.",
       vi: "Một ứng dụng xem phim ghép từ các block màn hình của @tvui-kit/block: hồ sơ, các hàng phim ở trang chủ, trang phim với các tập, trình phát, tìm kiếm và cài đặt.",

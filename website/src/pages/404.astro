@@ -13,7 +13,7 @@ import { sx, text } from "../styles/site";
 const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 const others = LOCALES.filter((l) => l !== DEFAULT_LOCALE);
 const pick = `(function(d){var m=location.pathname.slice(${JSON.stringify(base.length)}).match(/^\\/([a-z]{2})(\\/|$)/);if(m&&${JSON.stringify(others)}.indexOf(m[1])>=0)d.lang=m[1]})(document.documentElement)`;
-// The OTT demo (/apps/ott/preview/) is a single-page app: a URL it opened (…/preview/title/x) has no
+// The OTT app (/apps/ott/preview/) is a single-page app: a URL it opened (…/preview/title/x) has no
 // file, so a reload lands here. Send it back to the app, which opens that screen from ?route=
 // (apps/ott/src/router.ts), before anything is drawn.
 const app = `${base}/apps/ott/preview/`;
@@ -30,7 +30,7 @@ const show = `.not-found{display:none}${LOCALES.map((l) => `html:lang(${l}) .not
       <div class="not-found" lang={l}>
         <Nav locale={l} path="/" />
         <main>
-          <section {...sx(home.band, home.firstBand, home.hero)}>
+          <section {...sx(home.band, home.firstBand)}>
             <div {...sx(home.inner)}>
               <div {...sx(text.kicker)}>404</div>
               <h1 {...sx(home.display)}>{t("notFound.title")}</h1>

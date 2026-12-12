@@ -15,7 +15,7 @@ export function Message(props: { kind: "downloads" | "offline" }) {
           onAction={() => showSection("movies")}
         />
       ) : (
-        <ErrorState message="We could not reach the service. Check your connection and try again." code="Error 1042 (demo)" onRetry={back} retryLabel="Try again" onBack={back} />
+        <ErrorState message="We could not reach the service. Check your connection and try again." code="Error 1042" onRetry={back} retryLabel="Try again" onBack={back} />
       )}
     </Box>
   );

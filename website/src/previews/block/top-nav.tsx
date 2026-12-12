@@ -21,7 +21,7 @@ export const usage = () => {
       items={sections}
       active={active()}
       onActivate={setActive}
-      start={<Text fontSize={theme.typography.lg.fontSize} color={theme.colors.foreground}>OTT demo</Text>}
+      start={<Text fontSize={theme.typography.lg.fontSize} color={theme.colors.foreground}>OTT</Text>}
       end={<Button variant="ghost" size="sm">Profile</Button>}
     />
   );

@@ -1,5 +1,5 @@
 ---
-title: OTT demo app
+title: OTT app
 description: A runnable streaming app built from the blocks.
 group: Block
 order: 60
@@ -7,7 +7,7 @@ order: 60
 
 `apps/ott` in the repository is a small streaming app made from the blocks and the kit components, to see them together and to start an app from. It runs in a browser at 1920×1080 (scaled to the window) and is driven by the keyboard's arrows, Enter and Escape (or Backspace) as a remote's Back, or by the mouse.
 
-Try it on this site: the [OTT demo page](/apps/ott) shows the screens and the controls, and [the live preview](/apps/ott/preview/) runs the app.
+Try it on this site: the [OTT page](/apps/ott) shows the screens and the controls, and [the live preview](/apps/ott/preview/) runs the app.
 
 ## Run it
 

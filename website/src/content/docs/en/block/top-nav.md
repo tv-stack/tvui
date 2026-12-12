@@ -29,7 +29,7 @@ const [section, setSection] = createSignal("home");
   ]}
   active={section()}
   onActivate={setSection}
-  start={<Text>OTT demo</Text>}
+  start={<Text>OTT</Text>}
   end={
     <Button variant="ghost" size="sm">
       Profile

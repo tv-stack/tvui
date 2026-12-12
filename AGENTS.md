@@ -24,8 +24,8 @@ below it:
 
 Other folders:
 
-- `website/`: the docs site (Astro). Pages are in `website/src/content/docs/{en,vi}/{base,component,block}/*.md`, plus guide pages in `en/` and `vi/`. Live previews are in `website/src/previews/{base,component,block}/<page>.tsx`. The site also has the apps gallery (`/apps`, from `website/src/apps.ts`) and each demo app's intro page (`website/src/pages/apps/<slug>.astro` and its `vi/` twin); the built demo app itself is copied in at `/apps/<slug>/preview/`.
-- `apps/ott/`: the OTT demo app (Vite), built from the blocks. Its screen is in the URL (`apps/ott/src/router.ts`), and `apps/ott/vite.config.js` builds it for `<BASE_PATH>/apps/ott/preview/` when `BASE_PATH` is set (or `OTT_BASE`), relative otherwise.
+- `website/`: the docs site (Astro). Pages are in `website/src/content/docs/{en,vi}/{base,component,block}/*.md`, plus guide pages in `en/` and `vi/`. Live previews are in `website/src/previews/{base,component,block}/<page>.tsx`. The site also has the apps gallery (`/apps`, from `website/src/apps.ts`) and each app's intro page (`website/src/pages/apps/<slug>.astro` and its `vi/` twin); the built app itself is copied in at `/apps/<slug>/preview/`.
+- `apps/ott/`: the OTT app (Vite), built from the blocks. Its screen is in the URL (`apps/ott/src/router.ts`), and `apps/ott/vite.config.js` builds it for `<BASE_PATH>/apps/ott/preview/` when `BASE_PATH` is set (or `OTT_BASE`), relative otherwise.
 - `.github/workflows/ci.yml` runs build, typecheck, tests and the size check on every pull request. `.github/workflows/pages.yml` deploys the site, built with `BASE_PATH=/tvui`, to this repository's own Pages on every push to `main`: https://tv-stack.github.io/tvui/. The org's homepage (https://tv-stack.github.io/) and its apps gallery (`/apps`) live in the `tv-stack/tv-stack.github.io` repository, which this repository does not write to. See the `tvui-deploy` skill.
 - `scripts/size-check.mjs`, `scripts/size/*.tsx` and `scripts/size-baseline.json`: the bundle-size check.
 - `test/conformance.tsx`: the adapter conformance suite. Every adapter runs it (`packages/adapter-test/src/conformance.test.ts`, `packages/adapter-solidtv/test/conformance.test.ts`).
@@ -79,7 +79,7 @@ pnpm --filter website dev
 pnpm --filter website exec astro dev stop
 ```
 
-OTT demo app (`apps/ott`):
+OTT app (`apps/ott`):
 
 ```bash
 # Dev server at http://localhost:5174 (screens have their own URLs, e.g. /title/northern-line)
@@ -204,8 +204,10 @@ Commit `Number Input and OTP Input` on `main` is a complete example.
 - Each block of `@tvui-kit/block` has a page in `website/src/content/docs/en/block/` with previews in
   `website/src/previews/block/` (English; a missing Vietnamese page shows the English one), with a
   `## Mouse and pointer` section.
-- A demo app gets a card in the apps gallery (one entry in `website/src/apps.ts`) and an intro page;
-  see the `tvui-deploy` skill.
+- An app gets a card in the apps gallery (one entry in `website/src/apps.ts`) and an intro page;
+  see the `tvui-deploy` skill. Pages, the apps and their screenshots call them apps, never demos:
+  the gallery is "Apps" and the OTT app's name is "OTT" (code and folder names such as
+  `DEMO_APPS` and `ott-demo` stay).
 - Pages describe tvui only. Do not compare it with, or name, other UI libraries.
 
 ## Commits and pull requests
@@ -241,6 +243,6 @@ Skills for coding agents are in `skills/`, one folder each with a `SKILL.md`:
 - **tvui-opt-in-features** (`skills/tvui-opt-in-features/SKILL.md`): keep optional features out of apps that do not use them (subpath exports, extensions, size check).
 - **tvui-testing** (`skills/tvui-testing/SKILL.md`): unit tests with the test adapter, conformance specs and preview tests.
 - **tvui-review** (`skills/tvui-review/SKILL.md`): review a PR against these rules.
-- **tvui-deploy** (`skills/tvui-deploy/SKILL.md`): how the site and the demo apps are published at `/tvui`, how the org homepage and gallery in `tv-stack/tv-stack.github.io` relate to it, and how to add a demo app to the galleries.
+- **tvui-deploy** (`skills/tvui-deploy/SKILL.md`): how the site and the apps are published at `/tvui`, how the org homepage and gallery in `tv-stack/tv-stack.github.io` relate to it, and how to add an app to the galleries.
 
 When a task matches one of them, read its `SKILL.md` first.

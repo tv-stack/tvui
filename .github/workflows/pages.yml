@@ -32,7 +32,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - id: pages
         uses: actions/configure-pages@v5
-      # "website..." builds the website and every workspace package it depends on, the OTT demo
+      # "website..." builds the website and every workspace package it depends on, the OTT app
       # (apps/ott) included: both read BASE_PATH (/tvui), and the site publishes the app at
       # /tvui/apps/ott/preview/.
       - run: pnpm --filter "website..." build

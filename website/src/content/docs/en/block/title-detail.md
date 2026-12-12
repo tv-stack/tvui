@@ -60,7 +60,7 @@ import { TitleDetail } from "@tvui-kit/block/title-detail";
 - The page starts on the first action.
 - **Left / Right** move between the actions, or within a section.
 - **Down / Up** move from the actions to each section and back; the page scrolls with the focus.
-- **Back** is the app's: see [the OTT demo](/blocks/ott-demo) for a screen stack.
+- **Back** is the app's: see [the OTT app](/blocks/ott-demo) for a screen stack.
 
 ## Mouse and pointer
 

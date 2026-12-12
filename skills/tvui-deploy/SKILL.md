@@ -1,16 +1,16 @@
 ---
 name: tvui-deploy
-description: How the docs site and the demo apps are built and published to GitHub Pages at https://tv-stack.github.io/tvui/, how the org's homepage and apps gallery (https://tv-stack.github.io/, built in the tv-stack/tv-stack.github.io repository) relate to it, and how to add a demo app to the galleries. Use when asked to deploy or fix the deploy, change a site URL or base path, publish an app, or add an app to /apps.
+description: How the docs site and the apps are built and published to GitHub Pages at https://tv-stack.github.io/tvui/, how the org's homepage and apps gallery (https://tv-stack.github.io/, built in the tv-stack/tv-stack.github.io repository) relate to it, and how to add an app to the galleries. Use when asked to deploy or fix the deploy, change a site URL or base path, publish an app, or add an app to /apps.
 ---
 
-# Deploy the site and the demo apps
+# Deploy the site and the apps
 
 Read `AGENTS.md` first. Everything here runs from the repo root.
 
 ## What gets published
 
 One build makes the whole tvui site: `pnpm --filter "website..." build` builds every package the
-website depends on, the OTT demo (`apps/ott`) included, then the website, which copies the built
+website depends on, the OTT app (`apps/ott`) included, then the website, which copies the built
 app into `website/dist/apps/ott/preview/` (the `ott-app` hook in `website/astro.config.mjs`).
 `BASE_PATH` is the path the site is served at (default `/tvui`); the app's `vite.config.js` reads
 the same variable.
@@ -23,10 +23,10 @@ this repository's own Pages (source: **GitHub Actions**):
 | --------------------------------------------------- | -------------------------------------------------------------- |
 | `https://tv-stack.github.io/tvui/`                  | The tvui docs site                                             |
 | `https://tv-stack.github.io/tvui/apps`              | tvui's apps gallery (`website/src/apps.ts`)                    |
-| `https://tv-stack.github.io/tvui/apps/ott`          | The OTT demo's intro page (`website/src/pages/apps/ott.astro`) |
-| `https://tv-stack.github.io/tvui/apps/ott/preview/` | The OTT demo app itself                                        |
+| `https://tv-stack.github.io/tvui/apps/ott`          | The OTT app's intro page (`website/src/pages/apps/ott.astro`)  |
+| `https://tv-stack.github.io/tvui/apps/ott/preview/` | The OTT app itself                                             |
 
-Deep links into a demo app (`/tvui/apps/ott/preview/title/northern-line`) have no file; Pages serves
+Deep links into an app (`/tvui/apps/ott/preview/title/northern-line`) have no file; Pages serves
 `404.html`, whose first script (`website/src/pages/404.astro`) sends them back to the app as
 `?route=title/northern-line`, and the app's router opens that screen and puts the URL back.
 
@@ -56,7 +56,7 @@ the pages in a browser, serve `website/dist` under `/tvui` with a server that an
 with `404.html` (as Pages does); `astro preview` does not run the 404 fallback the app's deep links
 use. The root repository's README shows how to serve both sites together under their real paths.
 
-## Add a demo app to the gallery
+## Add an app to the gallery
 
 1. Add one entry to `DEMO_APPS` in `website/src/apps.ts`: `slug`, `name` and `description` in each
    language, `image` (a 16:9 screenshot at `website/public/apps/<slug>/<file>.jpg`, about 1280 wide,

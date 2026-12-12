@@ -28,7 +28,7 @@ export function Shell(props: { section: Section; children: Element; focusNav?: b
           items={sections}
           active={props.section}
           onActivate={(id) => id !== props.section && showSection(id as Section)}
-          start={<Text fontFamily={theme.typography.fontFamily} fontSize={theme.typography.lg.fontSize} color={theme.colors.foreground}>OTT demo</Text>}
+          start={<Text fontFamily={theme.typography.fontFamily} fontSize={theme.typography.lg.fontSize} color={theme.colors.foreground}>OTT</Text>}
           end={
             <Button variant="ghost" size="sm" label={`Profile: ${profile().name}. Switch profile`} onPress={() => push({ name: "profiles" })}>
               {profile().name}

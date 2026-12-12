@@ -8,7 +8,7 @@ import { home } from "../styles/home";
 import { apps } from "../styles/apps";
 import { sx, text } from "../styles/site";
 
-// The apps gallery, /apps: a card for each demo app in src/apps.ts, with its screenshot, what it
+// The apps gallery, /apps: a card for each app in src/apps.ts, with its screenshot, what it
 // is, its tags, and links to its intro page and to the app itself. The org's gallery at the site's
 // origin (https://tv-stack.github.io/apps, built in tv-stack/tv-stack.github.io) lists the apps of
 // every tv-stack project, these included.
@@ -22,7 +22,7 @@ const orgApps = new URL(locale === "en" ? "/apps" : `/${locale}/apps`, Astro.sit
 ---
 <Base title={t("apps.title")} locale={locale} path="/apps">
   <main>
-    <section {...sx(home.band, home.firstBand, home.hero)}>
+    <section {...sx(home.band, home.firstBand)}>
       <div {...sx(home.inner)}>
         <div {...sx(text.kicker)}>{t("apps.kicker")}</div>
         <h1 {...sx(home.display)}>{t("apps.headline")}</h1>
