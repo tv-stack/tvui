@@ -461,7 +461,10 @@ export interface HostAdapter {
    * they draw, but Back does not reach them.
    */
   FocusScope?: Component<FocusScopeProps>;
-  /** The stage's size, in stage pixels. Optional; the kit assumes 1920x1080 without it. */
+  /**
+   * The stage's size, in stage pixels: the area overlays are placed in, so a menu flips and stays on
+   * screen and a dialog centers. Optional; the kit assumes 1920x1080 without it.
+   */
   viewport?(): { width: number; height: number };
   /** The node that has focus now, to give it back when a layer closes. Optional: without it, focus is not given back. */
   activeNode?(): HostNode | null;

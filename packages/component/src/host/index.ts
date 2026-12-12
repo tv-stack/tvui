@@ -16,6 +16,8 @@ export {
   useHasImages,
   HostImage,
   Overlay,
+  Inert,
+  createFocusWithin,
   FocusScope,
   useViewport,
   useActiveNode,

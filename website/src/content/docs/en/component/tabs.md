@@ -1,0 +1,183 @@
+---
+title: Tabs
+description: A styled tab bar in four variants and three sizes.
+group: Component
+order: 50
+---
+
+`Tabs` is a styled tab bar for a page's top navigation or a screen's sections: `underline` (a line under the selected tab), `pill`, `segmented` (a track the selected tab sits raised in) or `outline`. The focused tab gets the theme's ring and focus scale, a badge is drawn as a small pill after the label, and a long label is cut short with an ellipsis. It is the [base Tabs](/base/tabs) with the theme's look, so the keys, the pointer and the announcements are the same.
+
+## Import
+
+```tsx
+import { Tabs, type TabItem } from "@tvui-kit/component";
+```
+
+## Usage
+
+<tv-preview name="component/tabs/usage"></tv-preview>
+
+```tsx
+const items: TabItem[] = [
+  { value: "home", label: "Home" },
+  { value: "movies", label: "Movies" },
+  { value: "shows", label: "Shows" },
+  { value: "kids", label: "Kids", disabled: true },
+  { value: "live", label: "Live TV" },
+];
+
+<Tabs autofocus items={items} onValueChange={(v) => navigate(v)} />;
+```
+
+### Variants
+
+<tv-preview name="component/tabs/variants"></tv-preview>
+
+```tsx
+<List orientation="vertical" gap={40}>
+  <Tabs items={items} variant="underline" />
+  <Tabs items={items} variant="pill" />
+  <Tabs items={items} variant="segmented" />
+  <Tabs items={items} variant="outline" />
+</List>;
+```
+
+### Sizes
+
+<tv-preview name="component/tabs/sizes"></tv-preview>
+
+```tsx
+<List orientation="vertical" gap={40}>
+  <Tabs items={items} variant="pill" size="sm" />
+  <Tabs items={items} variant="pill" size="md" />
+  <Tabs items={items} variant="pill" size="lg" />
+</List>;
+```
+
+### Badges and disabled tabs
+
+A `badge` (a count, `"New"`) is drawn after the label and read after it. A disabled tab is dimmed and skipped by the arrows.
+
+<tv-preview name="component/tabs/badges"></tv-preview>
+
+```tsx
+<Tabs
+  autofocus
+  variant="pill"
+  items={[
+    { value: "all", label: "All" },
+    { value: "downloads", label: "Downloads", badge: 3 },
+    { value: "new", label: "New", badge: "12" },
+    { value: "rented", label: "Rented", disabled: true },
+  ]}
+/>;
+```
+
+### Tabs with panels
+
+Controlled, the selected tab drives the content under it. Down goes to the content; Up comes back to the selected tab.
+
+<tv-preview name="component/tabs/panels"></tv-preview>
+
+```tsx
+const [value, setValue] = createSignal("movies");
+
+<List orientation="vertical" gap={48}>
+  <Tabs autofocus items={items} value={value()} onValueChange={setValue} />
+  <Row category={value()} />
+</List>;
+```
+
+### Selection follows focus
+
+`activation="automatic"` selects the tab focus rests on, after `activationDelay`: the content changes while the user browses the tabs, without pressing OK.
+
+<tv-preview name="component/tabs/automatic"></tv-preview>
+
+```tsx
+<Tabs
+  autofocus
+  variant="segmented"
+  items={items}
+  activation="automatic"
+  activationDelay={300}
+  value={value()}
+  onValueChange={setValue}
+/>;
+```
+
+### Long labels and many tabs
+
+`maxTabWidth` cuts a long label short with an ellipsis; the whole label is still announced. A bar wider than its space scrolls when focus reaches its edge.
+
+<tv-preview name="component/tabs/scrolling"></tv-preview>
+
+```tsx
+<Tabs
+  autofocus
+  maxTabWidth={260}
+  items={categories.map((label) => ({ value: label, label }))}
+/>;
+```
+
+### Buttons before and after
+
+`prefix` and `suffix` are focus stops in the same row:
+
+<tv-preview name="component/tabs/prefixSuffix"></tv-preview>
+
+```tsx
+<Tabs
+  autofocus
+  items={items}
+  prefix={<Button variant="ghost">Back</Button>}
+  suffix={<Button variant="secondary">Search</Button>}
+/>;
+```
+
+## Props
+
+Every [base Tabs](/base/tabs#props) prop except `tabStyle`, `fontFamily`, `fontSize`, `textColor` and `selectedTextColor` is accepted (`items`, `value`, `defaultValue`, `onValueChange`, `activation`, `activationDelay`, `disabled`, `tab`, `prefix`, `suffix`, `orientation`, `words`, …), plus:
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `variant` | `"underline" \| "pill" \| "segmented" \| "outline"` | `"underline"` | The look of the bar and the selected tab. |
+| `size` | `"sm" \| "md" \| "lg"` | `"md"` | The type scale and padding. |
+| `maxTabWidth` | `number` | | A tab's widest; a longer label is cut short with an ellipsis. |
+
+## States
+
+| State | Look |
+| --- | --- |
+| idle | Text in `colors.mutedForeground`. |
+| selected | `underline`: text in `colors.foreground` and a 4 px `colors.primary` line under it. `pill`: a `colors.primary` fill with `primaryForeground` text. `segmented`: raised on `colors.background` in a `colors.secondary` track. `outline`: a 2 px `colors.border` frame. |
+| `$focus` | `colors.surface` fill, the `focus.ringWidth` ring in `colors.ring` and `focus.scale`; text in `colors.foreground`. |
+| `$disabled` | 40% opacity. |
+
+The scale and the fill fade over `motion.duration`.
+
+## Focus and remote keys
+
+- **Left** / **Right** move between enabled tabs (Up / Down when vertical); **Home** and **End** jump to the ends.
+- **OK** selects the focused tab, unless `activation="automatic"` already did.
+- Focus comes into the bar on the selected tab.
+
+## Mouse and pointer
+
+With [`usePointer`](/base/pointer) running, **hover** moves focus to a tab, a **click** selects it and the **wheel** moves along the bar. A disabled tab ignores them.
+
+## Touch
+
+A **tap** selects the tab.
+
+## Accessibility
+
+A tab announces `"Movies, tab, 2 of 5, selected"`, with its badge after the label: `"Downloads, 3, tab, 2 of 4"`. A cut-short label is announced whole. `words` translates the announcement.
+
+## Adapters
+
+Works on every adapter: it is built only from [host components](/base/host) and theme tokens, and measures labels with `measureText`. Under `@tvui-kit/adapter-solidtv`, the rounded corners draw through @solidtv/solid's default shaders (`registerDefaultShaders`).
+
+## Theme tokens
+
+`colors.foreground`, `mutedForeground`, `primary`, `primaryForeground`, `secondary`, `secondaryForeground`, `background`, `surface`, `border`, `ring`; `typography.fontFamily`, `sm` (badges), `sm`, `md`, `lg` (by `size`); `spacing.xs`, `sm`, `md`, `lg`; `radius.md`, `lg`, `full`; `focus.ringWidth`, `focus.scale`; `motion.duration`, `motion.easing`.

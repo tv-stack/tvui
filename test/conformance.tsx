@@ -26,6 +26,7 @@ import {
   Text,
   Toggle,
   useMeasureText,
+  Menu,
   useFocus,
   useHost,
   Spinner,
@@ -217,6 +218,53 @@ export function runConformance(name: string, probe: Probe): void {
       expect(focused()).toBe("Three");
       await key("left");
       expect(focused()).toBe("One");
+    });
+
+    test("a change of a List's `selected` is where focus enters it next", async () => {
+      const [selected, setSelected] = createSignal(0);
+      const { root, key, focus, focused } = await mount(() => (
+        <List orientation="vertical" gap={0} width={300} height={200}>
+          <List gap={0} width={300} height={100} selected={selected()}>
+            <Button label="A" width={100} height={100} />
+            <Button label="B" width={100} height={100} />
+            <Button label="C" width={100} height={100} />
+          </List>
+          <Button label="Below" width={100} height={100} />
+        </List>
+      ));
+      await focus(root);
+      expect(focused()).toBe("A");
+      await key("down");
+      expect(focused()).toBe("Below");
+      setSelected(2);
+      flush();
+      await key("up");
+      expect(focused()).toBe("C");
+    });
+
+    test("useViewport reports the stage, and a Menu opens in the overlay and takes focus", async () => {
+      let size: { width: number; height: number } | undefined;
+      const Probe = () => {
+        const stage = useViewport();
+        size = stage();
+        return <Box width={10} height={10} />;
+      };
+      const onSelect = vi.fn();
+      const { key, settle, overlays, focused } = await mount(() => (
+        <Box width={1920} height={1080}>
+          <Probe />
+          <Menu open items={[{ label: "Play", onSelect }, { type: "separator" }, { label: "Info" }]} onClose={() => {}} x={100} y={100} />
+        </Box>
+      ));
+      expect(size).toEqual({ width: 1920, height: 1080 });
+      await settle();
+      expect(overlays()).toHaveLength(1);
+      expect(focused()).toBe("Play");
+      await key("down");
+      expect(focused()).toBe("Info");
+      await key("up");
+      await key("enter");
+      expect(onSelect).toHaveBeenCalledOnce();
     });
 
     test("a vertical List moves with Up/Down, and nested lists hand keys up", async () => {

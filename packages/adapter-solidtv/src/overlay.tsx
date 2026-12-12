@@ -4,6 +4,7 @@
 import { onCleanup, runWithOwner, type Element } from "solid-js";
 import { Config, ElementNode, insertNode } from "@solidtv/solid";
 import type { HostAdapterExtension, HostLayout, OverlayProps } from "@tvui-kit/base";
+import { viewport } from "./viewport";
 
 const ratio = () => Config.rendererOptions?.deviceLogicalPixelRatio || 1;
 
@@ -91,5 +92,5 @@ export function Overlay(props: OverlayProps): Element {
   return (<view ref={(n: ElementNode) => (anchor = n)} width={0} height={0} skipFocus />) as unknown as Element;
 }
 
-/** Adds `Overlay` and `bounds`: what an Input's menus and token previews draw with. */
-export const overlay: HostAdapterExtension = (adapter) => ({ ...adapter, Overlay, bounds });
+/** Adds `Overlay`, `bounds` and `viewport`: what menus, an Input's menus and token previews draw with. */
+export const overlay: HostAdapterExtension = (adapter) => ({ ...adapter, Overlay, bounds, viewport });

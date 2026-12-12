@@ -5,8 +5,10 @@
 // are left out (external): every app pays the same for them, and the check is about the kit.
 //
 // - The plain apps (plain-*.tsx: an Input and nothing else) must not contain any module of an
-//   opt-in feature, and must not grow past scripts/size-baseline.json by more than noise.
-// - Every other app shows what one feature or component costs on top of the plain styled Input.
+//   opt-in feature or of another component, and must not grow past scripts/size-baseline.json by
+//   more than noise.
+// - Every other app shows what one feature (or one more component) costs on top of the plain
+//   styled Input.
 //
 // Run `pnpm build` first. `--write` records the current plain sizes as the baseline.
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
@@ -22,9 +24,10 @@ const write = process.argv.includes("--write");
 // plain Input app does not import, their core helpers (grid editing too), the icon set, the loop clock
 // and the adapter's image and motion modules. The overlay components (dialogs, sheets, popovers,
 // tooltips, notifications) and what they share count as features too: an app that does not use one
-// must not ship any of them.
+// must not ship any of them. So do the navigation components (a folder in base and component, a file
+// in core).
 const FEATURE =
-  /\/(input\/(context-menu|touch-menu|edit-menu|tokens)|edit-commands|text-tokens|image|icon|icons|avatar|badge|tag|label|carousel|grid-layout|grid-edit|progress|spinner|skeleton|shimmer|motion|alert|empty|overlay|dialog|alert-dialog|sheet|popover|tooltip|notification|toast)\/|\/dist\/(icon|avatar|badge|highlight|image|carousel|grid)\.js$|\/(progress|loop|motion|feedback)\.js$/;
+  /\/(input\/(context-menu|touch-menu|edit-menu|tokens)|edit-commands|text-tokens|image|icon|icons|avatar|badge|tag|label|carousel|grid-layout|grid-edit|progress|spinner|skeleton|shimmer|motion|alert|empty|overlay|dialog|alert-dialog|sheet|popover|tooltip|notification|toast)\/|\/dist\/(icon|avatar|badge|highlight|image|carousel|grid)\.js$|\/(progress|loop|motion|feedback)\.js$|\/dist\/(tabs|pagination|stepper|menu|sidebar|navigation)\/|\/core\/dist\/(tabs|pagination|stepper|menu|popup|tree|focus-group)\.js/;
 // Growth of a plain app that still counts as noise: 1% of its baseline. The plain Input carries the
 // extension point itself (the `extensions` loop, the props an extension adds to the focusable, the
 // paste data argument, a caret blink that follows its prop); every feature lives in its own module.
