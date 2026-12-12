@@ -7,7 +7,7 @@
 import { onCleanup, runWithOwner } from "solid-js";
 import { Config, ElementNode, isFocused } from "@solidtv/solid";
 import type { FocusableProps, HostPointerEvent, HostPointerType, HostPointerUpEvent } from "@tvui-kit/base";
-import { focusedByPointer } from "./reveal";
+import { listHooks } from "./list-hooks";
 
 /** What a kit Focusable hangs on its node for this layer. */
 export interface PressTarget {
@@ -39,7 +39,7 @@ export function focusNode(node: ElementNode): void {
   for (let child = node, list = node.parent; list; child = list, list = list.parent) {
     if (list.selected !== undefined) list.selected = list.children.indexOf(child);
   }
-  focusedByPointer(node);
+  listHooks.pointerFocus?.(node);
   node.setFocus();
 }
 

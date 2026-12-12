@@ -183,7 +183,7 @@ Two more optional services let a component make only what is near the view, as a
 | `view(node, orientation)` | The part of `node` the stage shows along `orientation`, once the lists scrolling it get where they are going (a remote key's scroll counts at its end): `{ start, end }`, in the node's own pixels from its start, cut by its clipping parents and the stage. Neither is cut to the node's size: `end` at or below 0, or `start` at or past its length, means none of it shows. |
 | `onScroll(callback)` | Calls `callback` after a list moves to a new place or is laid out: once for a remote key's scroll, and each frame the pointer scrolls one. Returns the function that stops it. Nothing runs per frame otherwise. |
 
-`@tvui-kit/adapter-solidtv` has both built in. An adapter without them still runs every component: a grid then makes all its rows.
+`@tvui-kit/adapter-solidtv` adds both with its `reveal` extension (`createRendererWith([reveal])`, from `@tvui-kit/adapter-solidtv/reveal`; `scroll` applies it too), so an app that does not import it ships neither. An adapter without them still runs every component: a grid then makes all its rows.
 
 ## Adapter-only props
 

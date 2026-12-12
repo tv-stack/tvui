@@ -3,11 +3,16 @@
 // that enters a rail the pointer scrolled (the rail's remembered card is where it was), focus given
 // back to a far row of a page (focus memory, `useFocus`), a row a grid creates as focus comes to it.
 // After each focus change, every list around the focused node that leaves it fully or partly out of
-// view moves so it rests where the keys would have put it. Built in and event-driven: it runs once
-// per focus change, never per frame, and does nothing when the focus is in view.
+// view moves so it rests where the keys would have put it. Event-driven: it runs once per focus
+// change, never per frame, and does nothing when the focus is in view.
+// Opt-in, with the adapter's `view` and `onScroll` (a long grid makes only the rows near the view with
+// them): `createRendererWith([reveal], options, target)`, from `@tvui-kit/adapter-solidtv/reveal`.
+// The `scroll` extension applies it too.
 import { createEffect, createRoot, runWithOwner } from "solid-js";
 import { ElementNode, activeElement } from "@solidtv/solid";
-import { absOf, axisOf, isList, orientationOf, restOf, restingMetrics, scrolled, sizeOf, type ListNode } from "./view";
+import type { HostAdapterExtension } from "@tvui-kit/base";
+import { listHooks } from "./list-hooks";
+import { absOf, axisOf, isList, onScroll, orientationOf, restOf, restingMetrics, scrolled, sizeOf, view, type ListNode } from "./view";
 import type { Orientation } from "@tvui-kit/core";
 
 /**
@@ -70,7 +75,7 @@ export function revealNode(node: ElementNode): void {
 // The node a click focused: the pointer leaves what it pressed where it is.
 let pressed: ElementNode | undefined;
 /** Marks the focus the pointer is about to give `node`, which the reveal leaves alone. */
-export const focusedByPointer = (node: ElementNode) => void (pressed = node);
+const focusedByPointer = (node: ElementNode) => void (pressed = node);
 
 // The focus last given, until it settles: a list around it that lays out (rows that come after the
 // focus, a grid that creates the focused row) brings it into view again. It settles after a while, or
@@ -81,7 +86,7 @@ let settle: ReturnType<typeof setTimeout> | undefined;
 export const settleFocus = () => void (fresh = undefined);
 
 /** A list laid out: if it holds the focus last given, that focus comes into view again. */
-export function revealAfterLayout(list: ElementNode): void {
+function revealAfterLayout(list: ElementNode): void {
   for (let n = fresh?.parent; n; n = n.parent) {
     if (n !== list) continue;
     revealNode(fresh!);
@@ -91,7 +96,7 @@ export function revealAfterLayout(list: ElementNode): void {
 
 let watching = false;
 /** Starts the reveal, once for the app: the first List calls it. */
-export function watchFocus(): void {
+function watchFocus(): void {
   if (watching) return;
   watching = true;
   // Under no owner: the root outlives the screen whose first List made it.
@@ -111,3 +116,19 @@ export function watchFocus(): void {
     ),
   );
 }
+
+/**
+ * Brings focus into view however it lands (focus memory, `useFocus`, a key into a list the pointer
+ * scrolled, a row a grid makes as focus comes to it), and adds the adapter's `view` and `onScroll`,
+ * with which a long Card Grid makes only the rows near the view. `scroll` applies it too.
+ */
+export const reveal: HostAdapterExtension = (adapter) => {
+  listHooks.made = watchFocus;
+  listHooks.selected = scrolled;
+  listHooks.laidOut = (list) => {
+    revealAfterLayout(list);
+    scrolled();
+  };
+  listHooks.pointerFocus = focusedByPointer;
+  return { ...adapter, view, onScroll };
+};

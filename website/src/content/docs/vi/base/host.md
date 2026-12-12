@@ -183,7 +183,7 @@ Hai dịch vụ không bắt buộc khác cho phép một component chỉ tạo 
 | `view(node, orientation)` | Phần của `node` mà stage hiện theo `orientation`, khi các danh sách đang cuộn nó đã tới nơi (lần cuộn của một phím remote được tính ở điểm cuối): `{ start, end }`, tính bằng điểm ảnh của chính node từ đầu của nó, bị cắt bởi các cha cắt nội dung và bởi stage. Cả hai không bị cắt theo kích thước node: `end` bằng hoặc dưới 0, hay `start` bằng hoặc quá chiều dài của nó, nghĩa là không phần nào hiện. |
 | `onScroll(callback)` | Gọi `callback` sau khi một danh sách di chuyển tới chỗ mới hoặc được dàn trang: một lần cho lần cuộn của một phím remote, và mỗi khung hình con trỏ cuộn một danh sách. Trả về hàm để dừng. Ngoài ra không có gì chạy mỗi khung hình. |
 
-`@tvui-kit/adapter-solidtv` có sẵn cả hai. Một adapter không có chúng vẫn chạy mọi component: khi đó lưới tạo tất cả các hàng.
+`@tvui-kit/adapter-solidtv` thêm cả hai bằng extension `reveal` (`createRendererWith([reveal])`, từ `@tvui-kit/adapter-solidtv/reveal`; `scroll` cũng áp dụng nó), nên ứng dụng không import nó thì không mang theo cái nào. Một adapter không có chúng vẫn chạy mọi component: khi đó lưới tạo tất cả các hàng.
 
 ## Props riêng của adapter
 

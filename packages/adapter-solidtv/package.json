@@ -50,6 +50,10 @@
       "types": "./dist/scroll.d.ts",
       "import": "./dist/scroll.js"
     },
+    "./reveal": {
+      "types": "./dist/reveal.d.ts",
+      "import": "./dist/reveal.js"
+    },
     "./drag-scroll": {
       "types": "./dist/drag-scroll.d.ts",
       "import": "./dist/drag-scroll.js"

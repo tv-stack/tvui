@@ -123,7 +123,8 @@ Rules the OTT app follows:
   one is shown again, it focuses that node once it exists (up to two seconds, for a screen whose
   content loads late; a key pressed meanwhile cancels it). Where a long grid has not made the far
   row yet, the way stops at the row's stand-in (a focusable with nothing under it): it focuses that
-  once, the grid makes the row, and the next try finds the card. The adapter's focus reveal scrolls
+  once, the grid makes the row, and the next try finds the card. The adapter's focus reveal (the
+  `reveal` extension, `@tvui-kit/adapter-solidtv/reveal`, first in the app's list) scrolls
   every list around the focus to show it and selects it there, so the page scrolls to a far row and
   the next arrow goes on from it. `push` and the replaces forget the target entry's focus, so a screen
   opened anew starts at its `autofocus`.
@@ -164,7 +165,7 @@ insets (`stage.width - 2 * inset`) and its cards grow so the columns fill it, wi
 the left and the right. A screen scrolls as one page: a
 grid screen puts its rows into the screen's list with `CardGrid flat`, so the top bar and the
 heading scroll away with them under the one page scroll bar; never a grid that scrolls inside a
-fixed box under a fixed header. The grid makes only the rows near the view (built in, no prop), so a
+fixed box under a fixed header. The grid makes only the rows near the view (no prop; it needs the adapter's `reveal` extension), so a
 catalog of any length costs the nodes of the rows on screen. Text keeps the theme's sizes.
 
 **Every screen scrolls by default.** The root layout gives the app's bar once:

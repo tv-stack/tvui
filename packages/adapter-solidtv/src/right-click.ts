@@ -4,7 +4,7 @@
 import { runWithOwner } from "solid-js";
 import { isFocused } from "@solidtv/solid";
 import { focusableAt, pointerExtension } from "./pointer-extension";
-import { focusedByPointer } from "./reveal";
+import { listHooks } from "./list-hooks";
 
 /** Mouse events this soon after a touch are the touch's (a phone's long press sends `contextmenu`). */
 const AFTER_TOUCH = 1000;
@@ -17,7 +17,7 @@ export const rightClick = pointerExtension((root, options) => {
     const hit = focusableAt(root, e.clientX, e.clientY, options.respectClipping ?? false, "onContextMenu");
     if (!hit) return;
     if (!isFocused(hit.node)) {
-      focusedByPointer(hit.node);
+      listHooks.pointerFocus?.(hit.node);
       hit.node.setFocus();
     }
     const event = { ...hit.event, clicks: 1, shift: !!e.shiftKey };

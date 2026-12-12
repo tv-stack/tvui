@@ -6,8 +6,7 @@ import type { BoxProps, FocusableProps, ListProps, TextProps, VirtualListProps }
 import { toNodeProps } from "./translate";
 import { toHostKey, type KeyLike } from "./text";
 import { setPressTarget, takeOffered, type PressTarget } from "./press";
-import { focusedByPointer, revealAfterLayout, watchFocus } from "./reveal";
-import { scrolled } from "./view";
+import { listHooks } from "./list-hooks";
 
 // The focus manager and the pointer call handlers under their owner, where Solid 2.0 refuses signal
 // writes; app callbacks run with none, as an ordinary event handler runs.
@@ -165,7 +164,7 @@ export function Focusable(props: FocusableProps): Element {
         props.onMouseClick?.call(this, event, node);
         if (props.disabled) return;
         if (!isFocused(node)) {
-          focusedByPointer(node);
+          listHooks.pointerFocus?.(node);
           node.setFocus();
         }
         // A click whose press the pointer layer did not see (useMouse alone, without the kit's
@@ -229,7 +228,7 @@ function holdWhileFits(node: ElementNode, vertical: boolean, scroll: ListProps["
 
 /** A kit list as @solidtv/solid's `Row` (horizontal) or `Column` (vertical). */
 export function List(props: ListProps): Element {
-  watchFocus();
+  listHooks.made?.();
   // Read once: a list is a Row or a Column for good.
   const vertical = untrack(() => props.orientation === "vertical");
   const rest = omit(props, "orientation", "onSelectedChange", "onSelectedChanged", "onFocusChanged", "ref");
@@ -239,14 +238,13 @@ export function List(props: ListProps): Element {
     call(props.onSelectedChange, index);
     holdWhileFits(this, vertical, props.scroll);
     // After @solidtv/solid's scrolling, which runs next: the grids that create rows near the view hear it.
-    scrolled();
+    listHooks.selected?.();
   };
   const onLayout = function (this: ElementNode, node: ElementNode, ...args: unknown[]) {
     // The kit's onLayout, as toNodeProps translated it.
     ((native as { onLayout?: Function }).onLayout)?.call(this, node, ...args);
     holdWhileFits(node, vertical, props.scroll);
-    revealAfterLayout(node);
-    scrolled();
+    listHooks.laidOut?.(node);
   };
   const onFocusChanged = function (this: ElementNode, hasFocus: boolean, focused: ElementNode | undefined, ...args: unknown[]) {
     (props.onFocusChanged as Function | undefined)?.call(this, hasFocus, focused, ...args);

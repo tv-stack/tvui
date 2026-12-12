@@ -28,12 +28,12 @@ const write = process.argv.includes("--write");
 // Paths of the opt-in feature modules, in the packages' dist: the Input's features, the Select's
 // search, the Keyboard's opt-in layouts, the components a plain Input app does not import, their
 // core helpers (grid editing too), the icon set, the loop clock, the scroll bar (its folder in core, base
-// and component, and the adapter's scroll, drag-scroll and touch modules) and the adapter's image and motion modules. The overlay components
+// and component, and the adapter's scroll, drag-scroll and touch modules), the adapter's focus reveal (reveal, view) and the adapter's image and motion modules. The overlay components
 // (dialogs, sheets, popovers, tooltips, notifications) and what they share count as features too: an
 // app that does not use one must not ship any of them. So do the navigation components (a folder in
 // base and component, a file in core).
 const FEATURE =
-  /\/(input\/(context-menu|touch-menu|edit-menu|tokens)|select\/search|scroll-bar|keyboard\/layouts|keyboard-layouts|edit-commands|text-tokens|image|icon|icons|avatar|badge|tag|label|carousel|grid-layout|grid-edit|progress|spinner|skeleton|shimmer|motion|alert|empty|overlay|dialog|alert-dialog|sheet|popover|tooltip|notification|toast)\/|\/dist\/(icon|avatar|badge|highlight|image|carousel|grid)\.js$|\/(progress|loop|motion|feedback|scroll|drag-scroll|touch|focus-entry|focus-visible)\.js$|\/dist\/(tabs|pagination|stepper|menu|sidebar|navigation)\/|\/core\/dist\/(tabs|pagination|stepper|menu|popup|tree|focus-group)\.js/;
+  /\/(input\/(context-menu|touch-menu|edit-menu|tokens)|select\/search|scroll-bar|keyboard\/layouts|keyboard-layouts|edit-commands|text-tokens|image|icon|icons|avatar|badge|tag|label|carousel|grid-layout|grid-edit|progress|spinner|skeleton|shimmer|motion|alert|empty|overlay|dialog|alert-dialog|sheet|popover|tooltip|notification|toast)\/|\/dist\/(icon|avatar|badge|highlight|image|carousel|grid)\.js$|\/(progress|loop|motion|feedback|scroll|drag-scroll|touch|focus-entry|focus-visible)\.js$|\/adapter-solidtv\/dist\/(reveal|view)\.js$|\/dist\/(tabs|pagination|stepper|menu|sidebar|navigation)\/|\/core\/dist\/(tabs|pagination|stepper|menu|popup|tree|focus-group)\.js/;
 // Paths of components a plain app does not use: their modules must be shaken out.
 const UNUSED = /\/(radio|slider|rating|select|number-input|otp-input|keyboard)\/|\/core\/dist\/(range|slider|choice|select|number|otp|keyboard)\.js$/;
 // The opt-in keyboard layouts: only an app named keyboard-<something> may hold them (keyboard.tsx,
@@ -81,7 +81,7 @@ const BLOCK_DEPS = {
 const BLOCK_OPT_IN = /\/block\/dist\/player-controls\/pointer-seek\//;
 // What a block's scroll bar brings (the bar, the adapter's scroll module, the reduced-motion check):
 // allowed only in a block app named <block>-scroll-bar.
-const SCROLL_BAR_CODE = /\/scroll-bar\/|\/adapter-solidtv\/dist\/(scroll|motion)\.js$|\/base\/dist\/motion\//;
+const SCROLL_BAR_CODE = /\/scroll-bar\/|\/adapter-solidtv\/dist\/(scroll|motion|reveal|view)\.js$|\/base\/dist\/motion\//;
 const BLOCK_MODULE = /\/block\/dist\/(?:([^/]+)\/)?[^/]+\.js$/;
 
 async function measure(file) {

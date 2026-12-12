@@ -9,7 +9,7 @@ import type { HostAdapterExtension, HostScroll, HostScrollBarInput, HostScrollMe
 import type { Orientation } from "@tvui-kit/core";
 import { clearCursor, holdCursor } from "./cursor";
 import { animationFrames, prefersReducedMotion } from "./motion";
-import { restingOffset, settleFocus } from "./reveal";
+import { reveal, restingOffset, settleFocus } from "./reveal";
 import { absOf, axisOf, contentOf, listView, orientationOf, restOf, scrolled, type ListNode } from "./view";
 
 /** Wheel events this close together (in milliseconds) are one gesture. */
@@ -410,20 +410,24 @@ const hostScroll: HostScroll = {
 /**
  * Adds `scroll`: scroll bars read and move Rows and Columns, and, while `usePointer` is on, get the
  * mouse and the wheel ahead of it (so hovering or pressing a bar does not move focus, and the wheel
- * over a list with a bar scrolls it instead of stepping its focus).
+ * over a list with a bar scrolls it instead of stepping its focus). It applies `reveal` first, which
+ * brings the focus back into view after the pointer scrolled it away.
  */
-export const scroll: HostAdapterExtension = (adapter) => ({
-  ...adapter,
-  scroll: hostScroll,
-  usePointer(options: PointerOptions) {
-    const enabled = options.enabled ?? true;
-    if (typeof enabled !== "function") {
-      if (enabled) onCleanup(listen());
-    } else {
-      const owner = getOwner();
-      createEffect(enabled, (on) => (on ? runWithOwner(owner, listen) : undefined));
-    }
-    // After ours: the pointer's own listeners hear what the bars leave.
-    adapter.usePointer(options);
-  },
-});
+export const scroll: HostAdapterExtension = (base) => {
+  const adapter = reveal(base);
+  return {
+    ...adapter,
+    scroll: hostScroll,
+    usePointer(options: PointerOptions) {
+      const enabled = options.enabled ?? true;
+      if (typeof enabled !== "function") {
+        if (enabled) onCleanup(listen());
+      } else {
+        const owner = getOwner();
+        createEffect(enabled, (on) => (on ? runWithOwner(owner, listen) : undefined));
+      }
+      // After ours: the pointer's own listeners hear what the bars leave.
+      adapter.usePointer(options);
+    },
+  };
+};

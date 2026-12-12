@@ -21,7 +21,7 @@ below it:
 | `@tvui-kit/base`            | `packages/base`            | Unstyled behavior: focus, keys, state, accessibility and the host contract (`src/host`). Its components draw only through host components (`Box`, `Text`, `Focusable`, `HostList`, …). Their look comes from the props you pass.                                                  |
 | `@tvui-kit/component`       | `packages/component`       | The styled kit: each base component with the theme's look (`darkTheme`, `lightTheme`, `useTheme` in `src/theme/Theme.tsx`).                                                                                                                                                       |
 | `@tvui-kit/block`           | `packages/block`           | OTT screen blocks built from the styled components: `Card`, `ContentRail`, `HeroBanner`, `CardGrid`, `TopNav`, `SideNav`, `TitleDetail`, `EpisodeList`, `PlayerControls`, `SearchPanel`, `ProfilePicker`, `SettingsList`, states. One subpath per block (`@tvui-kit/block/rail`). |
-| `@tvui-kit/adapter-solidtv` | `packages/adapter-solidtv` | The adapter for `@solidtv/solid`: host components, focus, pointer, announcer, and opt-in extensions (`overlay`, `image`, `focus-scope`, `hover`, `clipboard`, `right-click`, `paste-files`, `motion`, `scroll`, `drag-scroll`, `focus-entry`, `focus-visible`, `touch`), one module each. Built in: the focus reveal (`src/reveal.ts`) and `view`/`onScroll` (`src/view.ts`).                                         |
+| `@tvui-kit/adapter-solidtv` | `packages/adapter-solidtv` | The adapter for `@solidtv/solid`: host components, focus, pointer, announcer, and opt-in extensions (`overlay`, `image`, `focus-scope`, `hover`, `clipboard`, `right-click`, `paste-files`, `motion`, `scroll`, `reveal`, `drag-scroll`, `focus-entry`, `focus-visible`, `touch`), one module each. `reveal` (`src/reveal.ts`, with `view`/`onScroll` from `src/view.ts`) reaches the host's lists only through the hooks in `src/list-hooks.ts`, so a plain app ships none of it.                                         |
 | `@tvui-kit/adapter-test`    | `packages/adapter-test`    | A private, headless adapter for unit tests. Host nodes become plain records and a small focus engine drives Enter and the arrows. Not published.                                                                                                                                  |
 
 Other folders:
@@ -217,8 +217,10 @@ The focus model is described in the `tvui-focus-navigation` skill. In short:
   each focus change, every list around the focused node that leaves it fully or partly hidden scrolls
   to where its arrows would rest it (`auto`/`always` to its start, `center` centered, `edge` as little
   as it takes) and selects it, so the next arrow goes on from there (`revealNode` in
-  `packages/adapter-solidtv/src/reveal.ts`, built in, run once per focus change and again when a list
-  around a just-given focus lays out, never per frame; a click's focus is left where it is). With the
+  `packages/adapter-solidtv/src/reveal.ts`, run once per focus change and again when a list around a
+  just-given focus lays out, never per frame; a click's focus is left where it is). It is the opt-in
+  `reveal` extension (`@tvui-kit/adapter-solidtv/reveal`), which `scroll` applies too; a TV-only app
+  that gives focus back to far items or shows a long grid adds it. The OTT app lists it first. With the
   opt-in `nearestVisible` (`@tvui-kit/adapter-solidtv/focus-entry`, after `scroll`), a key into a
   list the pointer scrolled lands on its item that shows in full nearest the focus it comes from (the
   one nearest the view when the focus is off it) and that list does not scroll; with none in full
@@ -253,7 +255,8 @@ The focus model is described in the `tvui-focus-navigation` skill. In short:
   when it is the focused row or next to it; otherwise it holds a 0x0 stand-in `Focusable` that, given
   focus (focus memory to a far card), makes the row and hands the focus to it (`autofocus` on the made
   row). The adapter's `view` (what part of a node shows, at the scroll's target) and `onScroll` (after
-  a key's scroll, a reveal, a pointer frame or a layout) drive it; without them every row is made. While
+  a key's scroll, a reveal, a pointer frame or a layout), which the `reveal` extension adds, drive it;
+  without them every row is made. While
   the focus moves (a remote key, whose scroll follows it), the rows out of view are made and dropped
   350 ms after it settles, so the scroll's frames stay free; any other scroll (the wheel, a bar, a drag,
   a swipe and its glide) makes the buffer at once, so a glide never shows an empty row. A new

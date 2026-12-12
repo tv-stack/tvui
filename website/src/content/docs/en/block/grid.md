@@ -77,7 +77,7 @@ A long grid makes only the rows near the view: those that show, a row's height a
 - **With a mouse, a drag or a swipe**, the buffer is made at once as the list moves, so a fast glide never shows an empty row. An arrow from a focused card the pointer scrolled far away goes to the row next to it, which is kept made, and scrolls it into view.
 - **Focus given to a row that is not made** (going back to a screen that remembered a far card) lands on the row's stand-in, which makes the row and hands the focus to it; the page then scrolls the row into view.
 
-It is built in: nothing to turn on, and a short grid that fits makes all its rows. It needs the adapter's `view` and `onScroll` ([Host components](/base/host)); `@tvui-kit/adapter-solidtv` has both. Under an adapter without them, the grid makes every row.
+There is no prop to set, and a short grid that fits makes all its rows. It needs the adapter's `view` and `onScroll` ([Host components](/base/host)): under `@tvui-kit/adapter-solidtv`, add the `reveal` extension (`createRendererWith([reveal])`, from `@tvui-kit/adapter-solidtv/reveal`), which also brings focus given back to a far card into view; `scroll` applies it too. Under an adapter without them, the grid makes every row.
 
 ## Props
 
