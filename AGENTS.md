@@ -192,6 +192,13 @@ The focus model is described in the `tvui-focus-navigation` skill. In short:
   focused item back into view first (`revealFocus` in `packages/adapter-solidtv/src/scroll.ts`).
   A row's `scrollBar()` takes the wheel and draws no bar unless `horizontal: true`; `ScrollBarProvider`
   (`enabled`) turns every bar below it off at runtime, and the wheel still scrolls.
+- Scrolled to its end, a list leaves after its last item the space it leaves before its first: its
+  inset from the stage's start (a rail at `x={64}` ends 64 before the right edge, at any stage size),
+  or its clipping parent's end, plus its own end `padding`. Keys, the wheel, a drag and the bar stop
+  there alike: `holdWhileFits` in `packages/adapter-solidtv/src/host.tsx` sets the list's `endOffset`
+  on layout and on each selection (no work per frame), and `listView` in
+  `packages/adapter-solidtv/src/scroll.ts` reads the same end for the pointer; change both together.
+  A list at the stage's edge that needs room after its last row gets end `padding`.
 - Press and drag scrolling is opt-in: a bar with `drag` (`scrollBar({ drag: true })`) and the
   adapter's `dragScroll` extension after `scroll` (`@tvui-kit/adapter-solidtv/drag-scroll`). A press
   that moves more than 6 pixels is a drag that presses nothing and moves no focus; its moves and the

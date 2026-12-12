@@ -66,7 +66,7 @@ Use `onFocusItem` to follow the focus, for example to show the focused title in 
 - **Left / Right** move between cards; disabled cards are skipped. With `wrap`, the ends wrap around.
 - **Up / Down** leave the rail for the next one when the rails sit in a vertical `List`. Each rail remembers its own selected card.
 - **Enter** calls `onSelect` with the focused card.
-- The row scrolls (`scroll="auto"`) to keep the focused card in view.
+- The row scrolls (`scroll="auto"`) to keep the focused card in view. At its end, the last card keeps as much space before the screen's right edge as the rail keeps at its left: a rail at `x={64}` ends 64 pixels before the edge, by keys, the wheel, a drag or the bar alike (see [List](/base/list)).
 
 ## Mouse and pointer
 
