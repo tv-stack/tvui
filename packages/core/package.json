@@ -38,6 +38,10 @@
     "./grid-edit": {
       "types": "./dist/grid-edit/index.d.ts",
       "import": "./dist/grid-edit/index.js"
+    },
+    "./keyboard-layouts": {
+      "types": "./dist/keyboard-layouts/index.d.ts",
+      "import": "./dist/keyboard-layouts/index.js"
     }
   },
   "scripts": {

@@ -17,7 +17,7 @@ below it:
 
 | Package                     | Folder                     | What it holds                                                                                                                                                                                                                                                                     |
 | --------------------------- | -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@tvui-kit/core`            | `packages/core`            | Pure logic with no dependencies: theme token types (`src/tokens.ts`), easing, color, toggle, list, range, select, number, OTP, focus-group and overlay state, accessibility labels (`src/a11y.ts`), the icon set (`src/icons`). Plain functions.                                  |
+| `@tvui-kit/core`            | `packages/core`            | Pure logic with no dependencies: theme token types (`src/tokens.ts`), easing, color, toggle, list, range, select, number, OTP, on-screen keyboard (`src/keyboard.ts`: layouts as data, key geometry, focus by position, accents; opt-in layouts in `src/keyboard-layouts`), focus-group and overlay state, accessibility labels (`src/a11y.ts`), the icon set (`src/icons`). Plain functions. |
 | `@tvui-kit/base`            | `packages/base`            | Unstyled behavior: focus, keys, state, accessibility and the host contract (`src/host`). Its components draw only through host components (`Box`, `Text`, `Focusable`, `HostList`, …). Their look comes from the props you pass.                                                  |
 | `@tvui-kit/component`       | `packages/component`       | The styled kit: each base component with the theme's look (`darkTheme`, `lightTheme`, `useTheme` in `src/theme/Theme.tsx`).                                                                                                                                                       |
 | `@tvui-kit/block`           | `packages/block`           | OTT screen blocks built from the styled components: `Card`, `ContentRail`, `HeroBanner`, `CardGrid`, `TopNav`, `SideNav`, `TitleDetail`, `EpisodeList`, `PlayerControls`, `SearchPanel`, `ProfilePicker`, `SettingsList`, states. One subpath per block (`@tvui-kit/block/rail`). |
@@ -121,7 +121,8 @@ does not cover it.
 - Core logic is one plain file per topic at `packages/core/src/<topic>.ts`, with
   `<topic>.test.ts` beside it, exported from `packages/core/src/index.ts`.
 - Optional features are subpath exports (`@tvui-kit/component/select/search`,
-  `@tvui-kit/base/input/context-menu`, `@tvui-kit/core/icons`, `@tvui-kit/adapter-solidtv/image`). Each one
+  `@tvui-kit/base/input/context-menu`, `@tvui-kit/core/icons`, `@tvui-kit/component/keyboard/layouts`,
+  `@tvui-kit/adapter-solidtv/image`). Each one
   is listed in `exports` of its `package.json`, and the build reads its entry points from there (see
   `packageConfig` in `rolldown.shared.js`). Every package is `"sideEffects": false`. See the
   `tvui-opt-in-features` skill.
@@ -167,7 +168,10 @@ does not cover it.
 The focus model is described in the `tvui-focus-navigation` skill. In short:
 
 - Only a `Focusable` takes focus. OK (Enter) calls `onPress`. The arrows move focus within a
-  `List` (`orientation` horizontal by default), never by hand.
+  `List` (`orientation` horizontal by default), never by hand. The one exception is a grid whose
+  items have different widths, where the next item is picked by geometry: the Keyboard moves focus
+  itself with `useFocus`, from `keyboardMove` in `packages/core/src/keyboard.ts` (the key under the
+  focused key's center in the next row, else the nearest center; nothing remembered per row).
 - `onKeyDown` runs before the adapter. Return `true` to consume a key, and return
   `false` for everything you do not handle.
 - Back and Escape close or leave a layer (`isBackKey` in `packages/base/src/overlay/index.tsx`,
@@ -226,6 +230,10 @@ Commit `Number Input and OTP Input` on `main` is a complete example.
   see the `tvui-deploy` skill. Pages, the apps and their screenshots call them apps, never demos:
   the gallery is "Apps" and the OTT app's name is "OTT" (code and folder names such as
   `DEMO_APPS` and `ott-demo` stay).
+- The previews draw text with the font in `website/public/fonts`, an MSDF atlas of the characters
+  listed in `website/src/previews/FONTS.md` (ASCII, Latin-1, Vietnamese, the keyboard layouts'
+  characters). A preview that shows a character outside it draws nothing for it: rebuild the atlas
+  as FONTS.md says.
 - Base previews read their colors from the frame's theme through `usePalette()` / `useLook()` in
   `website/src/previews/base/look.ts`, so they read in dark and light. See the
   `tvui-component-docs` skill.

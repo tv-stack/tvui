@@ -14,7 +14,7 @@ import { Icon } from "@tvui-kit/base";
 import { heart, play } from "@tvui-kit/base/icons";
 ```
 
-`@tvui-kit/base/icons` holds the kit's 102 icons, each its own export, so an app ships only the ones it imports; see the styled [Icon](/components/icon#the-icon-set) for the list. Icons draw through the adapter's image module (see [Adapters](#adapters)).
+`@tvui-kit/base/icons` holds the kit's 105 icons, each its own export, so an app ships only the ones it imports; see the styled [Icon](/components/icon#the-icon-set) for the list. Icons draw through the adapter's image module (see [Adapters](#adapters)).
 
 ## Usage
 

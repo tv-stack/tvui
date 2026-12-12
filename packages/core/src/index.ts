@@ -15,6 +15,7 @@ export * from "./choice";
 export * from "./select";
 export * from "./number";
 export * from "./otp";
+export * from "./keyboard";
 export * from "./focus-group";
 export * from "./tabs";
 export * from "./pagination";
