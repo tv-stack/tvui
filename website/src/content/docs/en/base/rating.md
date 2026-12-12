@@ -5,12 +5,17 @@ group: Base
 order: 18
 ---
 
-`Rating` is an unstyled rating: a row of items (stars) filled up to a value, by whole items or by halves. It is one focus stop: Left and Right change the value, a digit key sets it, and Up and Down move focus on. The pointer previews the value it is over and a click or a tap sets it. `readOnly` draws the value only. The items are round pips by default; `item` draws your own.
+`Rating` is an unstyled rating: a row of items (stars) filled up to a value, by whole items or by halves. It is one focus stop: Left and Right change the value, a digit key sets it, and Up and Down move focus on. The pointer previews the value it is over and a click or a tap sets it. `readOnly` draws the value only. The items are solid [Icon](/base/icon) stars by default: `star` in `emptyColor` with `star` (or `starHalf` for a half) in `color` on top. `RatingPip` draws round pips instead, and `item` draws your own.
 
 ## Import
 
 ```tsx
-import { Rating, RatingPip, type RatingItemProps } from "@tvui-kit/base";
+import {
+  Rating,
+  RatingPip,
+  RatingStar,
+  type RatingItemProps,
+} from "@tvui-kit/base";
 ```
 
 ## Usage
@@ -41,6 +46,16 @@ const [value, setValue] = createSignal(3);
 
 ```tsx
 <Rating half label="Rating" defaultValue={2.5} size={56} inset={12} />;
+```
+
+### Pips
+
+`RatingPip` draws round pips from boxes, with no image:
+
+<tv-preview name="base/rating/pips"></tv-preview>
+
+```tsx
+<Rating label="Rating" defaultValue={3} inset={12} item={RatingPip} />;
 ```
 
 ### Your own items
@@ -97,7 +112,7 @@ Every [Focusable](/base/host#focusable) prop except `children`, `onPress`, `onKe
 | `spacing` | `number` | `8` | Space between items. |
 | `inset` | `number` | `0` | Space around the items, inside the focusable. |
 | `color`, `emptyColor` | `Color` | `#facc15ff`, `#404040ff` | A full item, an empty one. |
-| `item` | `(props: RatingItemProps) => Element` | `RatingPip` | Draws an item: gets `index`, `fill` (0, 0.5 or 1), `size`, `preview`, `focused`, `color`, `emptyColor`. |
+| `item` | `(props: RatingItemProps) => Element` | `RatingStar` | Draws an item: gets `index`, `fill` (0, 0.5 or 1), `size`, `preview`, `focused`, `color`, `emptyColor`. |
 
 The value logic is in `@tvui-kit/core`: `snapRating`, `stepRating`, `ratingAt` (the value at a point across the row), `pressRating` (a press on the current value clears it), `ratingFill` and `ratingLabel`. It has no Solid in it.
 
@@ -128,6 +143,17 @@ On focus the announcer reads `"<label>, 3 of 5 stars"` or `"<label>, not rated, 
 ## Adapters
 
 Needs `Focusable`'s `onKeyDown` and pointer handlers; the preview under a hovering pointer needs `onHover` as well, optional in an adapter (`@tvui-kit/adapter-solidtv` adds it with its `hover` module).
+
+The default stars are [Icon](/base/icon)s, and an Icon is an image: it needs the adapter's `Image`. On `@tvui-kit/adapter-solidtv` that is the opt-in `image` module:
+
+```tsx
+import { createRendererWith } from "@tvui-kit/adapter-solidtv";
+import { image } from "@tvui-kit/adapter-solidtv/image";
+
+createRendererWith([image]).render(() => <App />);
+```
+
+Without it (or on an adapter with no `Image`), `RatingStar` draws a `RatingPip`, so the rating still shows its value. Only the `star` and `starHalf` icons are bundled, not the whole set.
 
 ## Theme tokens
 

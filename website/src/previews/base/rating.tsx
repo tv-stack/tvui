@@ -1,7 +1,7 @@
 // Live versions of the examples on docs/base/rating.
 import { createSignal } from "solid-js";
 import type { BoxStyleSheet } from "@tvui-kit/base";
-import { Box, Rating, Text } from "@tvui-kit/base";
+import { Box, Rating, RatingPip, Text } from "@tvui-kit/base";
 
 const ring: BoxStyleSheet = {
   border: { width: 0, color: "#3b82f6ff" },
@@ -20,6 +20,8 @@ export const usage = () => {
 };
 
 export const half = () => <Rating autofocus half label="Rating" defaultValue={2.5} size={56} inset={12} style={ring} />;
+
+export const pips = () => <Rating autofocus label="Rating" defaultValue={3} inset={12} style={ring} item={RatingPip} />;
 
 export const item = () => (
   <Rating

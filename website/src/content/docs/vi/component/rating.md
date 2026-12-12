@@ -9,7 +9,7 @@ order: 28
 
 Trên TV, rating là một điểm dừng focus: Left và Right đổi giá trị, một phím số trên remote đặt giá trị ngay, còn Up và Down chuyển focus đi.
 
-Biểu tượng mặc định là một chấm tròn vẽ bằng các box, nên nó chạy trên mọi adapter mà không cần ảnh hay font. Truyền `item` để vẽ một biểu tượng ngôi sao, một ảnh hay hình bất kỳ.
+Biểu tượng mặc định là một [Icon](/components/icon) ngôi sao đặc: `star` cho biểu tượng đầy hay rỗng, `starHalf` phủ lên cho nửa đơn vị. Icon là ảnh, nên trên `@tvui-kit/adapter-solidtv` ứng dụng cần bật module tùy chọn `image` (xem [Adapter](#adapter)); không có ảnh thì biểu tượng trở về chấm tròn vẽ bằng các box. Truyền `item` để vẽ một ảnh hay hình bất kỳ, hoặc `RatingPip` để dùng chấm tròn.
 
 ## Import
 
@@ -160,13 +160,13 @@ Mọi prop của [Rating của base](/base/rating) trừ `size`, `spacing`, `emp
 | `size` | `"sm" \| "md" \| "lg" \| number` | `"md"` | Kích thước biểu tượng: chiều cao dòng của theme, hoặc pixel. Các biểu tượng cách nhau một phần tư kích thước đó. |
 | `color` | `Color` | `colors.primary` | Màu của biểu tượng đầy. |
 | `unit` | `string` | `"stars"` | Tên gọi của các biểu tượng khi được đọc lên. |
-| `item` | `(props: RatingItemProps) => Element` | `RatingPip` | Vẽ một biểu tượng. |
+| `item` | `(props: RatingItemProps) => Element` | `RatingStar` | Vẽ một biểu tượng. |
 
 ## Trạng thái
 
 | Trạng thái | Giao diện |
 | --- | --- |
-| bình thường | Biểu tượng `colors.muted`, biểu tượng đầy màu `color` (mặc định `colors.primary`); nửa đơn vị tô nửa trái của biểu tượng. |
+| bình thường | Biểu tượng `colors.muted`, biểu tượng đầy màu `color` (mặc định `colors.primary`); nửa đơn vị vẽ `starHalf` màu `color` trên một ngôi sao `colors.muted`. |
 | xem thử | Khi con trỏ đang rê hoặc kéo, các biểu tượng hiện giá trị dưới nó với độ mờ đục 60%. |
 | `$focus` | Cả hàng có nền `colors.surface` và vòng dày `focus.ringWidth` màu `colors.ring`. |
 | `$disabled` | Độ mờ đục 40%. |
@@ -200,7 +200,16 @@ Khi nhận focus, trình đọc màn hình đọc `"Rate this film, 3 of 5 stars
 
 ## Adapter
 
-Chạy được trên mọi adapter: nó được dựng từ các [host component](/base/host), và biểu tượng mặc định là các box. Xem thử khi rê chuột cần `onHover` của `Focusable`, mà `@tvui-kit/adapter-solidtv` thêm bằng module tùy chọn `hover`; không có nó, con trỏ vẫn đặt được giá trị. Các biểu tượng bo tròn được vẽ qua các shader mặc định của @solidtv/solid (`registerDefaultShaders`).
+Chạy được trên mọi adapter: nó được dựng từ các [host component](/base/host). Ngôi sao mặc định là icon, được vẽ bằng `Image` của adapter; trên `@tvui-kit/adapter-solidtv` hãy bật module tùy chọn `image`:
+
+```tsx
+import { createRendererWith } from "@tvui-kit/adapter-solidtv";
+import { image } from "@tvui-kit/adapter-solidtv/image";
+
+createRendererWith([image]).render(() => <App />);
+```
+
+Không có ảnh, các biểu tượng là chấm tròn vẽ bằng các box (qua các shader mặc định của @solidtv/solid, `registerDefaultShaders`), nên rating vẫn hiện giá trị. Chỉ hai icon `star` và `starHalf` được đóng gói, không phải cả bộ. Xem thử khi rê chuột cần `onHover` của `Focusable`, mà `@tvui-kit/adapter-solidtv` thêm bằng module tùy chọn `hover`; không có nó, con trỏ vẫn đặt được giá trị.
 
 ## Theme token
 

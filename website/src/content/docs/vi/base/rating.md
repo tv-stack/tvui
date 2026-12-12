@@ -5,12 +5,17 @@ group: Base
 order: 18
 ---
 
-`Rating` là đánh giá chưa có style: một hàng biểu tượng (ngôi sao) được tô tới một giá trị, theo từng biểu tượng hoặc theo nửa. Nó là một điểm dừng focus: Left và Right đổi giá trị, một phím số đặt giá trị, còn Up và Down chuyển focus đi. Con trỏ hiện thử giá trị dưới nó và một cú click hay một cú chạm sẽ đặt giá trị. `readOnly` chỉ vẽ giá trị. Mặc định các biểu tượng là chấm tròn; `item` vẽ biểu tượng của riêng bạn.
+`Rating` là đánh giá chưa có style: một hàng biểu tượng (ngôi sao) được tô tới một giá trị, theo từng biểu tượng hoặc theo nửa. Nó là một điểm dừng focus: Left và Right đổi giá trị, một phím số đặt giá trị, còn Up và Down chuyển focus đi. Con trỏ hiện thử giá trị dưới nó và một cú click hay một cú chạm sẽ đặt giá trị. `readOnly` chỉ vẽ giá trị. Mặc định các biểu tượng là ngôi sao đặc vẽ bằng [Icon](/base/icon): `star` màu `emptyColor` với `star` (hoặc `starHalf` cho nửa) màu `color` phủ lên trên. `RatingPip` vẽ chấm tròn thay thế, còn `item` vẽ biểu tượng của riêng bạn.
 
 ## Import
 
 ```tsx
-import { Rating, RatingPip, type RatingItemProps } from "@tvui-kit/base";
+import {
+  Rating,
+  RatingPip,
+  RatingStar,
+  type RatingItemProps,
+} from "@tvui-kit/base";
 ```
 
 ## Cách dùng
@@ -41,6 +46,16 @@ const [value, setValue] = createSignal(3);
 
 ```tsx
 <Rating half label="Rating" defaultValue={2.5} size={56} inset={12} />;
+```
+
+### Chấm tròn
+
+`RatingPip` vẽ chấm tròn bằng các box, không cần ảnh:
+
+<tv-preview name="base/rating/pips"></tv-preview>
+
+```tsx
+<Rating label="Rating" defaultValue={3} inset={12} item={RatingPip} />;
 ```
 
 ### Biểu tượng của riêng bạn
@@ -97,7 +112,7 @@ Mọi prop của [Focusable](/base/host#focusable) trừ `children`, `onPress`, 
 | `spacing` | `number` | `8` | Khoảng cách giữa các biểu tượng. |
 | `inset` | `number` | `0` | Khoảng trống quanh các biểu tượng, bên trong focusable. |
 | `color`, `emptyColor` | `Color` | `#facc15ff`, `#404040ff` | Biểu tượng đầy, biểu tượng rỗng. |
-| `item` | `(props: RatingItemProps) => Element` | `RatingPip` | Vẽ một biểu tượng: nhận `index`, `fill` (0, 0.5 hoặc 1), `size`, `preview`, `focused`, `color`, `emptyColor`. |
+| `item` | `(props: RatingItemProps) => Element` | `RatingStar` | Vẽ một biểu tượng: nhận `index`, `fill` (0, 0.5 hoặc 1), `size`, `preview`, `focused`, `color`, `emptyColor`. |
 
 Logic giá trị nằm trong `@tvui-kit/core`: `snapRating`, `stepRating`, `ratingAt` (giá trị tại một điểm trên hàng), `pressRating` (bấm vào giá trị hiện tại sẽ xóa nó), `ratingFill` và `ratingLabel`. Nó không dùng Solid.
 
@@ -128,6 +143,17 @@ Khi nhận focus, trình đọc màn hình đọc `"<label>, 3 of 5 stars"` ho�
 ## Adapter
 
 Cần `onKeyDown` và các handler con trỏ của `Focusable`; xem thử dưới con trỏ đang rê cần thêm `onHover`, là tùy chọn trong một adapter (`@tvui-kit/adapter-solidtv` thêm nó bằng module `hover`).
+
+Ngôi sao mặc định là các [Icon](/base/icon), và Icon là một ảnh: nó cần `Image` của adapter. Trên `@tvui-kit/adapter-solidtv` đó là module tùy chọn `image`:
+
+```tsx
+import { createRendererWith } from "@tvui-kit/adapter-solidtv";
+import { image } from "@tvui-kit/adapter-solidtv/image";
+
+createRendererWith([image]).render(() => <App />);
+```
+
+Không có nó (hoặc trên adapter không có `Image`), `RatingStar` vẽ một `RatingPip`, nên rating vẫn hiện giá trị. Chỉ hai icon `star` và `starHalf` được đóng gói, không phải cả bộ.
 
 ## Theme token
 
