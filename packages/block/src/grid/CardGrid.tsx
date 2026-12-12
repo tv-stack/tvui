@@ -1,4 +1,4 @@
-import { For, Show, createMemo, createSignal, omit, type Element } from "solid-js";
+import { For, Show, createMemo, createSignal, omit, untrack, type Element } from "solid-js";
 import { Box, List, Text, useTheme, type HostNode, type ListProps, type OmitProps, type ScrollBarFeature } from "@tvui-kit/component";
 import { Card, cardHeight, type CardItem, type CardVariant } from "../card";
 import { chunk, lineOf, textOf } from "../shared/style";
@@ -28,6 +28,15 @@ export interface CardGridProps<T extends CardItem = CardItem> extends OmitProps<
    * them. Default: none.
    */
   scrollBar?: ScrollBarFeature;
+  /**
+   * Draws the title and the rows straight into the parent vertical `List` (a screen's page list)
+   * instead of a list of its own, so the whole page scrolls row by row: one scroller, one scroll
+   * bar, the header scrolling away with the grid. Each row after the first gets `rowGap` above it,
+   * on top of the page list's own gap; `x` places every row, and `autofocus` focuses the first card. `height`, `scrollBar` and the list props
+   * are not used.
+   * Read once. Default `false`.
+   */
+  flat?: boolean;
 }
 
 /**
@@ -36,7 +45,7 @@ export interface CardGridProps<T extends CardItem = CardItem> extends OmitProps<
  */
 export function CardGrid<T extends CardItem = CardItem>(props: CardGridProps<T>) {
   const theme = useTheme();
-  const rest = omit(props, "title", "items", "columns", "variant", "cardWidth", "showText", "rowGap", "onSelect", "onFocusItem", "renderItem", "fallback", "height", "x", "y", "scrollBar", "ref");
+  const rest = omit(props, "title", "items", "columns", "variant", "cardWidth", "showText", "rowGap", "onSelect", "onFocusItem", "renderItem", "fallback", "height", "x", "y", "scrollBar", "ref", "flat");
   const columns = () => props.columns ?? (props.variant === "landscape" ? 4 : 6);
   const rows = createMemo(() => chunk(props.items, columns()));
   // The column the focus is in, so moving to another row lands in the same column.
@@ -49,51 +58,99 @@ export function CardGrid<T extends CardItem = CardItem>(props: CardGridProps<T>)
     if (typeof props.ref === "function") (props.ref as (node: HostNode) => void)(node);
   };
   const top = () => (props.title ? lineOf(theme, "md") + theme.spacing.sm : 0);
-  const grid = (x: number | undefined, y: number | undefined) => (
-    // With a height, the grid clips its rows to it; the list itself gets no height, as it scrolls by its own length.
-    <Box direction="column" gap={theme.spacing.sm} x={x} y={y} width={props.width} height={props.height} clip={props.height !== undefined}>
-      <Show when={props.title}>
-        <Text {...textOf(theme, "md")}>{props.title}</Text>
-      </Show>
-      <Show when={props.items.length > 0} fallback={props.fallback}>
-        <List
-          scroll="auto"
-          gap={props.rowGap ?? theme.spacing.lg}
-          {...rest}
-          ref={ref}
-          orientation="vertical"
-        >
-          <For each={rows()}>
-            {(row, r) => (
-              <List orientation="horizontal" height={rowHeight()} selected={Math.min(column(), row.length - 1)} onSelectedChange={setColumn}>
-                <For each={row}>
-                  {(item, c) => {
-                    const index = () => r() * columns() + c();
-                    return props.renderItem ? (
-                      props.renderItem(item, index())
-                    ) : (
-                      <Card
-                        item={item}
-                        variant={props.variant}
-                        width={props.cardWidth}
-                        showText={props.showText}
-                        onPress={() => props.onSelect?.(item, index())}
-                        onFocusChange={(focused) => {
-                          if (!focused) return;
-                          setColumn(c());
-                          props.onFocusItem?.(item, index());
-                        }}
-                      />
-                    );
-                  }}
-                </For>
-              </List>
-            )}
-          </For>
-        </List>
-      </Show>
-    </Box>
+  const title = () => (
+    <Show when={props.title}>
+      <Text {...textOf(theme, "md")}>{props.title}</Text>
+    </Show>
   );
+  const rowOf = (row: T[], r: () => number, autofocus?: boolean) => (
+    <List orientation="horizontal" autofocus={autofocus} height={rowHeight()} selected={Math.min(column(), row.length - 1)} onSelectedChange={setColumn}>
+        <For each={row}>
+          {(item, c) => {
+            const index = () => r() * columns() + c();
+            return props.renderItem ? (
+              props.renderItem(item, index())
+            ) : (
+              <Card
+                item={item}
+                variant={props.variant}
+                width={props.cardWidth}
+                showText={props.showText}
+                onPress={() => props.onSelect?.(item, index())}
+                onFocusChange={(focused) => {
+                  if (!focused) return;
+                  setColumn(c());
+                  props.onFocusItem?.(item, index());
+                }}
+              />
+            );
+          }}
+        </For>
+    </List>
+  );
+  // A clipping grid keeps room outside its width and height for the focus ring (and a focus scale),
+  // so a focused card at an edge is never cut. Inside a box of the grid's own place and size (which a
+  // flex parent can lay out), the clip box reaches `room` past it on every side and holds the title
+  // and the list `room` in; the list keeps `room` free after its last row, so the end it scrolls to
+  // leaves the ring room too. The clip box stays the list's parent: the renderer stops a list's
+  // scroll at its clipping parent's edge.
+  const room = theme.focus.ringWidth + theme.spacing.xs;
+  const rowsList = (at?: { x: number; y: number; end: number }) => (
+    <Show
+      when={props.items.length > 0}
+      fallback={
+        at ? (
+          <Box x={at.x} y={at.y}>
+            {props.fallback}
+          </Box>
+        ) : (
+          props.fallback
+        )
+      }
+    >
+      <List scroll="auto" gap={props.rowGap ?? theme.spacing.lg} x={at?.x} y={at?.y} padding={at ? [0, 0, at.end, 0] : undefined} {...rest} ref={ref} orientation="vertical">
+        <For each={rows()}>{(row, r) => rowOf(row, r)}</For>
+      </List>
+    </Show>
+  );
+  const grid = (x: number | undefined, y: number | undefined) => (
+    <Show
+      when={props.height !== undefined}
+      fallback={
+        <Box direction="column" gap={theme.spacing.sm} x={x} y={y} width={props.width}>
+          {title()}
+          {rowsList()}
+        </Box>
+      }
+    >
+      <Box x={x} y={y} width={props.width} height={props.height}>
+        <Box x={-room} y={-room} width={props.width === undefined ? undefined : props.width + 2 * room} height={props.height! + 2 * room} clip>
+          <Box x={room} y={room}>
+            {title()}
+          </Box>
+          {rowsList({ x: room, y: room + top(), end: room })}
+        </Box>
+      </Box>
+    </Show>
+  );
+  // Flat: the rows go into the parent page list, the first one under the title.
+  if (untrack(() => props.flat))
+    return (
+      <Show when={props.items.length > 0} fallback={props.fallback}>
+        <For each={rows()}>
+          {(row, r) => {
+            // chunk() makes new rows when the items change, so a row's place is fixed for its life.
+            const first = untrack(r) === 0;
+            return (
+              <Box direction="column" gap={theme.spacing.sm} x={props.x} padding={first ? undefined : [props.rowGap ?? theme.spacing.lg, 0, 0, 0]}>
+                {first ? title() : undefined}
+                {rowOf(row, r, first && props.autofocus)}
+              </Box>
+            );
+          }}
+        </For>
+      </Show>
+    );
   // With a scroll bar, a box holds the grid and the bar, which sits over the grid's right edge.
   return (
     <Show when={props.scrollBar} fallback={grid(props.x, props.y)}>

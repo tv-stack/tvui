@@ -144,6 +144,23 @@ control `autofocus`. Put a top bar and the content in one vertical `List` (`scre
 so Up and Down move between them. Read the block's docs page for its props and keys. Call
 `push(paths.x(...))` from `onSelect` and `onPress`, and pass `back` to a block's `onBack`.
 
+Layout follows the stage's size, never a fixed 1920x1080: on a desktop the stage grows with a wide
+or tall window, and a hard-coded 1920 leaves an empty strip. Full-screen blocks (`HeroBanner`,
+`TitleDetail`, `PlayerControls`, `ProfilePicker`, `TopNav`, `SideNav`) already default to the
+stage through `useViewport()`; size the rest from `stage.width` and `stage.height` less `inset`
+(the theme's `spacing.xl`, 64) on the sides. Backdrops cover the stage (cropped, never stretched);
+request them at the stage's size, not the largest one. Rails run to the right edge; grids keep the
+card size and add columns (`apps/ott/src/screens/Browse.tsx`). A screen scrolls as one page: a
+grid screen puts its rows into the screen's list with `CardGrid flat`, so the top bar and the
+heading scroll away with them under the one page scroll bar; never a grid that scrolls inside a
+fixed box under a fixed header. Text keeps the theme's sizes.
+
+Keep the TV path free of resize work. A TV's window never changes, so `stage` is read once at
+start and nothing tracks it: no resize listener, `ResizeObserver` or size signal that runs on a TV,
+nothing per frame, no extra nodes or larger textures. The only resize handling is the desktop's
+reload in `setupDesktop` (the renderer fixes its size when it starts). Measure a layout change at
+1920x1080 with the CPU throttled (frame times, node count, texture memory) before and after.
+
 ## Check it
 
 ```bash

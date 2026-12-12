@@ -4,6 +4,10 @@ import { SearchPanel } from "@tvui-kit/block/search";
 import { titles } from "../data";
 import { back, paths, push } from "../router";
 import { Shell } from "./Shell";
+import { inset, stage } from "../desktop";
+
+// The results add columns on a wider stage: 5 on a 1920 stage, beside the keyboard.
+const columns = 5 + Math.floor((stage.width - 1920) / 240);
 
 export function Search() {
   const [query, setQuery] = createSignal("");
@@ -14,8 +18,8 @@ export function Search() {
   });
   return (
     <Shell section="search">
-      <Box x={64} width={1792} height={920}>
-        <SearchPanel query={query()} onQueryChange={setQuery} results={results()} columns={5} cardWidth={200} height={900} onBack={back} onSelect={(t) => push(paths.title(t.id))} />
+      <Box x={inset} width={stage.width - 2 * inset} height={stage.height - 160}>
+        <SearchPanel query={query()} onQueryChange={setQuery} results={results()} columns={columns} cardWidth={200} width={stage.width - 2 * inset} height={stage.height - 180} onBack={back} onSelect={(t) => push(paths.title(t.id))} />
       </Box>
     </Shell>
   );

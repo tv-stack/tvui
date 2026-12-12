@@ -1,5 +1,5 @@
 import { For, Show, createMemo, createSignal, untrack } from "solid-js";
-import { Box, Focusable, List, Text, useTheme, type HostNode, type ScrollBarFeature } from "@tvui-kit/component";
+import { Box, Focusable, List, Text, useTheme, useViewport, type HostNode, type ScrollBarFeature } from "@tvui-kit/component";
 import { Card, cardHeight } from "../card";
 import { lineOf, rowStyle, textOf } from "../shared/style";
 
@@ -36,7 +36,7 @@ export interface EpisodeListProps {
   onSelect?: (episode: Episode, season: Season) => void;
   /** Thumbnail width. Default 400. */
   cardWidth?: number;
-  /** Default 1792 (a 1920 stage less the theme's `spacing.xl` on each side). */
+  /** Default: The stage's width less the theme's `spacing.xl` on each side: 1792 on a 1920 TV stage. */
   width?: number;
   /**
    * A scroll bar under the episodes, for the pointer: `scrollBar()` from
@@ -51,6 +51,8 @@ export interface EpisodeListProps {
  */
 export function EpisodeList(props: EpisodeListProps) {
   const theme = useTheme();
+  const viewport = useViewport();
+  const width = () => props.width ?? viewport().width - 2 * theme.spacing.xl;
   const [own, setOwn] = createSignal(untrack(() => props.defaultSeason ?? props.seasons[0]?.id));
   const current = createMemo(() => {
     const id = props.season ?? own();
@@ -67,7 +69,7 @@ export function EpisodeList(props: EpisodeListProps) {
   // The row of episodes, for a scroll bar to follow.
   const [row, setRow] = createSignal<HostNode | undefined>(undefined, { ownedWrite: true });
   const list = (
-    <List orientation="vertical" gap={theme.spacing.md} width={props.width ?? 1792}>
+    <List orientation="vertical" gap={theme.spacing.md} width={width()}>
       <List orientation="horizontal" gap={theme.spacing.xs} height={tabHeight} selected={seasonIndex()}>
         <For each={props.seasons}>
           {(season) => {
@@ -110,7 +112,7 @@ export function EpisodeList(props: EpisodeListProps) {
   return (
     <Show when={props.scrollBar} fallback={list}>
       {(feature) => (
-        <Box width={props.width ?? 1792} height={tabHeight + theme.spacing.md + rowHeight()}>
+        <Box width={width()} height={tabHeight + theme.spacing.md + rowHeight()}>
           {list}
           {feature()({
             target: row,
@@ -118,7 +120,7 @@ export function EpisodeList(props: EpisodeListProps) {
             x: 0,
             y: tabHeight + theme.spacing.md,
             get width() {
-              return props.width ?? 1792;
+              return width();
             },
             get height() {
               return rowHeight();

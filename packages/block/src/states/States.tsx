@@ -1,12 +1,12 @@
 import { For, Show, createSignal, onCleanup, untrack, type Element } from "solid-js";
-import { Box, Button, List, Text, useAnnounce, useTheme } from "@tvui-kit/component";
+import { Box, Button, List, Text, useAnnounce, useTheme, useViewport } from "@tvui-kit/component";
 import { cardSize, type CardVariant } from "../card";
 import { lineOf, textOf } from "../shared/style";
 
 interface MessageProps {
   title: string;
   message?: string;
-  /** Default 1792. */
+  /** Default: The stage's width less the theme's `spacing.xl` on each side: 1792 on a 1920 TV stage. */
   width?: number;
   /** Default 600. */
   height?: number;
@@ -129,7 +129,8 @@ export function LoadingState(props: LoadingStateProps) {
 /** The centered column EmptyState and ErrorState share. */
 function Message(props: MessageProps & { children?: Element }) {
   const theme = useTheme();
-  const width = () => props.width ?? 1792;
+  const viewport = useViewport();
+  const width = () => props.width ?? viewport().width - 2 * theme.spacing.xl;
   const textWidth = () => Math.min(width(), 1000);
   return (
     <Box width={width()} height={props.height ?? 600} direction="column" justify="center" align="center" gap={theme.spacing.md}>

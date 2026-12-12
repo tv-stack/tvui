@@ -1,5 +1,5 @@
 import { For, Show, omit, type Element } from "solid-js";
-import { Box, Focusable, List, Text, useTheme, type ListProps, type OmitProps } from "@tvui-kit/component";
+import { Box, Focusable, List, Text, useTheme, useViewport, type ListProps, type OmitProps } from "@tvui-kit/component";
 import { lineOf, rowStyle, textOf } from "../shared/style";
 
 export interface NavItem {
@@ -22,7 +22,7 @@ export interface TopNavProps extends OmitProps<ListProps, "children" | "orientat
   start?: Element;
   /** Drawn at the end of the bar, after the tabs: put focusables here (a profile button) and they join the row. */
   end?: Element;
-  /** Default 1920. */
+  /** Default: The stage's width (`useViewport`): 1920 on a TV. */
   width?: number;
 }
 
@@ -33,12 +33,13 @@ export interface TopNavProps extends OmitProps<ListProps, "children" | "orientat
  */
 export function TopNav(props: TopNavProps) {
   const theme = useTheme();
+  const viewport = useViewport();
   const rest = omit(props, "items", "active", "onActivate", "activateOnFocus", "start", "end", "width");
   const text = textOf(theme, "md");
   const tabHeight = lineOf(theme, "md") + 2 * theme.spacing.xs;
   const activeIndex = () => Math.max(0, props.items.findIndex((i) => i.id === props.active));
   return (
-    <Box direction="row" align="center" gap={theme.spacing.lg} width={props.width ?? 1920} height={tabHeight + 2 * theme.spacing.sm} padding={[0, theme.spacing.xl]}>
+    <Box direction="row" align="center" gap={theme.spacing.lg} width={props.width ?? viewport().width} height={tabHeight + 2 * theme.spacing.sm} padding={[0, theme.spacing.xl]}>
       <Show when={props.start}>{props.start}</Show>
       <List gap={theme.spacing.xs} height={tabHeight} selected={activeIndex()} {...rest} orientation="horizontal">
         <For each={props.items}>

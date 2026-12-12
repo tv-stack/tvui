@@ -4,6 +4,7 @@
 import type { CardItem } from "@tvui-kit/block/card";
 import type { Season } from "@tvui-kit/block/episodes";
 import type { Profile } from "@tvui-kit/block/profile-picker";
+import { stage } from "./desktop";
 
 export const photo = (seed: string, width: number, height: number) => `https://picsum.photos/seed/tvui-${seed}/${width}/${height}`;
 
@@ -86,7 +87,8 @@ export const titles: Title[] = seeds.map(([title, kind, genres, description], i)
     description,
     credits: cast(i),
     image: photo(`${id}-poster`, 240, 360),
-    backdrop: photo(`${id}-backdrop`, 1920, 1080),
+    // The stage's size: 1920x1080 on a TV, the window's shape on a desktop (cropped to cover, never stretched).
+    backdrop: photo(`${id}-backdrop`, Math.round(stage.width), Math.round(stage.height)),
     subtitle: `${year} · ${genres[0]}`,
     seasons: kind === "series" ? seasonsFor(id, i, title) : undefined,
   };

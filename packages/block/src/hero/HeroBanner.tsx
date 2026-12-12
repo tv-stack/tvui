@@ -1,6 +1,6 @@
 import { For, Show, type Element } from "solid-js";
 import { withAlpha } from "@tvui-kit/core";
-import { Box, List, Text, useTheme } from "@tvui-kit/component";
+import { Box, List, Text, useTheme, useViewport } from "@tvui-kit/component";
 import { Artwork } from "../card";
 import { lineOf, textOf } from "../shared/style";
 
@@ -19,7 +19,7 @@ export interface HeroBannerProps {
   description?: string;
   /** The buttons (usually kit `Button`s). They sit in a horizontal `List`: Left and Right move between them. */
   actions?: Element;
-  /** Default 1920. */
+  /** Default: The stage's width (`useViewport`): 1920 on a TV. */
   width?: number;
   /** Default 640. */
   height?: number;
@@ -35,7 +35,8 @@ export interface HeroBannerProps {
  */
 export function HeroBanner(props: HeroBannerProps) {
   const theme = useTheme();
-  const width = () => props.width ?? 1920;
+  const viewport = useViewport();
+  const width = () => props.width ?? viewport().width;
   const height = () => props.height ?? 640;
   const inset = theme.spacing.xl;
   const contentWidth = () => props.contentWidth ?? 960;

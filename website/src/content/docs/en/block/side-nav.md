@@ -48,7 +48,7 @@ The menu and the content sit in a horizontal `List`: Left from the content's fir
 | `expandedWidth` | `number` | `360` | Width while an item has focus. |
 | `expanded` | `boolean` | `false` | Keeps the labels shown when the focus is outside. |
 | `header` | `Element` | | Drawn above the items: a wordmark. |
-| `height` | `number` | `1080` | |
+| `height` | `number` | the stage's height | `useViewport()`: 1080 on a TV. |
 
 An item's `icon` is a short glyph of one or two characters; without one the menu shows the label's first letter.
 

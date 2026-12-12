@@ -49,7 +49,7 @@ import { HeroBanner, metaLine } from "@tvui-kit/block/hero";
 | `description` | `string` | | Up to three lines. |
 | `actions` | `Element` | | The buttons, laid out in a horizontal `List`. |
 | `autofocus` | `boolean` | `false` | The actions take focus when the banner mounts. |
-| `width` | `number` | `1920` | |
+| `width` | `number` | the stage's width | `useViewport()`: 1920 on a TV, the window's on a desktop app that grows its stage. |
 | `height` | `number` | `640` | |
 | `contentWidth` | `number` | `960` | Width of the text column. |
 

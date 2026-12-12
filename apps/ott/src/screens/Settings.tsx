@@ -3,12 +3,13 @@ import { appRoot, back, paths, push } from "../router";
 import { audio, autoplay, profile, quality, setAudio, setAutoplay, setQuality, setShowScrollBars, setSubtitles, showScrollBars, subtitles } from "../state";
 import { Shell } from "./Shell";
 import { bars } from "../scrollbars";
+import { inset } from "../desktop";
 
 export function Settings() {
   return (
     <Shell section="settings">
       <SettingsList
-        x={64}
+        x={inset}
         autofocus
         width={1200}
         onBack={back}

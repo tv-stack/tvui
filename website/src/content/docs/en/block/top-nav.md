@@ -52,7 +52,7 @@ Put it in a vertical `List` with the screen's content so Down leaves the bar and
 | `activateOnFocus` | `boolean` | `false` | Switches section as soon as a tab takes focus. |
 | `start` | `Element` | | Drawn before the tabs, not focusable: a wordmark. |
 | `end` | `Element` | | Drawn after the tabs, in the same row: focusables here join the tabs. |
-| `width` | `number` | `1920` | |
+| `width` | `number` | the stage's width | `useViewport()`: 1920 on a TV, the window's on a desktop app that grows its stage. |
 
 ## Variants
 

@@ -53,8 +53,8 @@ To hide the controls after a few seconds, pass `visible={false}` from a timer th
 | `step` | `number` | `10` | Seconds a skip moves. |
 | `actions` | `Element` | | More buttons after the transport ones. |
 | `visible` | `boolean` | `true` | Fades the overlay out when `false`. |
-| `width` | `number` | `1920` | |
-| `height` | `number` | `1080` | |
+| `width` | `number` | the stage's width | `useViewport()`: 1920 on a TV, the window's on a desktop app that grows its stage. |
+| `height` | `number` | the stage's height | `useViewport()`: 1080 on a TV. |
 | `timelineExtensions` | `TimelineExtension[]` | | Opt-in behaviour for the timeline, such as `pointerSeek()` below. |
 
 ## Focus and remote keys

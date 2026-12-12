@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { mount } from "@tvui-kit/adapter-test";
+import { createTestHost, mount } from "@tvui-kit/adapter-test";
 import { Button } from "@tvui-kit/component";
 import { TitleDetail } from ".";
 import { EpisodeList } from "../episodes";
@@ -40,4 +40,15 @@ test("header text, actions focused first; Down reaches the episodes", async () =
   host.key("up");
   host.key("up");
   expect(host.focused()!.label).toBe("Play");
+});
+
+test("fills the stage the adapter reports: a wide window's, or 1920x1080 on a TV", async () => {
+  const host = createTestHost();
+  host.viewport = () => ({ width: 2560, height: 1200 });
+  const { root } = await mount(() => <TitleDetail title="Wide" backdrop="b.jpg" />, host);
+  const top = [...root.walk()].find((n) => n.kind === "box")!;
+  expect([top.props.width, top.props.height]).toEqual([2560, 1200]);
+  const tv = await mount(() => <TitleDetail title="TV" />);
+  const box = [...tv.root.walk()].find((n) => n.kind === "box")!;
+  expect([box.props.width, box.props.height]).toEqual([1920, 1080]);
 });

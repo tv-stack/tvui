@@ -52,8 +52,8 @@ import { TitleDetail } from "@tvui-kit/block/title-detail";
 | `actions` | `Element` | | The main buttons, in a horizontal `List`. |
 | `autofocus` | `boolean` | `true` | The actions take focus on mount. |
 | `children` | `Element` | | Sections below the header; each is one stop for Up and Down. |
-| `width` | `number` | `1920` | |
-| `height` | `number` | `1080` | |
+| `width` | `number` | the stage's width | `useViewport()`: 1920 on a TV, the window's on a desktop app that grows its stage. |
+| `height` | `number` | the stage's height | `useViewport()`: 1080 on a TV. |
 
 ## Focus and remote keys
 

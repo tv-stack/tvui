@@ -1,5 +1,5 @@
 import { For, Show, createSignal, omit, type Element } from "solid-js";
-import { Box, Focusable, List, Text, useTheme, type ListProps, type OmitProps } from "@tvui-kit/component";
+import { Box, Focusable, List, Text, useTheme, useViewport, type ListProps, type OmitProps } from "@tvui-kit/component";
 import type { NavItem } from "../top-nav";
 import { lineOf, motionOf, rowStyle, textOf } from "../shared/style";
 
@@ -21,7 +21,7 @@ export interface SideNavProps extends OmitProps<ListProps, "children" | "orienta
   expanded?: boolean;
   /** Drawn above the items: a wordmark. Not focusable. */
   header?: Element;
-  /** Default 1080. */
+  /** Default: The stage's height (`useViewport`): 1080 on a TV. */
   height?: number;
 }
 
@@ -32,6 +32,7 @@ export interface SideNavProps extends OmitProps<ListProps, "children" | "orienta
  */
 export function SideNav(props: SideNavProps) {
   const theme = useTheme();
+  const viewport = useViewport();
   const rest = omit(props, "items", "active", "onActivate", "activateOnFocus", "collapsedWidth", "expandedWidth", "expanded", "header", "height");
   // The item that has focus, or -1: the nav is open while one of its items has focus.
   const [focused, setFocused] = createSignal(-1);
@@ -46,7 +47,7 @@ export function SideNav(props: SideNavProps) {
       direction="column"
       gap={theme.spacing.lg}
       width={width()}
-      height={props.height ?? 1080}
+      height={props.height ?? viewport().height}
       padding={[theme.spacing.xl, theme.spacing.sm]}
       color={theme.colors.surface}
       clip

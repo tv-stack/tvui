@@ -541,7 +541,8 @@ export interface HostAdapter {
   FocusScope?: Component<FocusScopeProps>;
   /**
    * The stage's size, in stage pixels: the area overlays are placed in, so a menu flips and stays on
-   * screen and a dialog centers. Optional; the kit assumes 1920x1080 without it.
+   * screen and a dialog centers, and the size full-screen blocks default to. Optional; the kit
+   * assumes 1920x1080 without it.
    */
   viewport?(): { width: number; height: number };
   /** The node that has focus now, to give it back when a layer closes. Optional: without it, focus is not given back. */
