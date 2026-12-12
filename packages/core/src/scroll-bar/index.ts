@@ -204,3 +204,4 @@ export function revealScroll(metrics: ScrollMetrics, start: number, length: numb
   const clamped = clampScroll(metrics, next);
   return Math.abs(clamped - metrics.offset) < 0.5 ? null : clamped;
 }
+export * from "./drag";

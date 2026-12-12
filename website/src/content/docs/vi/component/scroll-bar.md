@@ -170,6 +170,31 @@ Khi danh sách có thanh cuộn, con lăn và bàn di chuột cuộn danh sách 
 
 `wheel={false}` để con lăn lại cho các danh sách, khi đó chúng chuyển focus từng bước như các phím mũi tên.
 
+## Kéo để cuộn
+
+`drag` cho con trỏ nắm lấy danh sách và kéo nó, như một carousel trên trang web. Mặc định nó tắt. Bật nó cho một app desktop, cùng extension `dragScroll` của adapter đặt sau `scroll`:
+
+```tsx
+import { createRendererWith } from "@tvui-kit/adapter-solidtv";
+import { scroll } from "@tvui-kit/adapter-solidtv/scroll";
+import { dragScroll } from "@tvui-kit/adapter-solidtv/drag-scroll";
+
+const { render } = createRendererWith([scroll, dragScroll]);
+const bars = scrollBar({ drag: true });
+
+<ContentRail items={titles} width={1856} scrollBar={bars} />;
+```
+
+- Nhấn lên danh sách rồi di chuyển: khi con trỏ đã đi quá 6 pixel, đó là một lần kéo. Nội dung bám theo con trỏ 1:1, không gì bị nhấn và focus không dời đi; con trỏ hiện `grabbing`. Một lần nhấn di chuyển ít hơn vẫn click như trước.
+- Thả ra khi đang di chuyển: danh sách trôi tiếp và chậm dần (tốc độ lấy từ 100 ms cuối, giảm theo hàm mũ), và dừng ở đầu mà nó chạm tới, không vượt qua. Một lần nhấn khi nó đang trôi làm nó dừng tại đó và không nhấn gì.
+- `drag: { snap: true }` trượt mượt về đầu mục gần nhất khi thả, thay vì trôi.
+- Một lần kéo đi qua cùng cơ chế cuộn với con lăn: nó dừng ở cùng điểm cuối, và con lăn cùng các phím mũi tên đi tiếp từ chỗ lần kéo để lại danh sách (phím đầu tiên trước hết đưa mục đang có focus trở lại tầm nhìn).
+- Kéo ngang thì kéo hàng trong cùng dưới chỗ nhấn; kéo lên xuống thì kéo danh sách dọc trong cùng (một rail trong một trang kéo ngang, trang kéo lên xuống).
+- Ngón tay hoặc bút kéo theo cùng cách. Khi một ngón tay đang kéo danh sách, trang bên dưới không bị cuộn theo.
+- Khi giảm chuyển động, lúc thả ra danh sách không trôi tiếp.
+
+Không phần nào của nó chạy trên một TV dùng remote: nó chỉ nghe con trỏ, và một app không import `dragScroll` không mang theo chút code nào của nó. Con lăn hoặc một phím remote dừng đoạn trôi.
+
 ## Props
 
 Mọi prop của [Scroll Bar base](/base/scroll-bar#props) trừ `track`, `thumb` và `thumbActive`, vốn lấy từ theme. Các prop của base:
@@ -185,6 +210,7 @@ Mọi prop của [Scroll Bar base](/base/scroll-bar#props) trừ `track`, `thumb
 | `minThumb` | `number` | `scrollBar.minThumb`, nếu không có thì 48 | Độ dài ngắn nhất của con chạy. |
 | `motion` | `Motion` | `motion.duration`, `motion.easing` | Cách thanh mờ dần và lớn lên. Không có khi giảm chuyển động. |
 | `wheel` | `boolean` | `true` | Con lăn và bàn di chuột cuộn danh sách khi con trỏ nằm trên nó. Đọc một lần. |
+| `drag` | `boolean \| { snap?: boolean }` | `false` | Nhấn và kéo để cuộn danh sách (cần `dragScroll` của adapter); `snap` dừng đúng một mục. Xem [Kéo để cuộn](#kéo-để-cuộn). Đọc một lần. |
 | `onScroll` | `(offset: number) => void` | | Được gọi với offset mà thanh đã cuộn danh sách tới. |
 | `x`, `y` | `number` | | Vị trí của thanh. |
 | `width`, `height` | `number` | | Với thanh dọc, `height` là chiều dài (mặc định: viewport của danh sách) và `width` là bề rộng (mặc định `hoverThickness`); với một hàng thì ngược lại. |
@@ -218,6 +244,7 @@ Khi [`usePointer`](/base/pointer) đang chạy:
 - **Kéo** con chạy: danh sách đi theo, theo tỉ lệ chiều dài nội dung trên khoảng mà con chạy có thể di chuyển.
 - **Click** vào rãnh trước hoặc sau con chạy: danh sách lật một trang theo hướng đó, bằng 90% viewport, chuyển động mượt. Cú click không nhấn thứ nằm dưới thanh.
 - **Con lăn** và **bàn di chuột**: xem [Con lăn và bàn di chuột](#con-lăn-và-bàn-di-chuột).
+- **Nhấn và kéo** chính danh sách, với `drag`: xem [Kéo để cuộn](#kéo-để-cuộn).
 
 ## Trợ năng
 
@@ -225,7 +252,7 @@ Thanh không nói gì và không bao giờ có focus: trình đọc màn hình �
 
 ## Adapter
 
-Nó cần `scroll` không bắt buộc của adapter (xem [Host components](/base/host#cuộn)). Với `@tvui-kit/adapter-solidtv`, nó đến từ `@tvui-kit/adapter-solidtv/scroll`, cài bằng `createRendererWith([scroll])`. Không có nó, thanh không vẽ gì và các danh sách hoạt động như trước.
+Nó cần `scroll` không bắt buộc của adapter (xem [Host components](/base/host#cuộn)). Với `@tvui-kit/adapter-solidtv`, nó đến từ `@tvui-kit/adapter-solidtv/scroll`, cài bằng `createRendererWith([scroll])`. Không có nó, thanh không vẽ gì và các danh sách hoạt động như trước. `drag` còn cần khả năng kéo để cuộn của adapter: với `@tvui-kit/adapter-solidtv`, đó là `dragScroll` từ `@tvui-kit/adapter-solidtv/drag-scroll`, đặt sau `scroll`. Không có nó, `drag` không làm gì.
 
 ## Theme token
 

@@ -170,8 +170,9 @@ Các hoạt ảnh lặp (một [Spinner](/base/spinner), nhịp nhấp nháy c�
 | `wheel(node, orientation, onWheel)` | Chuyển con lăn và bàn di chuột phía trên viewport của danh sách cho `onWheel(delta, smooth)`: một delta tính bằng điểm ảnh stage dọc theo danh sách, và việc nó có phải một nấc con lăn hay không. Trả về `true` để nhận nó. Danh sách trong cùng dưới con trỏ nghe một cử chỉ trước và giữ nó. Một phím remote sau khi con trỏ đã cuộn sẽ đưa mục đang có focus trở lại tầm nhìn trước. |
 | `bar(node, orientation, input)` | Biến một node thành thanh cuộn cho con trỏ: `input.hover(over)`, `input.down(at)` (trả về `true` để nhận lần nhấn), `input.move(at)` và `input.up()`, tại một điểm dọc theo thanh. Cả hover lẫn lần nhấn đều không tới được thứ nằm bên dưới. |
 | `pointerActive()` | `true` khi chuột di chuyển hoặc con lăn quay, `false` trở lại sau một phím remote. Có tính phản ứng. |
+| `drag?(node, orientation, onDrag, options?)` | Tùy chọn. Cho chuột, ngón tay hoặc bút kéo danh sách: một lần nhấn trên khung nhìn mà di chuyển quá 6 pixel là một lần kéo, không nhấn gì và không dời focus. Mỗi bước di chuyển, đoạn trôi sau khi thả, và với `options.snap` đoạn trượt về mục gần nhất, đến `onDrag(delta, smooth)` như các delta của con lăn đến `onWheel`. |
 
-`@tvui-kit/adapter-solidtv/scroll` thêm nó: `createRendererWith([scroll])`.
+`@tvui-kit/adapter-solidtv/scroll` thêm nó: `createRendererWith([scroll])`. `@tvui-kit/adapter-solidtv/drag-scroll` thêm `drag`, sau nó: `createRendererWith([scroll, dragScroll])`.
 
 ## Props riêng của adapter
 

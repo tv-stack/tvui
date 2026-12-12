@@ -25,7 +25,7 @@ interface ListNode extends ElementNode {
   endOffset?: number;
 }
 
-const ratio = () => Config.rendererOptions?.deviceLogicalPixelRatio || 1;
+export const ratio = () => Config.rendererOptions?.deviceLogicalPixelRatio || 1;
 const axisOf = (o: Orientation) => (o === "vertical" ? "y" : "x");
 const sizeOf = (o: Orientation) => (o === "vertical" ? "height" : "width");
 const absOf = (node: ElementNode, o: Orientation) => ((o === "vertical" ? node.lng.absY : node.lng.absX) as number) || 0;
@@ -195,13 +195,13 @@ const bars = new Set<Bar>();
 const areas = new Set<WheelArea>();
 
 /** Drawn: neither it nor a parent is transparent. */
-function shown(node: ElementNode | undefined): boolean {
+export function shown(node: ElementNode | undefined): boolean {
   for (let n = node; n; n = n.parent) if (n.alpha === 0 || n.hidden) return false;
   return true;
 }
 
 /** Whether a stage point lies in a node's box. */
-const inside = (node: ElementNode, x: number, y: number) => {
+export const inside = (node: ElementNode, x: number, y: number) => {
   const left = (node.lng.absX as number) || 0;
   const top = (node.lng.absY as number) || 0;
   return x >= left && x <= left + (node.width || 0) && y >= top && y <= top + (node.height || 0);
