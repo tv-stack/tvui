@@ -10,6 +10,7 @@ import { clipboard } from "@tvui-kit/adapter-solidtv/clipboard";
 import { hover } from "@tvui-kit/adapter-solidtv/hover";
 import { image } from "@tvui-kit/adapter-solidtv/image";
 import { overlay } from "@tvui-kit/adapter-solidtv/overlay";
+import { focusScope } from "@tvui-kit/adapter-solidtv/focus-scope";
 import { pasteFiles } from "@tvui-kit/adapter-solidtv/paste-files";
 import { rightClick } from "@tvui-kit/adapter-solidtv/right-click";
 import { usePointer } from "@tvui-kit/component";
@@ -21,9 +22,9 @@ export const start: StageFactory = async ({ Preview, theme, target }) => {
   // Unstyled (base) text uses the app font, as in an app that sets it once.
   Config.fontSettings.fontFamily = theme.typography.fontFamily;
 
-  // The Input pages show the opt-in menus and file paste, the media pages show images and icons: the
-  // extensions they need from the adapter.
-  const { render, renderer } = createRendererWith([overlay, rightClick, hover, clipboard, pasteFiles, image], undefined, target);
+  // The Input pages show the opt-in menus and file paste, the overlay pages dialogs, popovers and
+  // notifications, the media pages images and icons: the extensions they need from the adapter.
+  const { render, renderer } = createRendererWith([overlay, focusScope, rightClick, hover, clipboard, pasteFiles, image], undefined, target);
   // borderRadius, border and shadow draw through these shader types, as an app registers them at startup.
   registerDefaultShaders(renderer as Parameters<typeof registerDefaultShaders>[0]);
 

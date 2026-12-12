@@ -27,10 +27,11 @@ export interface ThemeTokens {
     /** Focus ring. */
     ring: Color;
     /**
-     * Status colors, for alerts, badges, tags and icons that say something went well, needs care, or
-     * is news. Optional: without them (the built-in dark and light themes leave them unset) those
-     * components use a green (`#16a34a`), an amber (`#f59e0b`) and a blue (`#2563eb`) that read on
-     * both, and an Alert picks its accent for a light or a dark background.
+     * Status colors, for alerts, notifications, badges, tags and icons that say something went well,
+     * needs care, or is news. Optional: without them (the built-in dark and light themes leave them
+     * unset) those components use a green (`#16a34a`), an amber (`#f59e0b`) and a blue (`#2563eb`)
+     * that read on both, an Alert picks its accent for a light or a dark background, and a
+     * notification uses `destructive` for errors.
      */
     success?: Color;
     successForeground?: Color;
@@ -38,6 +39,8 @@ export interface ThemeTokens {
     warningForeground?: Color;
     info?: Color;
     infoForeground?: Color;
+    /** The scrim drawn over the app behind a dialog or a sheet. Optional: default black at 70%. */
+    overlay?: Color;
   };
   radius: { sm: number; md: number; lg: number; full: number };
   spacing: { xs: number; sm: number; md: number; lg: number; xl: number };

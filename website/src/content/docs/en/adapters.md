@@ -70,7 +70,7 @@ The repository runs one **conformance suite** against every adapter: it renders 
 
 ### Opt-in adapter features
 
-Some parts of `HostAdapter` are optional, for features an app opts into: `Overlay` and `bounds(node)` (a layer above the app, and a node's place on the stage), `clipboard` (`writeText`, `read`), `Focusable`'s `onContextMenu` and `onHover`, files in `TextInputSession.onPaste(text, data)`, and `frames` and `reducedMotion` (the clock of looping animations and the platform's reduce-motion setting). A component that uses one checks for it and does without. A `HostAdapterExtension` is a function `(adapter) => adapter` that adds one; `extendAdapter(adapter, ...extensions)` applies them. `@tvui-kit/adapter-solidtv` ships `overlay`, `rightClick`, `hover`, `clipboard`, `pasteFiles` and `motion` as separate modules, so an app that does not import one does not ship it:
+Some parts of `HostAdapter` are optional, for features an app opts into: `Overlay` and `bounds(node)` (a layer above the app, and a node's place on the stage), `FocusScope`, `viewport()`, `activeNode()` and `hasFocusable(node)` (a part of the focus tree that takes leftover keys, the stage's size, the focused node, whether a node has something to focus: for dialogs and other overlays), `clipboard` (`writeText`, `read`), `Focusable`'s `onContextMenu` and `onHover`, files in `TextInputSession.onPaste(text, data)`, and `frames` and `reducedMotion` (the clock of looping animations and the platform's reduce-motion setting). A component that uses one checks for it and does without. A `HostAdapterExtension` is a function `(adapter) => adapter` that adds one; `extendAdapter(adapter, ...extensions)` applies them. `@tvui-kit/adapter-solidtv` ships `overlay`, `focusScope`, `rightClick`, `hover`, `clipboard`, `pasteFiles` and `motion` as separate modules, so an app that does not import one does not ship it:
 
 ```tsx
 import { createRendererWith } from "@tvui-kit/adapter-solidtv";
@@ -80,7 +80,7 @@ import { rightClick } from "@tvui-kit/adapter-solidtv/right-click";
 const { render } = createRendererWith([overlay, rightClick]);
 ```
 
-The conformance suite checks each of them too: the overlay draws above the app, takes focus and presses and reports presses outside, `bounds` gives stage coordinates, a right click reaches `onContextMenu`, hovering reaches `onHover`, the clipboard copies and reads back, and `frames` steps a looping animation and stops when asked.
+The conformance suite checks each of them too: the overlay draws above the app, takes focus and presses and reports presses outside, stacks by `layer` and lets presses through when `inert`; a focus scope hands on leftover keys, traps the arrows and reports focus within; `bounds` gives stage coordinates, a right click reaches `onContextMenu`, hovering reaches `onHover`, the clipboard copies and reads back, and `frames` steps a looping animation and stops when asked.
 
 ## Limits
 

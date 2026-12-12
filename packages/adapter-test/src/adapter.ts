@@ -63,7 +63,7 @@ export interface TestHost extends HostAdapter {
   clipboardDenied: boolean;
   /** The image nodes mounted now, in the order they mounted. Drive them with `load()` and `fail()`. */
   readonly images: TestNode[];
-  /** The overlays mounted now. */
+  /** The overlays mounted now, in the order they opened. */
   readonly overlays: TestNode[];
   /** A pointer press on the stage outside every node (empty space): each overlay hears `onPressOutside`. */
   pressOutside(): void;
@@ -91,6 +91,16 @@ export function createTestHost(): TestHost {
     flush();
     previous?.props.onFocusChange?.(false);
     node?.props.onFocusChange?.(true);
+    // Focus scopes hear focus leave and enter them, as every node of a focus path does.
+    const scopes = (n: TestNode | null) => {
+      const out: TestNode[] = [];
+      for (let p = n; p; p = p.parent) if (p.kind === "scope") out.push(p);
+      return out;
+    };
+    const before = scopes(previous);
+    const after = scopes(node);
+    for (const s of before) if (!after.includes(s)) s.props.onFocusWithin?.(false);
+    for (const s of after) if (!before.includes(s)) s.props.onFocusWithin?.(true);
     flush();
   };
 
@@ -105,6 +115,7 @@ export function createTestHost(): TestHost {
     }
     if (kind === "overlay") {
       host.overlays.push(created);
+      if (props.onMount) queueMicrotask(() => props.onMount());
       onCleanup(() => host.overlays.splice(host.overlays.indexOf(created), 1));
       // Not in the tree a renderer observes: observe it here, so its content is made and kept up to date.
       const visit = (n: TestNode): void => n.children.forEach(visit);
@@ -141,6 +152,10 @@ export function createTestHost(): TestHost {
         return host.clipboardDenied ? null : host.clipboardData;
       },
     },
+    FocusScope: node("scope") as HostAdapter["FocusScope"],
+    viewport: () => ({ width: 1920, height: 1080 }),
+    activeNode: () => focused(),
+    hasFocusable: (node) => (node as TestNode).hasFocusable(),
     Box: node("box"),
     Text: node("text"),
     Image: node("image") as HostAdapter["Image"],
@@ -249,13 +264,17 @@ export function createTestHost(): TestHost {
       if (!current) return false;
       const event: HostKeyEvent = { key, shift: false, ctrl: false, alt: false, meta: false, repeat: false, ...modifiers };
       let handled = current.disabled ? false : current.props.onKeyDown?.(event) === true;
-      if (!handled) {
-        if (key === "Enter") {
-          current.press();
-          handled = true;
-        } else {
-          const direction = DIRECTIONS[key];
-          if (direction) for (let n = current.parent; n && !handled; n = n.parent) handled = n.move(direction);
+      if (!handled && key === "Enter" && current.kind === "focusable") {
+        current.press();
+        handled = true;
+      } else if (!handled) {
+        // Up the tree, as a focus engine bubbles a key: a list moves along it, a focus scope hears
+        // what is left (and with `trap` keeps the arrows), and an overlay's content ends there.
+        const direction = DIRECTIONS[key];
+        for (let n = current.parent; n && !handled; n = n.parent) {
+          if (direction && n.move(direction)) handled = true;
+          else if (n.kind === "scope") handled = n.props.onKeyDown?.(event) === true || (!!direction && !!n.props.trap);
+          if (n.kind === "overlay") break;
         }
       }
       flush();

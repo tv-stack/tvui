@@ -1,0 +1,390 @@
+---
+title: Dialog
+description: A styled modal panel over the app, with a title, a body and buttons.
+group: Component
+order: 26
+---
+
+`Dialog` is a panel in the middle of the screen, over a dimmed app: a title and a description, any content, and buttons along the bottom. Use it for a short task the user must finish or leave before going on: renaming a device, a form, terms to accept, a choice that needs an explanation. It is built on the base [Dialog](/base/dialog), in the theme's look.
+
+On a TV a dialog owns the remote while it is open. Focus moves into it, the arrows cannot leave it, **Back** closes it and focus returns to the button that opened it. A mouse or a touch reaches every button in it, and a press on the dimmed app outside closes it.
+
+## Import
+
+```tsx
+import { Dialog, useOverlay } from "@tvui-kit/component";
+```
+
+Dialogs draw on a layer above the app and keep the remote inside them, which the adapter provides as two opt-in modules (see [Adapters](#adapters)). An app that uses no overlay does not ship them.
+
+## Usage
+
+`trigger` draws what opens it, in place; `footer` holds the buttons. A button inside closes the dialog through `useOverlay()`:
+
+<tv-preview name="component/dialog/usage"></tv-preview>
+
+```tsx
+function Close(props: { children: string; variant?: "primary" | "secondary" }) {
+  const dialog = useOverlay();
+  return (
+    <Button
+      variant={props.variant ?? "secondary"}
+      onPress={() => dialog.close()}
+    >
+      {props.children}
+    </Button>
+  );
+}
+
+<Dialog
+  title="Sign out of this TV?"
+  description="Your profiles and downloads stay on your account."
+  trigger={(d) => <Button onPress={d.open}>Sign out</Button>}
+  footer={
+    <>
+      <Close>Cancel</Close>
+      <Close variant="primary">Sign out</Close>
+    </>
+  }
+/>;
+```
+
+Focus goes to the first focusable part of the dialog: the first field of the body, else the first button. Give a button `autofocus` to start on it. **Up** and **Down** move between the header, the body and the footer.
+
+### Sizes
+
+`size` sets the width from a scale made for a TV: `"sm"` (640), `"md"` (880, the default) or `"lg"` (1200). `width` sets any other; the height follows the content, cut down to fit the screen:
+
+<tv-preview name="component/dialog/sizes"></tv-preview>
+
+```tsx
+<List gap={24}>
+  <Dialog
+    size="sm"
+    title="Small"
+    trigger={(d) => <Button onPress={d.open}>sm</Button>}
+  />
+  <Dialog
+    size="md"
+    title="Medium"
+    trigger={(d) => <Button onPress={d.open}>md</Button>}
+  />
+  <Dialog
+    size="lg"
+    title="Large"
+    trigger={(d) => <Button onPress={d.open}>lg</Button>}
+  />
+</List>;
+```
+
+### A form
+
+The body is any content. Fields, switches and lists in it work as anywhere else; the arrows go from the last field to the footer:
+
+<tv-preview name="component/dialog/form"></tv-preview>
+
+```tsx
+const [name, setName] = createSignal("Living room");
+
+<Dialog
+  title="Rename this TV"
+  description="Other devices show this name."
+  trigger={(d) => <Button onPress={d.open}>Rename</Button>}
+  footer={
+    <>
+      <Close>Cancel</Close>
+      <Close variant="primary">Save</Close>
+    </>
+  }
+>
+  <List orientation="vertical" gap={24}>
+    <Input label="Name" value={name()} onValueChange={setName} width={800} />
+    <Switch label="Show on the home screen" defaultPressed />
+  </List>
+</Dialog>;
+```
+
+### Icon
+
+`icon` goes before the title: a status mark, a picture:
+
+<tv-preview name="component/dialog/icon"></tv-preview>
+
+```tsx
+<Dialog
+  title="Connection lost"
+  description="The stream will resume when the network is back."
+  icon={<StatusMark glyph="!" color="#f59e0bff" />}
+  trigger={(d) => <Button onPress={d.open}>Show</Button>}
+  footer={<Close variant="primary">OK</Close>}
+/>;
+```
+
+### Scrolling content
+
+Long text (terms, release notes) needs a body that scrolls. With `bodyHeight`, the body is a focus stop of that height: **Down** and **Up** scroll it, then move on to the footer at the end; the mouse wheel and a drag scroll it too, and a thumb shows how far you are:
+
+<tv-preview name="component/dialog/scrolling"></tv-preview>
+
+```tsx
+<Dialog
+  title="Terms of use"
+  bodyHeight={420}
+  bodyLabel="Terms of use, press Down to read on"
+  trigger={(d) => <Button onPress={d.open}>Read the terms</Button>}
+  footer={
+    <>
+      <Close>Decline</Close>
+      <Close variant="primary">Accept</Close>
+    </>
+  }
+>
+  <Text width={760}>{terms}</Text>
+</Dialog>;
+```
+
+### Closing
+
+By default **Back** (or **Escape**), the × button and a press outside close the dialog. `closeOnBack` and `closeOnPressOutside` turn the last two off, `closeButton={false}` drops the ×, and `scrim={false}` leaves the app undimmed (it still takes no pointer while the dialog is open):
+
+<tv-preview name="component/dialog/dismissal"></tv-preview>
+
+```tsx
+<List gap={24}>
+  <Dialog
+    title="Back only"
+    closeOnPressOutside={false}
+    trigger={(d) => <Button onPress={d.open}>No outside press</Button>}
+  />
+  <Dialog
+    title="Use the button"
+    closeOnBack={false}
+    closeOnPressOutside={false}
+    closeButton={false}
+    trigger={(d) => <Button onPress={d.open}>Button only</Button>}
+    footer={<Close variant="primary">Done</Close>}
+  />
+  <Dialog
+    title="No scrim"
+    scrim={false}
+    trigger={(d) => <Button onPress={d.open}>No scrim</Button>}
+  />
+</List>;
+```
+
+Keep at least one way out: on a remote, a dialog that ignores Back must have a button that closes it.
+
+### Unsaved changes
+
+`onBeforeClose(reason)` runs before every close, with why: `"back"` (Back or Escape), `"outside"` (a press outside), `"dismiss"` (the × button) or `"close"` (a button calling `close()`); return `false` to keep the dialog open, for example to ask about changes first:
+
+<tv-preview name="component/dialog/unsaved"></tv-preview>
+
+```tsx
+const [open, setOpen] = createSignal(false);
+const [dirty, setDirty] = createSignal(false);
+const [asking, setAsking] = createSignal(false);
+
+<>
+  <Dialog
+    open={open()}
+    onOpenChange={setOpen}
+    onBeforeClose={(reason) => {
+      if (reason === "close" || !dirty()) return true;
+      setAsking(true);
+      return false;
+    }}
+    title="Edit profile"
+  >
+    <Input label="Display name" onValueChange={() => setDirty(true)} />
+  </Dialog>
+  <AlertDialog
+    open={asking()}
+    onOpenChange={setAsking}
+    title="Discard your changes?"
+    confirmLabel="Discard"
+    variant="danger"
+    onConfirm={() => setOpen(false)}
+  />
+</>;
+```
+
+### Nested dialogs
+
+A dialog can open another. The newer one is drawn above; **Back** closes the top one first and focus returns into the one below:
+
+<tv-preview name="component/dialog/nested"></tv-preview>
+
+```tsx
+<Dialog
+  title="Settings"
+  trigger={(d) => <Button onPress={d.open}>Settings</Button>}
+  footer={
+    <>
+      <Dialog
+        size="sm"
+        title="Advanced"
+        trigger={(d) => <Button onPress={d.open}>Advanced…</Button>}
+        footer={<Close variant="primary">Back</Close>}
+      />
+      <Close variant="primary">Done</Close>
+    </>
+  }
+/>;
+```
+
+### Controlled
+
+`open` and `onOpenChange(open, reason)` put the app in charge, for a dialog that opens from anywhere (a timer, a message) or closes when work is done. Without `trigger` the dialog draws nothing in place:
+
+<tv-preview name="component/dialog/controlled"></tv-preview>
+
+```tsx
+const [open, setOpen] = createSignal(false);
+
+<>
+  <Button
+    onPress={() => {
+      setOpen(true);
+      checkForUpdates().then(() => setOpen(false));
+    }}
+  >
+    Check for updates
+  </Button>
+  <Dialog
+    open={open()}
+    onOpenChange={setOpen}
+    title="Checking for updates…"
+    description="This closes when the check is done."
+  />
+</>;
+```
+
+### Motion
+
+The dialog fades and slides down a little as it comes in, with the theme's `motion`. `entrance` picks `"slide"` (the default), `"fade"`, `"scale"` (grows from 95%) or `"none"`; `animated={false}` shows it at once:
+
+<tv-preview name="component/dialog/motion"></tv-preview>
+
+```tsx
+<List gap={24}>
+  <Dialog
+    entrance="slide"
+    title="Slide"
+    trigger={(d) => <Button onPress={d.open}>slide</Button>}
+  />
+  <Dialog
+    entrance="fade"
+    title="Fade"
+    trigger={(d) => <Button onPress={d.open}>fade</Button>}
+  />
+  <Dialog
+    entrance="scale"
+    title="Scale"
+    trigger={(d) => <Button onPress={d.open}>scale</Button>}
+  />
+  <Dialog
+    animated={false}
+    title="None"
+    trigger={(d) => <Button onPress={d.open}>none</Button>}
+  />
+</List>;
+```
+
+On slow TVs, or for users who ask for less motion, pass a theme with a `motion.duration` of `0`.
+
+### Styling
+
+Box props on the dialog style its panel: `color`, `radius`, `padding`, `border`:
+
+<tv-preview name="component/dialog/styling"></tv-preview>
+
+```tsx
+const theme = useTheme();
+
+<Dialog
+  title="Now playing on your phone"
+  color={theme.colors.secondary}
+  radius={4}
+  padding={64}
+  trigger={(d) => <Button onPress={d.open}>Open</Button>}
+/>;
+```
+
+## Props
+
+Every [base Dialog](/base/dialog#props) prop is accepted (`open`, `defaultOpen`, `onOpenChange`, `trigger`, `closeOnBack`, `closeOnPressOutside`, `onBeforeClose`, `onClose`, `trap`, `width`, `height`, `x`, `y`, `top`, `margin`, `entrance`, `restoreFocus` and the panel's box props), with these additions and changes:
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `title` | `string` | | The heading, in the theme's `lg` type; also announced. |
+| `description` | `string` | | Text under the title, muted; also announced. |
+| `icon` | `Element` | | Before the title. |
+| `children` | `Element` | | The body. |
+| `footer` | `Element` | | Buttons along the bottom, in a row the arrows move through. |
+| `footerAlign` | `"start" \| "center" \| "end"` | `"end"` | Where the footer's buttons sit. |
+| `closeButton` | `boolean` | `true` | A × button in the header. |
+| `closeLabel` | `string` | `"Close"` | What the × button announces. |
+| `size` | `"sm" \| "md" \| "lg"` | `"md"` | Width 640, 880 or 1200; `width` wins. |
+| `bodyHeight` | `number` | | Makes the body a scrolling area of this height. |
+| `bodyLabel` | `string` | `title` | What the scrolling body announces on focus. |
+| `scrim` | `boolean` | `true` | Dims the app behind it. |
+| `animated` | `boolean` | `true` | `false`: no entrance or exit. |
+| `entrance` | `"slide" \| "fade" \| "scale" \| "none"` | `"slide"` | How it comes in. |
+
+`useOverlay()`, called inside the dialog, returns `{ close(reason?) }`: a button closes the dialog around it without a signal of its own.
+
+## States
+
+| State | Look |
+| --- | --- |
+| closed | Nothing drawn but the `trigger`. |
+| opening | Fades in (and slides or grows) over the theme's `motion.duration`, the scrim fading in with it. |
+| open | A panel filled `colors.surface`, 2px `colors.border` border, `radius.lg` corners, `spacing.lg` padding, over the app dimmed by `colors.overlay` (70% black when the theme has none). |
+| closing | Fades out; it takes no key or press meanwhile. |
+
+## Focus and remote keys
+
+| Key | Action |
+| --- | --- |
+| **OK** / **Enter** | Presses the focused button, edits the focused field. |
+| **Up** / **Down** | Moves between the header (×), the body and the footer; inside a list or a scrolling body, moves within it first. |
+| **Left** / **Right** | Moves along the footer's buttons, and within the body. |
+| **Back** / **Escape** | Closes the dialog (`reason` `"back"`), unless `closeOnBack` is `false` or `onBeforeClose` refuses. A field that is editing ends editing first. |
+
+The arrows never leave the dialog (`trap`), and nothing behind it takes focus. When it closes, focus returns to the node that had it when it opened, usually the trigger; with nested dialogs, to the dialog below.
+
+## Mouse and pointer
+
+With [`usePointer`](/base/pointer) running:
+
+- **Hover** moves focus to the button under the pointer, inside the dialog only.
+- **Click** presses a button; a field starts editing.
+- **Click outside** the panel closes the dialog (`reason` `"outside"`), unless `closeOnPressOutside` is `false`. The app behind takes no hover and no press while a dialog is open, with or without a scrim.
+- **Wheel** and **drag** scroll a scrolling body.
+
+## Touch
+
+A tap presses a button or edits a field, a tap on the dimmed area outside closes the dialog, and a swipe on a scrolling body scrolls it.
+
+## Accessibility
+
+Opening announces the title and the description, after what is being said (`urgent` speaks them at once), then the focused button announces itself: `"Sign out of this TV?, Your profiles and downloads stay on your account"`, `"Cancel, button"`. The × button announces `closeLabel`. A scrolling body announces `bodyLabel` when it takes focus. Everything behind the dialog is out of reach of focus and the pointer until it closes, and focus goes back where it was.
+
+## Adapters
+
+A dialog needs the adapter's `Overlay` (a layer above the app) and `FocusScope` (a part of the tree that keeps the arrows and catches Back). Both are optional in `HostAdapter`: without `Overlay` a dialog draws nothing, and without `FocusScope` it draws but the arrows can leave it and Back goes to the app; `@tvui-kit/adapter-solidtv` ships them as opt-in modules:
+
+```tsx
+import { createRendererWith } from "@tvui-kit/adapter-solidtv";
+import { focusScope } from "@tvui-kit/adapter-solidtv/focus-scope";
+import { overlay } from "@tvui-kit/adapter-solidtv/overlay";
+
+const { render } = createRendererWith([overlay, focusScope]);
+```
+
+Add `hover` too, for the pointer to move focus as it passes over buttons. The [base Dialog](/base/dialog#adapters) page has the details.
+
+## Theme tokens
+
+`colors.surface`, `surfaceForeground`, `mutedForeground`, `border`, `ring`, `muted`, `overlay` (optional: the scrim; 70% black without it); `typography.fontFamily`, `sm`, `md`, `lg`; `spacing.xs`, `sm`, `md`, `lg`; `radius.sm`, `lg`, `full`; `focus.ringWidth`, `scale`; `motion.duration`, `easing`. The buttons are [Button](/components/button)s, with its tokens.

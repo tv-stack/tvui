@@ -130,7 +130,23 @@ A `Box` that takes focus: Enter, or a pointer click, calls `onPress`. [Button](/
 | `useClipboard()` | The adapter's clipboard (`writeText(text)` and `read()`, both async), or `null` when it has none. |
 | `extendAdapter(adapter, ...extensions)` | The adapter with opt-in extensions added, for `HostProvider`: `extendAdapter(solidtv, overlay, clipboard)`. |
 
-`Overlay` draws its children above the whole app at stage coordinates (`x`, `y`, `width`, `height`), and calls `onPressOutside` for a press anywhere else; `anchor` (a node) says which app it belongs to. It draws nothing when the adapter has no overlay. The Input's [edit menus](/base/input#right-click-menu) are drawn in one.
+`Overlay` and `FocusScope` are described under [Overlays](#overlays).
+
+## Overlays
+
+Two optional host components draw what goes above the app: dialogs, sheets, popovers, tooltips, toasts and the Input's [edit menus](/base/input#right-click-menu).
+
+`Overlay` draws its children above the whole app at stage coordinates (`x`, `y`, `width`, `height`), and calls `onPressOutside` for a press anywhere else; `anchor` (a node) says which app it belongs to. `layer` stacks overlays (a higher one is above; at the same layer, the later one), `inert` lets the pointer pass through it (a tooltip), and `onMount` is called once it is on the stage and can take focus. It draws nothing when the adapter has no overlay.
+
+`FocusScope` is a [Box](#box) that is also a part of the focus tree: keys that nothing inside it consumed reach its `onKeyDown(e)` (return `true` to consume one, such as Back to close a dialog), `trap` keeps the arrows inside it, and `onFocusWithin(focused)` reports the focus entering and leaving it. Without an adapter's `FocusScope` it is a plain Box.
+
+| Function | Description |
+| --- | --- |
+| `useViewport()` | Returns `() => { width, height }`, the stage's size (1920 × 1080 when the adapter cannot tell). |
+| `useActiveNode()` | Returns `() => node \| null`, the node that has the focus, to give it back later. |
+| `useHasFocusable()` | Returns `(node) => boolean`: whether giving the node focus lands on something focusable (it, or one inside), without moving focus. `true` when the adapter cannot tell. |
+
+In `@tvui-kit/adapter-solidtv` they come from the opt-in `overlay` and `focusScope` modules; see [Dialog](/base/dialog#adapters).
 
 ## Motion
 

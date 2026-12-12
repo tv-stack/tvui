@@ -7,6 +7,7 @@ import { runConformance, type ProbeNode, type ProbeStyleKey } from "../../../tes
 import { mountWithPointer } from "./harness";
 import { solidtv } from "../src";
 import { overlay } from "../src/overlay";
+import { focusScope } from "../src/focus-scope";
 import { rightClick } from "../src/right-click";
 import { hover } from "../src/hover";
 import { clipboard } from "../src/clipboard";
@@ -14,7 +15,7 @@ import { image } from "../src/image";
 import { motion } from "../src/motion";
 
 // Every extension: the suite covers the whole contract.
-const adapter = extendAdapter(solidtv, overlay, rightClick, hover, clipboard, image, motion);
+const adapter = extendAdapter(solidtv, overlay, focusScope, rightClick, hover, clipboard, image, motion);
 const OVERLAY_Z = 100000;
 
 const FIELD: Record<ProbeStyleKey, string> = {
@@ -123,7 +124,7 @@ runConformance("solidtv", {
         pointer.mouseDown(1919, 1079);
         await pointer.mouseUp(1919, 1079);
       },
-      overlays: () => pointer.root.children.filter((c): c is ElementNode => c instanceof ElementNode && c.zIndex === OVERLAY_Z).map(probeNode),
+      overlays: () => pointer.root.children.filter((c): c is ElementNode => c instanceof ElementNode && (c.zIndex ?? 0) >= OVERLAY_Z).map(probeNode),
       settle: async () => {
         await pointer.wait(0);
         flush();

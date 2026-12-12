@@ -31,7 +31,15 @@ export function Overlay(props: OverlayProps): Element {
   let anchor: ElementNode | undefined;
   let disposed = false;
   const layer = (
-    <view x={props.x ?? 0} y={props.y ?? 0} width={props.width ?? 0} height={props.height ?? 0} zIndex={OVERLAY_Z}>
+    <view
+      x={props.x ?? 0}
+      y={props.y ?? 0}
+      width={props.width ?? 0}
+      height={props.height ?? 0}
+      zIndex={OVERLAY_Z + (props.layer ?? 0)}
+      // The pointer's hit test passes over a node that skips focus: an inert overlay lets presses through.
+      skipFocus={!!props.inert}
+    >
       {props.children}
     </view>
   ) as unknown as ElementNode;
@@ -48,6 +56,7 @@ export function Overlay(props: OverlayProps): Element {
       return;
     }
     insertNode(top, layer);
+    if (props.onMount) runWithOwner(null, () => props.onMount?.());
   };
   // An overlay anchored to a node already in the tree goes on at once: its content can take focus.
   if (props.anchor) attach(0);

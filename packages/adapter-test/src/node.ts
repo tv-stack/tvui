@@ -3,7 +3,7 @@ import { listStep, nextListIndex, type Direction, type Orientation } from "@tvui
 import type { BoxStyle, HostLayout, HostPointerEvent, StateName } from "@tvui-kit/base";
 import type { TestHost } from "./adapter";
 
-export type TestNodeKind = "box" | "text" | "focusable" | "list" | "virtual" | "overlay" | "image";
+export type TestNodeKind = "box" | "text" | "focusable" | "list" | "virtual" | "overlay" | "scope" | "image";
 
 const STATE_ORDER: StateName[] = ["$focus", "$pressed", "$disabled"];
 
@@ -216,23 +216,32 @@ export class TestNode {
     return true;
   }
 
-  #entry(): TestNode | null {
+  #entry(top = true): TestNode | null {
     if (this.kind === "focusable") return this;
-    const kids = this.children;
+    const all = this.children;
+    const kids = all.filter((c) => c.kind !== "overlay");
     if (this.orientation) {
-      const selected = kids[this.selected];
-      const first = selected ? selected.#entry() : null;
+      const selected = all[this.selected];
+      const first = selected ? selected.#entry(false) : null;
       if (first) return first;
     }
     for (const child of kids) {
-      const target = child.#entry();
+      const target = child.#entry(false);
       if (target) return target;
     }
-    return null;
+    // A focus scope given focus with nothing focusable inside takes it itself, to hear Back.
+    return top && this.kind === "scope" ? this : null;
+  }
+
+  /** Whether focusing this node lands on a focusable one: itself, or one inside. */
+  hasFocusable(): boolean {
+    return this.kind === "overlay" ? this.children.some((c) => c.#canTakeFocus()) : this.#canTakeFocus();
   }
 
   #canTakeFocus(): boolean {
     if (this.kind === "focusable") return !this.disabled;
+    // An overlay is not part of its parent's navigation: it is drawn above the app.
+    if (this.kind === "overlay") return false;
     return this.children.some((c) => c.#canTakeFocus());
   }
 
