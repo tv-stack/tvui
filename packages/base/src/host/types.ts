@@ -473,6 +473,15 @@ export interface HostScroll {
    */
   bar(node: HostNode, orientation: Orientation, input: HostScrollBarInput): () => void;
   /**
+   * Lets the mouse, a finger or a pen drag `node`'s content along `orientation`: a press over its
+   * viewport that moves more than a few pixels is a drag (it presses nothing and moves no focus),
+   * the content follows it 1:1, and on release it glides on and slows down (or eases to the nearest
+   * item's start with `snap`). Each move reaches `onDrag` as the wheel's do: a delta in stage pixels
+   * and whether to ease there. Returns the function that stops. Only adapters with drag scrolling
+   * have it (under @tvui-kit/adapter-solidtv, its `dragScroll` extension); works while `usePointer` is on.
+   */
+  drag?(node: HostNode, orientation: Orientation, onDrag: (delta: number, smooth: boolean) => boolean, options?: { snap?: boolean }): () => void;
+  /**
    * Whether the pointer is in use: `true` once a mouse moves or a wheel turns, `false` again after a
    * remote key. Read in a reactive scope, it follows the input.
    */

@@ -33,7 +33,11 @@ The host contract is in `packages/base/src/host/types.ts`. Read the JSDoc of `Fo
 - A key a list cannot use (Up in a horizontal list, Right past the end without `wrap`) bubbles to
   the enclosing list. Do not write arrow handling that the list already does.
 - `selected` and `onSelectedChange` keep the focused index; `wrap` continues past the ends;
-  `scroll` (`"auto" | "edge" | "always" | "none"`) keeps the focused child in view.
+  `scroll` (`"auto" | "edge" | "always" | "none"`) keeps the focused child in view. A list whose
+  children fit where it shows (its clipping parent, else the stage) never scrolls by focus: the
+  solidtv adapter's `List` hands @solidtv/solid `scroll="none"` until they overflow, because its
+  first scroll (on layout, with `selected` above 0) would put the selected child at the start
+  (`holdWhileFits` in `packages/adapter-solidtv/src/host.tsx`).
 - Long or endless content uses `VirtualList` (`displaySize`, `bufferSize`, `onEndReached`).
 - Roving focus inside a component (tabs, menu items, sidebar rows, page buttons) uses the helpers in
   `packages/core/src/focus-group.ts`: `edgeIndex` (first or last enabled item), `edgeKey` (Home ->
@@ -141,7 +145,18 @@ focus restores it. When the platform asks for reduced motion, check `useReducedM
   once, past the key transition `@solidtv/solid` leaves on a list after a remote move, and stops a
   key animation still running; the wheel moves only the way its delta points, so a list the remote
   left past an end is never pulled back (`scrollListTo` in `packages/adapter-solidtv/src/scroll.ts`,
-  `wheelScroll` in core).
+  `wheelScroll` in core). The wheel and a bar stop where the remote stops: past the last child the
+  list's gap twice, or nothing in a clipping parent (`scrollMetrics`). A list in a clipping box that
+  needs space after its last row gets bottom `padding` (as `TitleDetail` does).
+- Press and drag scrolling is opt-in: the adapter's `dragScroll` extension (after `scroll`) and a
+  bar with `drag` (`scrollBar({ drag: true })`, `{ snap: true }` to settle on an item). A press that
+  moves more than 6 stage pixels (`DRAG_THRESHOLD`) is a drag: it stops the mouse moves and the
+  click from reaching hover and press, so it presses nothing and moves no focus; a smaller move still
+  clicks. Every drag move, the glide after it (`inertiaDistance`) and the snap go through the bar's
+  wheel handler, so drag, wheel and keys share one offset and one end; never move the list from the
+  drag code itself. Its listeners are in the bubble phase, so a field's or a bar's press (taken in
+  the capture phase) never becomes a drag. It works for mouse, touch and pen; a wheel or a key
+  stops a glide (`packages/adapter-solidtv/src/drag-scroll.ts`).
 - `onPointerDown` / `onPointerMove` / `onPointerUp` are for drags (a slider's thumb, text
   selection). Return `true` from `onPointerDown` to take the press.
 - A disabled focusable ignores the pointer; a non-focusable never receives it.

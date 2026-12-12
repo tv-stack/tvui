@@ -164,10 +164,36 @@ With the bar on a list, the wheel and the trackpad scroll that list by pixels, a
 - A trackpad's deltas are followed as they come, the platform's momentum included. The list moves once per frame, to where all the events of that frame go.
 - A vertical list takes the up-and-down wheel. A row takes a sideways swipe, or the wheel with Shift held.
 - The innermost list under the pointer takes a gesture first (a rail inside a page takes a sideways swipe, the page the up-and-down wheel) and keeps it until the gesture ends. At its end it stops, without jitter; the next gesture goes on to the list around it.
+- The end is where the remote's own scrolling stops: the last item in full, with the list's gap twice after it (nothing after it when the list sits in a `clip` box, whose edge is the end). The thumb then reaches the end of the track.
 - While the pointer scrolls, focus stays where it is. The first remote key after it (an arrow or **OK**) brings the focused item back into view, eased, and does nothing else; the next key moves on from there.
 - With reduced motion (the platform's setting, or the theme's `motion.reduced`), notches, pages and that return jump instead of easing.
 
 `wheel={false}` leaves the wheel to the lists, which then step their focus as the arrow keys do.
+
+## Drag to scroll
+
+`drag` lets the pointer grab the list and drag it, as a carousel on a web page does. It is off by default. Turn it on for a desktop app, with the adapter's `dragScroll` extension after `scroll`:
+
+```tsx
+import { createRendererWith } from "@tvui-kit/adapter-solidtv";
+import { scroll } from "@tvui-kit/adapter-solidtv/scroll";
+import { dragScroll } from "@tvui-kit/adapter-solidtv/drag-scroll";
+
+const { render } = createRendererWith([scroll, dragScroll]);
+const bars = scrollBar({ drag: true });
+
+<ContentRail items={titles} width={1856} scrollBar={bars} />;
+```
+
+- Press on the list and move: once the pointer has moved more than 6 pixels, it is a drag. The content follows the pointer 1:1, nothing is pressed and focus does not move; the cursor shows `grabbing`. A press that moves less still clicks as before.
+- Let go while moving: the list glides on and slows down (its speed from the last 100 ms, decaying exponentially), and stops at the end it reaches, without going past it. A press while it glides stops it there and presses nothing.
+- `drag: { snap: true }` eases to the nearest item's start on release instead of gliding.
+- A drag goes through the same scrolling as the wheel: it stops at the same end, and the wheel and the arrow keys go on from where the drag left the list (the first key first brings the focused item back into view).
+- Sideways, it drags the innermost row under the press; up and down, the innermost vertical list (a rail inside a page drags sideways, the page up and down).
+- A finger or a pen drags the same way. While a finger drags a list, the page under it does not pan.
+- With reduced motion, the release does not glide.
+
+Nothing of it runs on a TV driven by the remote: it listens only to the pointer, and an app that does not import `dragScroll` ships none of its code. A wheel or a remote key stops a glide.
 
 ## Props
 
@@ -184,6 +210,7 @@ Every [base Scroll Bar](/base/scroll-bar#props) prop except `track`, `thumb` and
 | `minThumb` | `number` | `scrollBar.minThumb`, else 48 | The shortest the thumb gets. |
 | `motion` | `Motion` | `motion.duration`, `motion.easing` | How the bar fades and grows. None while motion is reduced. |
 | `wheel` | `boolean` | `true` | The wheel and the trackpad scroll the list while the pointer is over it. Read once. |
+| `drag` | `boolean \| { snap?: boolean }` | `false` | Press and drag scrolls the list (with the adapter's `dragScroll`); `snap` settles on an item. See [Drag to scroll](#drag-to-scroll). Read once. |
 | `onScroll` | `(offset: number) => void` | | Called with the offset the bar scrolled the list to. |
 | `x`, `y` | `number` | | The bar's place. |
 | `width`, `height` | `number` | | A vertical bar's `height` is its length (default: the list's viewport) and `width` its breadth (default `hoverThickness`); the other way round for a row. |
@@ -217,6 +244,7 @@ With [`usePointer`](/base/pointer) running:
 - **Drag** the thumb: the list follows, by the content's length over the room the thumb has to move.
 - **Click** the track before or after the thumb: the list pages that way by 90% of its viewport, eased. The click does not press what is under the bar.
 - **Wheel** and **trackpad**: see [Wheel and trackpad](#wheel-and-trackpad).
+- **Press and drag** the list itself, with `drag`: see [Drag to scroll](#drag-to-scroll).
 
 ## Accessibility
 
@@ -224,7 +252,7 @@ The bar says nothing and is never focused: a screen reader follows the focus, wh
 
 ## Adapters
 
-It needs the adapter's optional `scroll` (see [Host components](/base/host#scrolling)). Under `@tvui-kit/adapter-solidtv` it comes from `@tvui-kit/adapter-solidtv/scroll`, installed with `createRendererWith([scroll])`. Without it, the bar draws nothing and the lists work as before.
+It needs the adapter's optional `scroll` (see [Host components](/base/host#scrolling)). Under `@tvui-kit/adapter-solidtv` it comes from `@tvui-kit/adapter-solidtv/scroll`, installed with `createRendererWith([scroll])`. Without it, the bar draws nothing and the lists work as before. `drag` also needs the adapter's drag scrolling: under `@tvui-kit/adapter-solidtv`, `dragScroll` from `@tvui-kit/adapter-solidtv/drag-scroll`, after `scroll`. Without it, `drag` does nothing.
 
 ## Theme tokens
 

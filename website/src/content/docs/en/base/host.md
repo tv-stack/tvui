@@ -170,8 +170,9 @@ Looping animations (a [Spinner](/base/spinner), a [Skeleton](/base/skeleton)'s p
 | `wheel(node, orientation, onWheel)` | Hands the wheel and the trackpad over the list's viewport to `onWheel(delta, smooth)`, a delta in stage pixels along the list and whether it is a wheel's notch. Return `true` to take it. The innermost list under the pointer hears a gesture first and keeps it. A remote key after the pointer scrolled first brings the focused item back into view. |
 | `bar(node, orientation, input)` | Makes a node a bar for the pointer: `input.hover(over)`, `input.down(at)` (return `true` to take the press), `input.move(at)` and `input.up()`, at a point along the bar. Neither hover nor a press reaches what is under it. |
 | `pointerActive()` | `true` once a mouse moves or a wheel turns, `false` again after a remote key. Reactive. |
+| `drag?(node, orientation, onDrag, options?)` | Optional. Lets the mouse, a finger or a pen drag the list: a press over its viewport that moves more than 6 pixels is a drag, which presses nothing and moves no focus. Each move, the glide after the release, and with `options.snap` the ease to the nearest item, reach `onDrag(delta, smooth)` as the wheel's deltas reach `onWheel`. |
 
-`@tvui-kit/adapter-solidtv/scroll` adds it: `createRendererWith([scroll])`.
+`@tvui-kit/adapter-solidtv/scroll` adds it: `createRendererWith([scroll])`. `@tvui-kit/adapter-solidtv/drag-scroll` adds `drag`, after it: `createRendererWith([scroll, dragScroll])`.
 
 ## Adapter-only props
 

@@ -21,7 +21,7 @@ below it:
 | `@tvui-kit/base`            | `packages/base`            | Unstyled behavior: focus, keys, state, accessibility and the host contract (`src/host`). Its components draw only through host components (`Box`, `Text`, `Focusable`, `HostList`, …). Their look comes from the props you pass.                                                  |
 | `@tvui-kit/component`       | `packages/component`       | The styled kit: each base component with the theme's look (`darkTheme`, `lightTheme`, `useTheme` in `src/theme/Theme.tsx`).                                                                                                                                                       |
 | `@tvui-kit/block`           | `packages/block`           | OTT screen blocks built from the styled components: `Card`, `ContentRail`, `HeroBanner`, `CardGrid`, `TopNav`, `SideNav`, `TitleDetail`, `EpisodeList`, `PlayerControls`, `SearchPanel`, `ProfilePicker`, `SettingsList`, states. One subpath per block (`@tvui-kit/block/rail`). |
-| `@tvui-kit/adapter-solidtv` | `packages/adapter-solidtv` | The adapter for `@solidtv/solid`: host components, focus, pointer, announcer, and opt-in extensions (`overlay`, `image`, `focus-scope`, `hover`, `clipboard`, `right-click`, `paste-files`, `motion`, `scroll`), one module each.                                                 |
+| `@tvui-kit/adapter-solidtv` | `packages/adapter-solidtv` | The adapter for `@solidtv/solid`: host components, focus, pointer, announcer, and opt-in extensions (`overlay`, `image`, `focus-scope`, `hover`, `clipboard`, `right-click`, `paste-files`, `motion`, `scroll`, `drag-scroll`), one module each.                                                 |
 | `@tvui-kit/adapter-test`    | `packages/adapter-test`    | A private, headless adapter for unit tests. Host nodes become plain records and a small focus engine drives Enter and the arrows. Not published.                                                                                                                                  |
 
 Other folders:
@@ -191,6 +191,11 @@ The focus model is described in the `tvui-focus-navigation` skill. In short:
   focused item back into view first (`revealFocus` in `packages/adapter-solidtv/src/scroll.ts`).
   A row's `scrollBar()` takes the wheel and draws no bar unless `horizontal: true`; `ScrollBarProvider`
   (`enabled`) turns every bar below it off at runtime, and the wheel still scrolls.
+- Press and drag scrolling is opt-in: a bar with `drag` (`scrollBar({ drag: true })`) and the
+  adapter's `dragScroll` extension after `scroll` (`@tvui-kit/adapter-solidtv/drag-scroll`). A press
+  that moves more than 6 pixels is a drag that presses nothing and moves no focus; its moves and the
+  glide after it go through the bar's wheel handler, so drag, wheel and keys share one offset. The
+  OTT app turns it on on the desktop (`apps/ott/src/scrollbars.ts`).
 
 ### Theme tokens
 

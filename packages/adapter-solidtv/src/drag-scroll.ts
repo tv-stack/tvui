@@ -1,0 +1,243 @@
+// The drag-scroll extension: press and drag scrolls the lists whose scroll bar asks for it (`drag`),
+// with the mouse, a finger or a pen, as a carousel on a web page does. The content follows the
+// pointer 1:1, glides on after the release and slows down (or eases to the nearest item with
+// `snap`), and stops at the ends. Every move goes through the bar's own wheel handler, so a drag, the
+// wheel and the remote share one offset. Opt-in, on top of `scroll`:
+// `createRendererWith([scroll, dragScroll], options, target)`, from `@tvui-kit/adapter-solidtv/drag-scroll`.
+// Nothing runs until a pointer presses: no listener reacts to a remote key but to stop a glide.
+import { createEffect, getOwner, onCleanup, runWithOwner } from "solid-js";
+import { ElementNode } from "@solidtv/solid";
+import {
+  canScroll,
+  dragAxis,
+  dragOffset,
+  inertiaDistance,
+  inertiaDone,
+  isDrag,
+  releaseVelocity,
+  snapScroll,
+  type DragSample,
+  type ScrollMetrics,
+} from "@tvui-kit/core/scroll-bar";
+import type { HostAdapterExtension, HostScroll, PointerOptions } from "@tvui-kit/base";
+import type { Orientation } from "@tvui-kit/core";
+import { animationFrames, prefersReducedMotion } from "./motion";
+import { inside, ratio, scrollMetrics, shown } from "./scroll";
+
+/** A browser's mouse events after a touch, and its click after a drag, come within this many ms. */
+const AFTER = 1000;
+
+interface Area {
+  node: ElementNode;
+  o: Orientation;
+  onDrag: (delta: number, smooth: boolean) => boolean;
+  snap: boolean;
+}
+const areas = new Set<Area>();
+/** The element a press landed on (the canvas), for its cursor. */
+type Styled = { style?: { cursor?: string } } | undefined;
+
+/** The areas under a stage point, innermost (smallest viewport) first. */
+function areasAt(x: number, y: number): Area[] {
+  const size = (a: Area) => (a.node.parent!.width || 0) * (a.node.parent!.height || 0);
+  return [...areas].filter((a) => a.node.parent && shown(a.node) && inside(a.node.parent, x, y)).sort((a, b) => size(a) - size(b));
+}
+
+/** The items' starts along the list, in content coordinates, for `snap`. */
+const startsOf = (node: ElementNode, o: Orientation) =>
+  node.children.filter((c): c is ElementNode => c instanceof ElementNode).map((c) => ((o === "vertical" ? c.y : c.x) as number) || 0);
+
+/** Window listeners for the drag; returns the cleanup. */
+function listen(): () => void {
+  if (typeof window === "undefined" || typeof window.addEventListener !== "function") return () => {};
+  // A press not yet a drag: where it began (client pixels), and whether it caught a glide.
+  let press: { x: number; y: number; touch?: number; caught: boolean; el: Styled } | undefined;
+  // The drag: its area, the metrics at its start, the offset it last asked for, its samples.
+  let drag: { area: Area; start: ScrollMetrics; sent: number; samples: DragSample[]; cursor?: string } | undefined;
+  let stopGlide: (() => void) | undefined;
+  let suppressClick = 0;
+  let lastTouch = -Infinity;
+
+  const call = <T>(fn: () => T) => runWithOwner(null, fn) as T;
+  const glide = () => {
+    stopGlide?.();
+    stopGlide = undefined;
+  };
+
+  function down(x: number, y: number, el: unknown, touch?: number): void {
+    const caught = stopGlide !== undefined;
+    glide();
+    press = areasAt(x / ratio(), y / ratio()).length > 0 ? { x, y, touch, caught, el: el as Styled } : undefined;
+  }
+
+  /** Follows a move; returns whether the drag took it. */
+  function move(x: number, y: number): boolean {
+    if (!press) return false;
+    const dx = (x - press.x) / ratio();
+    const dy = (y - press.y) / ratio();
+    if (!drag) {
+      if (!isDrag(dx, dy)) return press.caught;
+      const axis = dragAxis(dx, dy);
+      const area = areasAt(press.x / ratio(), press.y / ratio()).find((a) => a.o === axis && canScroll(scrollMetrics(a.node, a.o)));
+      if (!area) {
+        press = undefined;
+        return false;
+      }
+      const start = scrollMetrics(area.node, area.o);
+      const style = press.el?.style;
+      drag = { area, start, sent: start.offset, samples: [], cursor: style?.cursor };
+      if (style) style.cursor = "grabbing";
+    }
+    const along = drag.area.o === "vertical" ? dy : dx;
+    drag.samples.push({ time: Date.now(), at: along });
+    if (drag.samples.length > 32) drag.samples.shift();
+    const next = dragOffset(drag.start, along);
+    const delta = next - drag.sent;
+    drag.sent = next;
+    if (delta !== 0) call(() => drag!.area.onDrag(delta, false));
+    return true;
+  }
+
+  /** Ends the press; returns whether it was a drag (or caught a glide), so it presses nothing. */
+  function up(): boolean {
+    const p = press;
+    const d = drag;
+    press = undefined;
+    drag = undefined;
+    if (!d) return p?.caught ?? false;
+    const style = p?.el?.style;
+    if (style) style.cursor = d.cursor ?? "";
+    // The release is a sample too: a pointer that rested before it let go flings nothing.
+    const lastAt = d.samples[d.samples.length - 1]?.at ?? 0;
+    d.samples.push({ time: Date.now(), at: lastAt });
+    // The pointer moved one way, the content the other.
+    const velocity = -releaseVelocity(d.samples);
+    const { area } = d;
+    if (area.snap) {
+      const target = snapScroll({ ...d.start, offset: d.sent }, startsOf(area.node, area.o), velocity);
+      if (Math.abs(target - d.sent) >= 0.5) call(() => area.onDrag(target - d.sent, true));
+    } else if (velocity !== 0 && !prefersReducedMotion()) {
+      let start: number | undefined;
+      let travelled = 0;
+      stopGlide = animationFrames((time) => {
+        start ??= time - 16;
+        const elapsed = time - start;
+        const at = inertiaDistance(velocity, elapsed);
+        const delta = at - travelled;
+        travelled = at;
+        // At an end, or slow enough: it stops there.
+        if (call(() => area.onDrag(delta, false)) !== true || inertiaDone(velocity, elapsed)) glide();
+      });
+    }
+    return true;
+  }
+
+  const touchOf = (e: TouchEvent, id?: number) => {
+    const list = id === undefined ? e.touches : e.changedTouches;
+    for (let i = 0; i < (list?.length ?? 0); i++) if (id === undefined || list[i]!.identifier === id) return list[i];
+    return undefined;
+  };
+  const stop = (e: Event) => e.stopImmediatePropagation();
+
+  const onMouseDown = (e: MouseEvent) => {
+    // Not a field's press (it kept the page from it), a scroll bar's, or the mouse a touch sends.
+    if (e.defaultPrevented || (e.button !== undefined && e.button !== 0) || Date.now() - lastTouch < AFTER) return;
+    down(e.clientX, e.clientY, e.target);
+  };
+  const onMouseMove = (e: MouseEvent) => {
+    if (press?.touch !== undefined) return;
+    // While it drags, hover neither moves focus nor marks what passes under it.
+    if (move(e.clientX, e.clientY)) stop(e);
+  };
+  const onMouseUp = (e: MouseEvent) => {
+    if (!press || press.touch !== undefined) return;
+    if (up()) {
+      suppressClick = Date.now() + AFTER;
+      stop(e);
+    }
+  };
+  // The click after a drag presses nothing.
+  const onClick = (e: MouseEvent) => {
+    if (Date.now() >= suppressClick) return;
+    suppressClick = 0;
+    stop(e);
+  };
+  const onTouchStart = (e: TouchEvent) => {
+    lastTouch = Date.now();
+    const t = e.touches.length === 1 ? touchOf(e) : undefined;
+    if (!t) {
+      // A second finger: a pinch, the page's.
+      if (press) up();
+      return;
+    }
+    down(t.clientX, t.clientY, e.target, t.identifier);
+  };
+  const onTouchMove = (e: TouchEvent) => {
+    lastTouch = Date.now();
+    const t = press?.touch !== undefined ? touchOf(e, press.touch) : undefined;
+    if (!t) return;
+    // Over a list that drags, the finger is the app's: the page does not pan meanwhile.
+    if (e.cancelable) e.preventDefault();
+    if (move(t.clientX, t.clientY)) stop(e);
+  };
+  const onTouchEnd = (e: TouchEvent) => {
+    lastTouch = Date.now();
+    if (press?.touch === undefined || !touchOf(e, press.touch)) return;
+    if (!up()) return;
+    // No mouse events and no click after a drag.
+    if (e.cancelable) e.preventDefault();
+    stop(e);
+  };
+  // A wheel or a key takes over from a glide.
+  const onOther = () => glide();
+
+  // Bubble phase, so what the page's fields and the scroll bars take in the capture phase never
+  // reaches the drag; registered before the pointer's own, so the drag is first among the rest.
+  const active = { passive: false };
+  const listeners: [string, EventListener, AddEventListenerOptions][] = [
+    ["mousedown", onMouseDown as EventListener, {}],
+    ["mousemove", onMouseMove as EventListener, {}],
+    ["mouseup", onMouseUp as EventListener, {}],
+    ["click", onClick as EventListener, {}],
+    ["touchstart", onTouchStart as EventListener, { passive: true }],
+    ["touchmove", onTouchMove as EventListener, active],
+    ["touchend", onTouchEnd as EventListener, active],
+    ["touchcancel", onTouchEnd as EventListener, active],
+    ["wheel", onOther, { capture: true, passive: true }],
+    ["keydown", onOther, { capture: true }],
+  ];
+  for (const [type, fn, options] of listeners) window.addEventListener(type, fn, options);
+  return () => {
+    for (const [type, fn, options] of listeners) window.removeEventListener(type, fn, options);
+    if (press) up();
+    glide();
+  };
+}
+
+const drag: NonNullable<HostScroll["drag"]> = (node, o, onDrag, options) => {
+  const area: Area = { node: node as ElementNode, o, onDrag, snap: options?.snap === true };
+  areas.add(area);
+  return () => void areas.delete(area);
+};
+
+/**
+ * Adds press-and-drag scrolling to `scroll` (apply it after `scroll`): a scroll bar with `drag` lets
+ * the mouse, a finger or a pen drag its list while `usePointer` is on. A press that moves more than
+ * 6 pixels is a drag: it presses nothing, moves no focus and shows the grabbing cursor; one that
+ * does not still clicks. The release glides on (none while motion is reduced) or snaps, and the
+ * wheel and the remote go on from where the drag left the list.
+ */
+export const dragScroll: HostAdapterExtension = (adapter) => ({
+  ...adapter,
+  scroll: adapter.scroll && { ...adapter.scroll, drag },
+  usePointer(options: PointerOptions) {
+    const enabled = options.enabled ?? true;
+    if (typeof enabled !== "function") {
+      if (enabled) onCleanup(listen());
+    } else {
+      const owner = getOwner();
+      createEffect(enabled, (on) => (on ? runWithOwner(owner, listen) : undefined));
+    }
+    adapter.usePointer(options);
+  },
+});

@@ -78,6 +78,7 @@ Every [Box](/base/host#box) prop except `children` and `direction`, plus:
 | `thumbActive` | `BoxStyle` | | Look of the thumb while the pointer is over the bar or drags it, over `thumb`. |
 | `motion` | `Motion` | 150 ms, `ease-out` | How the bar fades and grows. None while motion is reduced. |
 | `wheel` | `boolean` | `true` | The wheel and the trackpad scroll the list while the pointer is over it. Read once. |
+| `drag` | `boolean \| { snap?: boolean }` | `false` | Press and drag on the list scrolls it, with the mouse, a finger or a pen; `snap` settles on the nearest item's start. Needs the adapter's `scroll.drag`. Read once. |
 | `onScroll` | `(offset: number) => void` | | Called with the offset the bar scrolled the list to: a drag, a press on the track, the wheel. |
 
 ## States
@@ -100,6 +101,7 @@ With [`usePointer`](/base/pointer) running:
 - **Drag** the thumb to scroll: the list moves by its scroll room over the thumb's room.
 - **Press** the track before or after the thumb to page by 90% of the viewport (`PAGE_FRACTION`), eased; holding the press then drags from there.
 - The **wheel** and the **trackpad** scroll the list by pixels: a wheel's notch eases, a trackpad's swipe is followed as it comes, once a frame. A vertical list takes the up-and-down wheel, a row a sideways swipe or Shift with the wheel. The innermost list under the pointer takes a gesture and keeps it; at its end it stops, and the next gesture goes to the list around it. At both ends the offset is clamped. See [Scroll Bar](/components/scroll-bar#wheel-and-trackpad).
+- With `drag`, a **press and drag** on the list scrolls it: past 6 pixels (`DRAG_THRESHOLD`) the press is a drag that presses nothing and moves no focus, the content follows 1:1, and the release glides on (`inertiaDistance`) or snaps (`snapScroll`). Each move reaches the list through the same handler as the wheel, so they share one offset and one end. See [Drag to scroll](/components/scroll-bar#drag-to-scroll).
 
 ## Accessibility
 
@@ -107,7 +109,7 @@ The bar is never focused and announces nothing: a screen reader follows the focu
 
 ## Adapters
 
-It needs the adapter's optional `scroll` (see [Host components](/base/host#scrolling)): it reads the list's metrics each frame it moves, moves it, and gives the bar the pointer and the wheel. Under `@tvui-kit/adapter-solidtv` it comes from `@tvui-kit/adapter-solidtv/scroll`: `createRendererWith([scroll])`. Without it, `ScrollBar` draws nothing.
+It needs the adapter's optional `scroll` (see [Host components](/base/host#scrolling)): it reads the list's metrics each frame it moves, moves it, and gives the bar the pointer and the wheel. Under `@tvui-kit/adapter-solidtv` it comes from `@tvui-kit/adapter-solidtv/scroll`: `createRendererWith([scroll])`. Without it, `ScrollBar` draws nothing. `drag` uses the adapter's optional `scroll.drag`: under `@tvui-kit/adapter-solidtv`, the `dragScroll` extension from `@tvui-kit/adapter-solidtv/drag-scroll`, after `scroll`. Without it, `drag` does nothing.
 
 ## Theme tokens
 
