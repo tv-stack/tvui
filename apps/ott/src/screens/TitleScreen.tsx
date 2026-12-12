@@ -7,6 +7,7 @@ import { ErrorState } from "@tvui-kit/block/states";
 import { byId, factsOf, history, similarTo } from "../data";
 import { back, push } from "../router";
 import { inList, toggleList } from "../state";
+import { bars } from "../scrollbars";
 
 export function TitleScreen(props: { id: string }) {
   const title = () => byId(props.id);
@@ -41,9 +42,9 @@ export function TitleScreen(props: { id: string }) {
             }
           >
             <Show when={t().seasons}>
-              {(seasons) => <EpisodeList seasons={seasons()} width={1792} cardWidth={360} onSelect={(e) => push({ name: "player", id: t().id, episodeId: String(e.id) })} />}
+              {(seasons) => <EpisodeList seasons={seasons()} width={1792} cardWidth={360} scrollBar={bars} onSelect={(e) => push({ name: "player", id: t().id, episodeId: String(e.id) })} />}
             </Show>
-            <ContentRail title="More like this" width={1792} items={similarTo(t())} onSelect={(o) => push({ name: "title", id: o.id })} />
+            <ContentRail title="More like this" width={1792} scrollBar={bars} items={similarTo(t())} onSelect={(o) => push({ name: "title", id: o.id })} />
           </TitleDetail>
         );
       }}

@@ -74,12 +74,10 @@ export const prose = stylex.create({
     fontSize: "0.85em",
     borderRadius: 0,
   },
-  // Tables scroll sideways inside this frame when they are wider than the column, as on a phone.
+  // The frame of a table: as wide as the column. Nothing scrolls sideways on a docs page, so cells wrap
+  // instead (see `cell`).
   tableScroll: {
     maxWidth: "100%",
-    overflowX: "auto",
-    scrollbarWidth: "thin",
-    scrollbarColor: `${colors.border} transparent`,
   },
   // Tables: a framed panel, a quiet header row, hairlines between rows.
   table: {
@@ -91,9 +89,11 @@ export const prose = stylex.create({
     borderStyle: "solid",
     borderColor: colors.border,
   },
+  // A long type or name breaks anywhere rather than widen the table past the column.
   cell: {
     textAlign: "left",
     verticalAlign: "top",
+    overflowWrap: "anywhere",
     padding: "10px 16px",
     borderBottomWidth: 1,
     borderBottomStyle: "solid",
@@ -102,7 +102,7 @@ export const prose = stylex.create({
   th: { fontSize: 13, fontWeight: 400, color: colors.subtle },
   td: { color: colors.foreground },
   // A highlighted code block (Shiki): a framed panel. Examples are formatted to 80 columns
-  // (scripts/format-docs.mjs); the scrollbar is only a fallback.
+  // (scripts/format-docs.mjs); a narrower column wraps their lines rather than scroll sideways.
   pre: {
     margin: "1.25rem 0",
     padding: "14px 16px",
@@ -110,12 +110,11 @@ export const prose = stylex.create({
     borderStyle: "solid",
     borderColor: colors.frame,
     backgroundColor: colors.background,
-    overflowX: "auto",
+    whiteSpace: "pre-wrap",
+    overflowWrap: "anywhere",
     fontFamily: fonts.mono,
     fontSize: 13,
     lineHeight: 1.7,
-    scrollbarWidth: "thin",
-    scrollbarColor: `${colors.border} transparent`,
   },
   preCode: { padding: 0, backgroundColor: "transparent", fontSize: "inherit" },
   // A live preview: a 16:9 frame of the 1080p stage, outlined while it has keyboard focus.

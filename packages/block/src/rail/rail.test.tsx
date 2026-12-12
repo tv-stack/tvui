@@ -1,6 +1,6 @@
 import { expect, test, vi } from "vitest";
 import { mount } from "@tvui-kit/adapter-test";
-import { List } from "@tvui-kit/component";
+import { Box, List, type ScrollBarFeature, type ScrollBarSlot } from "@tvui-kit/component";
 import { ContentRail } from ".";
 import { ContinueWatchingRail } from "../continue-watching";
 
@@ -41,4 +41,20 @@ test("continue watching keeps started, unfinished items in landscape cards", asy
   const labels = [...root.walk()].filter((n) => n.kind === "focusable").map((n) => n.label);
   expect(labels).toEqual(["Title 2, 50% watched", "Title 3, 50% watched"]);
   expect(root.find((n) => n.kind === "text")!.text).toBe("Continue watching");
+});
+
+test("a scrollBar feature gets the row and the place under the cards; without one the rail is unchanged", async () => {
+  const slots: ScrollBarSlot[] = [];
+  const feature: ScrollBarFeature = (slot) => (slots.push(slot), <Box width={1} height={1} />);
+  const { root } = await mount(() => <ContentRail title="Trending" x={64} width={1856} items={items} scrollBar={feature} />);
+  await Promise.resolve();
+  const slot = slots[0]!;
+  expect(slot.orientation).toBe("horizontal");
+  expect(slot.target()).toBe(root.find((n) => n.kind === "list"));
+  expect([root.props.x, slot.x, slot.y, slot.width, slot.height]).toEqual([64, 0, 40 + 8, 1856, root.props.height - 48]);
+  expect(root.children).toHaveLength(2);
+
+  const { root: plain } = await mount(() => <ContentRail title="Trending" x={64} width={1856} items={items} />);
+  expect(plain.props.direction).toBe("column");
+  expect(plain.props.x).toBe(64);
 });

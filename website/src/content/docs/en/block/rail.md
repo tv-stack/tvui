@@ -55,6 +55,7 @@ Use `onFocusItem` to follow the focus, for example to show the focused title in 
 | `renderItem` | `(item: T, index: Accessor<number>) => Element` | | Draws each item instead of a `Card`; set `height` with it. |
 | `height` | `number` | the card's height | Height of the row of cards. |
 | `width` | `number` | | Width of the block. The row itself has no width: it scrolls against the screen's edge, or a clipping parent's. |
+| `scrollBar` | `ScrollBarFeature` | | A scroll bar under the cards, as wide as `width`, for the pointer: `scrollBar()` from [`@tvui-kit/component/scroll-bar`](/components/scroll-bar). |
 
 ## Variants
 
@@ -70,6 +71,19 @@ Use `onFocusItem` to follow the focus, for example to show the focused title in 
 ## Mouse and pointer
 
 With [`usePointer`](/base/pointer) running, hovering a card focuses it and a click calls `onSelect`. The vertical wheel steps between rails as Up and Down would; the horizontal wheel (a trackpad swipe) scrolls the row as Left and Right. The rail adds no pointer code of its own.
+
+With a `scrollBar`, a bar under the cards shows while the pointer is in use: drag its thumb or click its track to scroll the row, and a sideways swipe (or Shift with the wheel) scrolls the row by pixels instead of card by card. The first remote key after that brings the focused card back into view.
+
+```tsx
+import { scrollBar } from "@tvui-kit/component/scroll-bar";
+
+<ContentRail
+  title="Trending now"
+  width={1856}
+  items={items}
+  scrollBar={scrollBar()}
+/>;
+```
 
 ## Accessibility
 

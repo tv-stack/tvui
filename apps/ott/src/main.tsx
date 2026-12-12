@@ -6,6 +6,7 @@ import { useFocusManager } from "@solidtv/solid/primitives";
 import { registerDefaultShaders } from "@solidtv/solid/shaders";
 import { createRendererWith } from "@tvui-kit/adapter-solidtv";
 import { hover } from "@tvui-kit/adapter-solidtv/hover";
+import { scroll } from "@tvui-kit/adapter-solidtv/scroll";
 import { darkTheme, usePointer } from "@tvui-kit/component";
 import { App } from "./App";
 import { appRoot } from "./router";
@@ -13,7 +14,8 @@ import { appRoot } from "./router";
 Config.rendererOptions = { appWidth: 1920, appHeight: 1080, deviceLogicalPixelRatio: stageRatio() };
 Config.fontSettings.fontFamily = darkTheme.typography.fontFamily;
 
-const { render, renderer } = createRendererWith([hover], undefined, "app");
+// `scroll` gives the desktop's scroll bars (see ./scrollbars) the mouse and the wheel.
+const { render, renderer } = createRendererWith([hover, scroll], undefined, "app");
 registerDefaultShaders(renderer as Parameters<typeof registerDefaultShaders>[0]);
 
 // Roboto 400 from public/fonts: an MSDF atlas for WebGL, the web font for the Canvas2D fallback.
@@ -33,9 +35,11 @@ addEventListener("keydown", (e) => {
 
 render(() => {
   useFocusManager();
-  // A mouse or a pointer remote works too: hover focuses, click presses, the wheel steps lists.
-  usePointer();
+  // First, so the page takes the wheel while it can still scroll, before the scroll bars and the lists.
   setupDesktop(document.getElementById("app")!);
+  // A mouse or a pointer remote works too: hover focuses, click presses, the wheel scrolls what has a
+  // scroll bar and steps the other lists.
+  usePointer();
   return <App />;
 });
 

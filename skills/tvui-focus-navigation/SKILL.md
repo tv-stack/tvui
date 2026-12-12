@@ -119,6 +119,11 @@ focus restores it. When the platform asks for reduced motion, check `useReducedM
 - Pointer input is off until the app calls `usePointer()`. With it, hover moves focus to a
   focusable, a click presses it like OK, and the wheel moves lists like the arrows. Nothing
   needs the pointer: never put an action only on hover or on a click.
+- With the adapter's `scroll` extension and a Scroll Bar on a list (`scrollBar` prop or
+  `<ScrollBar target>`), the wheel and the trackpad scroll that list by pixels instead, and focus
+  stays where it was: the innermost list that can still move along the wheel's axis takes the
+  gesture (Shift or a sideways swipe scrolls a rail). The next arrow or OK first scrolls the focused
+  item back into view and is consumed (`revealFocus`). Pointer scrolling must never move focus.
 - `onPointerDown` / `onPointerMove` / `onPointerUp` are for drags (a slider's thumb, text
   selection). Return `true` from `onPointerDown` to take the press.
 - A disabled focusable ignores the pointer; a non-focusable never receives it.

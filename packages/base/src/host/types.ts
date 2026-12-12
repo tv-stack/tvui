@@ -411,6 +411,71 @@ export interface TextInputHandle {
   close(): void;
 }
 
+/** How far a scroll container has scrolled along one axis, in stage pixels. */
+export interface HostScrollMetrics {
+  /** The length of everything the container holds. */
+  content: number;
+  /** The length of the part that shows: its parent's, from where the container starts in it. */
+  viewport: number;
+  /** How far the content has moved back from where it started: 0 at the start. */
+  offset: number;
+}
+
+/**
+ * What a scroll bar hears from the pointer, at a point along the bar (in its own coordinates: from
+ * its top for a vertical bar, from its left for a horizontal one).
+ */
+export interface HostScrollBarInput {
+  /** The pointer moved onto the bar (`true`) or off it (`false`), without pressing. */
+  hover(over: boolean): void;
+  /** A press on the bar. Return `true` to take it: `move` and `up` then follow it, even off the bar. */
+  down(at: number): boolean;
+  /** The press it took moved. */
+  move(at: number): void;
+  /** The press it took ended. */
+  up(): void;
+}
+
+/**
+ * Scrolling a container (a List) by its position rather than by focus: what a scroll bar reads,
+ * moves, and hears from the pointer and the wheel. Lists still scroll by focus on their own.
+ */
+export interface HostScroll {
+  /**
+   * Follows `node`, a List's node from its `ref`, along `orientation`: calls `onChange` with its
+   * metrics now and whenever they change (each frame it moves). Returns the function that stops.
+   */
+  watch(node: HostNode, orientation: Orientation, onChange: (metrics: HostScrollMetrics) => void): () => void;
+  /**
+   * Moves `node`'s content to `offset` along `orientation` on the next frame (the last offset asked
+   * for in a frame wins). With `smooth`, it eases there (unless the platform asks for less motion);
+   * otherwise it jumps. The caller clamps the offset.
+   */
+  scrollTo(node: HostNode, orientation: Orientation, offset: number, smooth?: boolean): void;
+  /**
+   * Hands the wheel and the trackpad, while the pointer is over `node`'s viewport, to `onWheel`: a
+   * delta in stage pixels along `orientation` (lines and pages converted), and whether it is a
+   * wheel's notch, to ease towards (`smooth`), rather than a trackpad's delta, to follow as it comes.
+   * Return `true` to take it: lists then do not step through it as through arrow keys. The innermost
+   * container under the pointer hears a gesture first and keeps it to its end; at its own end, the
+   * next gesture goes to the container around it. Returns the function that stops. Works while
+   * `usePointer` is on. When a remote key follows, the adapter first brings the focused item back
+   * into view in the containers the pointer scrolled.
+   */
+  wheel(node: HostNode, orientation: Orientation, onWheel: (delta: number, smooth: boolean) => boolean): () => void;
+  /**
+   * Makes `node` a scroll bar for the pointer: hovering it and pressing it reach `input`, and
+   * neither moves focus nor presses what is under it. Returns the function that stops. Works while
+   * `usePointer` is on.
+   */
+  bar(node: HostNode, orientation: Orientation, input: HostScrollBarInput): () => void;
+  /**
+   * Whether the pointer is in use: `true` once a mouse moves or a wheel turns, `false` again after a
+   * remote key. Read in a reactive scope, it follows the input.
+   */
+  pointerActive(): boolean;
+}
+
 export interface AnnounceOptions {
   /** Stop what is being spoken first. Default `false`: queue after it. */
   interrupt?: boolean;
@@ -490,6 +555,11 @@ export interface HostAdapter {
    * it follows the setting where the adapter can watch it. Optional: without it, motion is on.
    */
   reducedMotion?(): boolean;
+  /**
+   * Scrolling by position, for scroll bars: reads and moves a container's scroll, and gives the bar
+   * the pointer and the wheel. Optional: without it, a ScrollBar draws nothing.
+   */
+  scroll?: HostScroll;
 }
 
 /**

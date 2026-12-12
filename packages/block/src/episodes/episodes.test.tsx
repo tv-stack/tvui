@@ -1,5 +1,6 @@
 import { expect, test, vi } from "vitest";
 import { mount } from "@tvui-kit/adapter-test";
+import { Box, type ScrollBarFeature, type ScrollBarSlot } from "@tvui-kit/component";
 import { EpisodeList } from ".";
 
 const seasons = [
@@ -27,4 +28,16 @@ test("focusing a season tab shows its episodes; Enter on an episode reports it",
 test("a controlled season wins", async () => {
   const { root } = await mount(() => <EpisodeList seasons={seasons} season={2} />);
   expect(episodeLabels(root)).toHaveLength(2);
+});
+
+test("a scrollBar feature gets the row of episodes", async () => {
+  const slots: ScrollBarSlot[] = [];
+  const feature: ScrollBarFeature = (slot) => (slots.push(slot), <Box width={1} height={1} />);
+  const { root } = await mount(() => (
+    <EpisodeList seasons={[{ id: 1, label: "Season 1", episodes: [{ id: "e1", number: 1, title: "Pilot" }] }]} scrollBar={feature} />
+  ));
+  const slot = slots[0]!;
+  const rows = [...root.walk()].filter((n) => n.kind === "list" && n.props.orientation === "horizontal");
+  expect(slot.target()).toBe(rows[1]);
+  expect([slot.orientation, slot.x, slot.width]).toEqual(["horizontal", 0, 1792]);
 });

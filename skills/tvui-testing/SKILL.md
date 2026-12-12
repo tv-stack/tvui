@@ -104,6 +104,14 @@ when the app needs extensions. Use it to check what reaches the renderer: `el.co
 `el.style?.$focus`, `el.announce`, a node's `onEnter`. Each mount starts with nothing focused, so a
 layer's opener is never a node left over from an earlier test.
 
+`packages/adapter-solidtv/test/scroll.test.tsx` tests the `scroll` extension (wheel, trackpad,
+Scroll Bar drag, chaining, `revealFocus`). It replaces `requestAnimationFrame` with a fake clock
+(the extension's frame loop runs only when a test advances it) and gives each child an explicit
+`y`, because the harness does not lay children out. The base `ScrollBar` tests use a fake
+`HostScroll` instead (`packages/base/src/scroll-bar/ScrollBar.test.tsx`), and the scroll math is
+plain core tests (`packages/core/src/scroll-bar/scroll-bar.test.ts`). The `scroll` member of the
+host contract has no conformance spec: the test adapter has no layout to measure.
+
 ## Conformance suite
 
 `test/conformance.tsx` holds `runConformance(name, probe)`: kit-level specs that every adapter

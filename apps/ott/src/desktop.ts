@@ -7,14 +7,22 @@
 //   control focuses it (the kit's usePointer). An arrow key, Enter or Back switches to key mode: the
 //   cursor hides, and the page scrolls to keep the focused control in view.
 // - The wheel and the trackpad scroll the page first, like any page; once the page is at its end in
-//   that direction (or cannot scroll), they step the lists and rails under the focus instead
-//   (usePointer maps them to the arrow keys).
+//   that direction (or cannot scroll), they scroll what has a scroll bar under the pointer (the
+//   screen, a rail, a grid: see ./scrollbars), and step the other lists under the focus (usePointer
+//   maps them to the arrow keys).
 import { createEffect } from "solid-js";
 import { Config, activeElement, type ElementNode } from "@solidtv/solid";
 
 export type InputMode = "key" | "pointer";
 
 const KEYS = /^(Arrow|Enter$|Escape$|Backspace$|Back$|GoBack$)/;
+
+// The user agents of TVs and set-top boxes: a mouse there is a pointer remote, not a desktop.
+const TV = /Web0S|webOS|Tizen|SMART-TV|SmartTV|HbbTV|VIDAA|AFT[A-Z]|CrKey|Android TV/i;
+
+/** A desktop browser: a fine pointer that hovers, on something that is not a TV. */
+export const isDesktop = () =>
+  typeof navigator !== "undefined" && !TV.test(navigator.userAgent) && typeof matchMedia === "function" && matchMedia("(hover: hover) and (pointer: fine)").matches;
 
 /** The stage scale for the page's width (without its scrollbar). */
 export const stageRatio = () => document.documentElement.clientWidth / 1920;

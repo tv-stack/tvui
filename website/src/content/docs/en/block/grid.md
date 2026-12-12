@@ -53,6 +53,7 @@ With `fallback`, an empty grid shows something else:
 | `renderItem` | `(item: T, index: number) => Element` | | Draws each item instead of a `Card`. |
 | `fallback` | `Element` | | Shown instead of the grid when `items` is empty. |
 | `height` | `number` | | Height of the grid, heading included; rows scroll inside it. |
+| `scrollBar` | `ScrollBarFeature` | | A scroll bar over the grid's right edge, under the heading; give the grid a `width` and a `height`, for the pointer: `scrollBar()` from [`@tvui-kit/component/scroll-bar`](/components/scroll-bar). |
 
 ## Focus and remote keys
 
@@ -63,7 +64,7 @@ With `fallback`, an empty grid shows something else:
 
 ## Mouse and pointer
 
-With [`usePointer`](/base/pointer) running, hovering a card focuses it (and moves the remembered column with it) and a click calls `onSelect`. The vertical wheel moves a row up or down, which scrolls the grid.
+With [`usePointer`](/base/pointer) running, hovering a card focuses it (and moves the remembered column with it) and a click calls `onSelect`. The vertical wheel moves a row up or down, which scrolls the grid. With a `scrollBar`, the wheel and the trackpad scroll the rows by pixels instead, and the bar's thumb drags them.
 
 ## Accessibility
 

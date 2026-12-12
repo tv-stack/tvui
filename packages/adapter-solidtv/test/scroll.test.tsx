@@ -1,0 +1,173 @@
+import { afterEach, expect, test, vi } from "vitest";
+import { flush } from "solid-js";
+import { activeElement, type ElementNode } from "@solidtv/solid";
+import { Box, Button, List, extendAdapter } from "@tvui-kit/base";
+import { ScrollBar } from "@tvui-kit/base/scroll-bar";
+import { mountWithPointer } from "./harness";
+import { solidtv } from "../src";
+import { revealFocus, scroll, scrollListTo, scrollMetrics } from "../src/scroll";
+
+const adapter = extendAdapter(solidtv, scroll);
+let pointer: ReturnType<typeof mountWithPointer>;
+afterEach(() => pointer.cleanup());
+
+/** A 1080-tall screen with a column of five 400-tall rows (2000 with no gap) and a bar at its right edge. */
+function page(onPress = vi.fn()) {
+  // Animation frames every 16 ms of the harness's fake timers, with that time, as in a browser.
+  let frameTime = 0;
+  vi.stubGlobal("requestAnimationFrame", (cb: (t: number) => void) => setTimeout(() => cb((frameTime += 16)), 16));
+  vi.stubGlobal("cancelAnimationFrame", (h: ReturnType<typeof setTimeout>) => clearTimeout(h));
+  let list!: ElementNode;
+  pointer = mountWithPointer(
+    () => (
+      <Box width={1920} height={1080}>
+        <List ref={list} orientation="vertical" gap={0} width={1800} height={2000} scroll="edge">
+          {[0, 1, 2, 3, 4].map((i) => (
+            // The y a flex layout gives each row (the harness lays out without writing it).
+            <Button label={`Row ${i}`} y={i * 400} width={1800} height={400} onPress={onPress} />
+          ))}
+        </List>
+        <ScrollBar target={() => list} x={1904} y={0} height={1080} show="always" />
+      </Box>
+    ),
+    {},
+    adapter,
+  );
+  return () => list;
+}
+
+const frame = () => pointer.wait(32);
+
+test("reads a column's metrics against its parent, and moves it as its own scrolling would", async () => {
+  const list = page()();
+  expect(scrollMetrics(list, "vertical")).toEqual({ content: 2000, viewport: 1080, offset: 0 });
+  scrollListTo(list, "vertical", 500);
+  expect(list.y).toBe(-500);
+  expect(scrollMetrics(list, "vertical").offset).toBe(500);
+  // What its focus scrolling reads on its first scroll: it can still scroll back to the start.
+  const recorded = list as ElementNode & { _initialPosition?: number; offset?: number; _targetPosition?: number };
+  expect([recorded._initialPosition, recorded.offset, recorded._targetPosition]).toEqual([0, 0, -500]);
+});
+
+test("the wheel over the list scrolls it instead of stepping focus", async () => {
+  const list = page()();
+  const bar = list.parent!.children[1] as ElementNode;
+  await pointer.focus(list.children[0] as ElementNode);
+  await pointer.move(600, 300);
+  const focused = activeElement();
+  await pointer.wheel(0, 300);
+  expect(list.y).toBe(-300);
+  expect(activeElement()).toBe(focused);
+  await frame();
+  // The thumb follows: 1080 of 2000 shows, on a 1080 track.
+  const thumb = bar.children[1] as ElementNode;
+  expect(Math.round(thumb.height!)).toBe(583);
+  expect(Math.round(thumb.y!)).toBe(162);
+  // At the end, the wheel is the lists' again.
+  await pointer.wheel(0, 5000);
+  expect(list.y).toBe(-920);
+});
+
+test("dragging the thumb scrolls the list, and neither hover nor the click reach what is under it", async () => {
+  const onPress = vi.fn();
+  const list = page(onPress)();
+  await pointer.focus(list.children[0] as ElementNode);
+  const focused = activeElement();
+  await pointer.move(1912, 100);
+  const bar = list.parent!.children[1] as ElementNode;
+  expect((bar.children[1] as ElementNode).width).toBe(16);
+  expect(activeElement()).toBe(focused);
+  pointer.mouseDown(1912, 100);
+  pointer.mouseMove(1912, 300);
+  await pointer.mouseUp(1912, 300);
+  // 200 of thumb travel over 497 of thumb room, for 920 of scroll room.
+  expect(Math.round(-list.y!)).toBe(370);
+  expect(onPress).not.toHaveBeenCalled();
+  expect(activeElement()).toBe(focused);
+});
+
+test("a press on the track pages", async () => {
+  const list = page()();
+  await pointer.move(1912, 1000);
+  pointer.mouseDown(1912, 1000);
+  await pointer.mouseUp(1912, 1000);
+  expect(list.y).toBe(-920);
+});
+
+const wheelAt = async (x: number, y: number, e: { deltaX?: number; deltaY?: number; deltaMode?: number; wheelDeltaY?: number; wheelDeltaX?: number; shiftKey?: boolean }) => {
+  pointer.window.dispatchEvent(Object.assign(new Event("wheel"), { pageX: x, pageY: y, clientX: x, clientY: y, deltaX: 0, deltaY: 0, deltaMode: 0, ...e }));
+  await pointer.wait(16);
+};
+
+test("a trackpad's deltas are followed as they come, one move a frame", async () => {
+  const list = page()();
+  await pointer.move(600, 300);
+  await wheelAt(600, 300, { deltaY: 3.5, wheelDeltaY: -10 });
+  expect(list.y).toBe(-3.5);
+  // Two events in one frame: one move, to where both together go.
+  pointer.window.dispatchEvent(Object.assign(new Event("wheel"), { pageX: 600, pageY: 300, deltaX: 0, deltaY: 4, deltaMode: 0, wheelDeltaY: -12 }));
+  pointer.window.dispatchEvent(Object.assign(new Event("wheel"), { pageX: 600, pageY: 300, deltaX: 0, deltaY: 6, deltaMode: 0, wheelDeltaY: -18 }));
+  await pointer.wait(16);
+  expect(list.y).toBe(-13.5);
+});
+
+test("a wheel's notch eases: lines become pixels, part of the way after a frame, all of it after 200 ms", async () => {
+  const list = page()();
+  await pointer.move(600, 300);
+  await wheelAt(600, 300, { deltaY: 3, deltaMode: 1 });
+  expect(list.y).toBeLessThan(0);
+  expect(list.y).toBeGreaterThan(-120);
+  await pointer.wait(240);
+  expect(list.y).toBe(-120);
+});
+
+test("a rail in a page: a sideways swipe scrolls the rail, the wheel the page; a gesture stays with its list", async () => {
+  let rail!: ElementNode;
+  let column!: ElementNode;
+  let frameTime = 0;
+  vi.stubGlobal("requestAnimationFrame", (cb: (t: number) => void) => setTimeout(() => cb((frameTime += 16)), 16));
+  pointer = mountWithPointer(
+    () => (
+      <Box width={1920} height={1080}>
+        <List ref={column} orientation="vertical" gap={0} width={1920} height={2000}>
+          <Box y={0} width={1920} height={400}>
+            <List ref={rail} gap={0} width={4000} height={400}>
+              {[0, 1, 2, 3].map((i) => (
+                <Button label={`Card ${i}`} x={i * 1000} width={1000} height={400} />
+              ))}
+            </List>
+            <ScrollBar target={() => rail} orientation="horizontal" y={400} width={1920} />
+          </Box>
+          <Box y={400} width={1920} height={1600} />
+        </List>
+        <ScrollBar target={() => column} x={1904} height={1080} />
+      </Box>
+    ),
+    {},
+    adapter,
+  );
+  await pointer.move(600, 200);
+  await wheelAt(600, 200, { deltaX: 50, wheelDeltaX: -50 });
+  expect([rail.x, column.y]).toEqual([-50, undefined]);
+  // Still the same gesture: even a vertical delta stays with the rail (which does not take it).
+  await wheelAt(600, 200, { deltaY: 40, wheelDeltaY: -40 });
+  expect([rail.x, column.y]).toEqual([-50, undefined]);
+  // A new gesture: up and down goes to the page.
+  await pointer.wait(200);
+  await wheelAt(600, 200, { deltaY: 40, wheelDeltaY: -40 });
+  expect(column.y).toBe(-40);
+});
+
+test("back from the pointer, the focused item comes back into view", async () => {
+  const list = page()();
+  await pointer.focus(list.children[0] as ElementNode);
+  await pointer.move(600, 300);
+  await wheelAt(600, 300, { deltaY: 900, wheelDeltaY: -900 });
+  await pointer.wait(240);
+  expect(list.y).toBe(-900);
+  expect(revealFocus()).toBe(true);
+  await pointer.wait(240);
+  expect(list.y).toBe(0);
+  // Nothing scrolled since: nothing to reveal.
+  expect(revealFocus()).toBe(false);
+});

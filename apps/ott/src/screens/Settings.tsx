@@ -3,6 +3,7 @@ import { SettingsList } from "@tvui-kit/block/settings-list";
 import { back, push } from "../router";
 import { audio, autoplay, profile, quality, setAudio, setAutoplay, setQuality, setSubtitles, subtitles } from "../state";
 import { Shell } from "./Shell";
+import { bars } from "../scrollbars";
 
 export function Settings() {
   return (
@@ -12,6 +13,7 @@ export function Settings() {
           autofocus
           width={1200}
           onBack={back}
+          scrollBar={bars}
           items={[
             { kind: "toggle", id: "autoplay", label: "Autoplay next episode", value: autoplay(), onChange: setAutoplay },
             { kind: "toggle", id: "subtitles", label: "Subtitles", value: subtitles(), onChange: setSubtitles },

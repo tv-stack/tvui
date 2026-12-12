@@ -1,7 +1,7 @@
 import { For, Show, createMemo, createSignal, omit, type Element } from "solid-js";
-import { Box, List, Text, useTheme, type ListProps, type OmitProps } from "@tvui-kit/component";
+import { Box, List, Text, useTheme, type HostNode, type ListProps, type OmitProps, type ScrollBarFeature } from "@tvui-kit/component";
 import { Card, cardHeight, type CardItem, type CardVariant } from "../card";
-import { chunk, textOf } from "../shared/style";
+import { chunk, lineOf, textOf } from "../shared/style";
 
 export interface CardGridProps<T extends CardItem = CardItem> extends OmitProps<ListProps, "children" | "orientation" | "selected" | "onSelectedChange"> {
   /** Heading above the grid. */
@@ -22,6 +22,12 @@ export interface CardGridProps<T extends CardItem = CardItem> extends OmitProps<
   renderItem?: (item: T, index: number) => Element;
   /** Shown instead of the grid when `items` is empty. */
   fallback?: Element;
+  /**
+   * A scroll bar along the grid's right edge, for the pointer: `scrollBar()` from
+   * `@tvui-kit/component/scroll-bar`. Give the grid a `width` and a `height`: the rows scroll inside
+   * them. Default: none.
+   */
+  scrollBar?: ScrollBarFeature;
 }
 
 /**
@@ -30,15 +36,22 @@ export interface CardGridProps<T extends CardItem = CardItem> extends OmitProps<
  */
 export function CardGrid<T extends CardItem = CardItem>(props: CardGridProps<T>) {
   const theme = useTheme();
-  const rest = omit(props, "title", "items", "columns", "variant", "cardWidth", "showText", "rowGap", "onSelect", "onFocusItem", "renderItem", "fallback", "height", "x", "y");
+  const rest = omit(props, "title", "items", "columns", "variant", "cardWidth", "showText", "rowGap", "onSelect", "onFocusItem", "renderItem", "fallback", "height", "x", "y", "scrollBar", "ref");
   const columns = () => props.columns ?? (props.variant === "landscape" ? 4 : 6);
   const rows = createMemo(() => chunk(props.items, columns()));
   // The column the focus is in, so moving to another row lands in the same column.
   const [column, setColumn] = createSignal(0);
   const rowHeight = () => cardHeight(theme, props.variant, props.cardWidth, props.showText);
-  return (
+  // The rows, for a scroll bar to follow.
+  const [list, setList] = createSignal<HostNode | undefined>(undefined, { ownedWrite: true });
+  const ref = (node: HostNode) => {
+    setList(node);
+    if (typeof props.ref === "function") (props.ref as (node: HostNode) => void)(node);
+  };
+  const top = () => (props.title ? lineOf(theme, "md") + theme.spacing.sm : 0);
+  const grid = (x: number | undefined, y: number | undefined) => (
     // With a height, the grid clips its rows to it; the list itself gets no height, as it scrolls by its own length.
-    <Box direction="column" gap={theme.spacing.sm} x={props.x} y={props.y} width={props.width} height={props.height} clip={props.height !== undefined}>
+    <Box direction="column" gap={theme.spacing.sm} x={x} y={y} width={props.width} height={props.height} clip={props.height !== undefined}>
       <Show when={props.title}>
         <Text {...textOf(theme, "md")}>{props.title}</Text>
       </Show>
@@ -47,6 +60,7 @@ export function CardGrid<T extends CardItem = CardItem>(props: CardGridProps<T>)
           scroll="auto"
           gap={props.rowGap ?? theme.spacing.lg}
           {...rest}
+          ref={ref}
           orientation="vertical"
         >
           <For each={rows()}>
@@ -79,5 +93,29 @@ export function CardGrid<T extends CardItem = CardItem>(props: CardGridProps<T>)
         </List>
       </Show>
     </Box>
+  );
+  // With a scroll bar, a box holds the grid and the bar, which sits over the grid's right edge.
+  return (
+    <Show when={props.scrollBar} fallback={grid(props.x, props.y)}>
+      {(feature) => (
+        <Box x={props.x} y={props.y} width={props.width} height={props.height}>
+          {grid(0, 0)}
+          {feature()({
+            target: list,
+            orientation: "vertical",
+            x: 0,
+            get y() {
+              return top();
+            },
+            get width() {
+              return props.width;
+            },
+            get height() {
+              return props.height === undefined ? undefined : props.height - top();
+            },
+          })}
+        </Box>
+      )}
+    </Show>
   );
 }

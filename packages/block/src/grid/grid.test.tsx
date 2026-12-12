@@ -1,6 +1,6 @@
 import { expect, test, vi } from "vitest";
 import { mount } from "@tvui-kit/adapter-test";
-import { Text } from "@tvui-kit/component";
+import { Box, Text, type ScrollBarFeature, type ScrollBarSlot } from "@tvui-kit/component";
 import { CardGrid } from ".";
 
 const items = Array.from({ length: 7 }, (_, i) => ({ id: i, title: `T${i}` }));
@@ -29,4 +29,16 @@ test("shows the fallback when there are no items", async () => {
   const texts = [...root.walk()].filter((n) => n.kind === "text").map((n) => n.text);
   expect(texts).toEqual(["Results", "Nothing here"]);
   expect(root.find((n) => n.kind === "list")).toBeUndefined();
+});
+
+test("a scrollBar feature gets the rows and the viewport under the title", async () => {
+  const slots: ScrollBarSlot[] = [];
+  const feature: ScrollBarFeature = (slot) => (slots.push(slot), <Box width={1} height={1} />);
+  const cards = [1, 2, 3].map((i) => ({ id: i, title: `T${i}` }));
+  const { root } = await mount(() => <CardGrid title="All" items={cards} width={1856} height={900} scrollBar={feature} />);
+  await Promise.resolve();
+  const slot = slots[0]!;
+  expect(slot.orientation).toBe("vertical");
+  expect(slot.target()).toBe(root.find((n) => n.kind === "list" && n.props.orientation === "vertical"));
+  expect([slot.x, slot.y, slot.width, slot.height]).toEqual([0, 56, 1856, 844]);
 });

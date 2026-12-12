@@ -12,6 +12,7 @@ import { hover } from "@tvui-kit/adapter-solidtv/hover";
 import { clipboard } from "@tvui-kit/adapter-solidtv/clipboard";
 import { pasteFiles } from "@tvui-kit/adapter-solidtv/paste-files";
 import { image } from "@tvui-kit/adapter-solidtv/image";
+import { scroll } from "@tvui-kit/adapter-solidtv/scroll";
 import { hostRoot } from "../../../packages/adapter-solidtv/test/harness";
 import { previews } from "./index";
 
@@ -33,7 +34,7 @@ test.each(Object.keys(previews))("%s renders with the test adapter", async (name
 });
 
 // The extensions the site's stage installs (./stages/solidtv.tsx), so menus and dialogs draw as they do there.
-const site = extendAdapter(solidtv, overlay, focusScope, rightClick, hover, clipboard, pasteFiles, image);
+const site = extendAdapter(solidtv, overlay, focusScope, rightClick, hover, clipboard, pasteFiles, image, scroll);
 
 test.each(Object.keys(previews))("%s renders with the solidtv adapter", (name) => {
   const { node, dispose } = hostRoot(() => createComponent(previews[name]!, {}), site);
