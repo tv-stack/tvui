@@ -108,5 +108,5 @@ pnpm build
 pnpm size
 ```
 
-GitHub runs no checks on pull requests, so the review must run these. Report failures with
-their output.
+GitHub runs these four on every pull request (`.github/workflows/ci.yml`); run them too, and
+report failures with their output.

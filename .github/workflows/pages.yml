@@ -1,5 +1,17 @@
 name: Deploy docs to GitHub Pages
 
+# The docs site (website/) with the demo apps inside it (apps/ott at /apps/ott/preview/) goes to:
+#
+# - https://tv-stack.github.io/ (the org's root), by pushing the site built with an empty BASE_PATH to
+#   the tv-stack/tv-stack.github.io repository. This needs the PAGES_DEPLOY_KEY secret: the private
+#   half of a deploy key with write access on that repository. Without it the job says so and stops,
+#   and nothing else changes.
+# - https://tv-stack.github.io/tvui/ (this repository's own Pages): the full site, as before, until
+#   the root site is published; from then on a small site that redirects every /tvui URL to the
+#   same page at the root, so old links keep working.
+#
+# Setup steps: the tvui-deploy skill (skills/tvui-deploy/SKILL.md).
+
 on:
   push:
     branches: [main]
@@ -14,8 +26,64 @@ concurrency:
   group: pages
   cancel-in-progress: false
 
+env:
+  # The org's Pages repository and its URL; repository variables can point them elsewhere.
+  ROOT_REPO: ${{ vars.PAGES_ROOT_REPO || 'tv-stack/tv-stack.github.io' }}
+  ROOT_BRANCH: ${{ vars.PAGES_ROOT_BRANCH || 'main' }}
+  ROOT_URL: ${{ vars.PAGES_ROOT_URL || 'https://tv-stack.github.io' }}
+
 jobs:
-  build:
+  # Whether the root site can be published: the deploy key is set.
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      root: ${{ steps.key.outputs.root }}
+    steps:
+      - id: key
+        env:
+          KEY: ${{ secrets.PAGES_DEPLOY_KEY }}
+        run: |
+          if [ -n "$KEY" ]; then
+            echo "root=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "root=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::PAGES_DEPLOY_KEY is not set: skipping the publish to $ROOT_REPO and deploying the full site at /tvui. See skills/tvui-deploy/SKILL.md to set it up."
+          fi
+
+  root:
+    needs: check
+    if: needs.check.outputs.root == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # "website..." builds the website and every workspace package it depends on, the OTT demo
+      # (apps/ott) included: both read BASE_PATH, and the site publishes the app at /apps/ott/preview/.
+      - run: pnpm --filter "website..." build
+        env:
+          SITE_URL: ${{ env.ROOT_URL }}
+          BASE_PATH: ""
+      - name: Publish to the org's Pages repository
+        env:
+          KEY: ${{ secrets.PAGES_DEPLOY_KEY }}
+        run: |
+          key="$RUNNER_TEMP/pages_deploy_key"
+          printf '%s\n' "$KEY" > "$key"
+          chmod 600 "$key"
+          export GIT_SSH_COMMAND="ssh -i $key -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new"
+          scripts/publish-site.sh website/dist "git@github.com:$ROOT_REPO.git" "$ROOT_BRANCH" "Deploy tvui ${GITHUB_SHA::7}"
+          rm -f "$key"
+
+  # This repository's Pages at /tvui. It waits for the root job, and runs whether that ran or was
+  # skipped, but not when it failed: the redirect goes out only once the root site is there.
+  project:
+    needs: [check, root]
+    if: always() && needs.check.result == 'success' && needs.root.result != 'failure' && needs.root.result != 'cancelled'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -27,18 +95,24 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - id: pages
         uses: actions/configure-pages@v5
-      # "website..." builds the website and every workspace package it depends on, the OTT demo
-      # (apps/ott) included: both read BASE_PATH, and the site publishes the app at /apps/ott/preview/.
-      - run: pnpm --filter "website..." build
+      - name: Build the full site
+        if: needs.check.outputs.root != 'true'
+        run: pnpm --filter "website..." build
         env:
           SITE_URL: ${{ steps.pages.outputs.origin }}
           BASE_PATH: ${{ steps.pages.outputs.base_path }}
+      - name: Build the redirect site
+        if: needs.check.outputs.root == 'true'
+        run: node website/scripts/redirect-site.mjs website/dist
+        env:
+          BASE_PATH: ${{ steps.pages.outputs.base_path }}
+          TARGET_URL: ${{ env.ROOT_URL }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: website/dist
 
   deploy:
-    needs: build
+    needs: project
     runs-on: ubuntu-latest
     environment:
       name: github-pages

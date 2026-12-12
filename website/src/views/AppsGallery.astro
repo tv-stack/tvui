@@ -1,0 +1,51 @@
+---
+import Base from "../layouts/Base.astro";
+import LinkButton from "../components/ui/LinkButton";
+import { href as site } from "../lib";
+import { localeHref, useT, type Locale } from "../i18n";
+import { DEMO_APPS } from "../apps";
+import { home } from "../styles/home";
+import { apps } from "../styles/apps";
+import { sx, text } from "../styles/site";
+
+// The apps gallery, /apps: a card for each demo app in src/apps.ts, with its screenshot, what it
+// is, its tags, and links to its intro page and to the app itself.
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = useT(locale);
+const href = (path: string) => localeHref(locale, path);
+---
+<Base title={t("apps.title")} locale={locale} path="/apps">
+  <main>
+    <section {...sx(home.band, home.firstBand, home.hero)}>
+      <div {...sx(home.inner)}>
+        <div {...sx(text.kicker)}>{t("apps.kicker")}</div>
+        <h1 {...sx(home.display)}>{t("apps.headline")}</h1>
+        <p {...sx(home.lead)}>{t("apps.lead")}</p>
+        <div {...sx(apps.gallery)}>
+          {DEMO_APPS.map((app) => (
+            <article {...sx(apps.appCard)}>
+              <a href={href(`/apps/${app.slug}`)} tabindex="-1" aria-hidden="true">
+                <img {...sx(apps.appImage)} src={site(app.image)} alt="" width="1280" height="720" loading="lazy" />
+              </a>
+              <div {...sx(apps.appBody)}>
+                <h2 {...sx(apps.appName)}><a {...sx(apps.appNameLink)} href={href(`/apps/${app.slug}`)}>{app.name[locale]}</a></h2>
+                <p {...sx(apps.appText)}>{app.description[locale]}</p>
+                <ul {...sx(apps.tags)}>
+                  {app.tags.map((tag) => <li {...sx(apps.tag)}>{tag}</li>)}
+                </ul>
+                <div {...sx(apps.appActions)}>
+                  <LinkButton solid href={site(`/apps/${app.slug}/preview/`)} text={t("apps.open")} />
+                  <LinkButton href={href(`/apps/${app.slug}`)} text={t("apps.about")} />
+                  <LinkButton href={app.source} text={t("apps.source")} />
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  </main>
+</Base>

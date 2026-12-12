@@ -8,7 +8,8 @@
     "docs": "Docs",
     "base": "Base",
     "components": "Components",
-    "blocks": "Blocks"
+    "blocks": "Blocks",
+    "apps": "Apps"
   },
   "theme": {
     "toLight": "Switch to the light theme",
@@ -105,5 +106,15 @@
     "note": "Titles, people and stories are made up; the pictures are free photos from Lorem Picsum. Nothing is really streamed.",
     "linksKicker": "More",
     "linksTitle": "Build your own"
+  },
+  "apps": {
+    "title": "Apps",
+    "kicker": "Built with tvui-kit",
+    "headline": "Demo apps",
+    "lead": "Apps made with tvui-kit, to try in the browser with the arrow keys or the mouse, and to read as examples.",
+    "about": "About the app",
+    "open": "Open preview",
+    "source": "Source",
+    "back": "Apps"
   }
 }

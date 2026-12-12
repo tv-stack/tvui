@@ -13,22 +13,24 @@ Solid 2 (`solid-js` ^2.0.5). It does not depend on any one TV renderer: it draws
 The packages are published under the `@tvui-kit` scope. Each layer depends only on the layers
 below it:
 
-| Package                     | Folder                     | What it holds                                                                                                                                                                                                                                    |
-| --------------------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `@tvui-kit/core`            | `packages/core`            | Pure logic with no dependencies: theme token types (`src/tokens.ts`), easing, color, toggle, list, range, select, number, OTP, focus-group and overlay state, accessibility labels (`src/a11y.ts`), the icon set (`src/icons`). Plain functions. |
-| `@tvui-kit/base`            | `packages/base`            | Unstyled behavior: focus, keys, state, accessibility and the host contract (`src/host`). Its components draw only through host components (`Box`, `Text`, `Focusable`, `HostList`, …). Their look comes from the props you pass.                 |
-| `@tvui-kit/component`       | `packages/component`       | The styled kit: each base component with the theme's look (`darkTheme`, `lightTheme`, `useTheme` in `src/theme/Theme.tsx`).                                                                                                                      |
-| `@tvui-kit/adapter-solidtv` | `packages/adapter-solidtv` | The adapter for `@solidtv/solid`: host components, focus, pointer, announcer, and opt-in extensions (`overlay`, `image`, `focus-scope`, `hover`, `clipboard`, `right-click`, `paste-files`, `motion`), one module each.                          |
-| `@tvui-kit/adapter-test`    | `packages/adapter-test`    | A private, headless adapter for unit tests. Host nodes become plain records and a small focus engine drives Enter and the arrows. Not published.                                                                                                 |
+| Package                     | Folder                     | What it holds                                                                                                                                                                                                                                                                     |
+| --------------------------- | -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@tvui-kit/core`            | `packages/core`            | Pure logic with no dependencies: theme token types (`src/tokens.ts`), easing, color, toggle, list, range, select, number, OTP, focus-group and overlay state, accessibility labels (`src/a11y.ts`), the icon set (`src/icons`). Plain functions.                                  |
+| `@tvui-kit/base`            | `packages/base`            | Unstyled behavior: focus, keys, state, accessibility and the host contract (`src/host`). Its components draw only through host components (`Box`, `Text`, `Focusable`, `HostList`, …). Their look comes from the props you pass.                                                  |
+| `@tvui-kit/component`       | `packages/component`       | The styled kit: each base component with the theme's look (`darkTheme`, `lightTheme`, `useTheme` in `src/theme/Theme.tsx`).                                                                                                                                                       |
+| `@tvui-kit/block`           | `packages/block`           | OTT screen blocks built from the styled components: `Card`, `ContentRail`, `HeroBanner`, `CardGrid`, `TopNav`, `SideNav`, `TitleDetail`, `EpisodeList`, `PlayerControls`, `SearchPanel`, `ProfilePicker`, `SettingsList`, states. One subpath per block (`@tvui-kit/block/rail`). |
+| `@tvui-kit/adapter-solidtv` | `packages/adapter-solidtv` | The adapter for `@solidtv/solid`: host components, focus, pointer, announcer, and opt-in extensions (`overlay`, `image`, `focus-scope`, `hover`, `clipboard`, `right-click`, `paste-files`, `motion`), one module each.                                                           |
+| `@tvui-kit/adapter-test`    | `packages/adapter-test`    | A private, headless adapter for unit tests. Host nodes become plain records and a small focus engine drives Enter and the arrows. Not published.                                                                                                                                  |
 
 Other folders:
 
-- `website/`: the docs site (Astro). Pages are in `website/src/content/docs/{en,vi}/{base,component}/*.md`, plus guide pages in `en/` and `vi/`. Live previews are in `website/src/previews/{base,component}/<page>.tsx`. It is deployed to GitHub Pages by `.github/workflows/pages.yml` on every push to `main`.
+- `website/`: the docs site (Astro). Pages are in `website/src/content/docs/{en,vi}/{base,component,block}/*.md`, plus guide pages in `en/` and `vi/`. Live previews are in `website/src/previews/{base,component,block}/<page>.tsx`. The site also has the apps gallery (`/apps`, from `website/src/apps.ts`) and each demo app's intro page (`website/src/pages/apps/<slug>.astro` and its `vi/` twin); the built demo app itself is copied in at `/apps/<slug>/preview/`.
+- `apps/ott/`: the OTT demo app (Vite), built from the blocks. Its screen is in the URL (`apps/ott/src/router.ts`), and `apps/ott/vite.config.js` builds it for `<BASE_PATH>/apps/ott/preview/` when `BASE_PATH` is set (or `OTT_BASE`), relative otherwise.
+- `.github/workflows/ci.yml` runs build, typecheck, tests and the size check on every pull request. `.github/workflows/pages.yml` deploys the site on every push to `main`: to the org's root site (`tv-stack/tv-stack.github.io`, served at https://tv-stack.github.io/) when the `PAGES_DEPLOY_KEY` secret is set, and to this repository's own Pages at `/tvui` (the full site before that, a redirect to the root after). See the `tvui-deploy` skill.
+- `scripts/publish-site.sh` (pushes a built site to another repository's branch) and `website/scripts/redirect-site.mjs` (writes the `/tvui` redirect site): used by the Pages workflow.
 - `scripts/size-check.mjs`, `scripts/size/*.tsx` and `scripts/size-baseline.json`: the bundle-size check.
 - `test/conformance.tsx`: the adapter conformance suite. Every adapter runs it (`packages/adapter-test/src/conformance.test.ts`, `packages/adapter-solidtv/test/conformance.test.ts`).
 - `rolldown.shared.js`: the build config every package uses (`packageConfig`) and the Solid JSX transform (`solidJsx`). Vitest and the website previews use it too.
-
-There is no `apps/` folder: the repo holds the packages and the website only.
 
 ## Commands
 
@@ -70,14 +72,27 @@ pnpm --filter website format:docs
 # Fail on any missing Vietnamese page
 pnpm --filter website check:translations
 
+# Build the site for the org's root (https://tv-stack.github.io/), as the Pages workflow does
+BASE_PATH= pnpm --filter "website..." build
+
 # Dev server at http://localhost:4321/tvui (Astro starts it in the background; pages have no trailing slash, e.g. /tvui/components/tag)
 pnpm --filter website dev
 pnpm --filter website exec astro dev stop
 ```
 
+OTT demo app (`apps/ott`):
+
+```bash
+# Dev server at http://localhost:5174 (screens have their own URLs, e.g. /title/northern-line)
+pnpm --filter ott dev
+
+# Static build in apps/ott/dist (relative URLs unless BASE_PATH or OTT_BASE is set)
+pnpm --filter ott build
+```
+
 There is no linter script. Before a PR, run `pnpm typecheck`, `pnpm test`, `pnpm build` and
-`pnpm size`. GitHub runs no checks on pull requests; only the Pages deploy runs, after merge, so a
-red build shows up only on `main`.
+`pnpm size`. GitHub runs the same four on every pull request (`.github/workflows/ci.yml`); the
+Pages deploy runs only after merge.
 
 ## Code conventions
 
@@ -187,6 +202,11 @@ Commit `Number Input and OTP Input` on `main` is a complete example.
   in `en` and `vi`. See the `tvui-component-docs` skill.
 - A page whose frontmatter has `status: coming-soon` shows a "Soon" badge in the sidebar and a
   "Coming soon" label on the page. Remove that line from both languages once the page is real.
+- Each block of `@tvui-kit/block` has a page in `website/src/content/docs/en/block/` with previews in
+  `website/src/previews/block/` (English; a missing Vietnamese page shows the English one), with a
+  `## Mouse and pointer` section.
+- A demo app gets a card in the apps gallery (one entry in `website/src/apps.ts`) and an intro page;
+  see the `tvui-deploy` skill.
 - Pages describe tvui only. Do not compare it with, or name, other UI libraries.
 
 ## Commits and pull requests
@@ -222,5 +242,6 @@ Skills for coding agents are in `skills/`, one folder each with a `SKILL.md`:
 - **tvui-opt-in-features** (`skills/tvui-opt-in-features/SKILL.md`): keep optional features out of apps that do not use them (subpath exports, extensions, size check).
 - **tvui-testing** (`skills/tvui-testing/SKILL.md`): unit tests with the test adapter, conformance specs and preview tests.
 - **tvui-review** (`skills/tvui-review/SKILL.md`): review a PR against these rules.
+- **tvui-deploy** (`skills/tvui-deploy/SKILL.md`): how the site and the demo apps are published (root site, `/tvui` redirect, owner setup), and how to add a demo app to the gallery.
 
 When a task matches one of them, read its `SKILL.md` first.

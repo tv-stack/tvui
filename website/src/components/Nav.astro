@@ -22,6 +22,7 @@ const links = [
   { text: t("nav.base"), href: localeHref(locale, "/base") },
   { text: t("nav.components"), href: localeHref(locale, "/components") },
   { text: t("nav.blocks"), href: localeHref(locale, "/blocks") },
+  { text: t("nav.apps"), href: localeHref(locale, "/apps") },
 ].map((l) => ({ ...l, current: current(l.href) }));
 // Each language's name is written in that language.
 const languages = LOCALES.map((l) => ({ locale: l, name: useT(l)("language.name"), href: localeHref(l, pagePath) }));

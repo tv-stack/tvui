@@ -8,7 +8,8 @@
     "docs": "Tài liệu",
     "base": "Base",
     "components": "Components",
-    "blocks": "Blocks"
+    "blocks": "Blocks",
+    "apps": "Ứng dụng"
   },
   "theme": {
     "toLight": "Chuyển sang giao diện sáng",
@@ -105,5 +106,15 @@
     "note": "Tên phim, người và nội dung đều là hư cấu; ảnh là ảnh miễn phí từ Lorem Picsum. Không có gì được phát thật.",
     "linksKicker": "Thêm",
     "linksTitle": "Tự xây ứng dụng của bạn"
+  },
+  "apps": {
+    "title": "Ứng dụng",
+    "kicker": "Xây bằng tvui-kit",
+    "headline": "Ứng dụng mẫu",
+    "lead": "Các ứng dụng làm bằng tvui-kit, để thử ngay trong trình duyệt bằng phím mũi tên hoặc chuột, và để đọc làm ví dụ.",
+    "about": "Giới thiệu",
+    "open": "Mở bản xem thử",
+    "source": "Mã nguồn",
+    "back": "Ứng dụng"
   }
 }

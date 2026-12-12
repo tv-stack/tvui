@@ -15,7 +15,7 @@ const { locale } = Astro.props;
 let html = await Astro.slots.render("default");
 if (locale !== DEFAULT_LOCALE) {
   // The doc pages, and the site's other pages that have every language (src/pages/apps).
-  const pages = new Set([...(await getCollection("docs")).map(docPath), "/apps/ott"]);
+  const pages = new Set([...(await getCollection("docs")).map(docPath), "/apps", "/apps/ott"]);
   const base = import.meta.env.BASE_URL.replace(/\/$/, "");
   html = html.replace(/(<a\b[^>]*\shref=")([^"#?]*)([#?][^"]*)?"/g, (whole, start, path, rest = "") => {
     const page = path.startsWith(`${base}/`) ? path.slice(base.length) : undefined;
