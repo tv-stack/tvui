@@ -1,6 +1,6 @@
 import { expect, test, vi } from "vitest";
 import { mount } from "@tvui-kit/adapter-test";
-import { Box, Text, type ScrollBarFeature, type ScrollBarSlot } from "@tvui-kit/component";
+import { Box, Button, List, Text, type ScrollBarFeature, type ScrollBarSlot } from "@tvui-kit/component";
 import { CardGrid } from ".";
 
 const items = Array.from({ length: 7 }, (_, i) => ({ id: i, title: `T${i}` }));
@@ -41,4 +41,36 @@ test("a scrollBar feature gets the rows and the viewport under the title", async
   expect(slot.orientation).toBe("vertical");
   expect(slot.target()).toBe(root.find((n) => n.kind === "list" && n.props.orientation === "vertical"));
   expect([slot.x, slot.y, slot.width, slot.height]).toEqual([0, 56, 1856, 844]);
+});
+
+test("a clipping grid leaves room outside its size for the focus ring", async () => {
+  const { root } = await mount(() => <CardGrid items={items} columns={3} x={64} y={100} width={1000} height={600} />);
+  const clip = root.find((n) => n.kind === "box" && n.props.clip === true)!;
+  // ringWidth 4 + spacing.xs 8 on every side, inside a box of the grid's own place: the cards stay where they were.
+  expect([clip.parent!.props.x, clip.parent!.props.y, clip.parent!.props.width, clip.parent!.props.height]).toEqual([64, 100, 1000, 600]);
+  expect([clip.props.x, clip.props.y, clip.props.width, clip.props.height]).toEqual([-12, -12, 1024, 624]);
+  // The list stays the clip box's child (the renderer stops its scroll there), `room` in, with `room` after its last row.
+  const list = clip.children.find((n) => n.kind === "list")!;
+  expect([list.props.x, list.props.y, list.props.padding]).toEqual([12, 12, [0, 0, 12, 0]]);
+});
+
+test("flat: the rows join the parent page list, which moves between them", async () => {
+  const { root, host } = await mount(() => (
+    <List orientation="vertical">
+      <Button autofocus>Nav</Button>
+      <CardGrid flat x={64} title="All" items={items} columns={3} />
+    </List>
+  ));
+  await Promise.resolve();
+  const page = root.find((n) => n.kind === "list" && n.orientation === "vertical")!;
+  // Nav, then one box per row: the grid draws no vertical list (no scroller) of its own.
+  expect(page.children.length).toBe(4);
+  expect([...root.walk()].filter((n) => n.kind === "list" && n.orientation === "vertical").length).toBe(1);
+  expect(page.children[1]!.props.x).toBe(64);
+  host.key("down");
+  expect(host.focused()?.label).toBe("T0");
+  host.key("right");
+  host.key("down");
+  // Down keeps the column.
+  expect(host.focused()?.label).toBe("T4");
 });

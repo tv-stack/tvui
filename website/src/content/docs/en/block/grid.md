@@ -35,6 +35,25 @@ With `fallback`, an empty grid shows something else:
 <CardGrid items={results} fallback={<EmptyState title="Nothing here yet" />} />;
 ```
 
+### A grid page that scrolls as one
+
+On a screen that is a top bar and a grid (all the movies, all the series), put the grid's rows straight into the screen's vertical `List` with `flat`. The whole screen then scrolls row by row as one page: the bar and the heading scroll away with the grid, and the page's scroll bar, the wheel and the keys move that one list, with no scroller inside it.
+
+```tsx
+<List orientation="vertical" gap={16} scroll="edge">
+  <TopNav items={sections} />
+  <CardGrid
+    flat
+    x={64}
+    autofocus
+    title="All movies"
+    items={movies}
+    columns={7}
+    rowGap={24}
+  />
+</List>;
+```
+
 ## Props
 
 `CardGrid` takes the [List](/components/list) props except `children`, `orientation`, `selected` and `onSelectedChange` (`autofocus`, `scroll`, `width`, `height`…), plus:
@@ -52,7 +71,8 @@ With `fallback`, an empty grid shows something else:
 | `onFocusItem` | `(item: T, index: number) => void` | | A card received focus. |
 | `renderItem` | `(item: T, index: number) => Element` | | Draws each item instead of a `Card`. |
 | `fallback` | `Element` | | Shown instead of the grid when `items` is empty. |
-| `height` | `number` | | Height of the grid, heading included; rows scroll inside it. |
+| `height` | `number` | | Height of the grid, heading included; rows scroll inside it. The grid clips them with room to spare outside its `width` and `height` (the theme's `focus.ringWidth` plus `spacing.xs` on every side), so a focused card at an edge keeps its whole ring. |
+| `flat` | `boolean` | `false` | Puts the heading and the rows straight into the parent vertical `List`, so the screen scrolls as one page (see above). `x` places every row, `rowGap` adds space above each row after the first, on top of the parent's gap, and `autofocus` focuses the first card. `height`, `scrollBar` and the list props are not used. Read once. |
 | `scrollBar` | `ScrollBarFeature` | | A scroll bar over the grid's right edge, under the heading; give the grid a `width` and a `height`, for the pointer: `scrollBar()` from [`@tvui-kit/component/scroll-bar`](/components/scroll-bar). |
 
 ## Focus and remote keys
@@ -60,7 +80,7 @@ With `fallback`, an empty grid shows something else:
 - **Left / Right** move within a row.
 - **Up / Down** move between rows and keep the column; a shorter last row takes its last card.
 - **Enter** calls `onSelect`.
-- The rows scroll to keep the focused one in view.
+- The rows scroll to keep the focused one in view. With `flat`, the screen's list scrolls instead.
 
 ## Mouse and pointer
 

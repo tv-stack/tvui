@@ -150,7 +150,10 @@ or tall window, and a hard-coded 1920 leaves an empty strip. Full-screen blocks 
 stage through `useViewport()`; size the rest from `stage.width` and `stage.height` less `inset`
 (the theme's `spacing.xl`, 64) on the sides. Backdrops cover the stage (cropped, never stretched);
 request them at the stage's size, not the largest one. Rails run to the right edge; grids keep the
-card size and add columns (`apps/ott/src/screens/Browse.tsx`). Text keeps the theme's sizes.
+card size and add columns (`apps/ott/src/screens/Browse.tsx`). A screen scrolls as one page: a
+grid screen puts its rows into the screen's list with `CardGrid flat`, so the top bar and the
+heading scroll away with them under the one page scroll bar; never a grid that scrolls inside a
+fixed box under a fixed header. Text keeps the theme's sizes.
 
 Keep the TV path free of resize work. A TV's window never changes, so `stage` is read once at
 start and nothing tracks it: no resize listener, `ResizeObserver` or size signal that runs on a TV,
