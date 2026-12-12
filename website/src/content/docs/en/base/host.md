@@ -118,6 +118,17 @@ A `Box` that takes focus: Enter, or a pointer click, calls `onPress`. [Button](/
 
 `Overlay` draws its children above the whole app at stage coordinates (`x`, `y`, `width`, `height`), and calls `onPressOutside` for a press anywhere else; `anchor` (a node) says which app it belongs to. It draws nothing when the adapter has no overlay. The Input's [edit menus](/base/input#right-click-menu) are drawn in one.
 
+## Motion
+
+Looping animations (a [Spinner](/base/spinner), a [Skeleton](/base/skeleton)'s pulse, a [Shimmer](/base/shimmer), an indeterminate [Progress](/base/progress)) run on one clock per adapter, shared by every loop on screen and stopped when none runs. Two optional adapter services feed it:
+
+| Service | Description |
+| --- | --- |
+| `frames(callback)` | Calls `callback(time)` before every frame the platform draws, until the returned function is called. Without it, the kit steps loops on a 16 ms timer. |
+| `reducedMotion()` | Whether the platform asks for less motion. Read in a reactive scope, it follows the setting where the adapter can watch it. Without it, motion is on. |
+
+`@tvui-kit/adapter-solidtv/motion` adds both: the browser's animation frames and the `prefers-reduced-motion` media query. `useReducedMotion()` returns an accessor that is true when the adapter or the provided theme's `motion.reduced` asks for less motion; `createLoop(() => ({ period, running?, once? }))` returns a loop's phase, from 0 to 1 (see [Spinner](/base/spinner#a-loop-of-your-own-on-createloop)).
+
 ## Adapter-only props
 
 An adapter may accept props of its own library through TypeScript declaration merging: with `@tvui-kit/adapter-solidtv` imported, a `Box` also takes every @solidtv/solid node prop (shaders, effects, `flexBoundary`, key handlers and so on) and passes it straight through. Such props are **not portable**: another adapter ignores them, or its types reject them. Keep them out of components you want to run everywhere.

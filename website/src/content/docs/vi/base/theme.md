@@ -98,7 +98,7 @@ Token mang tính ngữ nghĩa: component hỏi một ý nghĩa như `primary` ha
 | `spacing` | `xs`, `sm`, `md`, `lg`, `xl` | Khoảng cách và padding tính bằng pixel. |
 | `typography` | `fontFamily`, `sm`, `md`, `lg` | Mỗi cỡ chữ là một `TextStyleToken`: `{ fontSize, lineHeight }`. |
 | `focus` | `ringWidth`, `scale` | Độ dày vòng focus tính bằng pixel và tỉ lệ phóng của control đang có focus. |
-| `motion` | `duration`, `easing` | Transition mặc định: số mili giây và một [`Easing`](#easing). |
+| `motion` | `duration`, `easing`, `reduced` (tuỳ chọn) | Transition mặc định: số mili giây và một [`Easing`](#easing). `reduced: true` yêu cầu mọi chỉ báo đang tải giảm chuyển động (xem [Host components](/base/host#chuyển-động)). |
 | `caret` (không bắt buộc) | `blink` | Con trỏ của mọi [Input](/components/input#nhấp-nháy-con-trỏ) có style: số mili giây mỗi pha nhấp nháy, hoặc `false` để con trỏ đứng yên. Mặc định 500. `caretBlink` riêng của một ô được ưu tiên. |
 
 ### Easing
