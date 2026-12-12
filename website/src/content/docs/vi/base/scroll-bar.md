@@ -91,7 +91,7 @@ Mọi prop của [Box](/base/host#box) trừ `children` và `direction`, thêm:
 
 ## Focus và phím remote
 
-Thanh không nhận focus và không nhận phím; danh sách vẫn cuộn theo focus như trước. Sau khi con trỏ đã cuộn một danh sách, adapter đưa mục đang có focus trở lại tầm nhìn ở phím mũi tên hoặc **OK** đầu tiên của remote, và phím đó không làm gì khác.
+Thanh không nhận focus và không nhận phím; danh sách vẫn cuộn theo focus như trước. Sau khi con trỏ đã cuộn một danh sách, phím mũi tên kế tiếp đi tiếp từ focus kể cả khi nó đang khuất, và mục nó rơi vào được cuộn vào tầm nhìn; **OK** trên một mục có focus đang khuất đưa nó trở lại tầm nhìn và không làm gì khác.
 
 ## Chuột và con trỏ
 

@@ -57,6 +57,10 @@
     "./touch": {
       "types": "./dist/touch.d.ts",
       "import": "./dist/touch.js"
+    },
+    "./focus-entry": {
+      "types": "./dist/focus-entry.d.ts",
+      "import": "./dist/focus-entry.js"
     }
   },
   "scripts": {

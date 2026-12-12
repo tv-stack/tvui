@@ -488,6 +488,17 @@ export interface HostScroll {
   pointerActive(): boolean;
 }
 
+/**
+ * The part of a node the stage shows along one axis, in the node's own pixels from its start, once the
+ * lists scrolling it get where they are going: from `start` to `end`. Neither is cut to the node's
+ * size, so `start` is above 0 when the node's start is out of view, `end` below its length when its
+ * end is, and `end` at or below 0 (or `start` at or past its length) when none of it shows.
+ */
+export interface HostView {
+  start: number;
+  end: number;
+}
+
 export interface AnnounceOptions {
   /** Stop what is being spoken first. Default `false`: queue after it. */
   interrupt?: boolean;
@@ -574,6 +585,19 @@ export interface HostAdapter {
    * the pointer and the wheel. Optional: without it, a ScrollBar draws nothing.
    */
   scroll?: HostScroll;
+  /**
+   * The part of `node` the stage shows along `orientation`, once the lists scrolling it get where
+   * they are going (a remote key's scroll counts at its end), cut by its clipping parents and the
+   * stage. Read when asked: what a grid that creates only the rows near the view reads. Optional,
+   * with `onScroll`: without them, such a grid creates every row.
+   */
+  view?(node: HostNode, orientation: Orientation): HostView;
+  /**
+   * Calls `callback` after a list moves to a new place or is laid out: once for a remote key's
+   * scroll (as it starts), and for each frame the pointer scrolls one. Nothing runs per frame for
+   * it otherwise. Returns the function that stops it. Optional, with `view`.
+   */
+  onScroll?(callback: () => void): () => void;
 }
 
 /**

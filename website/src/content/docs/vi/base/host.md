@@ -172,7 +172,18 @@ Các hoạt ảnh lặp (một [Spinner](/base/spinner), nhịp nhấp nháy c�
 | `pointerActive()` | `true` khi chuột di chuyển hoặc con lăn quay, `false` trở lại sau một phím remote. Có tính phản ứng. |
 | `drag?(node, orientation, onDrag, options?)` | Tùy chọn. Cho chuột, ngón tay hoặc bút kéo danh sách: một lần nhấn trên khung nhìn mà di chuyển quá 6 pixel là một lần kéo, không nhấn gì và không dời focus. Mỗi bước di chuyển, đoạn trôi sau khi thả, và với `options.snap` đoạn trượt về mục gần nhất, đến `onDrag(delta, smooth)` như các delta của con lăn đến `onWheel`. |
 
-`@tvui-kit/adapter-solidtv/scroll` thêm nó: `createRendererWith([scroll])`. `@tvui-kit/adapter-solidtv/drag-scroll` thêm `drag`, sau nó: `createRendererWith([scroll, dragScroll])`.
+`@tvui-kit/adapter-solidtv/scroll` thêm nó: `createRendererWith([scroll])`. `@tvui-kit/adapter-solidtv/drag-scroll` thêm `drag`, sau nó: `createRendererWith([scroll, dragScroll])`. `@tvui-kit/adapter-solidtv/focus-entry` thêm `nearestVisible`, sau nó: một phím đi vào danh sách mà con trỏ đã cuộn sẽ rơi vào thứ đang hiện (xem [Scroll Bar](/components/scroll-bar#remote-đi-tiếp-từ-đâu-sau-con-trỏ)).
+
+### Một node hiện ở đâu
+
+Hai dịch vụ không bắt buộc khác cho phép một component chỉ tạo những gì ở gần vùng nhìn, như một [Card Grid](/blocks/grid#rows-made-near-the-view) dài làm với các hàng của nó:
+
+| Thành phần | Mô tả |
+| --- | --- |
+| `view(node, orientation)` | Phần của `node` mà stage hiện theo `orientation`, khi các danh sách đang cuộn nó đã tới nơi (lần cuộn của một phím remote được tính ở điểm cuối): `{ start, end }`, tính bằng điểm ảnh của chính node từ đầu của nó, bị cắt bởi các cha cắt nội dung và bởi stage. Cả hai không bị cắt theo kích thước node: `end` bằng hoặc dưới 0, hay `start` bằng hoặc quá chiều dài của nó, nghĩa là không phần nào hiện. |
+| `onScroll(callback)` | Gọi `callback` sau khi một danh sách di chuyển tới chỗ mới hoặc được dàn trang: một lần cho lần cuộn của một phím remote, và mỗi khung hình con trỏ cuộn một danh sách. Trả về hàm để dừng. Ngoài ra không có gì chạy mỗi khung hình. |
+
+`@tvui-kit/adapter-solidtv` có sẵn cả hai. Một adapter không có chúng vẫn chạy mọi component: khi đó lưới tạo tất cả các hàng.
 
 ## Props riêng của adapter
 

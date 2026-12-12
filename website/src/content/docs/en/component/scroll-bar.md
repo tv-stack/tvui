@@ -200,6 +200,22 @@ export const bars = desktop ? scrollBar() : undefined;
 <ContentRail items={titles} width={1856} scrollBar={bars} />;
 ```
 
+### Where the remote goes on after the pointer
+
+After the mouse, a drag or a swipe scrolled a list, the remote's focus may be out of view. An arrow key still goes on from it, as if it showed: **Down** from a card whose row scrolled off the screen focuses the row below, and **Right** from a card scrolled out of its rail focuses its neighbour, each scrolled into view where the arrows would have left it. Nothing scrolls back first, and one key is enough. A key that enters another list the pointer scrolled (Down into a rail scrolled sideways) focuses the item that list remembered and scrolls it into place. **OK** on a focused item that is out of view brings it back into view and presses nothing, so what you press is what you see; an arrow with nowhere to go does the same. Focus never stays hidden.
+
+An app can choose instead to have the remote enter a scrolled list where it shows, with the adapter's `nearestVisible` extension, after `scroll`: a key that enters a list the pointer scrolled lands on its item that shows in full nearest the focus it comes from (the same column, else the one nearest the view), and that list does not scroll. Where none shows in full, the default holds. Inside the list that holds the focus, the arrows go to the neighbour as above: one rule for every direction, so the key you press always moves one step from the focus. Once focus is in, the arrows scroll that list as they always do.
+
+```tsx
+import { createRendererWith } from "@tvui-kit/adapter-solidtv";
+import { scroll } from "@tvui-kit/adapter-solidtv/scroll";
+import { nearestVisible } from "@tvui-kit/adapter-solidtv/focus-entry";
+
+const { render } = createRendererWith([scroll, nearestVisible]);
+```
+
+It runs on the first key after a pointer scroll only, and an app that does not import it does not ship it. Hover never moves focus either way.
+
 ## Wheel and trackpad
 
 With the bar on a list, the wheel and the trackpad scroll that list by pixels, as a web page scrolls, instead of stepping its focus:
@@ -209,7 +225,7 @@ With the bar on a list, the wheel and the trackpad scroll that list by pixels, a
 - A vertical list takes the up-and-down wheel. A row takes a sideways swipe, or the wheel with Shift held.
 - The innermost list under the pointer takes a gesture first (a rail inside a page takes a sideways swipe, the page the up-and-down wheel) and keeps it until the gesture ends. At its end it stops, without jitter; the next gesture goes on to the list around it.
 - The end is where the remote's own scrolling stops: the last item in full, with the list's gap twice after it (nothing after it when the list sits in a `clip` box, whose edge is the end). The thumb then reaches the end of the track.
-- While the pointer scrolls, focus stays where it is. The first remote key after it (an arrow or **OK**) brings the focused item back into view, eased, and does nothing else; the next key moves on from there.
+- While the pointer scrolls, focus stays where it is. The first arrow after it moves on from the focus, which need not show, and scrolls the item it lands on into view; **OK** on a focused item out of view brings it back into view, eased, and does nothing else.
 - With reduced motion (the platform's setting, or the theme's `motion.reduced`), notches, pages and that return jump instead of easing.
 
 `wheel={false}` leaves the wheel to the lists, which then step their focus as the arrow keys do.
@@ -232,7 +248,7 @@ const bars = scrollBar({ drag: true });
 - Press on the list and move: once the pointer has moved more than 6 pixels, it is a drag. The content follows the pointer 1:1, nothing is pressed and focus does not move; the cursor shows `grabbing`. A press that moves less still clicks as before. Before the press, the cursor is `pointer` over an item (a click presses it) and `grab` over the rest of the list.
 - Let go while moving: the list glides on and slows down (its speed from the last 100 ms, decaying exponentially), and stops at the end it reaches, without going past it. A press while it glides stops it there and presses nothing.
 - `drag: { snap: true }` eases to the nearest item's start on release instead of gliding.
-- A drag goes through the same scrolling as the wheel: it stops at the same end, and the wheel and the arrow keys go on from where the drag left the list (the first key first brings the focused item back into view).
+- A drag goes through the same scrolling as the wheel: it stops at the same end, and the wheel and the arrow keys go on from where the drag left the list (an arrow moves on from the focus, and the item it lands on scrolls into view).
 - Sideways, it drags the innermost row under the press; up and down, the innermost vertical list (a rail inside a page drags sideways, the page up and down).
 - A finger or a pen drags the same way. A finger's press becomes a drag past 10 CSS pixels (`TOUCH_SLOP`), whatever the stage's scale, so a tap that jitters still presses; its fling glides on longer, as a phone's own scrolling does (`TOUCH_INERTIA_TIME`, 500 ms). While a finger drags a list, the page under it does not pan.
 - With reduced motion, the release does not glide.
@@ -307,7 +323,7 @@ Fading and growing use `motion.duration` and `motion.easing`.
 
 ## Focus and remote keys
 
-It takes no focus and no keys: the remote scrolls the list by moving its focus, as before. After the pointer scrolled a list, the first **Up**, **Down**, **Left**, **Right** or **OK** brings the focused item back into view instead of acting, and hides the bar.
+It takes no focus and no keys: the remote scrolls the list by moving its focus, as before. After the pointer scrolled a list, the next **Up**, **Down**, **Left** or **Right** moves on from the focus as if it showed, and the item it lands on scrolls into place; **OK** on a focused item out of view brings it back into view instead of pressing it. Either hides the bar. With the adapter's `nearestVisible`, a key that enters a list the pointer scrolled focuses what shows there instead (see [Where the remote goes on after the pointer](#where-the-remote-goes-on-after-the-pointer)).
 
 ## Mouse and pointer
 
@@ -325,7 +341,7 @@ The bar says nothing and is never focused: a screen reader follows the focus, wh
 
 ## Adapters
 
-It needs the adapter's optional `scroll` (see [Host components](/base/host#scrolling)). Under `@tvui-kit/adapter-solidtv` it comes from `@tvui-kit/adapter-solidtv/scroll`, installed with `createRendererWith([scroll])`. Without it, the bar draws nothing and the lists work as before. `drag` also needs the adapter's drag scrolling: under `@tvui-kit/adapter-solidtv`, `dragScroll` from `@tvui-kit/adapter-solidtv/drag-scroll`, after `scroll`. Without it, `drag` does nothing.
+It needs the adapter's optional `scroll` (see [Host components](/base/host#scrolling)). Under `@tvui-kit/adapter-solidtv` it comes from `@tvui-kit/adapter-solidtv/scroll`, installed with `createRendererWith([scroll])`. Without it, the bar draws nothing and the lists work as before. `drag` also needs the adapter's drag scrolling: under `@tvui-kit/adapter-solidtv`, `dragScroll` from `@tvui-kit/adapter-solidtv/drag-scroll`, after `scroll`. Without it, `drag` does nothing. `nearestVisible`, from `@tvui-kit/adapter-solidtv/focus-entry`, after `scroll`, has the remote go on from what shows after a pointer scroll.
 
 ## Theme tokens
 

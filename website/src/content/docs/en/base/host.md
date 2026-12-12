@@ -172,7 +172,18 @@ Looping animations (a [Spinner](/base/spinner), a [Skeleton](/base/skeleton)'s p
 | `pointerActive()` | `true` once a mouse moves or a wheel turns, `false` again after a remote key. Reactive. |
 | `drag?(node, orientation, onDrag, options?)` | Optional. Lets the mouse, a finger or a pen drag the list: a press over its viewport that moves more than 6 pixels is a drag, which presses nothing and moves no focus. Each move, the glide after the release, and with `options.snap` the ease to the nearest item, reach `onDrag(delta, smooth)` as the wheel's deltas reach `onWheel`. |
 
-`@tvui-kit/adapter-solidtv/scroll` adds it: `createRendererWith([scroll])`. `@tvui-kit/adapter-solidtv/drag-scroll` adds `drag`, after it: `createRendererWith([scroll, dragScroll])`.
+`@tvui-kit/adapter-solidtv/scroll` adds it: `createRendererWith([scroll])`. `@tvui-kit/adapter-solidtv/drag-scroll` adds `drag`, after it: `createRendererWith([scroll, dragScroll])`. `@tvui-kit/adapter-solidtv/focus-entry` adds `nearestVisible`, after it: a key into a list the pointer scrolled lands on what shows (see [Scroll Bar](/components/scroll-bar#where-the-remote-goes-on-after-the-pointer)).
+
+### Where a node shows
+
+Two more optional services let a component make only what is near the view, as a long [Card Grid](/blocks/grid#rows-made-near-the-view) does with its rows:
+
+| Member | Description |
+| --- | --- |
+| `view(node, orientation)` | The part of `node` the stage shows along `orientation`, once the lists scrolling it get where they are going (a remote key's scroll counts at its end): `{ start, end }`, in the node's own pixels from its start, cut by its clipping parents and the stage. Neither is cut to the node's size: `end` at or below 0, or `start` at or past its length, means none of it shows. |
+| `onScroll(callback)` | Calls `callback` after a list moves to a new place or is laid out: once for a remote key's scroll, and each frame the pointer scrolls one. Returns the function that stops it. Nothing runs per frame otherwise. |
+
+`@tvui-kit/adapter-solidtv` has both built in. An adapter without them still runs every component: a grid then makes all its rows.
 
 ## Adapter-only props
 

@@ -38,7 +38,17 @@ The host contract is in `packages/base/src/host/types.ts`. Read the JSDoc of `Fo
   solidtv adapter's `List` hands @solidtv/solid `scroll="none"` until they overflow, because its
   first scroll (on layout, with `selected` above 0) would put the selected child at the start
   (`holdWhileFits` in `packages/adapter-solidtv/src/host.tsx`).
-- Long or endless content uses `VirtualList` (`displaySize`, `bufferSize`, `onEndReached`).
+- Long or endless content uses `VirtualList` (`displaySize`, `bufferSize`, `onEndReached`). A long
+  grid of rows (a `CardGrid`) keeps every row as a box of its fixed height and makes only the rows
+  near the view and the focus (`useRowWindow` in `packages/block/src/shared/row-window.ts`, from the
+  adapter's `view` and `onScroll`); a row not made holds a 0x0 stand-in `Focusable` that, given focus,
+  makes the row and hands focus to it. The rows next to the focused one are always made, so an arrow
+  never lands on an empty row.
+- Focus that lands without a list's own arrows (a key into a rail the pointer scrolled, focus memory,
+  `useFocus` to a far item) never stays hidden: the solidtv adapter scrolls every list around the
+  focused node that leaves it hidden to where its arrows would rest it, and selects it there, so the
+  next arrow goes on from it (`revealNode` in `packages/adapter-solidtv/src/reveal.ts`; built in, once
+  per focus change, not for a click's focus). Do not scroll a list by hand to show focus.
 - Roving focus inside a component (tabs, menu items, sidebar rows, page buttons) uses the helpers in
   `packages/core/src/focus-group.ts`: `edgeIndex` (first or last enabled item), `edgeKey` (Home ->
   first, End -> last) and `typeaheadIndex` (jump by typed letters). Every focus group of the kit
@@ -136,8 +146,17 @@ focus restores it. When the platform asks for reduced motion, check `useReducedM
 - With the adapter's `scroll` extension and a Scroll Bar on a list (`scrollBar` prop or
   `<ScrollBar target>`), the wheel and the trackpad scroll that list by pixels instead, and focus
   stays where it was: the innermost list that can still move along the wheel's axis takes the
-  gesture (Shift or a sideways swipe scrolls a rail). The next arrow or OK first scrolls the focused
-  item back into view and is consumed (`revealFocus`). Pointer scrolling must never move focus.
+  gesture (Shift or a sideways swipe scrolls a rail). The next arrow goes on from the focused item
+  as if it showed, in one press (Down to the row below, Right to the neighbour), and the reveal
+  scrolls the item it lands on into view. OK on a focused item out of view, or an arrow that moves
+  nothing, scrolls it back into view first (`revealFocus`; OK is consumed, so it never presses what
+  does not show). A key that enters another list the pointer scrolled lands on its remembered item,
+  which the reveal scrolls into place. With the opt-in `nearestVisible`
+  (`@tvui-kit/adapter-solidtv/focus-entry`, after `scroll`) a key into a scrolled list lands on its
+  item that shows in full nearest the focus it comes from, and that list stays put; with none in full
+  view the default holds. The list that holds the focus is not changed by it: one rule, an arrow moves
+  one step from the focus. Pointer
+  scrolling must never move focus; only a key does, in either mode.
   A row's `scrollBar()` draws no bar unless `horizontal: true`, and `ScrollBarProvider enabled={false}`
   hides every bar; in both cases the list still takes the wheel. A hidden bar takes no pointer, so
   hover and clicks reach the cards under it.

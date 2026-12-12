@@ -28,11 +28,24 @@ function nodeAt(root: ElementNode, path: number[]): ElementNode | undefined {
   return n;
 }
 
+/** The last node of the way that exists, and whether the way ends there. */
+function reach(root: ElementNode, path: number[]): ElementNode {
+  let n = root;
+  for (const i of path) {
+    const next = n.children[i] as ElementNode | undefined;
+    if (!next) break;
+    n = next;
+  }
+  return n;
+}
+
 /**
  * Keeps the focus of the screens under `root` for each history entry (`entry()` names the current
  * one), and gives it back when an entry that kept one is shown again. A screen whose content comes
  * later (a grid after its loading state) gets it once that content is there, for up to two
- * seconds; a key pressed meanwhile cancels it.
+ * seconds; a key pressed meanwhile cancels it. A grid that makes only the rows near the view keeps
+ * a stand-in where a far row is: the way leads to it first, it takes the focus and the grid makes the
+ * row, and the focus then goes on to the card.
  */
 export function useFocusMemory(root: () => ElementNode | undefined, entry: () => { pathname: string; depth: number }) {
   let pending: (() => void) | undefined;
@@ -49,6 +62,7 @@ export function useFocusMemory(root: () => ElementNode | undefined, entry: () =>
       if (!path) return;
       const until = Date.now() + 2000;
       let timer: ReturnType<typeof setTimeout>;
+      let entered = false;
       const stop = () => {
         clearTimeout(timer);
         removeEventListener("keydown", stop, true);
@@ -60,7 +74,15 @@ export function useFocusMemory(root: () => ElementNode | undefined, entry: () =>
         if (node && typeof node.onEnter === "function") {
           stop();
           if (activeElement() !== node) node.setFocus();
-        } else if (Date.now() < until) timer = setTimeout(attempt, 50);
+          return;
+        }
+        // The way stops at a focusable with nothing under it: a grid's stand-in for a row it has not made.
+        const near = r && !entered ? reach(r, path) : undefined;
+        if (near && near !== r && typeof near.onEnter === "function" && near.children.length === 0) {
+          entered = true;
+          near.setFocus();
+        }
+        if (Date.now() < until) timer = setTimeout(attempt, 50);
         else stop();
       };
       pending = stop;

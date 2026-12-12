@@ -121,8 +121,11 @@ Rules the OTT app follows:
 - **Focus given back**: `focus-memory.ts` keeps, per history entry (depth and path), the way from
   the frame to the focused node (child indexes), from `activeElement`. When an entry that kept
   one is shown again, it focuses that node once it exists (up to two seconds, for a screen whose
-  content loads late; a key pressed meanwhile cancels it). The lists follow the focus, so the rail
-  scrolls back to the card. `push` and the replaces forget the target entry's focus, so a screen
+  content loads late; a key pressed meanwhile cancels it). Where a long grid has not made the far
+  row yet, the way stops at the row's stand-in (a focusable with nothing under it): it focuses that
+  once, the grid makes the row, and the next try finds the card. The adapter's focus reveal scrolls
+  every list around the focus to show it and selects it there, so the page scrolls to a far row and
+  the next arrow goes on from it. `push` and the replaces forget the target entry's focus, so a screen
   opened anew starts at its `autofocus`.
 - **Cursor**: the adapter's pointer sets the canvas's cursor (`pointer` over what a click presses
   and over a scroll bar, `grab` and `grabbing` over a list that drags with `dragScroll`, the page's
@@ -161,7 +164,8 @@ insets (`stage.width - 2 * inset`) and its cards grow so the columns fill it, wi
 the left and the right. A screen scrolls as one page: a
 grid screen puts its rows into the screen's list with `CardGrid flat`, so the top bar and the
 heading scroll away with them under the one page scroll bar; never a grid that scrolls inside a
-fixed box under a fixed header. Text keeps the theme's sizes.
+fixed box under a fixed header. The grid makes only the rows near the view (built in, no prop), so a
+catalog of any length costs the nodes of the rows on screen. Text keeps the theme's sizes.
 
 **Every screen scrolls by default.** The root layout gives the app's bar once:
 `<ScrollBarProvider enabled={showScrollBars()} bar={bars}>` (`apps/ott/src/App.tsx`, `bars` from
@@ -196,6 +200,11 @@ pointer on something that is not a TV). What it does there, and what a new app s
 - **Turning the phone starts the app again** at the new size (`setupDesktop`): the renderer fixes
   its size when it starts. Only a new width counts: the browser's bars and the on-screen keyboard
   change the height alone, and the stage stays as it is under them.
+- **Back to the remote**: the app adds `nearestVisible` (`@tvui-kit/adapter-solidtv/focus-entry`,
+  after `scroll`): after the mouse or a finger scrolled a rail, a key that enters that rail lands on
+  the card that shows nearest the focus instead of scrolling back to the remembered one (an arrow
+  always moves one step from the focus, even when it was scrolled away). Leave
+  it out to keep the default (the remembered card, scrolled into place).
 - **Touch** comes from the adapter's `touch` extension, after `scroll` and `dragScroll`
   (`apps/ott/src/main.tsx`), and bars with `drag` and `show: "scroll"` (`apps/ott/src/scrollbars.ts`):
   a tap presses with no hover look, a swipe scrolls the list under it along its axis and glides,

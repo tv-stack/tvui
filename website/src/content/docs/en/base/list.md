@@ -91,6 +91,12 @@ Scrolled to its end, a list leaves after its last item the space it leaves befor
 
 The remote, the wheel, a drag and a [Scroll Bar](/base/scroll-bar) all stop at this same end. Under `@tvui-kit/adapter-solidtv` the end is set when the list is laid out and on each selection (the Row's or Column's `endOffset`), with no work per frame.
 
+### Focus that arrives from elsewhere
+
+The arrows scroll a list as they move its focus. Focus can also arrive without them: a key that enters a list the mouse scrolled sideways lands on the item that list remembered, an arrow from a focused item the mouse scrolled out of view goes on to its neighbour, focus given back to a far row of a page (going back to a screen, a `useFocus`), a row a long grid makes as focus comes to it. The focused item never stays hidden: after each focus change, every list around it that leaves it fully or partly out of view scrolls to where the arrows would have left it, and selects it, so the next arrow goes on from there. A list whose `scroll` keeps the focused item at its start (`auto`, `always`) brings it to its start, `center` centers it, and `edge` scrolls as little as it takes. A click leaves what it focused where it is.
+
+Under `@tvui-kit/adapter-solidtv` this is built in and runs once per focus change, never per frame. After the pointer scrolled a list, an app can choose instead to have a key that enters it land on what shows: see [Where the remote goes on after the pointer](/components/scroll-bar#where-the-remote-goes-on-after-the-pointer).
+
 ## Mouse and pointer
 
 With [`usePointer`](/base/pointer) running:

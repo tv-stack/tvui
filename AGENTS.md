@@ -21,13 +21,13 @@ below it:
 | `@tvui-kit/base`            | `packages/base`            | Unstyled behavior: focus, keys, state, accessibility and the host contract (`src/host`). Its components draw only through host components (`Box`, `Text`, `Focusable`, `HostList`, …). Their look comes from the props you pass.                                                  |
 | `@tvui-kit/component`       | `packages/component`       | The styled kit: each base component with the theme's look (`darkTheme`, `lightTheme`, `useTheme` in `src/theme/Theme.tsx`).                                                                                                                                                       |
 | `@tvui-kit/block`           | `packages/block`           | OTT screen blocks built from the styled components: `Card`, `ContentRail`, `HeroBanner`, `CardGrid`, `TopNav`, `SideNav`, `TitleDetail`, `EpisodeList`, `PlayerControls`, `SearchPanel`, `ProfilePicker`, `SettingsList`, states. One subpath per block (`@tvui-kit/block/rail`). |
-| `@tvui-kit/adapter-solidtv` | `packages/adapter-solidtv` | The adapter for `@solidtv/solid`: host components, focus, pointer, announcer, and opt-in extensions (`overlay`, `image`, `focus-scope`, `hover`, `clipboard`, `right-click`, `paste-files`, `motion`, `scroll`, `drag-scroll`, `touch`), one module each.                                         |
+| `@tvui-kit/adapter-solidtv` | `packages/adapter-solidtv` | The adapter for `@solidtv/solid`: host components, focus, pointer, announcer, and opt-in extensions (`overlay`, `image`, `focus-scope`, `hover`, `clipboard`, `right-click`, `paste-files`, `motion`, `scroll`, `drag-scroll`, `focus-entry`, `touch`), one module each. Built in: the focus reveal (`src/reveal.ts`) and `view`/`onScroll` (`src/view.ts`).                                         |
 | `@tvui-kit/adapter-test`    | `packages/adapter-test`    | A private, headless adapter for unit tests. Host nodes become plain records and a small focus engine drives Enter and the arrows. Not published.                                                                                                                                  |
 
 Other folders:
 
 - `website/`: the docs site (Astro). Pages are in `website/src/content/docs/{en,vi}/{base,component,block}/*.md`, plus guide pages in `en/` and `vi/`. Live previews are in `website/src/previews/{base,component,block}/<page>.tsx`. The site also has the apps gallery (`/apps`, from `website/src/apps.ts`) and each app's intro page (`website/src/pages/apps/<slug>.astro` and its `vi/` twin); the built app itself is copied in at `/apps/<slug>/preview/`.
-- `apps/ott/`: the OTT app (Vite), built from the blocks. It routes with `@solidjs/router` 2 (`apps/ott/src/router.tsx`: one route per screen, `push`/`showSection`/`back` over the router's `navigate`, focus given back on Back by `apps/ott/src/focus-memory.ts`; `vite.config.js` maps `@solidjs/web/server-functions` to the no-op `src/no-server-functions.ts`, which the router would otherwise bundle), and `apps/ott/vite.config.js` builds it for `<BASE_PATH>/apps/ott/preview/` when `BASE_PATH` is set (or `OTT_BASE`), relative otherwise. In a browser the stage covers the window and the document never scrolls (`apps/ott/src/desktop.ts`, `apps/ott/index.html`): every scroll happens inside the canvas. The stage is 1920x1080 or larger on a TV or a desktop (a wide or tall window grows it); on a phone or a tablet (`isTouch`, a coarse pointer) it is drawn at 0.5 CSS pixels per stage pixel and is at least 960x540 (`stageFor`), so a phone held upright lays out to a stage about 960 wide, and the canvas draws at most 2 device pixels per CSS pixel and 2560x1440 device pixels (`pixelRatioFor`). Screens lay out to `stage.width` and `stage.height`, never a fixed 1920x1080 or a TV-only width; it is read once at start (a resize reloads the page on a desktop, a new width does on a phone: the browser bars and the on-screen keyboard change only the height), so a TV does no resize work. On a phone `apps/ott/index.html` fixes the body (no pan, bounce or pull to refresh), turns off page zoom and keeps `viewport-fit` at `auto`, so the browser keeps the page out of the notch.
+- `apps/ott/`: the OTT app (Vite), built from the blocks. It routes with `@solidjs/router` 2 (`apps/ott/src/router.tsx`: one route per screen, `push`/`showSection`/`back` over the router's `navigate`, focus given back on Back by `apps/ott/src/focus-memory.ts`, which follows the kept child-index path and, where a grid has not made the far row yet, focuses its stand-in first; `vite.config.js` maps `@solidjs/web/server-functions` to the no-op `src/no-server-functions.ts`, which the router would otherwise bundle), and `apps/ott/vite.config.js` builds it for `<BASE_PATH>/apps/ott/preview/` when `BASE_PATH` is set (or `OTT_BASE`), relative otherwise. In a browser the stage covers the window and the document never scrolls (`apps/ott/src/desktop.ts`, `apps/ott/index.html`): every scroll happens inside the canvas. The stage is 1920x1080 or larger on a TV or a desktop (a wide or tall window grows it); on a phone or a tablet (`isTouch`, a coarse pointer) it is drawn at 0.5 CSS pixels per stage pixel and is at least 960x540 (`stageFor`), so a phone held upright lays out to a stage about 960 wide, and the canvas draws at most 2 device pixels per CSS pixel and 2560x1440 device pixels (`pixelRatioFor`). Screens lay out to `stage.width` and `stage.height`, never a fixed 1920x1080 or a TV-only width; it is read once at start (a resize reloads the page on a desktop, a new width does on a phone: the browser bars and the on-screen keyboard change only the height), so a TV does no resize work. On a phone `apps/ott/index.html` fixes the body (no pan, bounce or pull to refresh), turns off page zoom and keeps `viewport-fit` at `auto`, so the browser keeps the page out of the notch.
 - `.github/workflows/ci.yml` runs build, typecheck, tests and the size check on every pull request. `.github/workflows/pages.yml` deploys the site, built with `BASE_PATH=/tvui`, to this repository's own Pages on every push to `main`: https://tv-stack.github.io/tvui/. The org's homepage (https://tv-stack.github.io/) and its apps gallery (`/apps`) live in the `tv-stack/tv-stack.github.io` repository, which this repository does not write to. See the `tvui-deploy` skill.
 - `scripts/size-check.mjs`, `scripts/size/*.tsx` and `scripts/size-baseline.json`: the bundle-size check.
 - `test/conformance.tsx`: the adapter conformance suite. Every adapter runs it (`packages/adapter-test/src/conformance.test.ts`, `packages/adapter-solidtv/test/conformance.test.ts`).
@@ -195,8 +195,22 @@ The focus model is described in the `tvui-focus-navigation` skill. In short:
   the mouse leaving the page gives the page's own back, so an app's key-mode CSS (`cursor: none
   !important` in `apps/ott/index.html`) hides it. No new listener: a TV without a mouse runs none of it.
 - The wheel, the trackpad and the Scroll Bar (`@tvui-kit/component/scroll-bar`, with the adapter's
-  `scroll` extension) scroll a list by pixels and never move focus. The next remote key brings the
-  focused item back into view first (`revealFocus` in `packages/adapter-solidtv/src/scroll.ts`).
+  `scroll` extension) scroll a list by pixels and never move focus. The next arrow goes on from the
+  focused item as if it showed (Down to the row below, Right to its neighbour; nothing scrolls back
+  first), and the reveal below brings the item it lands on into view; OK on a focused item out of view,
+  or an arrow with nowhere to go, brings it back into view first (`revealFocus` in
+  `packages/adapter-solidtv/src/scroll.ts`), so OK never presses what does not show.
+  Focus that lands without a list's own arrows (a key into a rail the pointer scrolled, focus memory
+  or `useFocus` to a far row, a row a grid makes as focus comes to it) is brought into view too: after
+  each focus change, every list around the focused node that leaves it fully or partly hidden scrolls
+  to where its arrows would rest it (`auto`/`always` to its start, `center` centered, `edge` as little
+  as it takes) and selects it, so the next arrow goes on from there (`revealNode` in
+  `packages/adapter-solidtv/src/reveal.ts`, built in, run once per focus change and again when a list
+  around a just-given focus lays out, never per frame; a click's focus is left where it is). With the
+  opt-in `nearestVisible` (`@tvui-kit/adapter-solidtv/focus-entry`, after `scroll`), a key into a
+  list the pointer scrolled lands on its item that shows in full nearest the focus it comes from (the
+  one nearest the view when the focus is off it) and that list does not scroll; with none in full
+  view, the default holds. Inside the list that holds the focus, an arrow still goes to the neighbour. The OTT app turns it on (`apps/ott/src/main.tsx`).
   A row's `scrollBar()` takes the wheel and draws no bar unless `horizontal: true`; `ScrollBarProvider`
   (`enabled`) turns every bar below it off at runtime, and the wheel still scrolls.
 - Every screen scrolls by default: an app gives its bar once as `ScrollBarProvider`'s `bar`
@@ -220,6 +234,18 @@ The focus model is described in the `tvui-focus-navigation` skill. In short:
   list (at the top of the stage) gets the screen's side inset (`spacing.xl`, 64) as its end padding,
   so at the page's end the space below the last row is the space on its sides (`TitleDetail`, the
   OTT app's `Shell`); a page that fits does not scroll.
+- A long grid makes only the rows near the view (`useRowWindow` in
+  `packages/block/src/shared/row-window.ts`, used by `CardGrid`, flat or not): each row is a box of
+  its fixed height (so the scroller's length and a bar's thumb are the whole grid's, from the row count
+  and height), filled with its row when it shows, when it is within a row's height of the view, or
+  when it is the focused row or next to it; otherwise it holds a 0x0 stand-in `Focusable` that, given
+  focus (focus memory to a far card), makes the row and hands the focus to it (`autofocus` on the made
+  row). The adapter's `view` (what part of a node shows, at the scroll's target) and `onScroll` (after
+  a key's scroll, a reveal, a pointer frame or a layout) drive it; without them every row is made. While
+  the focus moves (a remote key, whose scroll follows it), the rows out of view are made and dropped
+  350 ms after it settles, so the scroll's frames stay free; any other scroll (the wheel, a bar, a drag,
+  a swipe and its glide) makes the buffer at once, so a glide never shows an empty row. A new
+  block whose rows can outgrow the screen uses `useRowWindow` the same way.
 - A `CardGrid` given a `width` fills it: its cards grow, keeping their shape, so the columns end at
   the width (the space after the last column is the space before the first), `cardWidth` is the
   least width, and without `columns` it fits as many as it can. Give a grid on a screen the width

@@ -6,6 +6,8 @@ import type { BoxProps, FocusableProps, ListProps, TextProps, VirtualListProps }
 import { toNodeProps } from "./translate";
 import { toHostKey, type KeyLike } from "./text";
 import { setPressTarget, takeOffered, type PressTarget } from "./press";
+import { focusedByPointer, revealAfterLayout, watchFocus } from "./reveal";
+import { scrolled } from "./view";
 
 // The focus manager and the pointer call handlers under their owner, where Solid 2.0 refuses signal
 // writes; app callbacks run with none, as an ordinary event handler runs.
@@ -162,7 +164,10 @@ export function Focusable(props: FocusableProps): Element {
       onMouseClick={function (this: ElementNode, event, node) {
         props.onMouseClick?.call(this, event, node);
         if (props.disabled) return;
-        if (!isFocused(node)) node.setFocus();
+        if (!isFocused(node)) {
+          focusedByPointer(node);
+          node.setFocus();
+        }
         // A click whose press the pointer layer did not see (useMouse alone, without the kit's
         // usePointer): the press and its release, at once.
         if (props.onPointerDown && !takeOffered(node)) {
@@ -203,7 +208,7 @@ export function Focusable(props: FocusableProps): Element {
  * and the stage's end), so the end mirrors the start: against the stage, the last child ends as far
  * before the stage's end as the list rests in from its start (a rail at the safe area ends at the
  * safe area); in a clipping parent, at the parent's end. Without it the list stopped two gaps before
- * the stage's end. `listView` in ./scroll reads the same end for the pointer: keep the two in step.
+ * the stage's end. `listView` in ./view reads the same end for the pointer: keep the two in step.
  */
 function holdWhileFits(node: ElementNode, vertical: boolean, scroll: ListProps["scroll"]): void {
   const [axis, size, abs] = vertical ? (["y", "height", "absY"] as const) : (["x", "width", "absX"] as const);
@@ -224,6 +229,7 @@ function holdWhileFits(node: ElementNode, vertical: boolean, scroll: ListProps["
 
 /** A kit list as @solidtv/solid's `Row` (horizontal) or `Column` (vertical). */
 export function List(props: ListProps): Element {
+  watchFocus();
   // Read once: a list is a Row or a Column for good.
   const vertical = untrack(() => props.orientation === "vertical");
   const rest = omit(props, "orientation", "onSelectedChange", "onSelectedChanged", "onFocusChanged", "ref");
@@ -232,11 +238,15 @@ export function List(props: ListProps): Element {
     (props.onSelectedChanged as Function | undefined)?.call(this, index, ...args);
     call(props.onSelectedChange, index);
     holdWhileFits(this, vertical, props.scroll);
+    // After @solidtv/solid's scrolling, which runs next: the grids that create rows near the view hear it.
+    scrolled();
   };
   const onLayout = function (this: ElementNode, node: ElementNode, ...args: unknown[]) {
     // The kit's onLayout, as toNodeProps translated it.
     ((native as { onLayout?: Function }).onLayout)?.call(this, node, ...args);
     holdWhileFits(node, vertical, props.scroll);
+    revealAfterLayout(node);
+    scrolled();
   };
   const onFocusChanged = function (this: ElementNode, hasFocus: boolean, focused: ElementNode | undefined, ...args: unknown[]) {
     (props.onFocusChanged as Function | undefined)?.call(this, hasFocus, focused, ...args);

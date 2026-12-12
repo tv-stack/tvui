@@ -69,6 +69,16 @@ Give the grid the width between the screen's insets, and its columns fill it: th
 />;
 ```
 
+### Rows made near the view
+
+A long grid makes only the rows near the view: those that show, a row's height above and below them, and the rows next to the focused one, so an arrow always lands on a row that exists. Every other row is an empty box of the row's height, so the page is as long as the whole grid: the scroll bar's thumb is sized for every row, and the keys, the wheel, a drag and a swipe stop with the same space after the last row. Rows far behind are let go, and made again when they come back.
+
+- **On a TV**, the remote's scroll makes the rows that show at once, and the rows out of view (the buffer, the focused row's neighbours) once its scroll has ended, so the frames of the scroll stay free. Nothing runs per frame.
+- **With a mouse, a drag or a swipe**, the buffer is made at once as the list moves, so a fast glide never shows an empty row. An arrow from a focused card the pointer scrolled far away goes to the row next to it, which is kept made, and scrolls it into view.
+- **Focus given to a row that is not made** (going back to a screen that remembered a far card) lands on the row's stand-in, which makes the row and hands the focus to it; the page then scrolls the row into view.
+
+It is built in: nothing to turn on, and a short grid that fits makes all its rows. It needs the adapter's `view` and `onScroll` ([Host components](/base/host)); `@tvui-kit/adapter-solidtv` has both. Under an adapter without them, the grid makes every row.
+
 ## Props
 
 `CardGrid` takes the [List](/components/list) props except `children`, `orientation`, `selected` and `onSelectedChange` (`autofocus`, `scroll`, `width`, `height`…), plus:
@@ -96,6 +106,7 @@ Give the grid the width between the screen's insets, and its columns fill it: th
 - **Up / Down** move between rows and keep the column; a shorter last row takes its last card.
 - **Enter** calls `onSelect`.
 - The rows scroll to keep the focused one in view. With `flat`, the screen's list scrolls instead.
+- Focus given to a far card (focus memory, `useFocus`) brings its row into view, made if it was not; Up and Down go on from it.
 
 ## Mouse and pointer
 

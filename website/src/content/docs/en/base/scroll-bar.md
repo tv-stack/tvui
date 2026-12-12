@@ -91,7 +91,7 @@ Every [Box](/base/host#box) prop except `children` and `direction`, plus:
 
 ## Focus and remote keys
 
-It takes no focus and no keys; the list scrolls by focus as before. After the pointer scrolled a list, the adapter brings the focused item back into view on the first remote arrow or **OK**, which does nothing else.
+It takes no focus and no keys; the list scrolls by focus as before. After the pointer scrolled a list, the next arrow moves on from the focus even when it is out of view, and the item it lands on scrolls into view; **OK** on a focused item out of view brings it back into view and does nothing else.
 
 ## Mouse and pointer
 

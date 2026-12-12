@@ -72,7 +72,7 @@ Use `onFocusItem` to follow the focus, for example to show the focused title in 
 
 With [`usePointer`](/base/pointer) running, hovering a card shows its hover look and a click focuses it and calls `onSelect`; the arrows go on from the focused card. The vertical wheel steps between rails as Up and Down would; the horizontal wheel (a trackpad swipe) scrolls the row as Left and Right. The rail adds no pointer code of its own.
 
-With a `scrollBar`, a sideways swipe (or Shift with the wheel) scrolls the row by pixels instead of card by card. A row draws no bar by default; with `scrollBar({ horizontal: true })`, a bar under the cards shows while the pointer is in use: drag its thumb or click its track to scroll the row. The first remote key after that brings the focused card back into view.
+With a `scrollBar`, a sideways swipe (or Shift with the wheel) scrolls the row by pixels instead of card by card. A row draws no bar by default; with `scrollBar({ horizontal: true })`, a bar under the cards shows while the pointer is in use: drag its thumb or click its track to scroll the row. An arrow after that moves on from the focused card even when the row scrolled it away, and the card it lands on scrolls into view; **OK** on a card out of view brings it back into view first.
 
 ```tsx
 import { scrollBar } from "@tvui-kit/component/scroll-bar";

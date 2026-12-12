@@ -1,0 +1,231 @@
+// Focus that lands without a list's own key scroll is brought into view: a key that enters a rail the
+// wheel scrolled, focus given to a far row of a page. A key goes on from the focused item even when
+// the pointer scrolled it away. With the `nearestVisible` extension, a key into a rail the pointer
+// scrolled focuses what shows there instead, and nothing scrolls back.
+import { afterEach, expect, test, vi } from "vitest";
+import { flush } from "solid-js";
+import type { ElementNode } from "@solidtv/solid";
+import { Box, Button, List, extendAdapter, type HostAdapter } from "@tvui-kit/base";
+import { ScrollBar } from "@tvui-kit/base/scroll-bar";
+import { mountWithPointer } from "./harness";
+import { solidtv } from "../src";
+import { scroll } from "../src/scroll";
+import { nearestVisible } from "../src/focus-entry";
+import { setKeyEntry } from "../src/scroll";
+
+let pointer: ReturnType<typeof mountWithPointer>;
+afterEach(() => {
+  pointer.cleanup();
+  // The extension sets the scroll extension's key entry for the app; the next test starts without it.
+  setKeyEntry(undefined);
+});
+
+/** A remote key: the window hears it first (the scroll extension), then the focus manager, unless it was taken. */
+async function press(key: string, keyCode: number) {
+  const e = Object.assign(new Event("keydown", { cancelable: true }), { key, keyCode });
+  Object.defineProperty(e, "isTrusted", { value: true });
+  (pointer.window as EventTarget).dispatchEvent(e);
+  if (!e.defaultPrevented) await pointer.key(key, keyCode);
+  await pointer.wait(400);
+}
+const DOWN = ["ArrowDown", 40] as const;
+
+/** Two rails of eight cards (`width` wide, `step` apart) in a page; returns the rails and the page. */
+function rails(adapter: HostAdapter, width = 400, step = 500) {
+  let frameTime = 0;
+  vi.stubGlobal("requestAnimationFrame", (cb: (t: number) => void) => setTimeout(() => cb((frameTime += 16)), 16));
+  vi.stubGlobal("cancelAnimationFrame", (h: ReturnType<typeof setTimeout>) => clearTimeout(h));
+  const lists: ElementNode[] = [];
+  let page!: ElementNode;
+  pointer = mountWithPointer(
+    () => (
+      <Box width={1920} height={1080}>
+        <List ref={page} orientation="vertical" gap={0} width={1920} height={800} scroll="edge">
+          {[0, 1].map((r) => (
+            <Box y={r * 400} width={1920} height={400}>
+              <List ref={(n) => (lists[r] = n as ElementNode)} gap={step - width} width={8 * step} height={400} scroll="auto">
+                {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
+                  // The x a flex layout gives each card (the harness lays out without writing it).
+                  <Button label={`Card ${r}.${i}`} x={i * step} width={width} height={400} />
+                ))}
+              </List>
+              <ScrollBar target={() => lists[r]} orientation="horizontal" y={384} width={1920} />
+            </Box>
+          ))}
+        </List>
+      </Box>
+    ),
+    {},
+    adapter,
+  );
+  return { top: lists[0]!, bottom: lists[1]!, page };
+}
+
+/** Scrolls a rail sideways with the wheel, by `by` pixels: the lower one (at 600), or the one at `y`. */
+async function wheelRail(by: number, y = 600) {
+  await pointer.move(960, y);
+  const e = Object.assign(new Event("wheel"), { deltaX: by, deltaY: 0, deltaMode: 0, wheelDeltaX: -by, clientX: 960, clientY: y, pageX: 960, pageY: y });
+  (pointer.window as EventTarget).dispatchEvent(e);
+  // A new wheel gesture next time.
+  await pointer.wait(400);
+}
+
+/** Where a node starts on the stage, sideways: its list's place plus its own. */
+const stageX = (card: ElementNode) => (card.parent!.x ?? 0) + (card.x ?? 0);
+const xOf = (list: ElementNode) => list.x ?? 0;
+
+test("a key into a rail the wheel scrolled focuses the card it remembered and scrolls it to where keys rest it", async () => {
+  const { top, bottom } = rails(extendAdapter(solidtv, scroll));
+  await pointer.focus(top.children[0] as ElementNode);
+  await wheelRail(1200);
+  expect(xOf(bottom)).toBe(-1200);
+  await press(...DOWN);
+  const card = pointer.active()!;
+  expect(card).toBe(bottom.children[0]);
+  // A rail that keeps the focused card at its start (`auto`) brings it back there: fully in view.
+  expect(xOf(bottom)).toBe(0);
+  expect(stageX(card)).toBeGreaterThanOrEqual(0);
+  expect(stageX(card) + card.width).toBeLessThanOrEqual(1920);
+});
+
+test("with nearestVisible, the key focuses the card that shows nearest the focus, and the rail stays where the wheel left it", async () => {
+  const { top, bottom } = rails(extendAdapter(solidtv, scroll, nearestVisible));
+  await pointer.focus(top.children[0] as ElementNode);
+  await wheelRail(1200);
+  await press(...DOWN);
+  const card = pointer.active()!;
+  expect(xOf(bottom)).toBe(-1200);
+  // Cards 3 (1500 - 1200 = 300) to 5 show in full; card 3 is the nearest to card 0 above.
+  expect(card).toBe(bottom.children[3]);
+  expect(stageX(card)).toBe(300);
+  // The next key moves on as keys do.
+  await press("ArrowRight", 39);
+  expect(pointer.active()).toBe(bottom.children[4]);
+});
+
+test("with nearestVisible, a rail with no card in full view falls back to the remembered card, scrolled into place", async () => {
+  // Cards 1800 wide, 1900 apart: scrolled by 1000, card 0 shows from -1000 and card 1 from 900, both cut.
+  const { top, bottom } = rails(extendAdapter(solidtv, scroll, nearestVisible), 1800, 1900);
+  await pointer.focus(top.children[0] as ElementNode);
+  await wheelRail(1000);
+  expect(xOf(bottom)).toBe(-1000);
+  await press(...DOWN);
+  expect(pointer.active()).toBe(bottom.children[0]);
+  expect(xOf(bottom)).toBe(0);
+});
+
+/** A page of five 400-tall rows of one button each, in a 1080-tall stage. */
+function page(adapter: HostAdapter) {
+  let frameTime = 0;
+  vi.stubGlobal("requestAnimationFrame", (cb: (t: number) => void) => setTimeout(() => cb((frameTime += 16)), 16));
+  vi.stubGlobal("cancelAnimationFrame", (h: ReturnType<typeof setTimeout>) => clearTimeout(h));
+  let list!: ElementNode;
+  pointer = mountWithPointer(
+    () => (
+      <Box width={1920} height={1080}>
+        <List ref={list} orientation="vertical" gap={0} width={1920} height={2000} scroll="edge">
+          {[0, 1, 2, 3, 4].map((i) => (
+            <Button label={`Row ${i}`} y={i * 400} width={1920} height={400} />
+          ))}
+        </List>
+        <ScrollBar target={() => list} x={1904} height={1080} />
+      </Box>
+    ),
+    {},
+    adapter,
+  );
+  return list;
+}
+
+test("focus given to a far row (focus memory, useFocus) scrolls the page to show it, and the next arrow goes on from it", async () => {
+  const list = page(solidtv);
+  await pointer.focus(list.children[0] as ElementNode);
+  solidtv.focus(list.children[4] as ElementNode);
+  flush();
+  await pointer.wait(50);
+  // Edge scrolling: as little as it takes, so the row ends at the stage's end.
+  expect(list.y).toBe(-920);
+  expect(list.selected).toBe(4);
+  await pointer.key("ArrowUp", 38);
+  expect(pointer.active()).toBe(list.children[3]);
+});
+
+/** Scrolls the page down with the wheel, by `by` pixels. */
+async function wheelPage(by: number) {
+  await pointer.move(960, 500);
+  (pointer.window as EventTarget).dispatchEvent(Object.assign(new Event("wheel"), { deltaX: 0, deltaY: by, deltaMode: 0, wheelDeltaY: -by, clientX: 960, clientY: 500, pageX: 960, pageY: 500 }));
+  await pointer.wait(400);
+}
+
+/** Whether a node shows in full on the 1920x1080 stage, given where its list is. */
+const shownInFull = (node: ElementNode) => {
+  const x = (node.parent!.x ?? 0) + (node.x ?? 0);
+  const y = (node.parent!.y ?? 0) + (node.y ?? 0);
+  return x >= 0 && x + node.width <= 1920 && y >= 0 && y + node.height <= 1080;
+};
+
+for (const [mode, extensions] of [
+  ["by default", [scroll]],
+  ["with nearestVisible", [scroll, nearestVisible]],
+] as const) {
+  test(`${mode}, Down from a focused row the wheel scrolled away goes to the row below and scrolls the page to it`, async () => {
+    const list = page(extendAdapter(solidtv, ...extensions));
+    await pointer.focus(list.children[0] as ElementNode);
+    await wheelPage(900);
+    expect(list.y ?? 0).toBe(-900);
+    await press(...DOWN);
+    // Not back to row 0 first, and not to the row that shows (3): the row below the focus.
+    expect(pointer.active()).toBe(list.children[1]);
+    expect(shownInFull(pointer.active()!)).toBe(true);
+    await press(...DOWN);
+    expect(pointer.active()).toBe(list.children[2]);
+  });
+
+  test(`${mode}, Down from a card the wheel scrolled out of its rail goes to the row below, its card in full view`, async () => {
+    const { top, bottom } = rails(extendAdapter(solidtv, ...extensions));
+    await pointer.focus(top.children[1] as ElementNode);
+    await wheelRail(1200, 200);
+    expect(xOf(top)).toBe(-1200);
+    await press(...DOWN);
+    // The lower rail was not scrolled: its remembered card, in both modes.
+    expect(pointer.active()).toBe(bottom.children[0]);
+    expect(shownInFull(pointer.active()!)).toBe(true);
+  });
+
+  test(`${mode}, Right from a card the wheel scrolled out of its rail focuses its neighbour and scrolls it into view`, async () => {
+    const { top } = rails(extendAdapter(solidtv, ...extensions));
+    await pointer.focus(top.children[1] as ElementNode);
+    await wheelRail(1200, 200);
+    await press("ArrowRight", 39);
+    expect(pointer.active()).toBe(top.children[2]);
+    expect(shownInFull(pointer.active()!)).toBe(true);
+  });
+
+  test(`${mode}, OK on a card the wheel scrolled away brings it back into view and presses nothing`, async () => {
+    const list = page(extendAdapter(solidtv, ...extensions));
+    await pointer.focus(list.children[0] as ElementNode);
+    await wheelPage(900);
+    await press("Enter", 13);
+    expect(pointer.active()).toBe(list.children[0]);
+    expect(list.y ?? 0).toBe(0);
+  });
+}
+
+test("Down from a card the wheel scrolled away, into a rail the wheel scrolled too: the remembered card in place, or with nearestVisible the card that shows nearest", async () => {
+  for (const [extensions, card, x] of [
+    [[scroll], 0, 0],
+    // The focus (card 0, at -1200) is off the stage: card 3, the first that shows in full, is the nearest.
+    [[scroll, nearestVisible], 3, -1200],
+  ] as const) {
+    const { top, bottom } = rails(extendAdapter(solidtv, ...extensions));
+    await pointer.focus(top.children[0] as ElementNode);
+    await wheelRail(1200, 200);
+    await wheelRail(1200);
+    await press(...DOWN);
+    expect(pointer.active()).toBe(bottom.children[card]);
+    expect(xOf(bottom)).toBe(x);
+    expect(shownInFull(pointer.active()!)).toBe(true);
+    pointer.cleanup();
+    setKeyEntry(undefined);
+  }
+});

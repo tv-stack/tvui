@@ -1,6 +1,7 @@
 import { For, Show, createMemo, createSignal, omit, untrack, type Element } from "solid-js";
-import { Box, List, Text, useTheme, type HostNode, type ListProps, type OmitProps, type ScrollBarFeature, useScrollBar } from "@tvui-kit/component";
+import { Box, Focusable, List, Text, useTheme, type HostNode, type ListProps, type OmitProps, type ScrollBarFeature, useScrollBar } from "@tvui-kit/component";
 import { Card, cardHeight, cardSize, type CardItem, type CardVariant } from "../card";
+import { useRowWindow } from "../shared/row-window";
 import { chunk, lineOf, textOf } from "../shared/style";
 
 export interface CardGridProps<T extends CardItem = CardItem> extends OmitProps<ListProps, "children" | "orientation" | "selected" | "onSelectedChange"> {
@@ -48,7 +49,9 @@ export interface CardGridProps<T extends CardItem = CardItem> extends OmitProps<
 
 /**
  * Cards in rows of `columns`. The arrows move in two dimensions: Up and Down keep the column (or
- * the last card of a shorter row), and the grid scrolls to keep the focused row in view.
+ * the last card of a shorter row), and the grid scrolls to keep the focused row in view. A long grid
+ * makes only the rows near the view and the focus; the others keep their height, so the scroller and
+ * its bar measure the whole grid, and focus given to a far card makes its row and brings it into view.
  */
 export function CardGrid<T extends CardItem = CardItem>(props: CardGridProps<T>) {
   const theme = useTheme();
@@ -79,8 +82,19 @@ export function CardGrid<T extends CardItem = CardItem>(props: CardGridProps<T>)
       <Text {...textOf(theme, "md")}>{props.title}</Text>
     </Show>
   );
-  const rowOf = (row: T[], r: () => number, autofocus?: boolean) => (
-    <List orientation="horizontal" autofocus={autofocus} height={rowHeight()} gap={gap()} selected={Math.min(column(), row.length - 1)} onSelectedChange={setColumn}>
+  const rowGap = () => props.rowGap ?? theme.spacing.lg;
+  // Flat, the first row's box holds the title above its cards, and each later one `rowGap` above them.
+  const slotHeight = (r: number) => (untrack(() => props.flat) ? (r === 0 ? top() : rowGap()) : 0) + rowHeight();
+  // The rows near the view, the focused row and the rows next to it are made; the others are empty
+  // boxes of their height, so the grid is as long as all its rows.
+  const rowWindow = useRowWindow({ count: () => rows().length, heightOf: slotHeight, buffer: () => rowHeight() + rowGap() });
+  // `autofocus` focuses the first row when the grid is made, not when the row is made again later.
+  let autofocused = false;
+  const rowOf = (row: T[], r: () => number, autofocus?: boolean) => {
+    const take = (autofocus && !autofocused) || rowWindow.takesFocus(untrack(r));
+    if (autofocus) autofocused = true;
+    return (
+      <List orientation="horizontal" autofocus={take} height={rowHeight()} gap={gap()} selected={Math.min(column(), row.length - 1)} onSelectedChange={setColumn}>
         <For each={row}>
           {(item, c) => {
             const index = () => r() * columns() + c();
@@ -96,14 +110,28 @@ export function CardGrid<T extends CardItem = CardItem>(props: CardGridProps<T>)
                 onFocusChange={(focused) => {
                   if (!focused) return;
                   setColumn(c());
+                  rowWindow.focus(r());
                   props.onFocusItem?.(item, index());
                 }}
               />
             );
           }}
         </For>
-    </List>
-  );
+      </List>
+    );
+  };
+  // A row that is not made: a stand-in in the row's place that takes focus given to the row (focus
+  // given back to a far row lands on it), makes the row, and hands the focus to it. Draws nothing.
+  const standIn = (r: number) => <Focusable width={0} height={0} alpha={0} onFocusChange={(focused) => focused && rowWindow.enter(r)} />;
+  // Row `r` in its box: made when near the view or the focus, else its stand-in.
+  const rowIn = (row: T[], r: () => number, autofocus?: boolean) =>
+    rowWindow.windowed ? (
+      <Show when={rowWindow.near(r())} fallback={standIn(untrack(r))}>
+        {rowOf(row, r, autofocus)}
+      </Show>
+    ) : (
+      rowOf(row, r, autofocus)
+    );
   // A clipping grid keeps room outside its width and height for the focus ring (and a focus scale),
   // so a focused card at an edge is never cut. Inside a box of the grid's own place and size (which a
   // flex parent can lay out), the clip box reaches `room` past it on every side and holds the title
@@ -124,8 +152,18 @@ export function CardGrid<T extends CardItem = CardItem>(props: CardGridProps<T>)
         )
       }
     >
-      <List scroll="auto" gap={props.rowGap ?? theme.spacing.lg} x={at?.x} y={at?.y} padding={at ? [0, 0, at.end, 0] : undefined} {...rest} ref={ref} orientation="vertical">
-        <For each={rows()}>{(row, r) => rowOf(row, r)}</For>
+      <List scroll="auto" gap={rowGap()} x={at?.x} y={at?.y} padding={at ? [0, 0, at.end, 0] : undefined} {...rest} ref={ref} orientation="vertical">
+        <For each={rows()}>
+          {(row, r) => {
+            if (!rowWindow.windowed) return rowOf(row, r);
+            const place = rowWindow.place(untrack(r));
+            return (
+              <Box ref={place} height={rowHeight()}>
+                {rowIn(row, r)}
+              </Box>
+            );
+          }}
+        </For>
       </List>
     </Show>
   );
@@ -156,10 +194,18 @@ export function CardGrid<T extends CardItem = CardItem>(props: CardGridProps<T>)
           {(row, r) => {
             // chunk() makes new rows when the items change, so a row's place is fixed for its life.
             const first = untrack(r) === 0;
+            const place = rowWindow.place(untrack(r));
             return (
-              <Box direction="column" gap={theme.spacing.sm} x={props.x} padding={first ? undefined : [props.rowGap ?? theme.spacing.lg, 0, 0, 0]}>
+              <Box
+                ref={place}
+                direction="column"
+                gap={theme.spacing.sm}
+                x={props.x}
+                height={rowWindow.windowed ? slotHeight(untrack(r)) : undefined}
+                padding={first ? undefined : [rowGap(), 0, 0, 0]}
+              >
                 {first ? title() : undefined}
-                {rowOf(row, r, first && props.autofocus)}
+                {rowIn(row, r, first && props.autofocus)}
               </Box>
             );
           }}

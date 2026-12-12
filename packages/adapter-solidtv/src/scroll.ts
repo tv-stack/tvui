@@ -4,61 +4,19 @@
 // `createRendererWith([scroll], options, target)`, from `@tvui-kit/adapter-solidtv/scroll`.
 import { createEffect, createSignal, getOwner, onCleanup, runWithOwner } from "solid-js";
 import { Config, ElementNode, activeElement } from "@solidtv/solid";
-import { revealScroll, smoothScrollAt, wheelAlong, wheelKind, wheelPixels } from "@tvui-kit/core/scroll-bar";
+import { smoothScrollAt, wheelAlong, wheelKind, wheelPixels } from "@tvui-kit/core/scroll-bar";
 import type { HostAdapterExtension, HostScroll, HostScrollBarInput, HostScrollMetrics, PointerOptions } from "@tvui-kit/base";
 import type { Orientation } from "@tvui-kit/core";
 import { clearCursor, holdCursor } from "./cursor";
 import { animationFrames, prefersReducedMotion } from "./motion";
+import { restingOffset, settleFocus } from "./reveal";
+import { absOf, axisOf, contentOf, listView, orientationOf, restOf, scrolled, type ListNode } from "./view";
 
 /** Wheel events this close together (in milliseconds) are one gesture. */
 const GESTURE = 150;
 
-/** What @solidtv/solid's list scrolling (withScrolling) keeps on a Row or a Column. */
-interface ListNode extends ElementNode {
-  /** Where the list sat before it first scrolled. */
-  _initialPosition?: number;
-  /** Where its last scroll sent it. */
-  _targetPosition?: number;
-  /** The parent's place on the stage less the list's, from the first scroll. */
-  _screenOffset?: number;
-  /** The position it scrolls back to at its start. */
-  offset?: number;
-}
-
 export const ratio = () => Config.rendererOptions?.deviceLogicalPixelRatio || 1;
-const axisOf = (o: Orientation) => (o === "vertical" ? "y" : "x");
-const sizeOf = (o: Orientation) => (o === "vertical" ? "height" : "width");
-const absOf = (node: ElementNode, o: Orientation) => ((o === "vertical" ? node.lng.absY : node.lng.absX) as number) || 0;
-
-/** Where the list rests in its parent: before its first scroll, or now when it never scrolled. */
-const restOf = (node: ListNode, o: Orientation) => node._initialPosition ?? (node[axisOf(o)] as number) ?? 0;
-
-/**
- * Where a list shows, along its axis, in stage pixels: `at`, where its box starts at rest; `end`,
- * where the part that shows ends (its clipping parent's end, else the stage's); `trail`, the space
- * it keeps after its content once scrolled to its end. That is the end the remote stops at
- * (`holdWhileFits` in ./host sets it): in a clipping parent none, against the stage as far in from
- * the stage's start as the list rests, so a rail at the safe area ends at the safe area.
- */
-export function listView(node: ElementNode, o: Orientation): { at: number; end: number; trail: number } {
-  const parent = node.parent;
-  // The parent's place on the stage, which the list's scrolling never moves, and the list's rest in it.
-  const from = parent ? absOf(parent, o) : 0;
-  const at = from + restOf(node as ListNode, o);
-  if (parent?.clipping) return { at, end: from + ((parent[sizeOf(o)] as number) || 0), trail: 0 };
-  const root = (node.lng as { stage?: { root?: { w: number; h: number } } }).stage?.root;
-  return { at, end: (o === "vertical" ? root?.h : root?.w) ?? (o === "vertical" ? 1080 : 1920), trail: Math.max(0, at) };
-}
-
-/** The list's content length: how far its children reach, or its own laid-out size (with its padding) when longer. */
-function contentOf(node: ElementNode, o: Orientation): number {
-  let end = 0;
-  for (const child of node.children) {
-    if (!(child instanceof ElementNode)) continue;
-    end = Math.max(end, ((child[axisOf(o)] as number) || 0) + ((child[sizeOf(o)] as number) || 0));
-  }
-  return Math.max(end, (node[sizeOf(o)] as number) || 0);
-}
+export { listView };
 
 /**
  * A list's metrics now: the animated position, against where it rests. The viewport is the part
@@ -109,6 +67,7 @@ export function scrollListTo(node: ElementNode, o: Orientation, offset: number):
   const position = rest - offset;
   list._targetPosition = position;
   place(list, axis, position);
+  scrolled();
 }
 
 // One frame loop, running while a list is watched or moving: it moves the lists first (the last
@@ -177,6 +136,7 @@ const moved = new Set<ElementNode>();
 
 /** Moves a list to `offset` on the next frame: eased with `smooth` (unless motion is reduced), else at once. */
 function moveList(node: ElementNode, o: Orientation, offset: number, smooth = false): void {
+  settleFocus();
   // A new target mid-ease eases on from where the list is now.
   motions.set(node, { o, to: offset, smooth: smooth && !prefersReducedMotion(), from: scrollMetrics(node, o).offset });
   moved.add(node);
@@ -346,11 +306,28 @@ function listen(): () => void {
     runWithOwner(null, () => setPointer(false));
     // The cursor goes back to the page's own (an app hides it in key mode), even when the key stops here.
     clearCursor();
-    // Back from the pointer: an arrow or OK first brings the focused item back in view, if the pointer
-    // scrolled it away, and does nothing else.
     if (moved.size === 0) return;
-    const revealed = revealFocus();
-    if (revealed && /^(Arrow|Enter$)/.test(e.key)) {
+    // A key stops what the pointer set moving (a wheel's ease, a drag's glide): the keys move the lists now.
+    motions.clear();
+    for (const node of moved) if (!node.parent) moved.delete(node);
+    // Back from the pointer. An arrow goes on from the focused item as if it still showed: the item it
+    // moves to is brought into view by the reveal (./reveal), and in a list the pointer scrolled that
+    // it enters, it lands on the remembered item (or, with `nearestVisible`, on what shows). An arrow
+    // that moves nothing (an edge), OK or another key brings the focused item back into view first;
+    // OK does nothing more, so what it presses is what shows.
+    keyEntry?.(moved);
+    if (e.key.startsWith("Arrow")) {
+      const from = activeElement();
+      const lists = new Set(moved);
+      moved.clear();
+      setTimeout(() => {
+        if (activeElement() !== from) return;
+        lists.forEach((list) => moved.add(list));
+        revealFocus();
+      });
+      return;
+    }
+    if (revealFocus() && e.key === "Enter") {
       e.preventDefault();
       e.stopImmediatePropagation();
     }
@@ -385,18 +362,19 @@ function listen(): () => void {
 }
 
 /**
- * Brings the focused node into view in each list the pointer scrolled that holds it, eased, and
- * forgets those lists. Returns whether any list had to move. The extension calls it on the first
- * remote key after the pointer scrolled.
+ * Brings the focused node back into view in each list the pointer scrolled that holds it, eased, to
+ * where the keys would rest it (see `restingOffset` in ./reveal), and forgets the lists the pointer
+ * scrolled: focus that later enters one of them by a key is brought into view by the reveal
+ * (./reveal). Returns whether any list had to move. The extension calls it on the first remote key
+ * after the pointer scrolled.
  */
 export function revealFocus(): boolean {
   let revealed = false;
   let child = activeElement() as ElementNode | undefined;
   for (let list = child?.parent; child && list; child = list, list = list.parent) {
     if (!moved.has(list)) continue;
-    const o: Orientation = list.flexDirection === "column" ? "vertical" : "horizontal";
-    const start = (child[axisOf(o)] as number) || 0;
-    const next = revealScroll(scrollMetrics(list, o), start, (child[sizeOf(o)] as number) || 0, (list.gap as number) || 0);
+    const o = orientationOf(list);
+    const next = restingOffset(list, child, o);
     if (next === null) continue;
     moveList(list, o, next, true);
     revealed = true;
@@ -404,6 +382,14 @@ export function revealFocus(): boolean {
   moved.clear();
   return revealed;
 }
+
+/**
+ * What the first remote key after the pointer scrolled does first, given the lists the pointer
+ * scrolled: picks the child each of them gives a key that enters it. Set by the `nearestVisible`
+ * extension (./focus-entry).
+ */
+let keyEntry: ((moved: Set<ElementNode>) => void) | undefined;
+export const setKeyEntry = (entry: typeof keyEntry) => void (keyEntry = entry);
 
 const hostScroll: HostScroll = {
   watch,
