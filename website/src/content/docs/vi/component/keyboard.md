@@ -70,6 +70,25 @@ import { alphabetLayout } from "@tvui-kit/component/keyboard/layouts";
 />;
 ```
 
+### Lưới chữ và số
+
+`alphanumericGridLayout` là một lưới 12 cột bằng nhau: `a` đến `l`, `m` đến `x`, rồi `y`, `z` và `0` đến `9`. Hàng cuối có `#$%` (sang trang ký hiệu), Shift, `@`, `.`, Space rộng, Clear và Delete. Shift, Space và Delete hiện icon (`arrowUpFromLine`, `space` và `deleteLeft` từ `@tvui-kit/core/icons`). Bố cục không có phím Done; Back rời bàn phím. Id của nó là `"abc"`, nên phím `ABC` của trang ký hiệu quay về đúng nó. `variant="outline"` vẽ phím có viền và tô kín phím đang focus:
+
+<tv-preview name="component/keyboard/grid"></tv-preview>
+
+```tsx
+import { alphanumericGridLayout } from "@tvui-kit/component/keyboard/layouts";
+
+<Keyboard
+  target={target}
+  variant="outline"
+  size="lg"
+  layouts={[alphanumericGridLayout, symbolsLayout, symbolsMoreLayout]}
+/>;
+```
+
+Focus vẫn đi theo vị trí. Từ Space bấm Lên sẽ tới `4`, phím nằm trên tâm của nó; từ `#$%`, Clear và Delete, mỗi phím rộng bằng hai phím, bấm Lên sẽ tới phím bên trái trong hai phím phía trên. `#$%` và `ABC` nằm cùng một chỗ, nên chuyển sang trang ký hiệu rồi quay lại thì focus vẫn ở chỗ cũ.
+
 ### Bàn phím số
 
 `numericLayout` là bàn phím số có dấu thập phân và phím di chuyển caret; `pinLayout` là bàn phím PIN có Clear và một phím Done rộng; `phoneLayout` là bàn phím điện thoại có `*`, `#` và `+`. Không có `target`, bàn phím sửa `value` của riêng nó:
@@ -290,6 +309,7 @@ Mọi prop của [Keyboard của base](/base/keyboard#props), với `look` lấy
 | Prop | Kiểu | Mặc định | Mô tả |
 | --- | --- | --- | --- |
 | `size` | `"sm" \| "md" \| "lg"` | `"md"` | Cỡ phím và cỡ chữ theo thang của theme. |
+| `variant` | `"filled" \| "outline"` | `"filled"` | `"outline"`: phím không tô nền, viền `colors.border` và góc `radius.md`; phím đang focus được tô `colors.foreground` với chữ `colors.background`. Chữ của phím hành động lớn bằng chữ của phím ký tự. |
 | `panel` | `boolean` | `true` | Vẽ các phím trên một tấm nền `colors.surface`. |
 | `target` | `KeyboardTarget` | | Các Input nó gõ vào, từ `createKeyboardTarget()`. |
 | `layouts` | `KeyboardLayout[]` | QWERTY và hai trang số | Các bố cục mà phím chuyển bố cục đổi qua lại. |
@@ -306,9 +326,9 @@ Mọi prop của [Keyboard của base](/base/keyboard#props), với `look` lấy
 | `look` | `KeyboardLook` | từ theme | Ghi đè giao diện các phím. |
 | `renderKey` | `(key: KeyboardKeyState) => Element` | | Vẽ bên trong một phím. |
 
-`keyboardLook(theme, size)` trả về giao diện bàn phím đang dùng, để bắt đầu một giao diện của riêng bạn. `createKeyboardTarget()`, `chars`, `actionKey`, `layoutKey`, `bottomRow`, `qwertyLayout`, `symbolsLayout`, `symbolsMoreLayout` và `defaultKeyboardLayouts` cũng được export.
+`keyboardLook(theme, size, variant)` trả về giao diện bàn phím đang dùng, để bắt đầu một giao diện của riêng bạn. `createKeyboardTarget()`, `chars`, `actionKey`, `layoutKey`, `bottomRow`, `qwertyLayout`, `symbolsLayout`, `symbolsMoreLayout` và `defaultKeyboardLayouts` cũng được export.
 
-Các bố cục opt-in nằm trong `@tvui-kit/component/keyboard/layouts`: `alphabetLayout`, `numericLayout`, `pinLayout`, `phoneLayout`, `emailLayout`, `urlLayout`, `searchLayout`, `vietnameseLayout`, `spanishLayout` và `germanLayout`. Ứng dụng chỉ mang theo những bố cục nó import.
+Các bố cục opt-in nằm trong `@tvui-kit/component/keyboard/layouts`: `alphabetLayout`, `alphanumericGridLayout`, `numericLayout`, `pinLayout`, `phoneLayout`, `emailLayout`, `urlLayout`, `searchLayout`, `vietnameseLayout`, `spanishLayout` và `germanLayout`. Ứng dụng chỉ mang theo những bố cục nó import.
 
 ## Trạng thái
 
@@ -317,6 +337,8 @@ Các bố cục opt-in nằm trong `@tvui-kit/component/keyboard/layouts`: `alph
 | idle | Phím ký tự `colors.muted`, phím khác `colors.secondary`, chữ `colors.foreground`, góc `radius.sm`. |
 | active | Done, và Shift hoặc Caps lock khi bật: `colors.primary` với chữ `colors.primaryForeground`. |
 | `$focus` | `focus.scale` và viền `focus.ringWidth` màu `colors.ring`, chuyển động với `motion.duration` và `motion.easing`. |
+| outline idle | `variant="outline"`: không tô nền, viền 2 px `colors.border`, góc `radius.md`, chữ và icon `colors.foreground`. |
+| outline `$focus` | Nền và viền `colors.foreground`, chữ và icon `colors.background`, `focus.scale`. |
 | `$disabled` | Độ mờ 40%. |
 
 ## Focus và phím remote
@@ -340,8 +362,8 @@ Mỗi phím được đọc khi nhận focus: ký tự của nó (`"a"`, hoặc 
 
 ## Adapter
 
-Chỉ cần `Focusable` với `autofocus`, `onKeyDown` và `useFocus`, mà adapter nào cũng có. Không cần extension.
+Chỉ cần `Focusable` với `autofocus`, `onKeyDown` và `useFocus`, mà adapter nào cũng có. Không cần extension, trừ các icon của `alphanumericGridLayout`, được vẽ qua module image của adapter như mọi [Icon](/components/icon).
 
 ## Theme token
 
-`colors.surface` (tấm nền), `muted`, `secondary`, `primary`, `primaryForeground`, `foreground`, `ring`; `typography.fontFamily`, `sm`/`md`/`lg` (cỡ phím và chữ; phím hành động nhỏ hơn một bậc); `spacing.sm` (đệm phím, đệm tấm nền), `xs` (khoảng cách); `radius.sm` (phím), `md` (tấm nền); `focus.scale`, `focus.ringWidth`; `motion.duration`, `motion.easing`.
+`colors.surface` (tấm nền), `muted`, `secondary`, `primary`, `primaryForeground`, `foreground`, `ring`, và với `variant="outline"` thêm `border` và `background`; `typography.fontFamily`, `sm`/`md`/`lg` (cỡ phím và chữ; phím hành động nhỏ hơn một bậc, hoặc bằng nhau với `variant="outline"`); `spacing.sm` (đệm phím, đệm tấm nền), `xs` (khoảng cách); `radius.sm` (phím; `md` với `variant="outline"`), `md` (tấm nền); `focus.scale`, `focus.ringWidth`; `motion.duration`, `motion.easing`.

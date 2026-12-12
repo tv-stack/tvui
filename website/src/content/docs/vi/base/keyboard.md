@@ -99,7 +99,7 @@ const target = createKeyboardTarget();
 
 ### Bố cục của riêng bạn
 
-Một bố cục là dữ liệu: một `id` (đích của các phím chuyển bố cục), một `name` (được đọc khi chuyển), một `locale` tùy chọn (để viết hoa) và các hàng phím `rows`. Một phím có `action`, `width` tính theo bề rộng phím (mặc định 1), và `label`, `spoken` tùy chọn. `chars("1234")` tạo một phím cho mỗi ký tự; `actionKey(action, width, label, spoken)` tạo mọi phím khác:
+Một bố cục là dữ liệu: một `id` (đích của các phím chuyển bố cục), một `name` (được đọc khi chuyển), một `locale` tùy chọn (để viết hoa) và các hàng phím `rows`. Một phím có `action`, `width` tính theo bề rộng phím (mặc định 1), `label`, `spoken` tùy chọn, và một `icon` tùy chọn hiện thay cho nhãn. `chars("1234")` tạo một phím cho mỗi ký tự; `actionKey(action, width, label, spoken)` tạo mọi phím khác:
 
 <tv-preview name="base/keyboard/custom"></tv-preview>
 
@@ -130,6 +130,34 @@ const quizLayout: KeyboardLayout = {
 ```
 
 Các hành động là `char`, `text`, `space`, `backspace`, `clear`, `left`, `right`, `enter`, `shift`, `caps`, `layout`, `mark` và `spacer`; [trang component Keyboard](/components/keyboard) liệt kê tác dụng của từng hành động. Mỗi hàng được căn giữa trong hàng rộng nhất của mọi bố cục của bàn phím, nên các bố cục thẳng hàng nhau khi chuyển qua lại.
+
+### Phím có icon
+
+Một phím có `icon` (một `IconData`, chẳng hạn từ `@tvui-kit/core/icons`) vẽ một [Icon](/base/icon) bằng màu chữ của nó thay cho nhãn; `renderKey` vẫn nhận nhãn đó, và tên được đọc không đổi. `alphanumericGridLayout`, từ `@tvui-kit/base/keyboard/layouts`, hiện Shift, Space và Delete bằng icon, trên một lưới 12 cột bằng nhau. `border` của giao diện vẽ viền quanh mọi phím, và `focusTextColor` là màu chữ và icon của phím đang focus khi `focus` tô kín nó:
+
+<tv-preview name="base/keyboard/grid"></tv-preview>
+
+```tsx
+import { alphanumericGridLayout } from "@tvui-kit/base/keyboard/layouts";
+import { space } from "@tvui-kit/core/icons";
+
+<Keyboard
+  autofocus
+  layouts={[alphanumericGridLayout, symbolsLayout, symbolsMoreLayout]}
+  look={{
+    keyColor: "#00000000",
+    actionKeyColor: "#00000000",
+    border: { width: 2, color: "#3f3f46ff" },
+    focus: { color: "#fafafaff", border: { width: 2, color: "#fafafaff" } },
+    focusTextColor: "#09090bff",
+  }}
+/>;
+
+// Một phím của riêng bạn có icon:
+const spaceKey = { ...actionKey({ type: "space" }, 3), icon: space };
+```
+
+Icon chỉ đi theo những bố cục dùng chúng: mỗi icon là một export riêng.
 
 ### Dùng riêng
 
@@ -207,6 +235,9 @@ Mọi prop của [Box](/base/host#box) trừ `children`, `width` và `height` (c
 | `fontFamily`, `fontSize`, `actionFontSize` | phông mặc định, `28`, `fontSize * 0.75` | Phím ký tự, phím khác. |
 | `textColor`, `keyColor`, `actionKeyColor` | `#fafafaff`, `#262626ff`, `#404040ff` | Nhãn, phím ký tự, phím khác. |
 | `activeKeyColor`, `activeTextColor` | `#fafafaff`, `#171717ff` | Done, và Shift hoặc Caps lock khi bật. |
+| `focusTextColor` | không đổi | Chữ và icon của phím đang focus, khi `focus` tô kín nó. |
+| `border` | không có | Viền quanh mọi phím khi không focus; `focus` có thể đổi nó. |
+| `iconSize` | `fontSize` | Cạnh của icon trên phím. |
 | `focus` | phóng 1.1 và viền xanh 4 px | Trạng thái `$focus` của một phím. |
 | `transition` | | Chuyển động của mỗi phím. |
 
@@ -247,7 +278,7 @@ Khi [`usePointer`](/base/pointer) đang chạy, rê chuột lên một phím s�
 
 ## Adapter
 
-Cần `Focusable` (`autofocus`, `onKeyDown`, `onFocusChange`, `ref`) và `useFocus`, mà adapter nào cũng có. Bộ kiểm tra conformance chạy một Keyboard trên từng adapter.
+Cần `Focusable` (`autofocus`, `onKeyDown`, `onFocusChange`, `ref`) và `useFocus`, mà adapter nào cũng có. Bộ kiểm tra conformance chạy một Keyboard trên từng adapter. Phím có `icon` vẽ nó như một ảnh, qua module image của adapter như mọi [Icon](/base/icon#adapter); không có module đó, chỗ của icon để trống.
 
 ## Theme token
 

@@ -70,6 +70,25 @@ import { alphabetLayout } from "@tvui-kit/component/keyboard/layouts";
 />;
 ```
 
+### Letters and numbers grid
+
+`alphanumericGridLayout` is a grid of 12 equal columns: `a` to `l`, `m` to `x`, then `y`, `z` and `0` to `9`. The last row has `#$%` (to the symbols), Shift, `@`, `.`, a wide Space, Clear and Delete. Shift, Space and Delete show icons (`arrowUpFromLine`, `space` and `deleteLeft` from `@tvui-kit/core/icons`). There is no Done key; Back leaves the keyboard. Its id is `"abc"`, so the symbols' `ABC` key comes back to it. `variant="outline"` draws keys with an outline and fills the focused one:
+
+<tv-preview name="component/keyboard/grid"></tv-preview>
+
+```tsx
+import { alphanumericGridLayout } from "@tvui-kit/component/keyboard/layouts";
+
+<Keyboard
+  target={target}
+  variant="outline"
+  size="lg"
+  layouts={[alphanumericGridLayout, symbolsLayout, symbolsMoreLayout]}
+/>;
+```
+
+Focus still goes by position. Up from Space goes to `4`, the key over its center; Up from `#$%`, Clear and Delete, each two keys wide, goes to the left key of the two above it. `#$%` and `ABC` sit in the same place, so switching to the symbols and back puts focus where it was.
+
 ### Number pads
 
 `numericLayout` is a number pad with a decimal point and caret keys; `pinLayout` a PIN pad with Clear and a wide Done; `phoneLayout` a phone pad with `*`, `#` and `+`. Without a `target`, the keyboard edits its own `value`:
@@ -290,6 +309,7 @@ Every [base Keyboard](/base/keyboard#props) prop, with `look` from the theme, pl
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `size` | `"sm" \| "md" \| "lg"` | `"md"` | Key and type size from the theme's scale. |
+| `variant` | `"filled" \| "outline"` | `"filled"` | `"outline"`: keys with no fill, a `colors.border` outline and `radius.md` corners; the focused key is filled in `colors.foreground` with its text in `colors.background`. Action keys' text is as large as a character's. |
 | `panel` | `boolean` | `true` | Draws the keys on a `colors.surface` panel. |
 | `target` | `KeyboardTarget` | | The Inputs it types into, from `createKeyboardTarget()`. |
 | `layouts` | `KeyboardLayout[]` | QWERTY and the two number pages | The layouts its layout keys switch between. |
@@ -306,9 +326,9 @@ Every [base Keyboard](/base/keyboard#props) prop, with `look` from the theme, pl
 | `look` | `KeyboardLook` | from the theme | Overrides the keys' look. |
 | `renderKey` | `(key: KeyboardKeyState) => Element` | | Draws inside a key. |
 
-`keyboardLook(theme, size)` returns the look the keyboard uses, to start a look of your own from. `createKeyboardTarget()`, `chars`, `actionKey`, `layoutKey`, `bottomRow`, `qwertyLayout`, `symbolsLayout`, `symbolsMoreLayout` and `defaultKeyboardLayouts` are exported too.
+`keyboardLook(theme, size, variant)` returns the look the keyboard uses, to start a look of your own from. `createKeyboardTarget()`, `chars`, `actionKey`, `layoutKey`, `bottomRow`, `qwertyLayout`, `symbolsLayout`, `symbolsMoreLayout` and `defaultKeyboardLayouts` are exported too.
 
-The opt-in layouts are in `@tvui-kit/component/keyboard/layouts`: `alphabetLayout`, `numericLayout`, `pinLayout`, `phoneLayout`, `emailLayout`, `urlLayout`, `searchLayout`, `vietnameseLayout`, `spanishLayout` and `germanLayout`. An app ships only those it imports.
+The opt-in layouts are in `@tvui-kit/component/keyboard/layouts`: `alphabetLayout`, `alphanumericGridLayout`, `numericLayout`, `pinLayout`, `phoneLayout`, `emailLayout`, `urlLayout`, `searchLayout`, `vietnameseLayout`, `spanishLayout` and `germanLayout`. An app ships only those it imports.
 
 ## States
 
@@ -317,6 +337,8 @@ The opt-in layouts are in `@tvui-kit/component/keyboard/layouts`: `alphabetLayou
 | idle | Character keys `colors.muted`, other keys `colors.secondary`, text `colors.foreground`, `radius.sm` corners. |
 | active | Done, and Shift or Caps lock while on: `colors.primary` with `colors.primaryForeground` text. |
 | `$focus` | `focus.scale` and a `focus.ringWidth` border in `colors.ring`, animated with `motion.duration` and `motion.easing`. |
+| outline idle | `variant="outline"`: no fill, a 2 px `colors.border` outline, `radius.md` corners, text and icons `colors.foreground`. |
+| outline `$focus` | `colors.foreground` fill and outline, text and icons `colors.background`, `focus.scale`. |
 | `$disabled` | 40% opacity. |
 
 ## Focus and remote keys
@@ -340,8 +362,8 @@ Each key is announced when it takes focus: its character (`"a"`, or `"A"` with S
 
 ## Adapters
 
-Needs only `Focusable` with `autofocus`, `onKeyDown` and `useFocus`, which every adapter has. No extension.
+Needs only `Focusable` with `autofocus`, `onKeyDown` and `useFocus`, which every adapter has. No extension, except that the icons of `alphanumericGridLayout` draw through the adapter's image module, like any [Icon](/components/icon).
 
 ## Theme tokens
 
-`colors.surface` (panel), `muted`, `secondary`, `primary`, `primaryForeground`, `foreground`, `ring`; `typography.fontFamily`, `sm`/`md`/`lg` (key size and text; action keys one step smaller); `spacing.sm` (key padding, panel padding), `xs` (gap); `radius.sm` (keys), `md` (panel); `focus.scale`, `focus.ringWidth`; `motion.duration`, `motion.easing`.
+`colors.surface` (panel), `muted`, `secondary`, `primary`, `primaryForeground`, `foreground`, `ring`, and with `variant="outline"` `border` and `background`; `typography.fontFamily`, `sm`/`md`/`lg` (key size and text; action keys one step smaller, or the same with `variant="outline"`); `spacing.sm` (key padding, panel padding), `xs` (gap); `radius.sm` (keys; `md` with `variant="outline"`), `md` (panel); `focus.scale`, `focus.ringWidth`; `motion.duration`, `motion.easing`.

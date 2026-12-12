@@ -99,7 +99,7 @@ const target = createKeyboardTarget();
 
 ### A layout of your own
 
-A layout is data: an `id` (what layout keys switch to), a `name` (announced on a switch), an optional `locale` (for upper case) and `rows` of keys. A key has an `action`, a `width` in key widths (default 1), and an optional `label` and `spoken` text. `chars("1234")` makes one key per character; `actionKey(action, width, label, spoken)` any other:
+A layout is data: an `id` (what layout keys switch to), a `name` (announced on a switch), an optional `locale` (for upper case) and `rows` of keys. A key has an `action`, a `width` in key widths (default 1), an optional `label` and `spoken` text, and an optional `icon` shown in place of the label. `chars("1234")` makes one key per character; `actionKey(action, width, label, spoken)` any other:
 
 <tv-preview name="base/keyboard/custom"></tv-preview>
 
@@ -130,6 +130,34 @@ const quizLayout: KeyboardLayout = {
 ```
 
 The actions are `char`, `text`, `space`, `backspace`, `clear`, `left`, `right`, `enter`, `shift`, `caps`, `layout`, `mark` and `spacer`; the [Keyboard component page](/components/keyboard#a-layout-of-your-own) lists what each does. Every row is centered in the widest row of all the keyboard's layouts, so the layouts line up when it switches between them.
+
+### Keys with icons
+
+A key with an `icon` (an `IconData`, such as one from `@tvui-kit/core/icons`) draws an [Icon](/base/icon) in its text color in place of its label; the label is still what `renderKey` gets, and the spoken name does not change. `alphanumericGridLayout`, from `@tvui-kit/base/keyboard/layouts`, shows Shift, Space and Delete as icons, on a grid of 12 equal columns. The look's `border` outlines every key, and `focusTextColor` is the text and icon color of a focused key whose `focus` fills it:
+
+<tv-preview name="base/keyboard/grid"></tv-preview>
+
+```tsx
+import { alphanumericGridLayout } from "@tvui-kit/base/keyboard/layouts";
+import { space } from "@tvui-kit/core/icons";
+
+<Keyboard
+  autofocus
+  layouts={[alphanumericGridLayout, symbolsLayout, symbolsMoreLayout]}
+  look={{
+    keyColor: "#00000000",
+    actionKeyColor: "#00000000",
+    border: { width: 2, color: "#3f3f46ff" },
+    focus: { color: "#fafafaff", border: { width: 2, color: "#fafafaff" } },
+    focusTextColor: "#09090bff",
+  }}
+/>;
+
+// A key of your own with an icon:
+const spaceKey = { ...actionKey({ type: "space" }, 3), icon: space };
+```
+
+The icons ship only with the layouts that use them: each one is its own export.
 
 ### Standalone
 
@@ -207,6 +235,9 @@ Every [Box](/base/host#box) prop except `children`, `width` and `height` (the ke
 | `fontFamily`, `fontSize`, `actionFontSize` | the default font, `28`, `fontSize * 0.75` | Character keys, other keys. |
 | `textColor`, `keyColor`, `actionKeyColor` | `#fafafaff`, `#262626ff`, `#404040ff` | The labels, character keys, other keys. |
 | `activeKeyColor`, `activeTextColor` | `#fafafaff`, `#171717ff` | Done, and Shift or Caps lock while on. |
+| `focusTextColor` | unchanged | The text and icon of the focused key, for a `focus` that fills it. |
+| `border` | none | An outline around every key while not focused; `focus` can change it. |
+| `iconSize` | `fontSize` | The side of a key's icon. |
 | `focus` | scale 1.1 and a 4 px blue border | The `$focus` state of a key. |
 | `transition` | | Each key's transitions. |
 
@@ -247,7 +278,7 @@ Each key's `label` is what it types (`"a"`, `"A"` with Shift) or its name (`"Spa
 
 ## Adapters
 
-Needs `Focusable` (`autofocus`, `onKeyDown`, `onFocusChange`, `ref`) and `useFocus`, which every adapter has. The conformance suite runs a Keyboard on each adapter.
+Needs `Focusable` (`autofocus`, `onKeyDown`, `onFocusChange`, `ref`) and `useFocus`, which every adapter has. The conformance suite runs a Keyboard on each adapter. A key with an `icon` draws it as an image, through the adapter's image module like any [Icon](/base/icon#adapters); without it, the key keeps the icon's place empty.
 
 ## Theme tokens
 

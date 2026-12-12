@@ -1,4 +1,5 @@
 import { describe, expect, test } from "vitest";
+import { arrowUpFromLine, deleteLeft, space } from "./icons";
 import {
   actionKey,
   applyMark,
@@ -19,12 +20,14 @@ import {
   nextShiftState,
   qwertyLayout,
   symbolsLayout,
+  symbolsMoreLayout,
   vietnameseToneIndex,
   type KeyboardLayout,
   type TextEditState,
 } from "./index";
 import {
   alphabetLayout,
+  alphanumericGridLayout,
   emailLayout,
   germanLayout,
   numericLayout,
@@ -376,5 +379,69 @@ describe("every layout", () => {
     const typed = vietnameseLayout.rows.flat().flatMap((k) => (k.action.type === "char" ? [k.action.text] : []));
     for (const ch of "ăâđêôơư") expect(typed).toContain(ch);
     expect(vietnameseLayout.rows.flat().filter((k) => k.action.type === "mark" && k.action.tone)).toHaveLength(5);
+  });
+});
+
+describe("the alphanumeric grid", () => {
+  const grid = alphanumericGridLayout;
+  const width = keyboardWidth([grid, symbolsLayout, symbolsMoreLayout], m);
+  const g = keyboardGeometry(grid, m, width);
+  const symbols = keyboardGeometry(symbolsLayout, m, width);
+  const move = (from: { row: number; index: number }, dir: "up" | "down" | "left" | "right") => label(grid, keyboardMove(g, from, dir));
+
+  test("12 equal columns in four rows, the last row of keys 2, 1, 1, 1, 3, 2 and 2 wide", () => {
+    expect(grid.rows.map((r) => r.length)).toEqual([12, 12, 12, 7]);
+    expect(grid.rows.slice(0, 3).map((r) => r.map((k) => keyLabel(k)).join(""))).toEqual(["abcdefghijkl", "mnopqrstuvwx", "yz0123456789"]);
+    expect(grid.rows[3]!.map((k) => k.width ?? 1)).toEqual([2, 1, 1, 1, 3, 2, 2]);
+    // Every row spans the grid: no row is centered in from the edges.
+    for (const row of g.rows) {
+      expect(row[0]!.x).toBe(0);
+      expect(row.at(-1)!.x + row.at(-1)!.width).toBe(1310);
+    }
+    expect(g.width).toBe(width);
+  });
+
+  test("Shift, Space and Delete show icons; their names stay", () => {
+    const keys = grid.rows[3]!;
+    expect(keys.map((k) => k.icon)).toEqual([undefined, arrowUpFromLine, undefined, undefined, space, undefined, deleteLeft]);
+    expect(keys.map((k) => keySpokenLabel(k))).toEqual(["Symbols", "Shift, off", "@", ".", "Space", "Clear", "Delete"]);
+    expect(keyLabel(keys[0]!)).toBe("#$%");
+  });
+
+  test("Up from the wide keys goes to the key over their center", () => {
+    expect(move({ row: 3, index: 4 }, "up")).toBe("4"); // Space's center is 4's center
+    expect(move({ row: 3, index: 0 }, "up")).toBe("y"); // #$% over y and z: a tie, the left one
+    expect(move({ row: 3, index: 5 }, "up")).toBe("6"); // Clear over 6 and 7
+    expect(move({ row: 3, index: 6 }, "up")).toBe("8"); // Delete over 8 and 9
+  });
+
+  test("Down to the last row goes to the key under each center", () => {
+    expect(move({ row: 2, index: 1 }, "down")).toBe("#$%"); // z
+    expect(move({ row: 2, index: 2 }, "down")).toBe("Shift"); // 0
+    expect(move({ row: 2, index: 3 }, "down")).toBe("@"); // 1
+    expect(move({ row: 2, index: 6 }, "down")).toBe("Space"); // 4, over its center
+    expect(move({ row: 2, index: 7 }, "down")).toBe("Space"); // 5
+    expect(move({ row: 2, index: 8 }, "down")).toBe("Clear"); // 6
+    expect(move({ row: 2, index: 11 }, "down")).toBe("Delete"); // 9
+    expect(move({ row: 3, index: 4 }, "down")).toBeNull();
+  });
+
+  test("Left and Right step one key, wide or not", () => {
+    expect(move({ row: 3, index: 3 }, "right")).toBe("Space");
+    expect(move({ row: 3, index: 4 }, "right")).toBe("Clear");
+    expect(move({ row: 3, index: 6 }, "right")).toBeNull();
+  });
+
+  test("#$% switches to the symbols and ABC comes back to the same place", () => {
+    const hash = grid.rows[3]![0]!;
+    expect(hash.action).toEqual({ type: "layout", layout: "123" });
+    const to = keyboardNearest(symbols, keyCenter(g, { row: 3, index: 0 })!, hash.action)!;
+    expect(label(symbolsLayout, to)).toBe("#+=");
+    const abc = { row: 4, index: 0 };
+    expect(label(symbolsLayout, abc)).toBe("ABC");
+    expect(label(grid, keyboardNearest(g, keyCenter(symbols, abc)!, symbolsLayout.rows[4]![0]!.action))).toBe("#$%");
+    // Space and Delete stay on Space and Delete.
+    expect(label(symbolsLayout, keyboardNearest(symbols, keyCenter(g, { row: 3, index: 6 })!, { type: "backspace" }))).toBe("Delete");
+    expect(findLayout([grid, symbolsLayout, symbolsMoreLayout], "abc")).toBe(grid);
   });
 });

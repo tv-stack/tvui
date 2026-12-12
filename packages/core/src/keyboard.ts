@@ -2,6 +2,7 @@
 // different widths, what a key does to a text, and the accents of the Latin languages. The default
 // layouts (QWERTY and two pages of numbers and symbols) are here; the others are opt-in, one export
 // each, in `@tvui-kit/core/keyboard-layouts`.
+import type { IconData } from "./icon";
 import { caret, editText, previousBoundary, selectionRange, type TextEditState } from "./text";
 
 /**
@@ -35,6 +36,11 @@ export interface KeyboardKey {
   spoken?: string;
   /** Its width, in key widths: `5` for a space bar. Default 1. */
   width?: number;
+  /**
+   * An icon the key shows in place of its label, such as `space` from `@tvui-kit/core/icons`. The
+   * label is still what `renderKey` gets, and the spoken label is unchanged.
+   */
+  icon?: IconData;
 }
 
 /** A keyboard layout: rows of keys, top to bottom. Define your own the same way. */

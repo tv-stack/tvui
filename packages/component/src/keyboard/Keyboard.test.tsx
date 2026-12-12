@@ -3,6 +3,7 @@ import { expect, test } from "vitest";
 import { mount } from "@tvui-kit/adapter-test";
 import { ThemeProvider, darkTheme, lightTheme } from "../theme";
 import { Keyboard } from "./Keyboard";
+import { alphanumericGridLayout } from "./layouts";
 
 const tick = () => Promise.resolve().then(() => Promise.resolve());
 
@@ -40,4 +41,31 @@ test("Shift on takes the primary fill; the light theme reaches the keys", async 
   flush();
   expect(shift.get("color")).toBe(c.primary);
   expect(root.find((n) => n.kind === "focusable" && n.label === "Q")!.get("color")).toBe(c.muted);
+});
+
+test("outline: keys with no fill and a border, the focused one filled in foreground; Shift, Space and Delete are icons", async () => {
+  const c = darkTheme.colors;
+  const type = darkTheme.typography.md;
+  const { root, host } = await mount(() => <Keyboard autofocus variant="outline" layouts={[alphanumericGridLayout]} />);
+  await tick();
+  const key = (label: string) => root.find((n) => n.kind === "focusable" && n.label === label)!;
+  const a = key("a");
+  expect(host.focused()).toBe(a);
+  expect(a.get("color")).toBe(c.foreground);
+  expect(a.get("border")).toEqual({ width: 2, color: c.foreground });
+  expect(a.find((n) => n.kind === "text")!.props.color).toBe(c.background);
+  const b = key("b");
+  expect(b.get("color")).toBe("#00000000");
+  expect(b.get("border")).toEqual({ width: 2, color: c.border });
+  expect(b.find((n) => n.kind === "text")!.props.color).toBe(c.foreground);
+  // Clear's text is as large as a letter's.
+  expect(key("Clear").find((n) => n.kind === "text")!.props.fontSize).toBe(type.fontSize);
+  // Shift, Space and Delete draw an Icon in the text's color, and no text.
+  for (const label of ["Shift, off", "Space", "Delete"]) {
+    const icon = key(label).find((n) => n.kind === "image")!;
+    expect(icon.props.width).toBe(type.fontSize);
+    expect(icon.props.color).toBe(c.foreground);
+    expect(key(label).find((n) => n.kind === "text")).toBeUndefined();
+  }
+  expect(key("Symbols").find((n) => n.kind === "text")!.text).toBe("#$%");
 });

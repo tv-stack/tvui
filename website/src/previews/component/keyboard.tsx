@@ -18,6 +18,7 @@ import {
 } from "@tvui-kit/component";
 import {
   alphabetLayout,
+  alphanumericGridLayout,
   emailLayout,
   germanLayout,
   numericLayout,
@@ -62,6 +63,16 @@ function Bound(props: { label: string; placeholder?: string; layouts?: readonly 
 export const usage = () => <Bound label="Name" placeholder="Type with the remote" />;
 
 export const alphabet = () => <Bound label="Name" placeholder="A to Z" layouts={[alphabetLayout, symbolsLayout, symbolsMoreLayout]} />;
+
+export const grid = () => {
+  const target = createKeyboardTarget();
+  return (
+    <List orientation="vertical" gap={24}>
+      <Input label="Search" placeholder="Titles, people, genres" width={1096} extensions={[target.input]} />
+      <Keyboard autofocus target={target} variant="outline" size="lg" panel={false} layouts={[alphanumericGridLayout, symbolsLayout, symbolsMoreLayout]} />
+    </List>
+  );
+};
 
 export const symbols = () => {
   const target = createKeyboardTarget();

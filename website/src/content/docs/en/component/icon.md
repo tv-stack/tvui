@@ -146,7 +146,7 @@ An [Input](/components/input)'s `prefix` and `suffix` take icons too: `<Input pr
 
 ### The icon set
 
-`@tvui-kit/component/icons` (the same as `@tvui-kit/base/icons` and `@tvui-kit/core/icons`) holds 102 stroke icons for TV apps, adapted from [Lucide](https://lucide.dev) (ISC license):
+`@tvui-kit/component/icons` (the same as `@tvui-kit/base/icons` and `@tvui-kit/core/icons`) holds 105 stroke icons for TV apps, adapted from [Lucide](https://lucide.dev) (ISC license):
 
 <tv-preview name="component/icon/set"></tv-preview>
 
@@ -156,6 +156,7 @@ An [Input](/components/input)'s `prefix` and `suffix` take icons too: `<Input pr
 - **People and social:** `user`, `users`, `userRound`, `circleUser`, `heart`, `star`, `starHalf`, `thumbsUp`, `thumbsDown`, `bookmark`, `bell`, `mail`, `messageCircle`, `inbox`.
 - **Status:** `info`, `circleAlert`, `triangleAlert`, `circleCheck`, `circleX`, `circleHelp`, `badgeCheck`, `loaderCircle`, `lock`, `lockOpen`, `eye`, `eyeOff`, `shieldCheck`, `wifi`, `wifiOff`, `bluetooth`.
 - **Media and things:** `tv`, `film`, `clapperboard`, `music`, `mic`, `radio`, `gamepad2`, `image`, `camera`, `monitor`, `smartphone`, `globe`, `calendar`, `clock`, `mapPin`, `car`, `tag`, `sun`, `moon`, `flame`, `trophy`, `crown`, `sparkles`, `zap`.
+- **Keyboard:** `arrowUpFromLine` (Shift), `space`, `deleteLeft` (Delete), the keys of the [Keyboard](/components/keyboard)'s grid layout.
 
 ## Props
 

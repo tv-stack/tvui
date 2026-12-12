@@ -23,7 +23,8 @@ import {
   type ShiftState,
   type TextEditState,
 } from "@tvui-kit/core";
-import { Box, Focusable, Text, useAnnounce, useFocus, type BoxProps, type BoxStyle, type HostKeyEvent, type HostNode, type OmitProps } from "../host";
+import { Box, Focusable, Text, useAnnounce, useFocus, type Border, type BoxProps, type BoxStyle, type HostKeyEvent, type HostNode, type OmitProps } from "../host";
+import { Icon } from "../icon";
 import type { TextField, TextFieldExtension, TextFieldProps } from "../input/createTextField";
 
 export type { KeyboardAction, KeyboardKey, KeyboardLayout, KeyPosition } from "@tvui-kit/core";
@@ -109,6 +110,12 @@ export interface KeyboardLook {
   activeKeyColor?: Color;
   /** The text on `activeKeyColor`. Default `"#171717ff"`. */
   activeTextColor?: Color;
+  /** The text and icon of the focused key, for a `focus` that changes its fill. Default: unchanged. */
+  focusTextColor?: Color;
+  /** An outline around every key while not focused. Default none. */
+  border?: Border;
+  /** The side of a key's icon (a key with `icon`). Default `fontSize`. */
+  iconSize?: number;
   /** What focus changes on a key: the `$focus` state of its style sheet. Default: scale 1.1 and a blue border. */
   focus?: BoxStyle;
   /** Transitions of every key (`scale`, `color`). Default none. */
@@ -358,6 +365,7 @@ export function Keyboard(props: KeyboardProps): Element {
       return !!at && at.row === rect.row && at.index === rect.index;
     });
     const focusStyle = () => look().focus ?? { scale: 1.1, border: { width: 4, color: "#3b82f6ff" } };
+    const ink = () => (isFocused() && look().focusTextColor ? look().focusTextColor! : color());
     return (
       <Focusable
         x={rect.x}
@@ -372,7 +380,7 @@ export function Keyboard(props: KeyboardProps): Element {
           radius: look().radius ?? 8,
           scale: 1,
           alpha: 1,
-          border: { width: 0, color: focusStyle().border?.color ?? "#3b82f6ff" },
+          border: look().border ?? { width: 0, color: focusStyle().border?.color ?? "#3b82f6ff" },
           $focus: focusStyle(),
           $disabled: { alpha: 0.4 },
         }}
@@ -398,8 +406,10 @@ export function Keyboard(props: KeyboardProps): Element {
       >
         {props.renderKey ? (
           props.renderKey({ key: rect.key, label: label(), focused: isFocused(), active: active(), character, width: rect.width, height: rect.height })
+        ) : rect.key.icon ? (
+          <Icon icon={rect.key.icon} size={look().iconSize ?? look().fontSize ?? 28} color={ink()} label={label()} />
         ) : (
-          <Text fontFamily={look().fontFamily} fontSize={fontSize()} color={color()}>
+          <Text fontFamily={look().fontFamily} fontSize={fontSize()} color={ink()}>
             {label()}
           </Text>
         )}

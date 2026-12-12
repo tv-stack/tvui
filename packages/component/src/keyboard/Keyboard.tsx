@@ -26,9 +26,19 @@ export {
 /** `sm`, `md` (the default) or `lg`: the key size and type size from the theme's scale. */
 export type KeyboardSize = "sm" | "md" | "lg";
 
+/**
+ * `"filled"` (the default): keys on `muted` and `secondary` fills, the focus ring and scale on the
+ * focused key. `"outline"`: keys with no fill, a `border` outline and `radius.md` corners, the
+ * focused one filled in `foreground` with its text in `background`, and action keys' text as large
+ * as the characters.
+ */
+export type KeyboardVariant = "filled" | "outline";
+
 export interface KeyboardProps extends BaseKeyboardProps {
   /** Key size and type size from the theme's scale. Default `"md"`. */
   size?: KeyboardSize;
+  /** The keys' look: `"filled"` (default) or `"outline"`. */
+  variant?: KeyboardVariant;
   /** Draws the keys on a `colors.surface` panel. Default `true`. */
   panel?: boolean;
 }
@@ -36,13 +46,14 @@ export interface KeyboardProps extends BaseKeyboardProps {
 /**
  * The keys' look in `theme` at `size`: square keys as tall as a line of `typography[size]` plus
  * `spacing.sm` above and below, `muted` character keys, `secondary` action keys, `primary` for Done
- * and Shift or Caps lock while on, and the focus ring and scale.
+ * and Shift or Caps lock while on, and the focus ring and scale. With `variant` `"outline"`, see
+ * `KeyboardVariant`.
  */
-export function keyboardLook(theme: ThemeTokens, size: KeyboardSize = "md"): KeyboardLook {
+export function keyboardLook(theme: ThemeTokens, size: KeyboardSize = "md", variant: KeyboardVariant = "filled"): KeyboardLook {
   const c = theme.colors;
   const type = theme.typography[size];
   const height = type.lineHeight + 2 * theme.spacing.sm;
-  return {
+  const filled: KeyboardLook = {
     keyWidth: height,
     keyHeight: height,
     gap: theme.spacing.xs,
@@ -61,6 +72,19 @@ export function keyboardLook(theme: ThemeTokens, size: KeyboardSize = "md"): Key
       color: { duration: theme.motion.duration, easing: theme.motion.easing },
     },
   };
+  if (variant === "filled") return filled;
+  const outline = { width: 2, color: c.border };
+  return {
+    ...filled,
+    actionFontSize: type.fontSize,
+    iconSize: type.fontSize,
+    radius: theme.radius.md,
+    keyColor: "#00000000",
+    actionKeyColor: "#00000000",
+    border: outline,
+    focusTextColor: c.background,
+    focus: { scale: theme.focus.scale, color: c.foreground, border: { width: outline.width, color: c.foreground } },
+  };
 }
 
 /**
@@ -71,7 +95,7 @@ export function keyboardLook(theme: ThemeTokens, size: KeyboardSize = "md"): Key
  */
 export function Keyboard(props: KeyboardProps): Element {
   const theme = useTheme();
-  const rest = omit(props, "size", "panel", "look", "x", "y");
+  const rest = omit(props, "size", "variant", "panel", "look", "x", "y");
   const panel = () => props.panel !== false;
   return (
     <Box
@@ -82,7 +106,7 @@ export function Keyboard(props: KeyboardProps): Element {
       color={panel() ? theme.colors.surface : "#00000000"}
       direction="row"
     >
-      <BaseKeyboard {...rest} look={{ ...keyboardLook(theme, props.size), ...props.look }} />
+      <BaseKeyboard {...rest} look={{ ...keyboardLook(theme, props.size, props.variant), ...props.look }} />
     </Box>
   );
 }

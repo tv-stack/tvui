@@ -14,7 +14,7 @@ import { Icon } from "@tvui-kit/base";
 import { heart, play } from "@tvui-kit/base/icons";
 ```
 
-`@tvui-kit/base/icons` chứa 102 icon của kit, mỗi icon một export riêng, nên app chỉ mang theo những icon nó import; xem [Icon](/components/icon#bộ-icon) có style để biết danh sách. Icon vẽ qua module image của adapter (xem [Adapter](#adapter)).
+`@tvui-kit/base/icons` chứa 105 icon của kit, mỗi icon một export riêng, nên app chỉ mang theo những icon nó import; xem [Icon](/components/icon#bộ-icon) có style để biết danh sách. Icon vẽ qua module image của adapter (xem [Adapter](#adapter)).
 
 ## Cách dùng
 

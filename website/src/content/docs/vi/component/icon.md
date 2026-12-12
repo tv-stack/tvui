@@ -146,7 +146,7 @@ const [liked, setLiked] = createSignal(false);
 
 ### Bộ icon
 
-`@tvui-kit/component/icons` (giống `@tvui-kit/base/icons` và `@tvui-kit/core/icons`) chứa 102 icon nét cho app TV, chuyển thể từ [Lucide](https://lucide.dev) (giấy phép ISC):
+`@tvui-kit/component/icons` (giống `@tvui-kit/base/icons` và `@tvui-kit/core/icons`) chứa 105 icon nét cho app TV, chuyển thể từ [Lucide](https://lucide.dev) (giấy phép ISC):
 
 <tv-preview name="component/icon/set"></tv-preview>
 
@@ -156,6 +156,7 @@ const [liked, setLiked] = createSignal(false);
 - **Người và mạng xã hội:** `user`, `users`, `userRound`, `circleUser`, `heart`, `star`, `starHalf`, `thumbsUp`, `thumbsDown`, `bookmark`, `bell`, `mail`, `messageCircle`, `inbox`.
 - **Trạng thái:** `info`, `circleAlert`, `triangleAlert`, `circleCheck`, `circleX`, `circleHelp`, `badgeCheck`, `loaderCircle`, `lock`, `lockOpen`, `eye`, `eyeOff`, `shieldCheck`, `wifi`, `wifiOff`, `bluetooth`.
 - **Media và đồ vật:** `tv`, `film`, `clapperboard`, `music`, `mic`, `radio`, `gamepad2`, `image`, `camera`, `monitor`, `smartphone`, `globe`, `calendar`, `clock`, `mapPin`, `car`, `tag`, `sun`, `moon`, `flame`, `trophy`, `crown`, `sparkles`, `zap`.
+- **Bàn phím:** `arrowUpFromLine` (Shift), `space`, `deleteLeft` (Xoá), các phím của bố cục lưới trong [Keyboard](/components/keyboard).
 
 ## Props
 
