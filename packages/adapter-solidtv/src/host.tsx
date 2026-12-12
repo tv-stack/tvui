@@ -191,6 +191,27 @@ export function Focusable(props: FocusableProps): Element {
   );
 }
 
+/**
+ * @solidtv/solid's focus scrolling for a list, kept off (`scroll="none"`) while its children fit
+ * where it shows: before the end of its clipping parent, else of the stage, from where the list
+ * rests. Its first scroll (on layout, with `selected` above 0) puts the selected child at the start
+ * even when nothing overflows, which slid a top nav whose selected tab is not the first. Runs just
+ * before that scrolling, on layout and on each selection, so a list that grows past its viewport
+ * scrolls again with its own `scroll`.
+ */
+function holdWhileFits(node: ElementNode, vertical: boolean, scroll: ListProps["scroll"]): void {
+  const [axis, size, abs] = vertical ? (["y", "height", "absY"] as const) : (["x", "width", "absX"] as const);
+  const last = node.children[node.children.length - 1] as ElementNode | undefined;
+  const parent = node.parent;
+  const rest = (node as { _initialPosition?: number })._initialPosition ?? node[axis] ?? 0;
+  // Where the list's children end on the stage at rest: where it is drawn now, less how far it has scrolled.
+  const end = ((node.lng[abs] as number) || 0) - ((node.lng[axis] as number) ?? node[axis] ?? 0) + rest + (last ? (last[axis] ?? 0) + (last[size] ?? 0) : 0);
+  const stage = (node.lng as { stage?: { root?: { w: number; h: number } } }).stage?.root;
+  const limit = parent?.clipping ? ((parent.lng[abs] as number) || 0) + (parent[size] ?? 0) : ((vertical ? stage?.h : stage?.w) ?? (vertical ? 1080 : 1920));
+  const next = end <= limit + 0.5 ? "none" : scroll;
+  if (node.scroll !== next) node.scroll = next;
+}
+
 /** A kit list as @solidtv/solid's `Row` (horizontal) or `Column` (vertical). */
 export function List(props: ListProps): Element {
   // Read once: a list is a Row or a Column for good.
@@ -200,6 +221,12 @@ export function List(props: ListProps): Element {
   const onSelectedChanged = function (this: ElementNode, index: number, ...args: unknown[]) {
     (props.onSelectedChanged as Function | undefined)?.call(this, index, ...args);
     call(props.onSelectedChange, index);
+    holdWhileFits(this, vertical, props.scroll);
+  };
+  const onLayout = function (this: ElementNode, node: ElementNode, ...args: unknown[]) {
+    // The kit's onLayout, as toNodeProps translated it.
+    ((native as { onLayout?: Function }).onLayout)?.call(this, node, ...args);
+    holdWhileFits(node, vertical, props.scroll);
   };
   const onFocusChanged = function (this: ElementNode, hasFocus: boolean, focused: ElementNode | undefined, ...args: unknown[]) {
     (props.onFocusChanged as Function | undefined)?.call(this, hasFocus, focused, ...args);
@@ -207,9 +234,9 @@ export function List(props: ListProps): Element {
   };
   const ref = relayoutOnResize(props as BoxProps);
   return vertical ? (
-    <Column {...native} ref={ref} onSelectedChanged={onSelectedChanged} onFocusChanged={onFocusChanged} />
+    <Column {...native} ref={ref} onLayout={onLayout} onSelectedChanged={onSelectedChanged} onFocusChanged={onFocusChanged} />
   ) : (
-    <Row {...native} ref={ref} onSelectedChanged={onSelectedChanged} onFocusChanged={onFocusChanged} />
+    <Row {...native} ref={ref} onLayout={onLayout} onSelectedChanged={onSelectedChanged} onFocusChanged={onFocusChanged} />
   );
 }
 
@@ -222,6 +249,12 @@ export function VirtualList<T>(props: VirtualListProps<T>): Element {
   const onSelectedChanged = function (this: ElementNode, index: number, ...args: unknown[]) {
     (props.onSelectedChanged as Function | undefined)?.call(this, index, ...args);
     call(props.onSelectedChange, index);
+    holdWhileFits(this, vertical, props.scroll);
+  };
+  const onLayout = function (this: ElementNode, node: ElementNode, ...args: unknown[]) {
+    // The kit's onLayout, as toNodeProps translated it.
+    ((native as { onLayout?: Function }).onLayout)?.call(this, node, ...args);
+    holdWhileFits(node, vertical, props.scroll);
   };
   return vertical ? (
     <VirtualColumn {...native} onSelectedChanged={onSelectedChanged} />
