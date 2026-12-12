@@ -1,6 +1,6 @@
 {
   "site": {
-    "description": "Focus-driven UI components for TV apps, built on @solidtv/solid."
+    "description": "Focus-driven UI components for TV apps, written for Solid 2."
   },
   "nav": {
     "main": "Main",
@@ -49,7 +49,7 @@
   },
   "home": {
     "title": "UI components for TV apps",
-    "kicker": "Solid 2 · @solidtv/solid · TV",
+    "kicker": "Solid 2 · TV",
     "headline": "UI components for TV apps, built for the remote.",
     "lead": "tvui-kit is a component library for apps that run on televisions and set-top boxes. Everything is driven by focus and the D-pad, not by the pointer.",
     "getStarted": "Get started",

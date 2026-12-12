@@ -176,7 +176,7 @@ Một bước đọc `"Step 2 of 4, Plan, current"`, rồi tới mô tả; các 
 
 ## Adapter
 
-Chạy trên mọi adapter: nó chỉ được dựng từ các [host component](/base/host) và theme token, và tính kích thước nhãn bằng `measureText`. Chỉ báo tròn được vẽ qua các shader mặc định của @solidtv/solid (`registerDefaultShaders`).
+Chạy trên mọi adapter: nó chỉ được dựng từ các [host component](/base/host) và theme token, và tính kích thước nhãn bằng `measureText`. Với `@tvui-kit/adapter-solidtv`, chỉ báo tròn được vẽ qua các shader mặc định của @solidtv/solid (`registerDefaultShaders`).
 
 ## Theme token
 

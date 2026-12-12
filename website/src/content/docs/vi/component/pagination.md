@@ -134,7 +134,7 @@ Các nút trang đọc `"Page 3 of 10"` và `"Page 3 of 10, current"`; các nút
 
 ## Adapter
 
-Chạy trên mọi adapter: nó chỉ được dựng từ các [host component](/base/host) và theme token, và tính kích thước nút trang bằng `measureText`. Nút bo tròn được vẽ qua các shader mặc định của @solidtv/solid (`registerDefaultShaders`).
+Chạy trên mọi adapter: nó chỉ được dựng từ các [host component](/base/host) và theme token, và tính kích thước nút trang bằng `measureText`. Với `@tvui-kit/adapter-solidtv`, nút bo tròn được vẽ qua các shader mặc định của @solidtv/solid (`registerDefaultShaders`).
 
 ## Theme token
 

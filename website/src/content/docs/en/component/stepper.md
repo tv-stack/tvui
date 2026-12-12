@@ -176,7 +176,7 @@ A step announces `"Step 2 of 4, Plan, current"`, then its description; statuses 
 
 ## Adapters
 
-Works on every adapter: it is built only from [host components](/base/host) and theme tokens, and sizes the labels with `measureText`. Round indicators draw through @solidtv/solid's default shaders (`registerDefaultShaders`).
+Works on every adapter: it is built only from [host components](/base/host) and theme tokens, and sizes the labels with `measureText`. Under `@tvui-kit/adapter-solidtv`, round indicators draw through @solidtv/solid's default shaders (`registerDefaultShaders`).
 
 ## Theme tokens
 

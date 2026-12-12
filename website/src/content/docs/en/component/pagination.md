@@ -134,7 +134,7 @@ Page buttons announce `"Page 3 of 10"` and `"Page 3 of 10, current"`; the contro
 
 ## Adapters
 
-Works on every adapter: it is built only from [host components](/base/host) and theme tokens, and sizes the page buttons with `measureText`. Rounded buttons draw through @solidtv/solid's default shaders (`registerDefaultShaders`).
+Works on every adapter: it is built only from [host components](/base/host) and theme tokens, and sizes the page buttons with `measureText`. Under `@tvui-kit/adapter-solidtv`, rounded buttons draw through @solidtv/solid's default shaders (`registerDefaultShaders`).
 
 ## Theme tokens
 

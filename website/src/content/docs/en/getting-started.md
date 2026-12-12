@@ -1,32 +1,36 @@
 ---
 title: Getting started
-description: Install the packages and an adapter, and render a first screen.
+description: Install the kit and an adapter, and render a first screen.
 group: Guide
 order: 1
 ---
 
 ## Requirements
 
-The packages are ESM-only. The kit (`@tvui-kit/component`, `@tvui-kit/base`) lists one peer dependency, `solid-js` ^2.0.5. Drawing needs an [adapter](/docs/adapters); the one available today is `@tvui-kit/adapter-solidtv`, which lists these peers:
-
-- `@solidtv/solid` ^2.0.0-1
-- `@solidtv/renderer` ^2.1.0
-- `solid-js` ^2.0.5
+The packages are ESM-only. The kit (`@tvui-kit/component`, `@tvui-kit/base`, `@tvui-kit/block`) lists one peer dependency, `solid-js` ^2.0.5, and depends on no TV UI library. Drawing needs an [adapter](/docs/adapters), which brings its own library.
 
 ## Install the styled kit
 
 ```sh
-pnpm add @tvui-kit/component @tvui-kit/adapter-solidtv @solidtv/solid @solidtv/renderer solid-js
+pnpm add @tvui-kit/component solid-js
 ```
 
 `@tvui-kit/component` brings `@tvui-kit/base` and `@tvui-kit/core` with it.
 
 ## Install only the foundation
 
-If your app owns its components and visual style, install the base package alone, with the adapter:
+If your app owns its components and visual style, install the base package alone:
 
 ```sh
-pnpm add @tvui-kit/base @tvui-kit/adapter-solidtv @solidtv/solid @solidtv/renderer solid-js
+pnpm add @tvui-kit/base solid-js
+```
+
+## Add an adapter
+
+The adapter available today is `@tvui-kit/adapter-solidtv`. It draws with @solidtv/solid and @solidtv/renderer, which it lists as peers (`@solidtv/solid` ^2.0.0-1, `@solidtv/renderer` ^2.1.0), so install them with it:
+
+```sh
+pnpm add @tvui-kit/adapter-solidtv @solidtv/solid @solidtv/renderer
 ```
 
 ## Compile JSX for the TV renderer

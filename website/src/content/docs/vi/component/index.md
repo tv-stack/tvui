@@ -10,7 +10,7 @@ order: 0
 ## Cài đặt
 
 ```sh
-pnpm add @tvui-kit/component @tvui-kit/adapter-solidtv @solidtv/solid @solidtv/renderer solid-js
+pnpm add @tvui-kit/component solid-js
 ```
 
-Sau đó thiết lập adapter ở gốc ứng dụng; xem [Bắt đầu](/docs/getting-started).
+Kit chỉ cần chừng đó. Để vẽ được, ứng dụng thêm một [adapter](/docs/adapters) và thiết lập nó ở gốc; xem [Bắt đầu](/docs/getting-started).

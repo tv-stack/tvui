@@ -1,6 +1,6 @@
 {
   "site": {
-    "description": "Bộ component giao diện cho ứng dụng TV, điều khiển bằng focus, xây dựng trên @solidtv/solid."
+    "description": "Bộ component giao diện cho ứng dụng TV, điều khiển bằng focus, viết cho Solid 2."
   },
   "nav": {
     "main": "Điều hướng chính",
@@ -49,7 +49,7 @@
   },
   "home": {
     "title": "Component giao diện cho ứng dụng TV",
-    "kicker": "Solid 2 · @solidtv/solid · TV",
+    "kicker": "Solid 2 · TV",
     "headline": "Component giao diện cho ứng dụng TV, sinh ra cho chiếc remote.",
     "lead": "tvui-kit là thư viện component cho các ứng dụng chạy trên TV và set-top box. Mọi thứ được điều khiển bằng focus và phím D-pad, không phải bằng con trỏ.",
     "getStarted": "Bắt đầu",

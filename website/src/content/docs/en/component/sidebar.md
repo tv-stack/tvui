@@ -196,7 +196,7 @@ Items announce `"Drama, current page"`, `"Movies, expanded"`, `"Downloads, 3"`. 
 
 ## Adapters
 
-Works on every adapter: it is built only from [host components](/base/host) and theme tokens. Rounded corners draw through @solidtv/solid's default shaders (`registerDefaultShaders`).
+Works on every adapter: it is built only from [host components](/base/host) and theme tokens. Under `@tvui-kit/adapter-solidtv`, rounded corners draw through @solidtv/solid's default shaders (`registerDefaultShaders`).
 
 ## Theme tokens
 

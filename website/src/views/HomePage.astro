@@ -18,7 +18,7 @@ const href = (path: string) => localeHref(locale, path);
 
 // The install command's code block is the docs' code panel without its frame or margin.
 const windowCode = { pre: cx(prose.pre, home.windowPre), preCode: cx(prose.preCode) };
-const install = `pnpm add @tvui-kit/component @solidtv/solid solid-js`;
+const install = `pnpm add @tvui-kit/component solid-js`;
 const packages = await Promise.all(
   (["Component", "Base", "Block"] as const).map(async (group) => ({
     group,

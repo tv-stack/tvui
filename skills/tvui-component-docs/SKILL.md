@@ -104,6 +104,9 @@ display-only component); never rename one.
   (signals, `For`, a `List` with `autofocus` so the remote can reach the controls).
 - A preview that needs an adapter extension works because `website/src/previews/stages/solidtv.tsx`
   installs them all. Say in `## Adapters` which ones the component needs.
+- The kit itself does not need `@solidtv/solid`. Name it only for what `@tvui-kit/adapter-solidtv`
+  does, starting with "Under `@tvui-kit/adapter-solidtv`, …" ("Với `@tvui-kit/adapter-solidtv`, …"
+  in Vietnamese). An install command for a kit package lists it with `solid-js` only.
 
 ## Code blocks and links
 

@@ -254,7 +254,7 @@ import { rightClick } from "@tvui-kit/adapter-solidtv/right-click";
 const { render } = createRendererWith([overlay, rightClick]);
 ```
 
-Không có `overlay` thì menu không được vẽ. Góc bo được vẽ qua các shader mặc định của @solidtv/solid (`registerDefaultShaders`).
+Không có `overlay` thì menu không được vẽ. Với `@tvui-kit/adapter-solidtv`, góc bo được vẽ qua các shader mặc định của @solidtv/solid (`registerDefaultShaders`).
 
 ## Theme token
 
