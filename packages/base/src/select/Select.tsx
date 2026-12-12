@@ -1,0 +1,589 @@
+import { createMemo, createRenderEffect, createSignal, flush, omit, untrack, type Element } from "solid-js";
+import {
+  filterSelect,
+  flattenSelect,
+  selectLabel,
+  selectOptionLabel,
+  typeahead,
+  type Color,
+  type SelectEntry,
+  type SelectItem,
+  type SelectOption,
+} from "@tvui-kit/core";
+import {
+  Box,
+  Focusable,
+  HostList,
+  Overlay,
+  Text,
+  useAnnounce,
+  useBounds,
+  useFocus,
+  useHost,
+  type BoxStyleSheet,
+  type FocusableProps,
+  type HostKeyEvent,
+  type HostNode,
+  type OmitProps,
+} from "../host";
+
+export type { SelectEntry, SelectGroup, SelectItem, SelectOption } from "@tvui-kit/core";
+
+/** How the unstyled select draws its value and its menu. The styled kit passes its theme's. */
+export interface SelectLook {
+  fontFamily?: string;
+  /** Default 26. */
+  fontSize?: number;
+  /** Default `"#fafafaff"`. */
+  textColor?: Color;
+  /** The placeholder, group headings and descriptions. Default `"#a3a3a3ff"`. */
+  mutedColor?: Color;
+  /** The menu's fill. Default `"#262626ff"`. */
+  menuColor?: Color;
+  /** The focused option's fill. Default `"#3b82f6ff"`. */
+  focusColor?: Color;
+  /** The focused option's text. Default: `textColor`. */
+  focusTextColor?: Color;
+  /** The dot beside the selected option. Default: `textColor`. */
+  checkColor?: Color;
+  border?: { width: number; color: Color };
+  /** The menu's corner radius. Default 12. */
+  radius?: number;
+  /** Space around the options. Default 8. */
+  padding?: number;
+  /** An option's height (more with a description). Default `fontSize * 2`. */
+  itemHeight?: number;
+  /** Space either side of an option's label. Default 20. */
+  itemPadding?: number;
+  /** Space between the field and its menu. Default 8. */
+  offset?: number;
+}
+
+/** What the search field of a menu gets: draw an input with them. See `selectSearch`. */
+export interface SelectSearchProps {
+  value: string;
+  onValueChange(query: string): void;
+  placeholder?: string;
+  width: number;
+  height: number;
+  look: SelectLook;
+  /**
+   * The menu's keys: call it first from the field's key handler (an Input extension). It closes the
+   * menu on Back or Escape while the field is not editing, and keeps Up, Left and Right in the menu.
+   */
+  onKey(event: HostKeyEvent, editing: boolean): boolean;
+}
+
+/** Draws a menu's search field. `selectSearch()` from `@tvui-kit/base/select/search` makes one. */
+export type SelectSearch = (props: SelectSearchProps) => Element;
+
+/** What `renderItem` gets for each option. */
+export interface SelectItemState {
+  focused: boolean;
+  selected: boolean;
+}
+
+export interface SelectProps<V = string> extends OmitProps<FocusableProps, "children" | "onPress" | "onKeyDown" | "label"> {
+  /** The options: strings, `{ value, label, description?, disabled? }`, or `{ group, options }`. */
+  items: readonly SelectItem<V>[];
+  /** Controlled value. `null` selects none. */
+  value?: V | null;
+  /** Initial value when uncontrolled. */
+  defaultValue?: V | null;
+  /** Called with the option chosen (and `null` when cleared). */
+  onValueChange?: (value: V | null, option: SelectOption<V> | null) => void;
+  /** Controlled open state. */
+  open?: boolean;
+  /** Called when the menu opens or closes. */
+  onOpenChange?: (open: boolean) => void;
+  /** Shown, and announced, while nothing is selected. */
+  placeholder?: string;
+  /** Announced before the value. */
+  label?: string;
+  /** An option at the top of the menu that clears the value; a string is its label. Default label: the placeholder, else `"None"`. */
+  clearable?: boolean | string;
+  /** A search field at the top of the menu. */
+  search?: SelectSearch;
+  /** The search field's placeholder. Default `"Search"`. */
+  searchPlaceholder?: string;
+  /** Whether an option matches a search. Default: its label or description contains the query, case and accents ignored. */
+  match?: (option: SelectOption<V>, query: string) => boolean;
+  /** Shown when a search finds nothing. Default `"No results"`. */
+  emptyText?: string;
+  /** The menu's width. Default: the field's. */
+  menuWidth?: number;
+  /** Options shown at once; more scroll. Default 6. */
+  maxVisible?: number;
+  /** Where the menu opens. `"auto"` (default) opens below, or above when there is no room below. */
+  placement?: "auto" | "below" | "above";
+  /** The stage's height, for `placement: "auto"`. Default 1080. */
+  stageHeight?: number;
+  /** Compares values. Default `Object.is`. */
+  equals?: (a: V, b: V) => boolean;
+  /** Draws the field's content: the selected option (`null` for none). Default: its label, or the placeholder. */
+  renderValue?: (option: SelectOption<V> | null) => Element;
+  /** Draws an option inside its row. Default: its label, its description, and a dot when selected. */
+  renderItem?: (option: SelectOption<V>, state: SelectItemState) => Element;
+  look?: SelectLook;
+  /** The field's look. Default: a dark fill that turns `focusColor` with focus. */
+  style?: BoxStyleSheet;
+  /** A chevron at the field's end. Default `true`. */
+  chevron?: boolean;
+}
+
+/** A small downward chevron drawn from bars, for a select's field. */
+export function Chevron(props: { color: Color; size?: number }) {
+  const size = () => props.size ?? 12;
+  const rows = () => Math.max(2, Math.round(size() / 4));
+  const bar = () => Math.max(1, Math.round(size() / (2 * rows())));
+  return (
+    <Box direction="column" align="center" width={size()} height={rows() * bar()}>
+      {Array.from({ length: rows() }, (_, i) => (
+        <Box width={Math.max(bar(), size() - (2 * i * size()) / (2 * rows()))} height={bar()} color={props.color} />
+      ))}
+    </Box>
+  );
+}
+
+const TRANSPARENT: Color = "#00000000";
+/** Type-ahead keeps typed letters together for this long, in milliseconds. */
+const TYPEAHEAD_MS = 800;
+
+const printable = (e: HostKeyEvent) => e.key.length === 1 && e.key !== " " && !e.ctrl && !e.meta && !e.alt;
+
+/**
+ * An unstyled select: a field that shows the chosen option and opens a menu of options in the
+ * adapter's overlay. OK or a click opens it; in the menu the arrows move, OK or a click chooses,
+ * and Back, Escape or a press outside closes it, giving focus back to the field. Typing a letter
+ * jumps to the options that start with it, on the field as in the menu. Nothing opens when the
+ * adapter has no overlay.
+ */
+export function Select<V = string>(props: SelectProps<V>) {
+  const host = useHost();
+  const focus = useFocus();
+  const bounds = useBounds();
+  const announce = useAnnounce();
+  const look = () => props.look ?? {};
+  const fontSize = () => look().fontSize ?? 26;
+  const small = () => Math.round(fontSize() * 0.8);
+  const textColor = () => look().textColor ?? "#fafafaff";
+  const muted = () => look().mutedColor ?? "#a3a3a3ff";
+  const pad = () => look().padding ?? 8;
+  const itemPad = () => look().itemPadding ?? 20;
+  const itemHeight = () => look().itemHeight ?? fontSize() * 2;
+  const headingHeight = () => Math.round(small() * 1.8);
+  const descHeight = () => Math.round(small() * 1.3);
+  const equals = (a: V, b: V) => (props.equals ?? Object.is)(a, b);
+
+  // Boxed: a value of any type fits a signal this way.
+  const [own, setOwn] = createSignal<{ v: V | null }>({ v: untrack(() => props.defaultValue ?? null) });
+  const value = () => (props.value !== undefined ? props.value : own().v);
+  const [ownOpen, setOwnOpen] = createSignal(false);
+  const open = () => (props.open !== undefined ? props.open : ownOpen());
+  const [query, setQuery] = createSignal("");
+
+  const entries = createMemo(() => flattenSelect(props.items));
+  const selectedOption = () => {
+    const v = value();
+    if (v === null || v === undefined) return null;
+    return entries().find((e) => equals(e.option.value, v))?.option ?? null;
+  };
+  const clearLabel = () => (typeof props.clearable === "string" ? props.clearable : (props.placeholder ?? "None"));
+  // The menu's rows: the clear option first, then the options that match the search.
+  const rows = createMemo<SelectEntry<V | null>[]>(() => {
+    const found: SelectEntry<V | null>[] = filterSelect(entries(), props.search ? query() : "", props.match);
+    if (!props.clearable || (props.search && query().trim())) return found;
+    return [{ option: { value: null, label: clearLabel() }, first: false }, ...found];
+  });
+  const isSelected = (option: SelectOption<V | null>) => {
+    const v = value();
+    if (option.value === null) return v === null || v === undefined;
+    return v !== null && v !== undefined && equals(option.value, v);
+  };
+
+  let trigger: HostNode | undefined;
+  const setOpen = (next: boolean) => {
+    if (untrack(open) === next) return;
+    if (props.open === undefined) setOwnOpen(next);
+    if (!next) setQuery("");
+    typed = "";
+    props.onOpenChange?.(next);
+  };
+  const close = () => {
+    if (!untrack(open)) return;
+    setOpen(false);
+    // The menu goes first, then focus comes back to the field.
+    flush();
+    if (trigger) focus(trigger);
+  };
+  const choose = (option: SelectOption<V | null>) => {
+    if (option.disabled) return;
+    const next = option.value as V | null;
+    // The menu goes first: its options must not redraw for a value they will never show.
+    close();
+    if (props.value === undefined) setOwn({ v: next });
+    props.onValueChange?.(next, next === null ? null : (option as SelectOption<V>));
+  };
+
+  // Type-ahead: letters typed close together make one query.
+  let typed = "";
+  let typedAt = 0;
+  const typeQuery = (key: string) => {
+    const now = Date.now();
+    typed = now - typedAt > TYPEAHEAD_MS ? key : typed + key;
+    typedAt = now;
+    return typed;
+  };
+
+  const triggerKey = (e: HostKeyEvent) => {
+    if (props.disabled || !printable(e)) return false;
+    // A letter on the closed field chooses the next option that starts with it, as a desktop select does.
+    const list = entries();
+    const from = list.findIndex((en) => isSelected(en.option));
+    const i = typeahead(
+      list.map((en) => en.option.label),
+      from,
+      typeQuery(e.key),
+      (k) => !list[k]!.option.disabled,
+    );
+    if (i < 0) return true;
+    const option = list[i]!.option;
+    if (props.value === undefined) setOwn({ v: option.value });
+    props.onValueChange?.(option.value, option);
+    announce(option.label, { interrupt: true });
+    return true;
+  };
+
+  const rest = omit(
+    props,
+    "items",
+    "value",
+    "defaultValue",
+    "onValueChange",
+    "open",
+    "onOpenChange",
+    "placeholder",
+    "label",
+    "clearable",
+    "search",
+    "searchPlaceholder",
+    "match",
+    "emptyText",
+    "menuWidth",
+    "maxVisible",
+    "placement",
+    "stageHeight",
+    "equals",
+    "renderValue",
+    "renderItem",
+    "look",
+    "style",
+    "chevron",
+    "ref",
+    "width",
+    "height",
+  );
+
+  const defaultStyle = (): BoxStyleSheet => ({
+    color: "#262626ff",
+    radius: look().radius ?? 12,
+    $focus: { color: look().focusColor ?? "#3b82f6ff" },
+  });
+
+  const field = (
+    <Focusable
+      {...rest}
+      ref={(node: HostNode) => {
+        trigger = node;
+        if (typeof props.ref === "function") (props.ref as (n: HostNode) => void)(node);
+      }}
+      width={props.width ?? 400}
+      height={props.height ?? itemHeight()}
+      direction="row"
+      align="center"
+      justify="space-between"
+      padding={[0, itemPad()]}
+      style={props.style ?? defaultStyle()}
+      label={selectLabel({
+        label: props.label,
+        value: selectedOption()?.label ?? null,
+        placeholder: props.placeholder,
+        expanded: open(),
+        disabled: props.disabled,
+      })}
+      onPress={() => setOpen(!untrack(open))}
+      onKeyDown={triggerKey}
+    >
+      {props.renderValue ? (
+        props.renderValue(selectedOption())
+      ) : (
+        <Text fontFamily={look().fontFamily} fontSize={fontSize()} color={selectedOption() ? textColor() : muted()}>
+          {selectedOption()?.label ?? props.placeholder ?? ""}
+        </Text>
+      )}
+      {props.chevron === false ? null : <Chevron color={muted()} size={Math.round(fontSize() / 2)} />}
+    </Focusable>
+  );
+
+  // The menu, made outside the field's view: the overlay puts itself on top of the app.
+  if (!host.Overlay) {
+    if (typeof console !== "undefined") console.warn("tvui-kit Select: the adapter has no Overlay, so the menu cannot open.");
+  } else {
+    const menu = createMemo(() => {
+      if (!open() || props.disabled) return null;
+      return untrack(() =>
+        Menu<V>(
+          { props, rows, query, setQuery, choose, close, isSelected, anchor: () => trigger, bounds, typeQuery },
+          { fontSize, small, textColor, muted, pad, itemPad, itemHeight, headingHeight, descHeight, look, focus, announce },
+        ),
+      );
+    });
+    createRenderEffect(menu, () => {});
+  }
+
+  return field;
+}
+
+interface MenuProps<V> {
+  props: SelectProps<V>;
+  rows: () => SelectEntry<V | null>[];
+  query: () => string;
+  setQuery: (q: string) => void;
+  choose: (option: SelectOption<V | null>) => void;
+  close: () => void;
+  isSelected: (option: SelectOption<V | null>) => boolean;
+  anchor: () => HostNode | undefined;
+  bounds: (node: HostNode) => { x: number; y: number; width: number; height: number } | null;
+  typeQuery: (key: string) => string;
+}
+
+interface Metrics {
+  fontSize: () => number;
+  small: () => number;
+  textColor: () => Color;
+  muted: () => Color;
+  pad: () => number;
+  itemPad: () => number;
+  itemHeight: () => number;
+  headingHeight: () => number;
+  descHeight: () => number;
+  look: () => SelectLook;
+  focus: (node: HostNode) => void;
+  announce: (message: string, options?: { interrupt?: boolean }) => void;
+}
+
+function Menu<V>(m: MenuProps<V>, k: Metrics): Element {
+  const props = m.props;
+  // The focused row, by identity: a search makes new rows, and the old one's blur must not clear the new one's focus.
+  const [focused, setFocused] = createSignal<object | null>(null);
+  const nodes: (HostNode | undefined)[] = [];
+  let searchNode: HostNode | undefined;
+  const anchor = m.anchor();
+  const at = anchor ? m.bounds(anchor) : null;
+  const rowHeight = (e: SelectEntry<V | null>) =>
+    k.itemHeight() + (e.option.description && !props.renderItem ? k.descHeight() : 0) + (e.first && e.group ? k.headingHeight() : 0);
+  const width = () => props.menuWidth ?? at?.width ?? props.width ?? 400;
+  const searchHeight = () => (props.search ? k.itemHeight() + k.pad() : 0);
+  const inner = () => width() - 2 * k.pad();
+  const contentHeight = () => m.rows().reduce((sum, e) => sum + rowHeight(e), 0);
+  // Whole rows: the first `maxVisible` of them.
+  const viewport = () =>
+    Math.max(
+      k.itemHeight(),
+      m
+        .rows()
+        .slice(0, props.maxVisible ?? 6)
+        .reduce((sum, e) => sum + rowHeight(e), 0),
+    );
+  const height = () => 2 * k.pad() + searchHeight() + viewport();
+  const offset = () => k.look().offset ?? 8;
+  const stage = () => props.stageHeight ?? 1080;
+  const below = () => (at ? at.y + at.height + offset() : 0);
+  const above = () => {
+    const place = props.placement ?? "auto";
+    if (!at || place === "below") return false;
+    if (place === "above") return true;
+    return below() + height() > stage() && at.y - offset() - height() >= 0;
+  };
+  const y = () => (at ? (above() ? at.y - offset() - height() : below()) : 0);
+  const x = () => Math.max(0, at?.x ?? 0);
+  const enabled = () => m.rows().map((e) => !e.option.disabled);
+  const firstEnabled = () => enabled().indexOf(true);
+  const lastEnabled = () => enabled().lastIndexOf(true);
+  const selectedRow = () =>
+    Math.max(
+      0,
+      m.rows().findIndex((e) => m.isSelected(e.option) && !e.option.disabled),
+    );
+
+  // Focus goes to the selected option (the first, when none) once the menu is on.
+  queueMicrotask(() => {
+    const node = nodes[untrack(selectedRow)] ?? nodes[untrack(firstEnabled)];
+    if (node) k.focus(node);
+  });
+
+  /** The keys every row (and the search field) handles first. */
+  const menuKey = (e: HostKeyEvent, index: number) => {
+    if (e.key === "Escape" || e.key === "Back") return (m.close(), true);
+    if (e.key === "ArrowLeft" || e.key === "ArrowRight") return true;
+    // At either end the arrows stay in the menu, rather than moving on to the app behind it.
+    if (e.key === "ArrowUp" && index <= firstEnabled() && !props.search) return true;
+    if (e.key === "ArrowUp" && index === -1) return true;
+    if (e.key === "ArrowDown" && index >= lastEnabled()) return true;
+    return false;
+  };
+  const rowKey = (e: HostKeyEvent, index: number) => {
+    if (menuKey(e, index)) return true;
+    if (props.search) {
+      // Typing on an option searches; focus then goes to the first match.
+      const q = e.key === "Backspace" ? m.query().slice(0, -1) : printable(e) ? m.query() + e.key : null;
+      if (q === null) return false;
+      m.setQuery(q);
+      queueMicrotask(() => {
+        // With no match left, the search field takes the focus.
+        const node = nodes[untrack(firstEnabled)] ?? searchNode;
+        if (node) k.focus(node);
+      });
+      return true;
+    }
+    if (!printable(e)) return false;
+    const list = m.rows();
+    const i = typeahead(
+      list.map((r) => r.option.label),
+      index,
+      m.typeQuery(e.key),
+      (j) => !list[j]!.option.disabled,
+    );
+    const node = i >= 0 ? nodes[i] : undefined;
+    if (node) k.focus(node);
+    return true;
+  };
+
+  const row = (entry: SelectEntry<V | null>, index: number) => {
+    const option = entry.option;
+    const key = {};
+    const on = () => focused() === key;
+    const selected = () => m.isSelected(option);
+    const fg = () => (option.disabled ? k.muted() : on() ? (k.look().focusTextColor ?? k.textColor()) : k.textColor());
+    const radius = () => Math.max(0, (k.look().radius ?? 12) - k.pad() / 2);
+    const inner = width() - 2 * k.pad();
+    const heading =
+      entry.first && entry.group ? (
+        <Box height={k.headingHeight()} width={inner} direction="row" align="end" padding={[0, k.itemPad(), Math.round(k.small() * 0.3), k.itemPad()]}>
+          <Text fontFamily={k.look().fontFamily} fontSize={k.small()} color={k.muted()}>
+            {entry.group}
+          </Text>
+        </Box>
+      ) : null;
+    const body = () =>
+      props.renderItem ? (
+        props.renderItem(option as SelectOption<V>, { focused: on(), selected: selected() })
+      ) : (
+        <Box direction="column" justify="center" height={rowHeight(entry) - (heading ? k.headingHeight() : 0)}>
+          <Text fontFamily={k.look().fontFamily} fontSize={k.fontSize()} color={fg()}>
+            {option.label}
+          </Text>
+          {option.description ? (
+            <Text fontFamily={k.look().fontFamily} fontSize={k.small()} color={on() ? fg() : k.muted()} alpha={on() ? 0.8 : 1}>
+              {option.description}
+            </Text>
+          ) : null}
+        </Box>
+      );
+    const dot = Math.round(k.fontSize() / 3);
+    return (
+      <Focusable
+        ref={(node: HostNode) => (nodes[index] = node)}
+        width={inner}
+        height={rowHeight(entry)}
+        direction="column"
+        disabled={option.disabled}
+        label={selectOptionLabel(option, index, m.rows().length, selected(), entry.first ? entry.group : undefined)}
+        onFocusChange={(f) => setFocused((cur) => (f ? key : cur === key ? null : cur))}
+        onKeyDown={(e) => rowKey(e, index)}
+        onPress={() => m.choose(option)}
+      >
+        {heading}
+        <Box
+          width={inner}
+          height={rowHeight(entry) - (heading ? k.headingHeight() : 0)}
+          direction="row"
+          align="center"
+          justify="space-between"
+          padding={[0, k.itemPad()]}
+          radius={radius()}
+          color={on() ? (k.look().focusColor ?? "#3b82f6ff") : TRANSPARENT}
+        >
+          {body()}
+          {selected() && !props.renderItem ? <Box width={dot} height={dot} radius={dot} color={on() ? fg() : (k.look().checkColor ?? k.textColor())} /> : null}
+        </Box>
+      </Focusable>
+    );
+  };
+
+  // Made once: it keeps its focus and editing while the query changes.
+  const searchField = props.search
+    ? untrack(() =>
+        props.search!({
+          get value() {
+            return m.query();
+          },
+          onValueChange: m.setQuery,
+          placeholder: props.searchPlaceholder ?? "Search",
+          get width() {
+            return width() - 2 * k.pad();
+          },
+          get height() {
+            return k.itemHeight();
+          },
+          get look() {
+            return k.look();
+          },
+          onKey: (e, editing) => {
+            if (editing) return e.key === "ArrowUp";
+            if (e.key === "Backspace") return (m.setQuery(m.query().slice(0, -1)), true);
+            return menuKey(e, -1) || (e.key === "ArrowDown" && lastEnabled() < 0);
+          },
+        }),
+      )
+    : null;
+  const rowsView = () => {
+    nodes.length = 0;
+    return m.rows().map(row);
+  };
+
+  return (
+    <Overlay x={x()} y={y()} width={width()} height={height()} anchor={anchor} onPressOutside={m.close}>
+      <Box
+        width={width()}
+        height={height()}
+        color={k.look().menuColor ?? "#262626ff"}
+        radius={k.look().radius ?? 12}
+        border={k.look().border}
+        padding={k.pad()}
+        direction="column"
+      >
+        <HostList orientation="vertical" width={inner()} height={searchHeight() + viewport()} gap={k.pad()} selected={props.search ? 1 : 0} scroll="none">
+          {props.search ? (
+            <Box ref={(node: HostNode) => (searchNode = node)} width={inner()} height={k.itemHeight()}>
+              {searchField}
+            </Box>
+          ) : null}
+          {/* Only the options scroll: the list is as tall as all of them, in a box that shows a viewport of them. */}
+          <Box clip width={inner()} height={viewport()}>
+            <HostList orientation="vertical" width={inner()} height={contentHeight()} gap={0} selected={selectedRow()} scroll="edge">
+              {rowsView()}
+            </HostList>
+            {m.rows().length === 0 ? (
+              <Box width={inner()} height={k.itemHeight()} direction="row" align="center" padding={[0, k.itemPad()]}>
+                <Text fontFamily={k.look().fontFamily} fontSize={k.fontSize()} color={k.muted()}>
+                  {props.emptyText ?? "No results"}
+                </Text>
+              </Box>
+            ) : null}
+          </Box>
+        </HostList>
+      </Box>
+    </Overlay>
+  );
+}

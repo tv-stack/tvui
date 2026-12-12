@@ -63,17 +63,18 @@ Một hình chữ nhật: bố cục, màu nền, viền, độ mờ, tỉ lệ,
 | `border` | `{ width, color }` | Viền bên trong box. |
 | `alpha` | `number` | Độ mờ đục, từ 0 đến 1. |
 | `scale` | `number` | Phóng to thu nhỏ đều quanh tâm. |
+| `rotation` | `number` | Xoay quanh tâm, tính bằng radian, theo chiều kim đồng hồ. |
 | `clip` | `boolean` | Cắt các phần tử con ở biên của box. |
 | `hidden` | `boolean` | Ẩn box và các phần tử con. |
 | `style` | `BoxStyle` cùng `$focus`, `$pressed`, `$disabled` | Giao diện cơ bản và một phần ghi đè cho mỗi trạng thái. |
 | `states` | `{ $pressed?, $disabled? }` | Các trạng thái được đặt từ bên ngoài. `$focus` thuộc về focus engine. |
-| `transition` | `{ x?, y?, width?, height?, scale?, alpha?, color?: { duration, easing? } }` | Tạo animation cho một thuộc tính khi nó thay đổi. `easing` là một [đường cong có tên hoặc cubic](/base/theme#easing). |
+| `transition` | `{ x?, y?, width?, height?, scale?, rotation?, alpha?, color?: { duration, easing? } }` | Tạo animation cho một thuộc tính khi nó thay đổi. `easing` là một [đường cong có tên hoặc cubic](/base/theme#easing). |
 | `onLayout` | `(layout: { x, y, width, height }) => void` | Được gọi với vị trí của box trong phần tử cha và kích thước của nó sau mỗi lần bố cục làm chúng thay đổi. |
 | `ref` | biến hoặc `(node) => void` | Nhận node của adapter (một `ElementNode` với adapter-solidtv). |
 
 Một giá trị được xác định theo thứ tự sau, giá trị được đặt sau cùng sẽ thắng: `style` cơ bản, rồi đến props đặt trực tiếp, rồi đến phần ghi đè của từng trạng thái mà box đang ở (`$focus`, `$pressed`, `$disabled`). Với mỗi key mà một trạng thái đặt, hãy cho nó một giá trị cơ bản trong `style`: khi rời trạng thái, key sẽ được khôi phục từ đó.
 
-Bố cục là tập con mà mọi renderer TV đều có: mỗi box một hàng (không xuống dòng), không dùng phần trăm, chỉ có dịch chuyển và phóng đều, vùng cắt hình chữ nhật.
+Bố cục là tập con mà mọi renderer TV đều có: mỗi box một hàng (không xuống dòng), không dùng phần trăm, chỉ có dịch chuyển, phóng đều và xoay, vùng cắt hình chữ nhật.
 
 ## Text
 
@@ -88,6 +89,19 @@ Một đoạn văn bản.
 | `color` | `Color` | Màu chữ. |
 | `alpha` | `number` | Độ mờ đục. |
 | `children` | `string` | Nội dung văn bản. |
+
+## Image
+
+Một component tuỳ chọn: một `Box` vẽ thêm một bức ảnh. [Image](/base/image) và [Icon](/base/icon) vẽ qua nó; `useHasImages()` cho biết adapter có nó hay không. Với `@tvui-kit/adapter-solidtv`, nó nằm trong module tuỳ chọn `image`: `createRendererWith([image])`, hoặc `extendAdapter(solidtv, image)`.
+
+| Prop | Kiểu | Mô tả |
+| --- | --- | --- |
+| `src` | `string` | Địa chỉ của ảnh: một URL, một đường dẫn hoặc một `data:` URL. |
+| `fit` | `"fill" \| "contain" \| "cover"` | Cách ảnh lấp box: kéo giãn, hiện trọn, hoặc cắt bớt. |
+| `svg` | `boolean` | Nguồn là SVG, được vẽ sắc nét ở kích thước của box. |
+| `color` | `Color` | Nhân với màu của ảnh; màu trắng vẽ ảnh như gốc. |
+| `onLoad` | `(size: { width, height }) => void` | Đã tải xong, kèm kích thước gốc của ảnh. |
+| `onError` | `(error: Error) => void` | Không tải được. |
 
 ## Focusable
 
@@ -116,7 +130,34 @@ Một `Box` có thể nhận focus: Enter, hoặc một cú click bằng con tr�
 | `useClipboard()` | Clipboard của adapter (`writeText(text)` và `read()`, đều bất đồng bộ), hoặc `null` khi không có. |
 | `extendAdapter(adapter, ...extensions)` | Adapter kèm các extension tùy chọn, dùng cho `HostProvider`: `extendAdapter(solidtv, overlay, clipboard)`. |
 
-`Overlay` vẽ các con của nó phía trên toàn bộ ứng dụng theo tọa độ stage (`x`, `y`, `width`, `height`), và gọi `onPressOutside` khi có lần nhấn ở bất kỳ chỗ nào khác; `anchor` (một node) cho biết nó thuộc ứng dụng nào. Nó không vẽ gì khi adapter không có overlay. Các [menu chỉnh sửa](/base/input#menu-chuột-phải) của Input được vẽ trong đó.
+`Overlay` và `FocusScope` được mô tả trong phần [Overlay](#overlay).
+
+## Overlay
+
+Hai host component tùy chọn vẽ những gì nằm phía trên ứng dụng: dialog, sheet, popover, tooltip, toast và các [menu chỉnh sửa](/base/input#menu-chuột-phải) của Input.
+
+`Overlay` vẽ các con của nó phía trên toàn bộ ứng dụng theo tọa độ stage (`x`, `y`, `width`, `height`), và gọi `onPressOutside` khi có lần nhấn ở bất kỳ chỗ nào khác; `anchor` (một node) cho biết nó thuộc ứng dụng nào. `layer` xếp chồng các overlay (lớp cao hơn nằm trên; cùng lớp thì cái mở sau nằm trên), `inert` cho con trỏ đi xuyên qua nó (một tooltip), và `onMount` được gọi khi nó đã lên stage và có thể nhận focus. Nó không vẽ gì khi adapter không có overlay.
+
+`FocusScope` là một [Box](#box) đồng thời là một phần của cây focus: các phím mà không gì bên trong tiêu thụ sẽ tới `onKeyDown(e)` của nó (trả về `true` để tiêu thụ, chẳng hạn Back để đóng dialog), `trap` giữ các phím mũi tên bên trong nó, và `onFocusWithin(focused)` báo focus đi vào và rời khỏi nó. Khi adapter không có `FocusScope`, nó là một Box thường.
+
+| Hàm | Mô tả |
+| --- | --- |
+| `useViewport()` | Trả về `() => { width, height }`, kích thước stage (1920 × 1080 khi adapter không biết). |
+| `useActiveNode()` | Trả về `() => node \| null`, node đang có focus, để trả focus lại sau. |
+| `useHasFocusable()` | Trả về `(node) => boolean`: việc cho node đó focus có rơi vào thứ nhận focus được không (chính nó, hoặc một node bên trong), mà không di chuyển focus. `true` khi adapter không biết. |
+
+Trong `@tvui-kit/adapter-solidtv` chúng đến từ các module tùy chọn `overlay` và `focusScope`; xem [Dialog](/base/dialog#adapter).
+
+## Chuyển động
+
+Các hoạt ảnh lặp (một [Spinner](/base/spinner), nhịp nhấp nháy của [Skeleton](/base/skeleton), một [Shimmer](/base/shimmer), một [Progress](/base/progress) không xác định) chạy trên một đồng hồ cho mỗi adapter, dùng chung cho mọi vòng lặp trên màn hình và dừng khi không còn vòng lặp nào chạy. Hai dịch vụ tuỳ chọn của adapter cấp nhịp cho nó:
+
+| Dịch vụ | Mô tả |
+| --- | --- |
+| `frames(callback)` | Gọi `callback(time)` trước mỗi khung hình nền tảng vẽ, cho tới khi hàm được trả về được gọi. Không có nó, kit chạy các vòng lặp trên một bộ hẹn giờ 16 ms. |
+| `reducedMotion()` | Nền tảng có yêu cầu giảm chuyển động hay không. Khi đọc trong một scope reactive, nó theo kịp cài đặt ở những nơi adapter theo dõi được. Không có nó, chuyển động được bật. |
+
+`@tvui-kit/adapter-solidtv/motion` thêm cả hai: các animation frame của trình duyệt và media query `prefers-reduced-motion`. `useReducedMotion()` trả về một accessor có giá trị true khi adapter hoặc `motion.reduced` của theme được cung cấp yêu cầu giảm chuyển động; `createLoop(() => ({ period, running?, once? }))` trả về pha của một vòng lặp, từ 0 đến 1 (xem [Spinner](/base/spinner#vòng-lặp-của-riêng-bạn-trên-createloop)).
 
 ## Props riêng của adapter
 

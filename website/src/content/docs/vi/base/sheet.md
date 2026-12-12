@@ -1,0 +1,101 @@
+---
+title: Sheet
+description: Một bảng không style dọc theo một cạnh của stage, suốt chiều dài cạnh đó, trượt vào và giữ remote.
+group: Base
+order: 18
+---
+
+`Sheet` là một [Dialog](/base/dialog) đặt dọc theo một cạnh của stage, suốt chiều dài cạnh đó: một ngăn kéo cho cài đặt, bộ lọc hoặc menu bên cạnh màn hình mà nó thuộc về. Khi có `motion`, nó trượt vào từ cạnh đó và trượt ra trở lại. Mọi thứ khác (focus đi vào và quay lại, phím mũi tên bị giữ bên trong, Back và lần nhấn bên ngoài đóng nó) hoạt động như trong một dialog.
+
+Hình chữ nhật đến từ `sheetRect(side, size, stage, hidden)` trong `@tvui-kit/core/overlay`.
+
+## Import
+
+```tsx
+import { Sheet, useOverlay, type SheetProps } from "@tvui-kit/base";
+```
+
+## Cách dùng
+
+<tv-preview name="base/sheet/usage"></tv-preview>
+
+```tsx
+<Sheet
+  title="Settings"
+  color="#171717ff"
+  padding={40}
+  direction="column"
+  gap={24}
+  motion={{ duration: 250 }}
+  trigger={(sheet) => (
+    <Button label="Settings" onPress={sheet.open}>
+      <Text>Settings</Text>
+    </Button>
+  )}
+>
+  <Text>Settings</Text>
+  <Close />
+</Sheet>;
+```
+
+### Các cạnh
+
+`side` là cạnh: `"right"` (mặc định), `"left"`, `"top"` hoặc `"bottom"`. `size` là chiều rộng khi ở bên trái hoặc phải (640) và chiều cao khi ở trên hoặc dưới (400):
+
+<tv-preview name="base/sheet/sides"></tv-preview>
+
+```tsx
+<List gap={24}>
+  {(["left", "right", "top", "bottom"] as const).map((side) => (
+    <Sheet
+      side={side}
+      size={side === "top" || side === "bottom" ? 320 : 560}
+      motion={{ duration: 250 }}
+      trigger={(sheet) => (
+        <Button label={side} onPress={sheet.open}>
+          <Text>{side}</Text>
+        </Button>
+      )}
+    >
+      <Close />
+    </Sheet>
+  ))}
+</List>;
+```
+
+## Props
+
+Mọi prop của [Dialog](/base/dialog#props) trừ `x`, `y`, `width`, `height`, `top`, `margin` và `entrance`, cộng thêm:
+
+| Prop | Kiểu | Mặc định | Mô tả |
+| --- | --- | --- | --- |
+| `side` | `"left" \| "right" \| "top" \| "bottom"` | `"right"` | Cạnh mà nó nằm dọc theo và trượt vào. |
+| `size` | `number` | `640` ngang, `400` dọc | Chiều rộng (trái, phải) hoặc chiều cao (trên, dưới). |
+
+## Trạng thái
+
+Như [Dialog](/base/dialog#trạng-thái); khi có `motion`, độ dời của bảng chạy từ ngoài stage vào vị trí của nó, và lớp phủ mờ dần.
+
+## Focus và phím remote
+
+Như [Dialog](/base/dialog#focus-và-phím-remote). Mặc định sheet giữ các phím mũi tên (`trap`); với `trap={false}` và không có lớp phủ, một bảng bên cạnh cho phím mũi tên quay lại màn hình bên cạnh nó.
+
+## Chuột và con trỏ
+
+Như [Dialog](/base/dialog#chuột-và-con-trỏ): một lần nhấn lên lớp phủ đóng nó.
+
+## Cảm ứng
+
+Chạm bên trong tới nội dung của nó, chạm bên ngoài đóng nó.
+
+## Trợ năng
+
+`title` và `description` được đọc lên khi nó mở; focus đi vào và quay lại.
+
+## Adapter
+
+Như [Dialog](/base/dialog#adapter): `Overlay`, `FocusScope` và `viewport()`.
+
+## Theme token
+
+Không có.

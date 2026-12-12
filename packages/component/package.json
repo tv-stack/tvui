@@ -29,6 +29,18 @@
     "./input/tokens": {
       "types": "./dist/input/tokens/index.d.ts",
       "import": "./dist/input/tokens/index.js"
+    },
+    "./select/search": {
+      "types": "./dist/select/search/index.d.ts",
+      "import": "./dist/select/search/index.js"
+    },
+    "./grid-layout/edit": {
+      "types": "./dist/grid-layout/edit/index.d.ts",
+      "import": "./dist/grid-layout/edit/index.js"
+    },
+    "./icons": {
+      "types": "./dist/icons/index.d.ts",
+      "import": "./dist/icons/index.js"
     }
   },
   "scripts": {

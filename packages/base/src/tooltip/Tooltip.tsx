@@ -1,0 +1,182 @@
+import { createMemo, createSignal, omit, onCleanup, untrack, type Element } from "solid-js";
+import {
+  TOOLTIP_CLOSE_DELAY,
+  TOOLTIP_DELAY,
+  TOOLTIP_SKIP_DELAY,
+  placeAnchored,
+  tooltipDelay,
+  type Align,
+  type DisclosureProps,
+  type Placement,
+  type Side,
+} from "@tvui-kit/core/overlay";
+import { type OmitProps, Box, FocusScope, Overlay, useActiveNode, useAnnounce, useBounds, useViewport, type BoxProps, type FocusScopeProps, type HostLayout, type HostNode, type Motion } from "../host";
+import { createDisclosure, createPresence, isBackKey } from "../overlay";
+
+export interface TooltipProps extends DisclosureProps, OmitProps<FocusScopeProps, "children" | "trap" | "onKeyDown"> {
+  /** What it shows. A string is also spoken when it shows, after the trigger's own label. */
+  content: Element | string;
+  /** The trigger: a button, an icon button, any focusable. */
+  children?: Element;
+  /** Milliseconds focus (or the pointer, which focuses) rests on the trigger before it shows. Default 500. */
+  delay?: number;
+  /** Milliseconds it stays after focus leaves. Default 150. */
+  closeDelay?: number;
+  /** Within this many milliseconds of another tooltip closing, it shows at once. Default 300. */
+  skipDelay?: number;
+  /** The side of the trigger it shows on. Default `"top"`. */
+  side?: Side;
+  /** Default `"center"`. */
+  align?: Align;
+  /** Space between the trigger and the tooltip. Default 12. */
+  offset?: number;
+  /** Space kept from the stage's edges. Default 24. */
+  margin?: number;
+  /** The bubble's width. Default 320. */
+  width?: number;
+  /** The bubble's height. Default: its content's. */
+  height?: number;
+  /** The bubble's look: fill, radius, padding. */
+  bubble?: OmitProps<BoxProps, "children" | "x" | "y" | "width" | "height">;
+  /** What is spoken when it shows: default a string `content`; `false` for nothing. */
+  announcement?: string | false;
+  /** Never shows. */
+  disabled?: boolean;
+  /** Its fade in and out. Default: none. */
+  motion?: Motion;
+  /** Called with where it went: the side (after a flip) and where an arrow would point. */
+  onPlacement?: (placement: Placement) => void;
+}
+
+// When the last tooltip closed, for every tooltip: moving along a row of triggers skips the wait.
+let lastClosedAt = -Infinity;
+
+/**
+ * An unstyled tooltip: a short hint next to its trigger once focus has rested on it (`delay`), by the
+ * remote or by the pointer, which focuses what it hovers; a tap focuses too. It goes when focus
+ * leaves, and on Back or Escape. It never takes focus and lets the pointer through. Moving to the
+ * next trigger soon after shows that one's at once.
+ */
+export function Tooltip(props: TooltipProps): Element {
+  const viewport = useViewport();
+  const bounds = useBounds();
+  const say = useAnnounce();
+  const activeNode = useActiveNode();
+  const disclosure = createDisclosure(props);
+  const presence = createPresence(disclosure.open, () => props.motion?.duration ?? 0);
+  const [anchor, setAnchor] = createSignal<HostLayout>({ x: 0, y: 0, width: 0, height: 0 });
+  const [height, setHeight] = createSignal(0);
+  let node: HostNode | undefined;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  onCleanup(() => clearTimeout(timer));
+
+  const show = () => {
+    if (props.disabled) return;
+    // The trigger that has focus, else the whole of what it wraps.
+    const target = activeNode() ?? node;
+    if (target) setAnchor(bounds(target) ?? anchor());
+    disclosure.set(true);
+    const text = props.announcement ?? (typeof props.content === "string" ? props.content : undefined);
+    if (text) say(text);
+  };
+  const hide = () => {
+    if (!untrack(disclosure.open)) return;
+    lastClosedAt = Date.now();
+    disclosure.set(false, "close");
+  };
+  const schedule = (fn: () => void, ms: number) => {
+    clearTimeout(timer);
+    if (ms <= 0) fn();
+    else timer = setTimeout(fn, ms);
+  };
+  const onFocusWithin = (on: boolean) => {
+    props.onFocusWithin?.(on);
+    if (on) schedule(show, tooltipDelay(Date.now(), lastClosedAt, props.delay ?? TOOLTIP_DELAY, props.skipDelay ?? TOOLTIP_SKIP_DELAY));
+    else if (untrack(disclosure.open)) {
+      // Counts as closed from now: the next trigger's shows at once.
+      lastClosedAt = Date.now();
+      schedule(hide, props.closeDelay ?? TOOLTIP_CLOSE_DELAY);
+    }
+    else clearTimeout(timer);
+  };
+
+  const placement = createMemo(() => {
+    const v = viewport();
+    const size = { width: props.width ?? 320, height: props.height ?? height() };
+    return {
+      ...placeAnchored({
+        anchor: anchor(),
+        size,
+        side: props.side ?? "top",
+        align: props.align ?? "center",
+        offset: props.offset ?? 12,
+        boundary: { x: 0, y: 0, width: v.width, height: v.height },
+        margin: props.margin ?? 24,
+      }),
+      ...size,
+    };
+  });
+  const rest = omit(
+    props,
+    "open",
+    "defaultOpen",
+    "onOpenChange",
+    "content",
+    "children",
+    "delay",
+    "closeDelay",
+    "skipDelay",
+    "side",
+    "align",
+    "offset",
+    "margin",
+    "width",
+    "height",
+    "bubble",
+    "announcement",
+    "disabled",
+    "motion",
+    "onPlacement",
+    "onFocusWithin",
+    "ref",
+  );
+  const motion = () => props.motion ?? { duration: 0 };
+  return (
+    <FocusScope
+      direction="row"
+      {...rest}
+      ref={(n: HostNode) => {
+        node = n;
+        if (typeof props.ref === "function") (props.ref as (n: HostNode) => void)(n);
+      }}
+      onFocusWithin={onFocusWithin}
+      onKeyDown={(e) => {
+        if (!untrack(disclosure.open) || !isBackKey(e)) return false;
+        clearTimeout(timer);
+        hide();
+        return true;
+      }}
+    >
+      {props.children}
+      {presence.mounted() && (
+        <Overlay x={placement().x} y={placement().y} width={placement().width} height={placement().height} layer={10} inert>
+          <Box
+            direction="column"
+            align="start"
+            {...props.bubble}
+            width={placement().width}
+            height={props.height}
+            alpha={!props.motion || presence.shown() ? 1 : 0}
+            transition={props.motion ? { alpha: motion(), ...props.bubble?.transition } : props.bubble?.transition}
+            onLayout={(l: HostLayout) => {
+              setHeight(l.height);
+              props.onPlacement?.(untrack(placement));
+            }}
+          >
+            {props.content}
+          </Box>
+        </Overlay>
+      )}
+    </FocusScope>
+  );
+}

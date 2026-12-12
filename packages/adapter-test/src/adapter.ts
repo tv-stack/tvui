@@ -61,10 +61,20 @@ export interface TestHost extends HostAdapter {
    */
   clipboardData: HostPasteData;
   clipboardDenied: boolean;
-  /** The overlays mounted now. */
+  /** The image nodes mounted now, in the order they mounted. Drive them with `load()` and `fail()`. */
+  readonly images: TestNode[];
+  /** The overlays mounted now, in the order they opened. */
   readonly overlays: TestNode[];
   /** A pointer press on the stage outside every node (empty space): each overlay hears `onPressOutside`. */
   pressOutside(): void;
+  /** The frame clock's time, in milliseconds: it moves only through {@link advance}. */
+  time: number;
+  /** Lets `ms` milliseconds pass on the frame clock, one frame per `step` (default 16), then settles updates. */
+  advance(ms: number, step?: number): void;
+  /** How many callbacks the frame clock calls now: 0 once no animation runs. */
+  readonly frameListeners: number;
+  /** Sets what `reducedMotion` reports, as a platform's accessibility setting would. */
+  setReducedMotion(reduced: boolean): void;
 }
 
 const KEY_NAMES: Record<"enter" | Direction, string> = { enter: "Enter", up: "ArrowUp", down: "ArrowDown", left: "ArrowLeft", right: "ArrowRight" };
@@ -81,13 +91,31 @@ export function createTestHost(): TestHost {
     flush();
     previous?.props.onFocusChange?.(false);
     node?.props.onFocusChange?.(true);
+    // Focus scopes hear focus leave and enter them, as every node of a focus path does.
+    const scopes = (n: TestNode | null) => {
+      const out: TestNode[] = [];
+      for (let p = n; p; p = p.parent) if (p.kind === "scope") out.push(p);
+      return out;
+    };
+    const before = scopes(previous);
+    const after = scopes(node);
+    for (const s of before) if (!after.includes(s)) s.props.onFocusWithin?.(false);
+    for (const s of after) if (!before.includes(s)) s.props.onFocusWithin?.(true);
     flush();
   };
 
+  const [reducedMotion, setReducedMotion] = createSignal(false);
+  const frameCallbacks = new Set<(time: number) => void>();
+
   const node = (kind: TestNodeKind) => (props: Record<string, any>) => {
     const created = new TestNode(kind, props, host, () => props.children);
+    if (kind === "image") {
+      host.images.push(created);
+      onCleanup(() => host.images.splice(host.images.indexOf(created), 1));
+    }
     if (kind === "overlay") {
       host.overlays.push(created);
+      if (props.onMount) queueMicrotask(() => props.onMount());
       onCleanup(() => host.overlays.splice(host.overlays.indexOf(created), 1));
       // Not in the tree a renderer observes: observe it here, so its content is made and kept up to date.
       const visit = (n: TestNode): void => n.children.forEach(visit);
@@ -124,8 +152,13 @@ export function createTestHost(): TestHost {
         return host.clipboardDenied ? null : host.clipboardData;
       },
     },
+    FocusScope: node("scope") as HostAdapter["FocusScope"],
+    viewport: () => ({ width: 1920, height: 1080 }),
+    activeNode: () => focused(),
+    hasFocusable: (node) => (node as TestNode).hasFocusable(),
     Box: node("box"),
     Text: node("text"),
+    Image: node("image") as HostAdapter["Image"],
     Focusable: node("focusable"),
     List: node("list"),
     VirtualList: (props) => {
@@ -193,6 +226,28 @@ export function createTestHost(): TestHost {
     clipboardData: { text: "", files: [] },
     clipboardDenied: false,
     overlays: [],
+    images: [],
+    time: 0,
+    frames(callback) {
+      frameCallbacks.add(callback);
+      return () => void frameCallbacks.delete(callback);
+    },
+    reducedMotion,
+    setReducedMotion(reduced) {
+      setReducedMotion(reduced);
+      flush();
+    },
+    get frameListeners() {
+      return frameCallbacks.size;
+    },
+    advance(ms, step = 16) {
+      const end = host.time + ms;
+      while (host.time < end) {
+        host.time = Math.min(end, host.time + step);
+        for (const callback of [...frameCallbacks]) callback(host.time);
+        flush();
+      }
+    },
     pressOutside() {
       for (const overlay of [...host.overlays]) overlay.props.onPressOutside?.();
       flush();
@@ -209,13 +264,17 @@ export function createTestHost(): TestHost {
       if (!current) return false;
       const event: HostKeyEvent = { key, shift: false, ctrl: false, alt: false, meta: false, repeat: false, ...modifiers };
       let handled = current.disabled ? false : current.props.onKeyDown?.(event) === true;
-      if (!handled) {
-        if (key === "Enter") {
-          current.press();
-          handled = true;
-        } else {
-          const direction = DIRECTIONS[key];
-          if (direction) for (let n = current.parent; n && !handled; n = n.parent) handled = n.move(direction);
+      if (!handled && key === "Enter" && current.kind === "focusable") {
+        current.press();
+        handled = true;
+      } else if (!handled) {
+        // Up the tree, as a focus engine bubbles a key: a list moves along it, a focus scope hears
+        // what is left (and with `trap` keeps the arrows), and an overlay's content ends there.
+        const direction = DIRECTIONS[key];
+        for (let n = current.parent; n && !handled; n = n.parent) {
+          if (direction && n.move(direction)) handled = true;
+          else if (n.kind === "scope") handled = n.props.onKeyDown?.(event) === true || (!!direction && !!n.props.trap);
+          if (n.kind === "overlay") break;
         }
       }
       flush();
