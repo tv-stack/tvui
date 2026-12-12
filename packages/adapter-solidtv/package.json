@@ -33,6 +33,10 @@
     "./paste-files": {
       "types": "./dist/paste-files.d.ts",
       "import": "./dist/paste-files.js"
+    },
+    "./motion": {
+      "types": "./dist/motion.d.ts",
+      "import": "./dist/motion.js"
     }
   },
   "scripts": {

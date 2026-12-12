@@ -41,6 +41,12 @@ export interface ThemeTokens {
     duration: number;
     /** A named curve or a cubic Bézier; every adapter maps it to its renderer's easing. */
     easing: Easing;
+    /**
+     * Less motion for the whole app (an accessibility setting the app reads itself): loading
+     * indicators pulse in place instead of moving. Optional: the platform's own setting, where the
+     * adapter reports it, applies either way.
+     */
+    reduced?: boolean;
   };
   /**
    * The text caret of every Input. Optional: without it a caret blinks every 500 ms. An Input's own

@@ -6,3 +6,8 @@ export * from "./button";
 export * from "./toggle";
 export * from "./list";
 export * from "./input";
+export * from "./motion";
+export * from "./progress";
+export * from "./spinner";
+export * from "./skeleton";
+export * from "./shimmer";
