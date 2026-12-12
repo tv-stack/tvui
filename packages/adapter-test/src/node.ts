@@ -3,7 +3,7 @@ import { listStep, nextListIndex, type Direction, type Orientation } from "@tvui
 import type { BoxStyle, HostLayout, HostPointerEvent, StateName } from "@tvui-kit/base";
 import type { TestHost } from "./adapter";
 
-export type TestNodeKind = "box" | "text" | "focusable" | "list" | "virtual" | "overlay";
+export type TestNodeKind = "box" | "text" | "focusable" | "list" | "virtual" | "overlay" | "scope" | "image";
 
 const STATE_ORDER: StateName[] = ["$focus", "$pressed", "$disabled"];
 
@@ -27,14 +27,18 @@ export class TestNode {
     const [selected, setSelected] = createSignal<number>(untrack(() => props.selected as number | undefined) ?? 0, { ownedWrite: true });
     this.#selected = selected;
     this.#setSelected = setSelected;
-    // A list's `selected` follows its prop when the prop changes, as a renderer's node property does.
-    if (kind === "list" || kind === "virtual")
+    // A list's `selected` is where focus enters it, and follows its prop when the prop changes, as a
+    // renderer's node property does: a change of the prop moves it there, as a move does.
+    if (kind === "list" || kind === "virtual") {
+      let first = true;
       createRenderEffect(
         () => props.selected as number | undefined,
         (index) => {
-          if (index !== undefined) setSelected(index);
+          if (!first && index !== undefined) setSelected(index);
+          first = false;
         },
       );
+    }
   }
 
   /** Child nodes, in order. Strings and numbers (text content) are left out; see {@link text}. */
@@ -224,24 +228,50 @@ export class TestNode {
     return true;
   }
 
-  #entry(): TestNode | null {
+  #entry(top = true): TestNode | null {
     if (this.kind === "focusable") return this;
-    const kids = this.children;
+    const all = this.children;
+    const kids = all.filter((c) => c.kind !== "overlay");
     if (this.orientation) {
-      const selected = kids[this.selected];
-      const first = selected ? selected.#entry() : null;
+      const selected = all[this.selected];
+      const first = selected ? selected.#entry(false) : null;
       if (first) return first;
     }
     for (const child of kids) {
-      const target = child.#entry();
+      const target = child.#entry(false);
       if (target) return target;
     }
-    return null;
+    // A focus scope given focus with nothing focusable inside takes it itself, to hear Back.
+    return top && this.kind === "scope" ? this : null;
+  }
+
+  /** Whether focusing this node lands on a focusable one: itself, or one inside. */
+  hasFocusable(): boolean {
+    return this.kind === "overlay" ? this.children.some((c) => c.#canTakeFocus()) : this.#canTakeFocus();
   }
 
   #canTakeFocus(): boolean {
     if (this.kind === "focusable") return !this.disabled;
+    // An overlay is not part of its parent's navigation: it is drawn above the app.
+    if (this.kind === "overlay") return false;
     return this.children.some((c) => c.#canTakeFocus());
+  }
+
+  /**
+   * An image node's image arrives, as a platform's loader reports it: `onLoad` with its own size.
+   * The test adapter loads nothing itself: a test decides when an image loads or fails.
+   */
+  load(width = 100, height = 100): void {
+    if (this.kind !== "image") throw new Error(`load: a ${this.kind} node is not an image`);
+    this.props.onLoad?.({ width, height });
+    flush();
+  }
+
+  /** An image node's image cannot load: `onError`. */
+  fail(message = "image failed to load"): void {
+    if (this.kind !== "image") throw new Error(`fail: a ${this.kind} node is not an image`);
+    this.props.onError?.(new Error(message));
+    flush();
   }
 
   /** Moves focus inside this list one step in `direction`. False when the list does not move. */

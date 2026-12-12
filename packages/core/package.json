@@ -1,11 +1,12 @@
 {
   "name": "@tvui-kit/core",
   "version": "0.0.0",
-  "description": "Renderer- and framework-free core of tvui-kit: theme token types, named easing curves, color helpers, toggle and list state logic, and accessibility labels. No dependencies.",
+  "description": "Renderer- and framework-free core of tvui-kit: theme token types, named easing curves, color helpers, toggle and list state logic, avatar, badge and highlight helpers, carousel and grid layout arithmetic, icon data, and accessibility labels. No dependencies.",
   "type": "module",
   "sideEffects": false,
   "files": [
-    "dist"
+    "dist",
+    "LICENSE-ICONS.md"
   ],
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -21,6 +22,22 @@
     "./text-tokens": {
       "types": "./dist/text-tokens/index.d.ts",
       "import": "./dist/text-tokens/index.js"
+    },
+    "./overlay": {
+      "types": "./dist/overlay/index.d.ts",
+      "import": "./dist/overlay/index.js"
+    },
+    "./toast": {
+      "types": "./dist/toast/index.d.ts",
+      "import": "./dist/toast/index.js"
+    },
+    "./icons": {
+      "types": "./dist/icons/index.d.ts",
+      "import": "./dist/icons/index.js"
+    },
+    "./grid-edit": {
+      "types": "./dist/grid-edit/index.d.ts",
+      "import": "./dist/grid-edit/index.js"
     }
   },
   "scripts": {
