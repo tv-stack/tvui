@@ -26,7 +26,9 @@ export function Shell(props: { section: Section; children: Element; focusNav?: b
   const [page, setPage] = createSignal<HostNode | undefined>(undefined, { ownedWrite: true });
   return (
     <Box width={stage.width} height={stage.height} color={theme.colors.background}>
-      <List ref={setPage} orientation="vertical" width={stage.width} gap={theme.spacing.sm} scroll="edge">
+      {/* The page rests at the top, so its end has no inset of its own: its padding keeps, below the
+          last row, the bar's own space above its tabs (spacing.sm), for keys, the wheel and the bar alike. */}
+      <List ref={setPage} orientation="vertical" width={stage.width} gap={theme.spacing.sm} padding={[0, 0, theme.spacing.sm, 0]} scroll="edge">
         <TopNav
           autofocus={props.focusNav}
           items={sections}

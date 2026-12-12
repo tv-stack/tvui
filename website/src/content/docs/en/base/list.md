@@ -81,6 +81,16 @@ With `@tvui-kit/adapter-solidtv`, the rest of @solidtv/solid's `Row` and `Column
 - A key the list cannot use (Left on the first item without `wrap`, or Up in a horizontal list) bubbles to the parent, so nested lists navigate naturally.
 - Under `@tvui-kit/adapter-solidtv`, `onLeft`, `onRight`, `onUp` and `onDown` you pass run before the list's own navigation; return `true` from one to stop the list from moving.
 
+### Where scrolling stops
+
+Scrolled to its end, a list leaves after its last item the space it leaves before its first item at its start, so both ends line up with the screen's safe area:
+
+- **Against the screen** (no clipping parent), the space after the last item is how far in from the screen's start the list rests. A rail placed 64 pixels in from the left stops with its last card 64 pixels before the right edge, on a 1920x1080 TV and on any larger stage. A list at the screen's edge stops at the other edge: give it end `padding` for room after its last item.
+- **In a clipping parent** (`clip`), the parent is the viewport: the list stops at the parent's end, with its own end `padding` after its last item.
+- The list's own `padding` counts at both ends: the space after the last item is the inset plus the end padding.
+
+The remote, the wheel, a drag and a [Scroll Bar](/base/scroll-bar) all stop at this same end. Under `@tvui-kit/adapter-solidtv` the end is set when the list is laid out and on each selection (the Row's or Column's `endOffset`), with no work per frame.
+
 ## Mouse and pointer
 
 With [`usePointer`](/base/pointer) running:

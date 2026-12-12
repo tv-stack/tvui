@@ -212,7 +212,91 @@ test("after remote keys moved the list (with their transition), the wheel moves 
   }
 });
 
-test("the wheel and the thumb reach the end the remote reaches: past the last row, two gaps (none when the list fits)", async () => {
+/**
+ * Twelve 240-wide cards 24 apart (3144 long), as a flex layout places them, in a rail that rests
+ * `inset` in from the stage's left. With `clip`, a clipping box from 0 to 1600 holds it.
+ */
+function rail(inset: number, clip = false) {
+  let frameTime = 0;
+  vi.stubGlobal("requestAnimationFrame", (cb: (t: number) => void) => setTimeout(() => cb((frameTime += 16)), 16));
+  vi.stubGlobal("cancelAnimationFrame", (h: ReturnType<typeof setTimeout>) => clearTimeout(h));
+  let list!: ElementNode;
+  pointer = mountWithPointer(
+    () => (
+      <Box width={1920} height={1080}>
+        <Box y={100} width={clip ? 1600 : 1920} height={360} clip={clip}>
+          <List ref={list} x={inset} gap={24} height={360} scroll="auto">
+            {Array.from({ length: 12 }, (_, i) => (
+              <Button label={`Card ${i}`} x={i * 264} width={240} height={360} />
+            ))}
+          </List>
+        </Box>
+        <ScrollBar target={() => list} orientation="horizontal" x={inset} y={460} width={1920 - 2 * inset} show="always" />
+      </Box>
+    ),
+    {},
+    adapter,
+  );
+  return list;
+}
+
+/** How far the last card ends before the stage's right edge (or `edge`). */
+const after = (list: ElementNode, edge = 1920) => edge - ((list.x ?? 0) + 3144);
+const toEnd = async (list: ElementNode) => {
+  await pointer.focus(list.children[0] as ElementNode);
+  for (let i = 0; i < 11; i++) await pointer.key("ArrowRight", 39);
+};
+
+test("scrolled to its end by the remote, a rail leaves after its last card the inset it starts with", async () => {
+  const list = rail(64);
+  // 64 before the first card at the start.
+  expect(list.x).toBe(64);
+  await toEnd(list);
+  expect(activeElement()).toBe(list.children[11]);
+  // 64 after the last card at the end, not two gaps (48).
+  expect(after(list)).toBe(64);
+});
+
+test("the wheel and the thumb stop where the remote stops: the inset after the last card", async () => {
+  const list = rail(64);
+  // The viewport runs from where the list rests to the stage's end; the content keeps the inset after its last card.
+  expect(scrollMetrics(list, "horizontal")).toEqual({ content: 3144 + 64, viewport: 1920 - 64, offset: 0 });
+  await pointer.move(600, 200);
+  await wheelAt(600, 200, { deltaX: 9000, wheelDeltaX: -9000 });
+  await pointer.wait(400);
+  expect(after(list)).toBe(64);
+  const wheelEnd = list.x;
+  // The thumb is at the end of its track.
+  const bar = list.parent!.parent!.children[1] as ElementNode;
+  const thumb = bar.children[1] as ElementNode;
+  expect(Math.round(thumb.x! + thumb.width!)).toBe(Math.round(bar.width!));
+  // Back to the start, then the remote to the end: the same place.
+  scrollListTo(list, "horizontal", 0);
+  await toEnd(list);
+  expect(list.x).toBe(wheelEnd);
+});
+
+test("a list at the stage's edge ends at the other edge, by keys and by the wheel", async () => {
+  const list = rail(0);
+  expect(scrollMetrics(list, "horizontal")).toEqual({ content: 3144, viewport: 1920, offset: 0 });
+  await toEnd(list);
+  expect(after(list)).toBe(0);
+});
+
+test("in a clipping parent, the rail stops at the parent's end, by keys and by the wheel", async () => {
+  const list = rail(24, true);
+  expect(scrollMetrics(list, "horizontal")).toEqual({ content: 3144, viewport: 1600 - 24, offset: 0 });
+  await toEnd(list);
+  expect(after(list, 1600)).toBe(0);
+  const byKeys = list.x;
+  scrollListTo(list, "horizontal", 0);
+  await pointer.move(600, 200);
+  await wheelAt(600, 200, { deltaX: 9000, wheelDeltaX: -9000 });
+  await pointer.wait(400);
+  expect(list.x).toBe(byKeys);
+});
+
+test("a column at the top of the stage ends at its bottom, and a list that fits does not grow", async () => {
   let frameTime = 0;
   vi.stubGlobal("requestAnimationFrame", (cb: (t: number) => void) => setTimeout(() => cb((frameTime += 16)), 16));
   vi.stubGlobal("cancelAnimationFrame", (h: ReturnType<typeof setTimeout>) => clearTimeout(h));
@@ -222,7 +306,7 @@ test("the wheel and the thumb reach the end the remote reaches: past the last ro
     () => (
       <Box width={1920} height={1080}>
         {/* Five 400-tall rows 20 apart, as a flex layout places them: 2080 long. */}
-        <List ref={list} orientation="vertical" gap={20} width={1800} scroll="edge">
+        <List ref={list} orientation="vertical" y={0} gap={20} width={1800} scroll="edge">
           {[0, 1, 2, 3, 4].map((i) => (
             <Button label={`Row ${i}`} y={i * 420} width={1800} height={400} />
           ))}
@@ -238,12 +322,17 @@ test("the wheel and the thumb reach the end the remote reaches: past the last ro
     {},
     adapter,
   );
+  // Laid out with 40 of padding after its rows (which this harness does not lay out), it is 2120 tall.
+  list.height = 2120;
   expect(scrollMetrics(list, "vertical")).toEqual({ content: 2120, viewport: 1080, offset: 0 });
   expect(scrollMetrics(short, "vertical").content).toBe(400);
+  await pointer.focus(list.children[0] as ElementNode);
+  for (let i = 0; i < 4; i++) await pointer.key("ArrowDown", 40);
+  // The padding after the last row is the only space left: the list's own end at the stage's.
+  expect(list.y).toBe(1080 - 2120);
+  scrollListTo(list, "vertical", 0);
   await pointer.move(600, 300);
   await pointer.wheel(0, 5000);
   await pointer.wait(400);
-  expect(list.y).toBe(-1040);
-  const thumb = list.parent!.children[2]!.children[1] as ElementNode;
-  expect(Math.round(thumb.y! + thumb.height!)).toBe(1080);
+  expect(list.y).toBe(1080 - 2120);
 });

@@ -49,6 +49,7 @@ The same props as the [base List](/base/list) (`orientation`, `selected`, `scrol
 - **Horizontal** (default): Left and Right move focus. **Vertical:** Up and Down.
 - Disabled items are skipped.
 - Keys the list cannot use bubble to the parent, so a vertical List of horizontal Lists gives grid-like navigation.
+- Scrolled to its end, the list leaves after its last item the space it leaves before its first: see [Where scrolling stops](/base/list#where-scrolling-stops).
 
 ## Mouse and pointer
 

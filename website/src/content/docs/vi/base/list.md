@@ -81,6 +81,16 @@ Với `@tvui-kit/adapter-solidtv`, các props còn lại của `Row` và `Column
 - Phím mà danh sách không dùng được (Left ở mục đầu tiên khi không có `wrap`, hoặc Up trong danh sách ngang) sẽ được chuyển lên phần tử cha, nên các danh sách lồng nhau điều hướng một cách tự nhiên.
 - Với `@tvui-kit/adapter-solidtv`, các hàm `onLeft`, `onRight`, `onUp` và `onDown` bạn truyền vào chạy trước phần điều hướng của danh sách; trả về `true` từ một hàm trong số đó để danh sách không di chuyển.
 
+### Chỗ cuộn dừng lại
+
+Khi cuộn tới cuối, danh sách chừa sau mục cuối đúng khoảng nó chừa trước mục đầu lúc ở đầu, nên cả hai đầu thẳng hàng với vùng an toàn của màn hình:
+
+- **So với màn hình** (không có cha cắt nội dung), khoảng sau mục cuối bằng khoảng từ mép đầu màn hình tới chỗ danh sách nằm. Một hàng đặt cách mép trái 64 điểm ảnh sẽ dừng với thẻ cuối cách mép phải 64 điểm ảnh, trên TV 1920x1080 và trên mọi stage lớn hơn. Một danh sách sát mép màn hình dừng sát mép bên kia: thêm `padding` ở cuối để có khoảng trống sau mục cuối.
+- **Trong một cha cắt nội dung** (`clip`), cha là vùng nhìn: danh sách dừng ở cuối cha, với `padding` cuối của chính nó sau mục cuối.
+- `padding` của chính danh sách được tính ở cả hai đầu: khoảng sau mục cuối là khoảng lề cộng `padding` cuối.
+
+Remote, con lăn, kéo và [Scroll Bar](/base/scroll-bar) đều dừng ở cùng một chỗ này. Với `@tvui-kit/adapter-solidtv`, điểm cuối được đặt khi danh sách được dàn trang và mỗi lần chọn mục (`endOffset` của Row hoặc Column), không tốn thêm việc gì mỗi khung hình.
+
 ## Chuột và con trỏ
 
 Khi [`usePointer`](/base/pointer) đang chạy:
