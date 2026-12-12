@@ -30,7 +30,7 @@ test("a filter tag: focus ring and scale; selected turns primary with a check", 
   expect(root.kind).toBe("focusable");
   expect(root.label).toBe("Comedy, not selected");
   root.focus();
-  expect(root.get("scale")).toBe(darkTheme.focus.scale);
+  expect(root.get("scale")).toBe(1);
   expect(root.get("border")).toEqual({ width: darkTheme.focus.ringWidth, color: darkTheme.colors.ring });
   expect(host.images).toHaveLength(0);
   host.key("enter");

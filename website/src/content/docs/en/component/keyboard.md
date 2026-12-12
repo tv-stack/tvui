@@ -337,9 +337,9 @@ The opt-in layouts are in `@tvui-kit/component/keyboard/layouts`: `alphabetLayou
 | --- | --- |
 | idle | Character keys `colors.muted`, other keys `colors.secondary`, text `colors.foreground`, `radius.sm` corners. |
 | active | Done, and Shift or Caps lock while on: `colors.primary` with `colors.primaryForeground` text. |
-| `$focus` | `focus.scale` and a `focus.ringWidth` border in `colors.ring`, animated with `motion.duration` and `motion.easing`. |
+| `$focus` | A `focus.ringWidth` border in `colors.ring`. No scale: the size stays the same, so nothing around it moves. A theme with `focus.scale` above 1 makes it grow ([Theme](/components/theme)). |
 | outline idle | `variant="outline"`: no fill, a 2 px `colors.border` outline, `radius.md` corners, text and icons `colors.foreground`. |
-| outline `$focus` | `colors.foreground` fill and outline, text and icons `colors.background`, `focus.scale`. |
+| outline `$focus` | `colors.foreground` fill and outline, text and icons `colors.background`; no scale unless the theme's `focus.scale` is above 1. |
 | `$disabled` | 40% opacity. |
 
 ## Focus and remote keys

@@ -35,7 +35,7 @@ const GLYPHS: Record<PaginationControl, string> = { first: "|<", previous: "<", 
 
 /**
  * A styled pagination: round buttons in the type scale, the current page filled with `primary`,
- * the focused button ringed and scaled up. The controls are arrows, announced with their words.
+ * the focused button ringed. The controls are arrows, announced with their words.
  */
 export function Pagination(props: PaginationProps) {
   const theme = useTheme();

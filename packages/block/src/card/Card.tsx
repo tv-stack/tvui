@@ -51,7 +51,7 @@ export function cardHeight(theme: ReturnType<typeof useTheme>, variant: CardVari
 }
 
 /**
- * A focusable poster or thumbnail: artwork that scales up with a focus ring, an optional progress
+ * A focusable poster or thumbnail: artwork with a focus ring (it grows only with a theme `focus.scale` above 1), an optional progress
  * bar, and the title and subtitle under it. Enter calls `onPress`.
  */
 export function Card(props: CardProps) {

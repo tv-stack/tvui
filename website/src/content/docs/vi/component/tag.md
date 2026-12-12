@@ -222,7 +222,7 @@ Mọi prop của [Tag base](/base/tag) trừ `children`, cùng với:
 | Trạng thái | Giao diện |
 | --- | --- |
 | bình thường | Nền màu tone, hoặc trong suốt với viền (`outline`). |
-| `$focus` (control) | Phóng tới `focus.scale`, có vòng `focus.ringWidth` màu `colors.ring`. |
+| `$focus` (control) | Vòng `focus.ringWidth` màu `colors.ring`. Không phóng to: kích thước giữ nguyên nên không có gì xung quanh dịch chuyển. Theme có `focus.scale` lớn hơn 1 sẽ làm nó to lên ([Theme](/components/theme)). |
 | được chọn (`$pressed`) | `colors.primary` với dấu check trước chữ. |
 | `$disabled` | Độ mờ 40%. |
 

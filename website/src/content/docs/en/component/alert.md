@@ -170,7 +170,7 @@ Every [base Alert](/base/alert#props) prop except `children`, `color`, `style`, 
 | `default` | `colors.surface` with a `colors.border` frame, no icon. |
 | `info` / `success` / `warning` / `error` | The frame and the icon circle in the variant's color. |
 | banner | The variant's color at 16%, no frame, no corners. |
-| button focused | Grows to `focus.scale` with a ring in `colors.ring`. |
+| button focused | A `focus.ringWidth` ring in `colors.ring`, no scale (see [Theme](/components/theme) to opt in). |
 | closed | Nothing drawn. |
 
 ## Focus and remote keys

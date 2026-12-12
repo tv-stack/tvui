@@ -151,7 +151,7 @@ Every [base Stepper](/base/stepper#props) prop except `stepStyle`, `stepTransiti
 | current | Indicator on `colors.primary` with `primaryForeground`; label in `colors.foreground`. |
 | upcoming | Outlined indicator (2 px `colors.border`), label in `colors.mutedForeground`; the line in `colors.border`. |
 | error | Indicator on `colors.destructive` with `"!"`; label in `colors.destructive`. |
-| `$focus` (interactive) | `colors.surface` fill, the `focus.ringWidth` ring in `colors.ring` and `focus.scale`. |
+| `$focus` (interactive) | `colors.surface` fill, the `focus.ringWidth` ring in `colors.ring`. No scale: the size stays the same, so nothing around it moves. A theme with `focus.scale` above 1 makes it grow ([Theme](/components/theme)). |
 | `$disabled` | 40% opacity with `disabled`. |
 
 ## Focus and remote keys

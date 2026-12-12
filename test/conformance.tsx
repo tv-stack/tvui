@@ -406,12 +406,12 @@ export function runConformance(name: string, probe: Probe): void {
       expect(root.label()).toBe("Subtitles, on");
     });
 
-    test("the styled Button takes its theme look, and the focus scale on focus", async () => {
+    test("the styled Button takes its theme look; focus does not scale", async () => {
       const { root, focus } = await mount(() => <StyledButton>Play</StyledButton>);
       expect(root.style("color")).toBe(darkTheme.colors.primary);
       expect(root.style("radius")).toBe(darkTheme.radius.md);
       await focus(root);
-      expect(root.style("scale")).toBe(darkTheme.focus.scale);
+      expect(root.style("scale")).toBe(1);
     });
 
     test("the styled Switch turns its track on with Enter", async () => {

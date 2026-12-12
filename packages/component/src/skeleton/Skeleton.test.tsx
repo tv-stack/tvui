@@ -21,7 +21,7 @@ test("shapes: a block, a circle and a line of text", async () => {
 test("a focusable placeholder shows the ring and scale", async () => {
   const { root } = await mount(() => <Skeleton focusable width={200} height={300} />);
   root.focus();
-  expect(root.get("scale")).toBe(t.focus.scale);
+  expect(root.get("scale")).toBe(1);
   expect(root.get("border")).toEqual({ width: t.focus.ringWidth, color: t.colors.ring });
 });
 

@@ -104,11 +104,9 @@ const [status, setStatus] = createSignal<ImageStatus>("loading");
         height={360}
         style={{
           radius: 12,
-          scale: 1,
           border: { width: 0, color: "#3b82f6ff" },
-          $focus: { scale: 1.08, border: { width: 4, color: "#3b82f6ff" } },
+          $focus: { border: { width: 4, color: "#3b82f6ff" } },
         }}
-        transition={{ scale: { duration: 200 } }}
       >
         <Image
           src={t.poster}

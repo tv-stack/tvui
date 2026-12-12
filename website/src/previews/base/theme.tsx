@@ -19,7 +19,7 @@ const myTheme: ThemeTokens = {
     md: { fontSize: 30, lineHeight: 40 },
     lg: { fontSize: 40, lineHeight: 52 },
   },
-  focus: { ringWidth: 4, scale: 1.1 },
+  focus: { ringWidth: 4, scale: 1 },
   motion: { duration: 200, easing: "ease-out" },
 };
 
@@ -32,7 +32,7 @@ function Tile() {
       height={170}
       color={theme.colors.surface}
       radius={theme.radius.lg}
-      style={{ scale: 1, border: { width: 0, color: theme.colors.ring }, $focus: { scale: theme.focus.scale, border: { width: theme.focus.ringWidth, color: theme.colors.ring } } }}
+      style={{ border: { width: 0, color: theme.colors.ring }, $focus: { border: { width: theme.focus.ringWidth, color: theme.colors.ring } } }}
     />
   );
 }

@@ -64,11 +64,9 @@ export const poster = () => {
             height={360}
             style={{
               radius: 12,
-              scale: 1,
               border: { width: 0, color: p.accent },
-              $focus: { scale: 1.08, border: { width: 4, color: p.accent } },
+              $focus: { border: { width: 4, color: p.accent } },
             }}
-            transition={{ scale: { duration: 200 } }}
           >
             <Image src={img(`${t.id}-tall.jpg`)} alt={t.title} width={240} height={360} radius={12} color={p.fill} />
           </Button>

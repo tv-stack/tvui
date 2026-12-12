@@ -12,7 +12,7 @@ export interface ButtonProps extends OmitProps<BaseButtonProps, "children"> {
   size?: ButtonSize;
 }
 
-/** A styled button: theme colors per variant, size from the type scale, scale-up and ring on focus. */
+/** A styled button: theme colors per variant, size from the type scale, the ring on focus (and the theme's `focus.scale`, 1 by default). */
 export function Button(props: ButtonProps) {
   const theme = useTheme();
   const rest = omit(props, "children", "variant", "size", "label");

@@ -59,9 +59,8 @@ const target = createKeyboardTarget();
     activeTextColor: "#ffffffff",
     textColor: "#e0e7ffff",
     focus: {
-      scale: 1.15,
       color: "#a855f7ff",
-      border: { width: 0, color: "#a855f7ff" },
+      border: { width: 4, color: "#ffffffff" },
     },
   }}
 />;
@@ -256,7 +255,7 @@ Mọi prop của [Box](/base/host#box) trừ `children`, `width` và `height` (c
 | `focusTextColor` | không đổi | Chữ và icon của phím đang focus, khi `focus` tô kín nó. |
 | `border` | không có | Viền quanh mọi phím khi không focus; `focus` có thể đổi nó. |
 | `iconSize` | `fontSize` | Cạnh của icon trên phím. |
-| `focus` | phóng 1.1 và viền xanh 4 px | Trạng thái `$focus` của một phím. |
+| `focus` | viền xanh 4 px, không phóng to | Trạng thái `$focus` của một phím. |
 | `transition` | | Chuyển động của mỗi phím. |
 
 ### `createKeyboardTarget()`

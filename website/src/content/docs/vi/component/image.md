@@ -138,7 +138,7 @@ Một ảnh không tải được (sai địa chỉ, lỗi mạng) hiện một 
 
 ### Poster có focus
 
-Một hàng poster là màn hình phổ biến nhất của app TV. Mỗi poster là một [Focusable](/base/host#focusable) (hoặc [Button](/base/button) của base) với ảnh bên trong: focusable nhận focus, phóng to và có viền; ảnh lấp đầy nó. Đặt tên phim làm `label` của focusable, vì ảnh không nói gì với trình đọc màn hình:
+Một hàng poster là màn hình phổ biến nhất của app TV. Mỗi poster là một [Focusable](/base/host#focusable) (hoặc [Button](/base/button) của base) với ảnh bên trong: focusable nhận focus và có viền; ảnh lấp đầy nó. Đặt tên phim làm `label` của focusable, vì ảnh không nói gì với trình đọc màn hình:
 
 <tv-preview name="component/image/posters"></tv-preview>
 
@@ -153,14 +153,11 @@ function Poster(props: { id: string; title: string; onPress?: () => void }) {
       height={360}
       style={{
         radius: theme.radius.md,
-        scale: 1,
         border: { width: 0, color: theme.colors.ring },
         $focus: {
-          scale: theme.focus.scale,
           border: { width: theme.focus.ringWidth, color: theme.colors.ring },
         },
       }}
-      transition={{ scale: { duration: theme.motion.duration } }}
     >
       <Image
         src={`/images/${props.id}-tall.jpg`}

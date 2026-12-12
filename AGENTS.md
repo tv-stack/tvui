@@ -197,8 +197,13 @@ The focus model is described in the `tvui-focus-navigation` skill. In short:
   by default). Base components take a look through props and read tokens only for defaults.
 - State looks go in one style sheet: base values plus `$focus`, `$pressed`, `$disabled`
   overrides. Give a base value for every key a state sets, so leaving the state restores it. The
-  focused look is `scale: theme.focus.scale` with a `theme.focus.ringWidth` border in
-  `colors.ring`; disabled is `alpha: 0.4`. Animate with `transition` using `motion.duration` and
+  focused look is a `theme.focus.ringWidth` border in `colors.ring`, plus
+  `scale: theme.focus.scale`; disabled is `alpha: 0.4`.
+- Focus does not scale by default: `focus.scale` is 1 in `darkTheme` and `lightTheme`, so the
+  ring (and any fill change) shows focus and nothing around the control moves. An app opts in by
+  setting `focus.scale` above 1 in its theme (`{ ...darkTheme, focus: { ...darkTheme.focus, scale:
+1.08 } }`). Never hard-code a focus scale in a component, a block, a preview or an app; read
+  `theme.focus.scale` (a base default has none). Animate with `transition` using `motion.duration` and
   `motion.easing`.
 
 ### Accessibility

@@ -1,6 +1,6 @@
 import { expect, test, vi } from "vitest";
 import { mount } from "@tvui-kit/adapter-test";
-import { darkTheme } from "../theme";
+import { ThemeProvider, darkTheme } from "../theme";
 import { Button } from "./Button";
 
 const c = darkTheme.colors;
@@ -13,13 +13,26 @@ test("primary md button: theme colors, size, focus style, label and Enter", asyn
   expect(root.get("scale")).toBe(1);
   expect(root.label).toBe("Play");
   root.focus();
-  expect(root.get("scale")).toBe(darkTheme.focus.scale);
+  expect(root.get("scale")).toBe(1);
   expect(root.get("border")).toEqual({ width: darkTheme.focus.ringWidth, color: c.ring });
   root.press();
   expect(onPress).toHaveBeenCalledOnce();
   const text = root.children[0]!;
   expect(text.props.color).toBe(c.primaryForeground);
   expect(text.text).toBe("Play");
+});
+
+test("no scale on focus by default; a theme with focus.scale above 1 opts in", async () => {
+  const grow = { ...darkTheme, focus: { ...darkTheme.focus, scale: 1.08 } };
+  const { root } = await mount(() => (
+    <ThemeProvider theme={grow}>
+      <Button>Play</Button>
+    </ThemeProvider>
+  ));
+  const button = root.find((n) => n.kind === "focusable")!;
+  expect(button.get("scale")).toBe(1);
+  button.focus();
+  expect(button.get("scale")).toBe(1.08);
 });
 
 test("scale animates with the theme's motion", async () => {

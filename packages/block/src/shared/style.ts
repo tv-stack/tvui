@@ -5,7 +5,7 @@ import type { BoxProps, BoxStyleSheet, Color, Motion, TextProps, ThemeTokens } f
 export const motionOf = (theme: ThemeTokens): Motion => ({ duration: theme.motion.duration, easing: theme.motion.easing });
 
 /**
- * A focusable tile: scale-up and ring on focus, 40% when disabled. Every key a state sets has a base
+ * A focusable tile: the ring on focus (no scale unless the theme's `focus.scale` is above 1), 40% when disabled. Every key a state sets has a base
  * value, so leaving the state restores it.
  */
 export function tileStyle(theme: ThemeTokens, base: BoxStyleSheet = {}): BoxStyleSheet {

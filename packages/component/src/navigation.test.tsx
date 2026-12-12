@@ -17,7 +17,7 @@ const settle = async () => {
 };
 const texts = (n: TestNode) => [...n.walk()].filter((x) => x.kind === "text").map((x) => x.text);
 
-test("Tabs: underline marks the selected tab with primary; focus gets the ring and the focus scale", async () => {
+test("Tabs: underline marks the selected tab with primary; focus gets the ring, no scale", async () => {
   const { root } = await mount(() => <Tabs items={[{ value: "a", label: "Home" }, { value: "b", label: "Movies", badge: 3 }]} />);
   const [home, movies] = root.children as [TestNode, TestNode];
   const line = (t: TestNode) => t.children[0]!.children[1]!;
@@ -25,7 +25,7 @@ test("Tabs: underline marks the selected tab with primary; focus gets the ring a
   expect(line(movies).get("color")).toBe("#00000000");
   expect(texts(movies)).toEqual(["Movies", "3"]);
   movies.focus();
-  expect(movies.get("scale")).toBe(darkTheme.focus.scale);
+  expect(movies.get("scale")).toBe(1);
   expect(movies.get("border")).toEqual({ width: darkTheme.focus.ringWidth, color: c.ring });
   expect(movies.props.transition.scale.duration).toBe(darkTheme.motion.duration);
 });

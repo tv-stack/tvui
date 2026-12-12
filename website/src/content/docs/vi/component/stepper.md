@@ -151,7 +151,7 @@ Nhận mọi prop của [Stepper của base](/base/stepper#props) trừ `stepSty
 | hiện tại | Chỉ báo trên `colors.primary` với `primaryForeground`; nhãn `colors.foreground`. |
 | phía trước | Chỉ báo có viền (`colors.border` 2 px), nhãn `colors.mutedForeground`; đường kẻ `colors.border`. |
 | lỗi | Chỉ báo trên `colors.destructive` với `"!"`; nhãn `colors.destructive`. |
-| `$focus` (interactive) | Nền `colors.surface`, viền `focus.ringWidth` màu `colors.ring` và `focus.scale`. |
+| `$focus` (interactive) | Nền `colors.surface`, viền `focus.ringWidth` màu `colors.ring`. Không phóng to: kích thước giữ nguyên nên không có gì xung quanh dịch chuyển. Theme có `focus.scale` lớn hơn 1 sẽ làm nó to lên ([Theme](/components/theme)). |
 | `$disabled` | Độ mờ 40% khi có `disabled`. |
 
 ## Focus và phím remote

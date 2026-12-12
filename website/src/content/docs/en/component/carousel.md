@@ -214,7 +214,7 @@ Every [Box](/base/host#box) prop, plus `index` (`number`, required): the item's 
 | Focused | The selected item gets the `colors.ring` ring. |
 | Selected | Its dot is a wide `colors.primary` pill. |
 | At an end | The previous or next button fades out (without `loop`). |
-| Button focused (hover) | `focus.scale` and the ring. |
+| Button focused (hover) | The ring; no scale unless the theme's `focus.scale` is above 1. |
 
 ## Focus and remote keys
 
