@@ -1,0 +1,103 @@
+---
+name: tvui-opt-in-features
+description: Keep optional features of tvui opt-in so an app that does not use them pays no bundle size - separate modules, subpath exports in package.json, sideEffects false, adapter extensions through createRendererWith, and the size check in scripts/size-check.mjs. Use when adding a feature that not every app needs (a menu, search, an icon set, an editing mode, an adapter capability), when adding a package export, or when pnpm size fails.
+---
+
+# Opt-in features cost nothing until imported
+
+A TV app ships to low-power devices, so every byte counts. The rule in tvui: **an app that does not
+import a feature ships none of its code.** The size check in `scripts/size-check.mjs` enforces this.
+
+## How the build makes it possible
+
+- Every package is ESM with `"sideEffects": false` (`packages/*/package.json`). A module that runs
+  code at import time (registers something, patches a global) breaks tree shaking: do not write
+  one.
+- `packageConfig` in `rolldown.shared.js` builds one output file per source module
+  (`preserveModules`). Its entry points are the `exports` of `package.json`: each export
+  `./dist/<path>.js` is built from `src/<path>.ts` or `.tsx`. **Adding a subpath = adding one entry
+  to `exports`.** Nothing else in the build changes.
+- Vitest resolves subpaths from source through the aliases in `vitest.config.js`: a folder with an
+  `index` in core, base and component (`@tvui-kit/base/select/search` ->
+  `packages/base/src/select/search/index`), a file in the adapter
+  (`@tvui-kit/adapter-solidtv/image` -> `packages/adapter-solidtv/src/image`). Follow that shape and
+  tests find the new subpath with no config change.
+
+## Pick the right shape
+
+| What is optional                                  | Shape                                                                                                                                 | Example                                                                                                         |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| A whole component                                 | Its own folder, exported from the package index. Tree shaking drops it when unused; list it in the size check.                        | `packages/component/src/tag/`                                                                                   |
+| A feature of a component (a menu, a search field) | A subpath module that exports a factory; the component takes the factory's result as a prop.                                          | `@tvui-kit/component/select/search`: `<Select search={selectSearch()} />`                                       |
+| A feature of the Input                            | A `TextFieldExtension` factory, passed in `extensions`.                                                                               | `@tvui-kit/component/input/context-menu`: `<Input extensions={[contextMenu()]} />`                              |
+| Large data (icons)                                | A subpath with one named export per item, re-exported by base and component.                                                          | `packages/core/src/icons/index.ts`, `packages/base/src/icons/index.ts`, `packages/component/src/icons/index.ts` |
+| Core logic only an opt-in feature uses            | A core subpath folder.                                                                                                                | `@tvui-kit/core/edit-commands`, `@tvui-kit/core/text-tokens`, `@tvui-kit/core/grid-edit`                        |
+| An adapter capability (overlays, images, hover)   | An optional member of `HostAdapter` (`packages/base/src/host/types.ts`), added by a `HostAdapterExtension` in its own adapter module. | `packages/adapter-solidtv/src/image.tsx`, installed with `createRendererWith([image])`                          |
+
+Rules for each shape:
+
+- The component's own module must not import the feature. It only knows the type of the prop
+  (`SelectSearch`, `TextFieldExtension`). The plain path never reaches the feature module.
+- Base and component each have their own subpath when both have a version: the base one holds
+  behavior, the component one wraps it with the theme (`packages/base/src/select/search/index.tsx`
+  and `packages/component/src/select/search/index.tsx`). Inside base or component, import a
+  sibling subpath through the package name (`import { menuKeys } from "@tvui-kit/base/select/search"`)
+  so it stays external and is not bundled twice.
+- An optional host capability is optional in `HostAdapter` (`Overlay?`, `Image?`, `FocusScope?`,
+  `clipboard?`). Kit code checks it (`useHasImages()`) and falls back (Avatar shows initials,
+  Icon an empty box of its size). An adapter extension is a function
+  `(adapter: HostAdapter) => HostAdapter`, in its own file and its own `package.json` export.
+  Document it in its header comment: `// Opt-in: createRendererWith([image], options, target)`.
+- Comment the subpath's `index` with how to use it, as the existing ones do:
+  `// The icon set: import { play, search } from "@tvui-kit/base/icons". Each icon is its own export, ...`.
+
+## Add the subpath to package.json
+
+```json
+"./select/search": {
+  "types": "./dist/select/search/index.d.ts",
+  "import": "./dist/select/search/index.js"
+}
+```
+
+Folders in core, base and component use `<path>/index`. Adapter files use `./dist/<name>.js`.
+
+## Prove it with the size check
+
+`scripts/size-check.mjs` bundles every app in `scripts/size/` the way an app would (rolldown,
+minified, the built `dist`, Solid and the renderer external) and gzips it.
+
+- **Plain apps** (`plain-base.tsx`, `plain-component.tsx`, `plain-button.tsx`) must contain no
+  module whose path matches `FEATURE` or `UNUSED`, and must not grow more than 1% (`NOISE`) over
+  `scripts/size-baseline.json`.
+- **Every other app** shows what one feature or component costs on top of its plain app
+  (`plain-component` by default, or the one named in a first-line `// vs: plain-button` comment).
+
+When you add an optional feature:
+
+1. Add `scripts/size/<feature>.tsx`: the plain styled `Input` plus the feature, with the adapter
+   extensions it needs. Copy `scripts/size/select-search.tsx` (a component feature),
+   `scripts/size/context-menu.tsx` (an Input extension) or `scripts/size/tooltip.tsx` (an overlay).
+2. Add the feature's module paths to `FEATURE` (or to `UNUSED` for a component a plain app does not
+   render) in `scripts/size-check.mjs`, so a leak into a plain app fails the check.
+3. Run:
+
+   ```bash
+   pnpm build
+   pnpm size
+   ```
+
+   It must end with `Size check passed: the plain apps hold no opt-in feature code.` and list your
+   app's `+N over plain-component`. Put that number in the PR body.
+
+4. If a plain app grows on purpose (the extension point itself got a new prop), record the new
+   baseline with `node scripts/size-check.mjs --write`, commit `scripts/size-baseline.json`, and say
+   why in the PR.
+
+## When the check fails
+
+- `contains opt-in feature or unused component modules`: a plain path imports the feature. Find
+  the import (often a re-export in an `index.ts`, or a helper moved into a shared file) and move
+  the code behind the subpath.
+- `grew from A to B bytes gzipped`: the plain path got bigger. Move the new code into the feature's
+  module, or justify and rewrite the baseline.

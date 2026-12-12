@@ -1,0 +1,124 @@
+---
+name: tvui-testing
+description: How to test tvui - Vitest from source, unit tests for core logic, base and styled components with the headless @tvui-kit/adapter-test (mount, focus, keys, labels, tokens), the solidtv adapter harness, the adapter conformance suite in test/conformance.tsx, and the docs preview tests. Use when writing or fixing tests, when adding a component or a host capability, or when deciding what a change needs tested.
+---
+
+# Testing tvui
+
+```bash
+pnpm test                                      # every test (Vitest, from source: no build needed)
+pnpm vitest run packages/base/src/tag          # one folder or file
+pnpm vitest run website/src/previews           # the docs preview tests
+pnpm typecheck                                 # types, including the tests
+```
+
+`vitest.config.js` compiles Solid JSX with the same transform as the build (`solidJsx` from
+`rolldown.shared.js`), uses Solid's client build (`browser` condition), and maps every
+`@tvui-kit/*` import and subpath to its `src`. Tests are found in
+`packages/*/{src,test}/**/*.test.{ts,tsx}` and `website/src/**/*.test.{ts,tsx}`.
+
+## What to test
+
+Test behavior and contracts, not every prop. A component's tests cover:
+
+- **Core**: the logic's branches and edge cases: empty, limits, wrapping, Unicode
+  (`packages/core/src/number.test.ts`, `packages/core/src/range.test.ts`).
+- **Base**: whether it takes focus, what OK and the other keys do, which states it sets
+  (`$pressed`, `$disabled`), what it announces, controlled and uncontrolled state, disabled skips
+  presses (`packages/base/src/tag/Tag.test.tsx`).
+- **Component**: that the theme reaches the nodes: colors, sizes, radius, the focus scale and
+  ring, per variant, tone and size, read from `darkTheme` and never typed as literals
+  (`packages/component/src/tag/Tag.test.tsx`).
+- **Adapter**: that the real renderer gets what the kit asked for
+  (`packages/adapter-solidtv/test/component-button.test.tsx`).
+
+Do not add tests that only restate a prop's value without any logic in between. One test per
+behavior, with a name that says the behavior: `"removable: Delete or Backspace removes it; Enter
+too when it does nothing else"`.
+
+## Test file layout
+
+- Next to the code: `packages/base/src/<name>/<Name>.test.tsx`,
+  `packages/component/src/<name>/<Name>.test.tsx`, `packages/core/src/<topic>.test.ts`.
+- Tests that cross components go in the package's `src` root: `packages/component/src/states.test.tsx`,
+  `packages/component/src/navigation.test.tsx`.
+- Adapter tests are in `packages/adapter-solidtv/test/`, named `base-<name>.test.tsx` or
+  `component-<name>.test.tsx`.
+- Imports: `vitest`, `mount` from `@tvui-kit/adapter-test`, and the component from its relative
+  file (`./Tag`). Base tests import host pieces from `../host`.
+
+## The test adapter
+
+`mount(ui)` renders with the headless adapter, runs pending updates and autofocus, and returns
+`{ root, roots, host, dispose }`.
+
+```tsx
+import { expect, test, vi } from "vitest";
+import { mount } from "@tvui-kit/adapter-test";
+import { Tag } from "./Tag";
+
+test("a filter tag toggles with Enter and announces its state", async () => {
+  const onPressedChange = vi.fn();
+  const { root } = await mount(() => (
+    <Tag label="Drama" onPressedChange={onPressedChange} />
+  ));
+  expect(root.kind).toBe("focusable");
+  expect(root.label).toBe("Drama, not selected");
+  root.focus();
+  root.host.key("enter");
+  expect(onPressedChange).toHaveBeenLastCalledWith(true);
+  expect(root.states.has("$pressed")).toBe(true);
+});
+```
+
+Nodes (`TestNode`, `packages/adapter-test/src/node.ts`):
+
+- Read: `kind` (`"box"`, `"focusable"`, `"text"`, `"list"`, …), `get("color")` (the resolved
+  style, states applied), `props`, `label`, `states`, `disabled`, `focusable`, `selected`,
+  `children`, `text`, `find(pred)`.
+- Act: `focus()`, `press()`, `click()`, `pointerDown/Move/Up`, `hover()`, `contextMenu()`,
+  `move(direction)`, and `load()` / `fail()` for images.
+
+Host (`TestHost`, `packages/adapter-test/src/adapter.ts`):
+
+- `key("enter" | "up" | "down" | "left" | "right")` goes through the focus engine: Enter presses,
+  arrows move in lists and bubble up the tree as a real engine does.
+- `keyDown("Delete")`, `keyDown("Back")`, `type("abc")` send any key to the focused node.
+- `focused()`, `spoken` (what was announced), `textInputs`, `pressOutside()`,
+  `advance(ms)` (the clock, for timers and animations), `setReducedMotion(true)`, `images`.
+
+After changing a signal outside an event, call `flush()` from `solid-js` before you read the
+nodes again.
+
+## The solidtv harness
+
+`packages/adapter-solidtv/test/harness.tsx` exports `host(app)` (renders with the real
+`@solidtv/solid` and returns the root `ElementNode`) and `mountWithPointer(app, options)`. Use it
+to check what reaches the renderer: `el.color`, `el.style?.$focus`, `el.announce`, a node's
+`onEnter`.
+
+## Conformance suite
+
+`test/conformance.tsx` holds `runConformance(name, probe)`: kit-level specs that every adapter
+must pass. Both adapters run it (`packages/adapter-test/src/conformance.test.ts`,
+`packages/adapter-solidtv/test/conformance.test.ts`). When you add or change the host contract (a
+host prop, an optional host component, a key or pointer rule), add a spec there, and extend the
+probes if they cannot read the new thing yet. Do not test one adapter's internals in it.
+
+## Docs previews
+
+`website/src/previews/previews.test.ts` checks that every `<tv-preview>` in the docs names a
+preview, that every preview is shown on a page, and that each one renders with the test adapter
+and with the solidtv adapter. A new preview with no page, or a page naming a missing preview,
+fails `pnpm test`.
+
+## Before a PR
+
+```bash
+pnpm typecheck
+pnpm test
+pnpm build
+pnpm size
+```
+
+GitHub runs no checks on pull requests, so run these locally and paste the results in the PR body.
