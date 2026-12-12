@@ -1,5 +1,5 @@
 import { Show, createSignal, untrack } from "solid-js";
-import { Box, Text, useTheme, type BoxStyleSheet, type Color } from "@tvui-kit/component";
+import { Box, Text, useTheme, type BoxStyleSheet, type Color } from "@tv-ui/component";
 import { imageProps, textOf } from "../shared/style";
 
 export interface ArtworkProps {

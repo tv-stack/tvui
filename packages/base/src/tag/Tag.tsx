@@ -1,5 +1,5 @@
 import { createSignal, omit, untrack, type Element } from "solid-js";
-import { stateLabel, toggleState, type ToggleStateProps } from "@tvui-kit/core";
+import { stateLabel, toggleState, type ToggleStateProps } from "@tv-ui/core";
 import { Box, Focusable, type FocusableProps, type OmitProps } from "../host";
 
 export interface TagProps extends ToggleStateProps, OmitProps<FocusableProps, "children" | "onPress"> {

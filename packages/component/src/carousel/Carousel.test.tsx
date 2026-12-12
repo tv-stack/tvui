@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { mount, type TestNode } from "@tvui-kit/adapter-test";
+import { mount, type TestNode } from "@tv-ui/adapter-test";
 import { darkTheme } from "../theme";
 import { Carousel, CarouselItem } from "./Carousel";
 

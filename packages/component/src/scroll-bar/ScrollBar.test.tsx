@@ -1,8 +1,8 @@
 import { expect, test } from "vitest";
 import { flush } from "solid-js";
-import { createTestHost, mount, type TestNode } from "@tvui-kit/adapter-test";
-import type { HostScroll, HostScrollBarInput } from "@tvui-kit/base";
-import { ThemeProvider, darkTheme, lightTheme } from "@tvui-kit/component";
+import { createTestHost, mount, type TestNode } from "@tv-ui/adapter-test";
+import type { HostScroll, HostScrollBarInput } from "@tv-ui/base";
+import { ThemeProvider, darkTheme, lightTheme } from "@tv-ui/component";
 import { ScrollBar, scrollBar } from ".";
 
 function scrollHost() {

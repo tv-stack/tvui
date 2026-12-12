@@ -10,7 +10,7 @@ order: 42
 ## Import
 
 ```tsx
-import { ContinueWatchingRail } from "@tvui-kit/block/continue-watching";
+import { ContinueWatchingRail } from "@tv-ui/block/continue-watching";
 ```
 
 ## Usage

@@ -1,6 +1,6 @@
 // Live versions of the examples on docs/component/image.
 import { For, createSignal } from "solid-js";
-import { Box, Focusable, Image, List, Text, useTheme } from "@tvui-kit/component";
+import { Box, Focusable, Image, List, Text, useTheme } from "@tv-ui/component";
 import { img, titles } from "../assets";
 
 function Caption(props: { children: string }) {

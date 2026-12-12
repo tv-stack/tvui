@@ -19,9 +19,9 @@ import {
   createKeyboardTarget,
   type KeyboardLayout,
   type KeyboardLook,
-} from "@tvui-kit/base";
+} from "@tv-ui/base";
 // Opt-in layouts, one export each:
-import { vietnameseLayout } from "@tvui-kit/base/keyboard/layouts";
+import { vietnameseLayout } from "@tv-ui/base/keyboard/layouts";
 ```
 
 ## Cách dùng
@@ -132,13 +132,13 @@ Các hành động là `char`, `text`, `space`, `backspace`, `clear`, `left`, `r
 
 ### Phím có icon
 
-Một phím có thể có `icon` (một `IconData`, chẳng hạn từ `@tvui-kit/core/icons`). Việc vẽ icon là opt-in, nên bàn phím không có icon thì không mang theo code icon nào: `keyIcon` từ `@tvui-kit/base/keyboard/icons` vẽ nó bằng component [Icon](/base/icon), theo màu chữ của phím, thay cho nhãn. Truyền nó vào `keyIcon` của Keyboard, hoặc tạo một bố cục tự mang nó bằng `withKeyIcons(layout)`. Không có cả hai, phím hiện nhãn của nó. `renderKey` vẫn nhận nhãn đó, và tên được đọc không đổi. `alphanumericGridLayout`, từ `@tvui-kit/base/keyboard/layouts`, được tạo bằng `withKeyIcons`: nó hiện Shift, Space và Delete bằng icon, trên một lưới 12 cột bằng nhau, không cần import gì thêm (bản trong `@tvui-kit/core/keyboard-layouts` chỉ là dữ liệu). `border` của giao diện vẽ viền quanh mọi phím, và `focusTextColor` là màu chữ và icon của phím đang focus khi `focus` tô kín nó:
+Một phím có thể có `icon` (một `IconData`, chẳng hạn từ `@tv-ui/core/icons`). Việc vẽ icon là opt-in, nên bàn phím không có icon thì không mang theo code icon nào: `keyIcon` từ `@tv-ui/base/keyboard/icons` vẽ nó bằng component [Icon](/base/icon), theo màu chữ của phím, thay cho nhãn. Truyền nó vào `keyIcon` của Keyboard, hoặc tạo một bố cục tự mang nó bằng `withKeyIcons(layout)`. Không có cả hai, phím hiện nhãn của nó. `renderKey` vẫn nhận nhãn đó, và tên được đọc không đổi. `alphanumericGridLayout`, từ `@tv-ui/base/keyboard/layouts`, được tạo bằng `withKeyIcons`: nó hiện Shift, Space và Delete bằng icon, trên một lưới 12 cột bằng nhau, không cần import gì thêm (bản trong `@tv-ui/core/keyboard-layouts` chỉ là dữ liệu). `border` của giao diện vẽ viền quanh mọi phím, và `focusTextColor` là màu chữ và icon của phím đang focus khi `focus` tô kín nó:
 
 <tv-preview name="base/keyboard/grid"></tv-preview>
 
 ```tsx
-import { alphanumericGridLayout } from "@tvui-kit/base/keyboard/layouts";
-import { space } from "@tvui-kit/core/icons";
+import { alphanumericGridLayout } from "@tv-ui/base/keyboard/layouts";
+import { space } from "@tv-ui/core/icons";
 
 <Keyboard
   autofocus
@@ -156,8 +156,8 @@ import { space } from "@tvui-kit/core/icons";
 Một bố cục của riêng bạn có icon:
 
 ```tsx
-import { keyIcon, withKeyIcons } from "@tvui-kit/base/keyboard/icons";
-import { space } from "@tvui-kit/core/icons";
+import { keyIcon, withKeyIcons } from "@tv-ui/base/keyboard/icons";
+import { space } from "@tv-ui/core/icons";
 
 const spaceKey = { ...actionKey({ type: "space" }, 3), icon: space };
 const myLayout = withKeyIcons({
@@ -240,7 +240,7 @@ Mọi prop của [Box](/base/host#box) trừ `children`, `width` và `height` (c
 | `disabled` | `boolean` | `false` | Các phím bỏ qua OK và con trỏ, với `$disabled`. |
 | `look` | `KeyboardLook` | | Giao diện các phím, bên dưới. |
 | `renderKey` | `(key: KeyboardKeyState) => Element` | | Vẽ bên trong một phím. |
-| `keyIcon` | `KeyIconRenderer` | của bố cục, nếu không thì không có | Vẽ icon của các phím: `keyIcon` từ `@tvui-kit/base/keyboard/icons`. Không có nó, phím có icon hiện nhãn của nó. |
+| `keyIcon` | `KeyIconRenderer` | của bố cục, nếu không thì không có | Vẽ icon của các phím: `keyIcon` từ `@tv-ui/base/keyboard/icons`. Không có nó, phím có icon hiện nhãn của nó. |
 
 ### `KeyboardLook`
 
@@ -264,7 +264,7 @@ Trả về một `KeyboardTarget`: `input`, một [extension của ô nhập](/b
 
 ### Core
 
-Logic nằm trong `@tvui-kit/core`, không có Solid: `keyboardGeometry` (vị trí từng phím), `keyboardMove` (phím mũi tên đi tới đâu), `keyUnder` và `nearestInRow` (phím nằm dưới một điểm của hàng, phím gần nhất), `keyboardNearest` (phím nhận focus sau khi chuyển bố cục), `keyboardEdit` (tác dụng của một phím lên văn bản và caret), `applyMark` và `vietnameseToneIndex` (dấu và dấu thanh), `nextShiftState`, `keyLabel` và `keySpokenLabel`. Các bố cục opt-in nằm trong `@tvui-kit/core/keyboard-layouts`, được `@tvui-kit/base/keyboard/layouts` export lại.
+Logic nằm trong `@tv-ui/core`, không có Solid: `keyboardGeometry` (vị trí từng phím), `keyboardMove` (phím mũi tên đi tới đâu), `keyUnder` và `nearestInRow` (phím nằm dưới một điểm của hàng, phím gần nhất), `keyboardNearest` (phím nhận focus sau khi chuyển bố cục), `keyboardEdit` (tác dụng của một phím lên văn bản và caret), `applyMark` và `vietnameseToneIndex` (dấu và dấu thanh), `nextShiftState`, `keyLabel` và `keySpokenLabel`. Các bố cục opt-in nằm trong `@tv-ui/core/keyboard-layouts`, được `@tv-ui/base/keyboard/layouts` export lại.
 
 ## Trạng thái
 
@@ -285,7 +285,7 @@ Logic nằm trong `@tvui-kit/core`, không có Solid: `keyboardGeometry` (vị t
 
 Mỗi phím là một `Focusable` trong một `Box`, không nằm trong `List`: bàn phím tự di chuyển focus bằng `useFocus`, theo hình học của nó. Sau khi đổi bố cục, phím nằm dưới tâm phím vừa nhấn (nếu không có thì phím gần nhất) nhận focus (`autofocus` trên phím mới); Shift và Caps lock chỉ đổi nhãn.
 
-Khi con trỏ đang được dùng với một adapter ẩn dáng focus (`focusVisible` với `@tvui-kit/adapter-solidtv`), `focusTextColor` của phím có focus (và `focused` trong `renderKey`) cũng không được vẽ. Focus vẫn ở nguyên chỗ, và phím kế tiếp vẽ lại nó (xem [Host components](/base/host#dáng-focus-khi-dùng-con-trỏ)).
+Khi con trỏ đang được dùng với một adapter ẩn dáng focus (`focusVisible` với `@tv-ui/adapter-solidtv`), `focusTextColor` của phím có focus (và `focused` trong `renderKey`) cũng không được vẽ. Focus vẫn ở nguyên chỗ, và phím kế tiếp vẽ lại nó (xem [Host components](/base/host#dáng-focus-khi-dùng-con-trỏ)).
 
 ## Chuột và con trỏ
 

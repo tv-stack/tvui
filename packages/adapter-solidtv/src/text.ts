@@ -3,7 +3,7 @@
 // phone's on-screen keyboard, runs input methods (composition) and receives pastes.
 import { runWithOwner } from "solid-js";
 import { Config, getRenderer } from "@solidtv/solid";
-import type { HostKeyEvent, TextFont, TextInputHandle, TextInputSession } from "@tvui-kit/base";
+import type { HostKeyEvent, TextFont, TextInputHandle, TextInputSession } from "@tv-ui/base";
 
 // What platforms call a remote's Back key: webOS (GoBack, 461), Tizen (XF86Back, 10009), browsers.
 const BACK_NAMES = new Set(["Back", "GoBack", "XF86Back", "BrowserBack"]);

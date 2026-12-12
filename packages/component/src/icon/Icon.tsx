@@ -1,8 +1,8 @@
 import { omit } from "solid-js";
-import { Icon as BaseIcon, type IconProps as BaseIconProps, type OmitProps } from "@tvui-kit/base";
+import { Icon as BaseIcon, type IconProps as BaseIconProps, type OmitProps } from "@tv-ui/base";
 import { toneColors, useTheme, type Tone } from "../theme";
 
-export type { IconData } from "@tvui-kit/base";
+export type { IconData } from "@tv-ui/base";
 
 /** `sm` 24, `md` 32, `lg` 48 pixels: sizes that read from across a room. */
 export type IconSize = "sm" | "md" | "lg";

@@ -9,7 +9,7 @@ import {
   type DisclosureProps,
   type Placement,
   type Side,
-} from "@tvui-kit/core/overlay";
+} from "@tv-ui/core/overlay";
 import { type OmitProps, Box, FocusScope, Overlay, useActiveNode, useAnnounce, useBounds, useViewport, type BoxProps, type FocusScopeProps, type HostLayout, type HostNode, type Motion } from "../host";
 import { createDisclosure, createPresence, isBackKey } from "../overlay";
 

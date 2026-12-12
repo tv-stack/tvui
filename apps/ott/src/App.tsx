@@ -1,11 +1,11 @@
 import { runWithOwner, type Element } from "solid-js";
 import { useLocation } from "@solidjs/router";
 import type { ElementNode } from "@solidtv/solid";
-import { Box, ThemeProvider, darkTheme } from "@tvui-kit/component";
+import { Box, ThemeProvider, darkTheme } from "@tv-ui/component";
 import { back, bindNavigation, depth } from "./router";
 import { useFocusMemory } from "./focus-memory";
 import { stage } from "./desktop";
-import { ScrollBarProvider } from "@tvui-kit/component/scroll-bar";
+import { ScrollBarProvider } from "@tv-ui/component/scroll-bar";
 import { showScrollBars } from "./state";
 import { bars } from "./scrollbars";
 

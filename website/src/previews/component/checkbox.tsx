@@ -1,6 +1,6 @@
 // Live versions of the examples on docs/component/checkbox.
 import { createSignal, For } from "solid-js";
-import { Checkbox, List } from "@tvui-kit/component";
+import { Checkbox, List } from "@tv-ui/component";
 
 export const usage = () => <Checkbox autofocus label="Remember me on this TV" defaultPressed />;
 

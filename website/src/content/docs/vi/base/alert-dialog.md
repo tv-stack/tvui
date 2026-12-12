@@ -10,7 +10,7 @@ order: 17
 ## Import
 
 ```tsx
-import { AlertDialog, useOverlay, type AlertDialogProps } from "@tvui-kit/base";
+import { AlertDialog, useOverlay, type AlertDialogProps } from "@tv-ui/base";
 ```
 
 ## Cách dùng

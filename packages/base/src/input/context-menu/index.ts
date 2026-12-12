@@ -1,8 +1,8 @@
 // The right-click menu of a text field: Cut, Copy, Paste and Select All (those that apply), and items
 // of the app's own before them. Opt-in: `extensions={[contextMenu()]}` on an Input, from
-// `@tvui-kit/base/input/context-menu`. Needs an adapter with `Overlay`, `bounds` and right clicks
-// (`overlay` and `rightClick` from `@tvui-kit/adapter-solidtv`).
-import { contextSelection } from "@tvui-kit/core/edit-commands";
+// `@tv-ui/base/input/context-menu`. Needs an adapter with `Overlay`, `bounds` and right clicks
+// (`overlay` and `rightClick` from `@tv-ui/adapter-solidtv`).
+import { contextSelection } from "@tv-ui/core/edit-commands";
 import type { TextFieldExtension } from "../createTextField";
 import { createEditMenu, type EditMenuContext, type EditMenuOptions } from "../edit-menu";
 

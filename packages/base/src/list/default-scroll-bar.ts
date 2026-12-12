@@ -3,7 +3,7 @@ import type { ScrollBarFeature } from "./List";
 
 /**
  * The scroll bar a block draws for its List when it is given none: set by `ScrollBarProvider`'s
- * `bar` (from `@tvui-kit/base/scroll-bar` or `@tvui-kit/component/scroll-bar`). Its own module, so an
+ * `bar` (from `@tv-ui/base/scroll-bar` or `@tv-ui/component/scroll-bar`). Its own module, so an
  * app that uses no block carries none of it. `null` is none (Solid refuses `undefined` as a value).
  */
 export const DefaultScrollBarContext = createContext<ScrollBarFeature | null>(null);

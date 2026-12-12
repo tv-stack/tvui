@@ -1,6 +1,6 @@
 import { For, omit, type Element } from "solid-js";
-import { emptyLabel } from "@tvui-kit/core";
-import { Box, Empty as BaseEmpty, Text, useMeasureText, type EmptyProps as BaseEmptyProps, type OmitProps } from "@tvui-kit/base";
+import { emptyLabel } from "@tv-ui/core";
+import { Box, Empty as BaseEmpty, Text, useMeasureText, type EmptyProps as BaseEmptyProps, type OmitProps } from "@tv-ui/base";
 import { Button, type ButtonVariant } from "../button";
 import { useTheme } from "../theme";
 

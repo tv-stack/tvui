@@ -7,7 +7,7 @@ order: 15
 
 `Input` is an unstyled text field: a focus stop that edits text when the user presses Enter or clicks it. It draws the value, the placeholder, a blinking caret and the selection, scrolls to keep the caret in view, and takes text from the remote, a keyboard, the platform's on-screen keyboard, the mouse and touch: a tap edits, a drag or a long press selects. You give it its look. `createTextField` is the same state and behavior without any element, for a field drawn your own way.
 
-The editing rules themselves (moving by character and word, deleting, filters, formats, undo, line wrapping) are plain functions in `@tvui-kit/core` with no Solid in them: `editText`, `textKeyAction`, `filterEdit`, `applyFormat`, `wrapLines` and the history helpers.
+The editing rules themselves (moving by character and word, deleting, filters, formats, undo, line wrapping) are plain functions in `@tv-ui/core` with no Solid in them: `editText`, `textKeyAction`, `filterEdit`, `applyFormat`, `wrapLines` and the history helpers.
 
 ## Import
 
@@ -18,17 +18,17 @@ import {
   type InputProps,
   type TextField,
   type TextFieldProps,
-} from "@tvui-kit/base";
+} from "@tv-ui/base";
 ```
 
 The menus are opt-in modules: an app that does not import them does not ship them. Each is an extension you hand to the field's `extensions`:
 
 ```tsx
-import { contextMenu } from "@tvui-kit/base/input/context-menu";
-import { touchMenu } from "@tvui-kit/base/input/touch-menu";
-import { tokens, createTokenTable } from "@tvui-kit/base/input/tokens";
+import { contextMenu } from "@tv-ui/base/input/context-menu";
+import { touchMenu } from "@tv-ui/base/input/touch-menu";
+import { tokens, createTokenTable } from "@tv-ui/base/input/tokens";
 // The menu both share, to draw or reuse on its own:
-import { EditMenu, createEditMenu } from "@tvui-kit/base/input/edit-menu";
+import { EditMenu, createEditMenu } from "@tv-ui/base/input/edit-menu";
 ```
 
 ## Usage
@@ -99,7 +99,7 @@ Several lines: Enter breaks the line and the text wraps at the field's width. Th
 <tv-preview name="base/input/contextMenuUsage"></tv-preview>
 
 ```tsx
-import { contextMenu } from "@tvui-kit/base/input/context-menu";
+import { contextMenu } from "@tv-ui/base/input/context-menu";
 
 <List orientation="vertical" gap={24}>
   <Input
@@ -178,8 +178,8 @@ const [opened, setOpened] = createSignal("Right-click the field");
 <tv-preview name="base/input/touchMenuUsage"></tv-preview>
 
 ```tsx
-import { contextMenu } from "@tvui-kit/base/input/context-menu";
-import { touchMenu } from "@tvui-kit/base/input/touch-menu";
+import { contextMenu } from "@tv-ui/base/input/context-menu";
+import { touchMenu } from "@tv-ui/base/input/touch-menu";
 
 <Input
   label="Title"
@@ -244,7 +244,7 @@ const [files, setFiles] = createSignal(
 
 ### Inline tokens
 
-`tokens()` from `@tvui-kit/base/input/tokens` puts atomic tokens in the text: a person after `@`, a document, a tag, each drawn as a chip. A token is one character of the value (from Unicode's private use area), and a **token table** from `createTokenTable()` says which token each character stands for. Being one character, a token is atomic: the caret steps over it, a selection takes all of it or none, and Backspace deletes it whole. The field makes room for the chip in the text and draws it there, scrolled and clipped with the text.
+`tokens()` from `@tv-ui/base/input/tokens` puts atomic tokens in the text: a person after `@`, a document, a tag, each drawn as a chip. A token is one character of the value (from Unicode's private use area), and a **token table** from `createTokenTable()` says which token each character stands for. Being one character, a token is atomic: the caret steps over it, a selection takes all of it or none, and Backspace deletes it whole. The field makes room for the chip in the text and draws it there, scrolled and clipped with the text.
 
 - **Inserting:** a trigger (`char`, default `"@"`) offers tokens from `suggest(query)` as the query is typed (a promise works too). Up and Down move through them, Enter or Tab inserts one (with a space after it), Escape closes them. A click or a tap inserts one too.
 - **Activating:** the arrows select a token before they step past it. With the token selected, OK or Enter calls `onActivate(token, index)`, and so does a click or a tap on its chip.
@@ -258,7 +258,7 @@ import {
   createTokenTable,
   tokens,
   type TextToken,
-} from "@tvui-kit/base/input/tokens";
+} from "@tv-ui/base/input/tokens";
 
 const people: TextToken[] = [
   { id: "1", label: "Ada Lovelace", kind: "person" },
@@ -304,7 +304,7 @@ import {
   createTokenTable,
   toMarkup,
   tokens,
-} from "@tvui-kit/base/input/tokens";
+} from "@tv-ui/base/input/tokens";
 
 const table = createTokenTable();
 const [value, setValue] = createSignal("");
@@ -332,7 +332,7 @@ const [value, setValue] = createSignal("");
 </List>;
 ```
 
-**Saving, restoring and submitting.** The value holds private-use characters that only mean something with its table, so save it through the functions of `@tvui-kit/core/text-tokens`, with no Solid in them:
+**Saving, restoring and submitting.** The value holds private-use characters that only mean something with its table, so save it through the functions of `@tv-ui/core/text-tokens`, with no Solid in them:
 
 ```ts
 import {
@@ -341,7 +341,7 @@ import {
   toMarkup,
   toSegments,
   tokensToText,
-} from "@tvui-kit/core/text-tokens";
+} from "@tv-ui/core/text-tokens";
 
 toSegments(value, table); // ["Ask ", { id: "1", label: "Ada Lovelace", kind: "person" }, " "]
 fromSegments(saved, table); // the value again, its tokens added to table
@@ -354,7 +354,7 @@ tokensToText(value, table); // "Ask Ada Lovelace "
 
 **Which fields can hold tokens.** `tokenSupport(props)` says why a field cannot, or `null`: a masked field (its value is hidden), a field with a `format` or a `pattern` (they reshape or test every character, which a token is not), and a field whose `inputMode` is not `"text"` or `"search"`. `tokens()` on such a field does nothing but warn in the console. A token counts as one character for `maxLength`.
 
-The suggestions and the preview are drawn in the adapter's overlay, and the preview on hover needs `onHover`: with `@tvui-kit/adapter-solidtv`, add `overlay` and `hover` (see [Adapters](#adapters)). Without them, tokens still insert from the keyboard, draw and edit.
+The suggestions and the preview are drawn in the adapter's overlay, and the preview on hover needs `onHover`: with `@tv-ui/adapter-solidtv`, add `overlay` and `hover` (see [Adapters](#adapters)). Without them, tokens still insert from the keyboard, draw and edit.
 
 ### Your own field on `createTextField`
 
@@ -471,7 +471,7 @@ It returns a `TextField`:
 
 #### Extensions
 
-A `TextFieldExtension` is a function `(field, props, place, view) => void` that the field calls once, when it is created. It may wrap the field's handlers (`field.onKeyDown = …`, calling the one it replaced), add props for the node to `field.focusable`, and draw anything of its own (in an `Overlay`, or with the text in `field.layer`). It may wrap `view.measure` to make room in the text, as `tokens` does. `contextMenu`, `touchMenu` and `tokens` are built this way, and `createEditMenu(field, props, place, options)` from `@tvui-kit/base/input/edit-menu` gives your own extension the same menu, its commands and its placement.
+A `TextFieldExtension` is a function `(field, props, place, view) => void` that the field calls once, when it is created. It may wrap the field's handlers (`field.onKeyDown = …`, calling the one it replaced), add props for the node to `field.focusable`, and draw anything of its own (in an `Overlay`, or with the text in `field.layer`). It may wrap `view.measure` to make room in the text, as `tokens` does. `contextMenu`, `touchMenu` and `tokens` are built this way, and `createEditMenu(field, props, place, options)` from `@tv-ui/base/input/edit-menu` gives your own extension the same menu, its commands and its placement.
 
 ## States
 
@@ -497,7 +497,7 @@ When the field has focus but is not editing, the arrow keys move focus, and the 
 
 With a keyboard: Shift+arrows, Shift+Home and Shift+End select; Ctrl or Alt with the arrows, Backspace and Delete works by word; Home and End go to the line's edges, Ctrl+Home and Ctrl+End to the value's; Ctrl+A selects all; Ctrl+Z, Ctrl+Y and Ctrl+Shift+Z undo and redo (typing is undone a run at a time); Ctrl+C, Ctrl+X and Ctrl+V use the clipboard. Cmd stands in for Ctrl on a Mac, where Cmd with the arrows goes to the edges. Tab is left to the app.
 
-While the pointer is in use under an adapter that hides the focus look (`focusVisible` under `@tvui-kit/adapter-solidtv`), the focused item of the edit menu is not drawn either. The focus stays where it is, and the next key draws it again (see [Host components](/base/host#the-focus-look-under-the-pointer)).
+While the pointer is in use under an adapter that hides the focus look (`focusVisible` under `@tv-ui/adapter-solidtv`), the focused item of the edit menu is not drawn either. The focus stays where it is, and the next key draws it again (see [Host components](/base/host#the-focus-look-under-the-pointer)).
 
 ## Mouse and pointer
 
@@ -536,16 +536,16 @@ On focus the announcer reads the label, the kind of field, the state and the val
 
 `Input` needs three things from the adapter beyond the host components: `Focusable`'s `onKeyDown` and pointer handlers (`onPointerDown`, then `onPointerMove` and `onPointerUp` for a press it takes), a `Box`'s `onLayout` (to fit the text between a prefix and a suffix), and `measureText`. With `openTextInput` as well, editing opens the platform's text entry: the field hands it the value and selection, and takes back what the on-screen keyboard, an input method (composing text, such as Vietnamese or Korean) or a paste puts in it. An adapter returns `null` where there is no such thing, and the field takes keys alone, with a clipboard of its own.
 
-`@tvui-kit/adapter-solidtv` measures with the renderer's font metrics and opens a hidden, transparent DOM `<input>` (a `<textarea>` for several lines) with the asked-for `inputmode`, which brings up the on-screen keyboard on TVs and phones. It maps the remote's Back keys (webOS `GoBack` 461, Tizen `XF86Back` 10009) to `"Back"`. Its pointer hands mouse and touch presses, moves and releases to the field, keeps a selection drag from scrolling the page, and stops the app's canvas from zooming on a double tap or showing the browser's long-press menu.
+`@tv-ui/adapter-solidtv` measures with the renderer's font metrics and opens a hidden, transparent DOM `<input>` (a `<textarea>` for several lines) with the asked-for `inputmode`, which brings up the on-screen keyboard on TVs and phones. It maps the remote's Back keys (webOS `GoBack` 461, Tizen `XF86Back` 10009) to `"Back"`. Its pointer hands mouse and touch presses, moves and releases to the field, keeps a selection drag from scrolling the page, and stops the app's canvas from zooming on a double tap or showing the browser's long-press menu.
 
-The opt-in features need more from the adapter, each optional in `HostAdapter`: `Overlay` (a layer above the app, for the menus) and `bounds(node)` (a node's place on the stage) for both menus, `Focusable`'s `onContextMenu` for right clicks, a `clipboard` (`writeText`, `read`) for the menus' Copy, Cut and Paste, and files in `TextInputSession.onPaste(text, data)` for pasted files. Without them, nothing breaks: no menu is drawn, the menus use a clipboard of their own, and `onPaste` gets text alone. `@tvui-kit/adapter-solidtv` ships each as an opt-in module, added with `createRendererWith` (or `extendAdapter` with `HostProvider`):
+The opt-in features need more from the adapter, each optional in `HostAdapter`: `Overlay` (a layer above the app, for the menus) and `bounds(node)` (a node's place on the stage) for both menus, `Focusable`'s `onContextMenu` for right clicks, a `clipboard` (`writeText`, `read`) for the menus' Copy, Cut and Paste, and files in `TextInputSession.onPaste(text, data)` for pasted files. Without them, nothing breaks: no menu is drawn, the menus use a clipboard of their own, and `onPaste` gets text alone. `@tv-ui/adapter-solidtv` ships each as an opt-in module, added with `createRendererWith` (or `extendAdapter` with `HostProvider`):
 
 ```tsx
-import { createRendererWith } from "@tvui-kit/adapter-solidtv";
-import { clipboard } from "@tvui-kit/adapter-solidtv/clipboard";
-import { overlay } from "@tvui-kit/adapter-solidtv/overlay";
-import { pasteFiles } from "@tvui-kit/adapter-solidtv/paste-files";
-import { rightClick } from "@tvui-kit/adapter-solidtv/right-click";
+import { createRendererWith } from "@tv-ui/adapter-solidtv";
+import { clipboard } from "@tv-ui/adapter-solidtv/clipboard";
+import { overlay } from "@tv-ui/adapter-solidtv/overlay";
+import { pasteFiles } from "@tv-ui/adapter-solidtv/paste-files";
+import { rightClick } from "@tv-ui/adapter-solidtv/right-click";
 
 const { render } = createRendererWith([
   overlay,

@@ -1,12 +1,12 @@
 // The scroll extension: scroll bars for @solidtv/solid's Row and Column. It reads how far a list has
 // scrolled (each frame it moves), moves it to an offset as its own focus scrolling would, and gives
 // a bar the mouse (hover, press, drag) and the wheel without moving focus. Opt-in:
-// `createRendererWith([scroll], options, target)`, from `@tvui-kit/adapter-solidtv/scroll`.
+// `createRendererWith([scroll], options, target)`, from `@tv-ui/adapter-solidtv/scroll`.
 import { createEffect, createSignal, getOwner, onCleanup, runWithOwner } from "solid-js";
 import { Config, ElementNode, activeElement } from "@solidtv/solid";
-import { smoothScrollAt, wheelAlong, wheelKind, wheelPixels } from "@tvui-kit/core/scroll-bar";
-import type { HostAdapterExtension, HostScroll, HostScrollBarInput, HostScrollMetrics, PointerOptions } from "@tvui-kit/base";
-import type { Orientation } from "@tvui-kit/core";
+import { smoothScrollAt, wheelAlong, wheelKind, wheelPixels } from "@tv-ui/core/scroll-bar";
+import type { HostAdapterExtension, HostScroll, HostScrollBarInput, HostScrollMetrics, PointerOptions } from "@tv-ui/base";
+import type { Orientation } from "@tv-ui/core";
 import { clearCursor, holdCursor } from "./cursor";
 import { animationFrames, prefersReducedMotion } from "./motion";
 import { reveal, restingOffset, settleFocus } from "./reveal";

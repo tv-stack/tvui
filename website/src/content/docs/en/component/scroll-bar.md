@@ -16,14 +16,14 @@ import {
   ScrollBar,
   ScrollBarProvider,
   scrollBar,
-} from "@tvui-kit/component/scroll-bar";
+} from "@tv-ui/component/scroll-bar";
 ```
 
-It needs the adapter's `scroll` extension. Under `@tvui-kit/adapter-solidtv`:
+It needs the adapter's `scroll` extension. Under `@tv-ui/adapter-solidtv`:
 
 ```tsx
-import { createRendererWith } from "@tvui-kit/adapter-solidtv";
-import { scroll } from "@tvui-kit/adapter-solidtv/scroll";
+import { createRendererWith } from "@tv-ui/adapter-solidtv";
+import { scroll } from "@tv-ui/adapter-solidtv/scroll";
 
 const { render } = createRendererWith([scroll]);
 ```
@@ -131,7 +131,7 @@ const [list, setList] = createSignal<HostNode>();
 `ScrollBarProvider` is the app-wide switch (and holds the [default bar](#every-screen-scrolls-by-default)): every bar below it is drawn only while `enabled` is on, and it follows a change at once, so a "Show scroll bars" setting can flip it. Off, no bar is drawn and none takes the pointer; the wheel and the trackpad still scroll.
 
 ```tsx
-import { ScrollBarProvider } from "@tvui-kit/component/scroll-bar";
+import { ScrollBarProvider } from "@tv-ui/component/scroll-bar";
 
 const [showBars, setShowBars] = createSignal(true);
 
@@ -144,7 +144,7 @@ Without a provider, the bars are on.
 
 ### Every screen scrolls by default
 
-Give the app's bar once, as the provider's `bar`, and every block below draws it for its list when it gets no `scrollBar` of its own: a title's page ([Title Detail](/blocks/title-detail)), a grid or a settings list with a `height`, the search results, and the rails and the episodes (which take the wheel and a swipe and draw no bar). Each screen taller than the window then scrolls as one page by the wheel, the bar, a drag and a swipe; the keys still move the focus and the page follows it; a page that fits does not move. A screen of your own reads the same bar with `useScrollBar()` from `@tvui-kit/component` and draws it for its page list:
+Give the app's bar once, as the provider's `bar`, and every block below draws it for its list when it gets no `scrollBar` of its own: a title's page ([Title Detail](/blocks/title-detail)), a grid or a settings list with a `height`, the search results, and the rails and the episodes (which take the wheel and a swipe and draw no bar). Each screen taller than the window then scrolls as one page by the wheel, the bar, a drag and a swipe; the keys still move the focus and the page follows it; a page that fits does not move. A screen of your own reads the same bar with `useScrollBar()` from `@tv-ui/component` and draws it for its page list:
 
 ```tsx
 const touchScreen =
@@ -207,9 +207,9 @@ After the mouse, a drag or a swipe scrolled a list, the remote's focus may be ou
 An app can choose instead to have the remote enter a scrolled list where it shows, with the adapter's `nearestVisible` extension, after `scroll`: a key that enters a list the pointer scrolled lands on its item that shows in full nearest the focus it comes from (the same column, else the one nearest the view), and that list does not scroll. Where none shows in full, the default holds. Inside the list that holds the focus, the arrows go to the neighbour as above: one rule for every direction, so the key you press always moves one step from the focus. Once focus is in, the arrows scroll that list as they always do.
 
 ```tsx
-import { createRendererWith } from "@tvui-kit/adapter-solidtv";
-import { scroll } from "@tvui-kit/adapter-solidtv/scroll";
-import { nearestVisible } from "@tvui-kit/adapter-solidtv/focus-entry";
+import { createRendererWith } from "@tv-ui/adapter-solidtv";
+import { scroll } from "@tv-ui/adapter-solidtv/scroll";
+import { nearestVisible } from "@tv-ui/adapter-solidtv/focus-entry";
 
 const { render } = createRendererWith([scroll, nearestVisible]);
 ```
@@ -235,9 +235,9 @@ With the bar on a list, the wheel and the trackpad scroll that list by pixels, a
 `drag` lets the pointer grab the list and drag it, as a carousel on a web page does. It is off by default. Turn it on for a desktop app, with the adapter's `dragScroll` extension after `scroll`:
 
 ```tsx
-import { createRendererWith } from "@tvui-kit/adapter-solidtv";
-import { scroll } from "@tvui-kit/adapter-solidtv/scroll";
-import { dragScroll } from "@tvui-kit/adapter-solidtv/drag-scroll";
+import { createRendererWith } from "@tv-ui/adapter-solidtv";
+import { scroll } from "@tv-ui/adapter-solidtv/scroll";
+import { dragScroll } from "@tv-ui/adapter-solidtv/drag-scroll";
 
 const { render } = createRendererWith([scroll, dragScroll]);
 const bars = scrollBar({ drag: true });
@@ -260,10 +260,10 @@ Nothing of it runs on a TV driven by the remote: it listens only to the pointer,
 On a phone or a tablet, add the adapter's `touch` extension after `scroll` and `dragScroll`, and give the bars `drag`. A finger then works the app as it works a native app:
 
 ```tsx
-import { createRendererWith } from "@tvui-kit/adapter-solidtv";
-import { scroll } from "@tvui-kit/adapter-solidtv/scroll";
-import { dragScroll } from "@tvui-kit/adapter-solidtv/drag-scroll";
-import { touch } from "@tvui-kit/adapter-solidtv/touch";
+import { createRendererWith } from "@tv-ui/adapter-solidtv";
+import { scroll } from "@tv-ui/adapter-solidtv/scroll";
+import { dragScroll } from "@tv-ui/adapter-solidtv/drag-scroll";
+import { touch } from "@tv-ui/adapter-solidtv/touch";
 
 const { render } = createRendererWith([scroll, dragScroll, touch]);
 // A phone's bars show only while their list scrolls.
@@ -275,7 +275,7 @@ const bars = scrollBar({ drag: true, show: "scroll" });
 - **A tap presses** what it lands on and focuses it, as a click does, with no hover look: the mouse events a browser sends after a tap are dropped before they reach hover, so only a real mouse shows `$hover` and changes the cursor (a finger's drag shows no `grabbing` either). A press that moves more than 10 CSS pixels is a swipe, which presses nothing and moves no focus.
 - **The canvas takes every gesture** (`touch-action: none`): no page pan, no pinch or double-tap zoom, no pull to refresh. A long press opens neither the browser's menu nor a text selection.
 
-Nothing of it runs until a finger touches the screen, and an app that does not import `touch` ships none of its code. Under `@tvui-kit/adapter-solidtv`, the app also keeps its page from scrolling (a fixed `body`) and sizes its stage for the phone; the [OTT app](/apps/ott) shows both.
+Nothing of it runs until a finger touches the screen, and an app that does not import `touch` ships none of its code. Under `@tv-ui/adapter-solidtv`, the app also keeps its page from scrolling (a fixed `body`) and sizes its stage for the phone; the [OTT app](/apps/ott) shows both.
 
 ## Props
 
@@ -341,7 +341,7 @@ The bar says nothing and is never focused: a screen reader follows the focus, wh
 
 ## Adapters
 
-It needs the adapter's optional `scroll` (see [Host components](/base/host#scrolling)). Under `@tvui-kit/adapter-solidtv` it comes from `@tvui-kit/adapter-solidtv/scroll`, installed with `createRendererWith([scroll])`. Without it, the bar draws nothing and the lists work as before. `drag` also needs the adapter's drag scrolling: under `@tvui-kit/adapter-solidtv`, `dragScroll` from `@tvui-kit/adapter-solidtv/drag-scroll`, after `scroll`. Without it, `drag` does nothing. `nearestVisible`, from `@tvui-kit/adapter-solidtv/focus-entry`, after `scroll`, has a key into a list the pointer scrolled land on what shows there.
+It needs the adapter's optional `scroll` (see [Host components](/base/host#scrolling)). Under `@tv-ui/adapter-solidtv` it comes from `@tv-ui/adapter-solidtv/scroll`, installed with `createRendererWith([scroll])`. Without it, the bar draws nothing and the lists work as before. `drag` also needs the adapter's drag scrolling: under `@tv-ui/adapter-solidtv`, `dragScroll` from `@tv-ui/adapter-solidtv/drag-scroll`, after `scroll`. Without it, `drag` does nothing. `nearestVisible`, from `@tv-ui/adapter-solidtv/focus-entry`, after `scroll`, has a key into a list the pointer scrolled land on what shows there.
 
 ## Theme tokens
 

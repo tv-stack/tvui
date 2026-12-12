@@ -1,5 +1,5 @@
 // Live version of the example on docs/base/notification.
-import { Box, Button, Text, Toaster, createToaster } from "@tvui-kit/base";
+import { Box, Button, Text, Toaster, createToaster } from "@tv-ui/base";
 import { useLook, usePalette } from "./look";
 import { useOverlayKit } from "./overlay-kit";
 

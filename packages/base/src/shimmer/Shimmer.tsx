@@ -1,5 +1,5 @@
 import { For, createEffect, type Element } from "solid-js";
-import { sweepBand, wrapLines, type Color } from "@tvui-kit/core";
+import { sweepBand, wrapLines, type Color } from "@tv-ui/core";
 import { Box, Text, useAnnounce, useMeasureText, type TextProps } from "../host";
 import { createLoop, useReducedMotion } from "../motion";
 

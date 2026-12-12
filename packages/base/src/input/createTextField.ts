@@ -25,7 +25,7 @@ import {
   type TextFormat,
   type TextLine,
   type TextSelection,
-} from "@tvui-kit/core";
+} from "@tv-ui/core";
 import {
   useAnnounce,
   useTextInput,
@@ -38,7 +38,7 @@ import {
   type TextInputSession,
 } from "../host";
 
-export type { TextSelection, TextFormat, NumberFormat } from "@tvui-kit/core";
+export type { TextSelection, TextFormat, NumberFormat } from "@tv-ui/core";
 
 export interface TextFieldProps {
   /** Controlled value. When set, the field changes only when you update it from `onValueChange`. */
@@ -76,13 +76,13 @@ export interface TextFieldProps {
   /**
    * Called with a paste before it is inserted: its text, and in `data` its files too where the
    * adapter hands them over (an image copied from a page, a file from the desktop; on
-   * @tvui-kit/adapter-solidtv with its `pasteFiles` extension). Return `true` to take the paste
+   * @tv-ui/adapter-solidtv with its `pasteFiles` extension). Return `true` to take the paste
    * yourself: nothing is inserted.
    */
   onPaste?: (text: string, data?: HostPasteData) => boolean | void;
   /**
    * Opt-in features, each from its own module (`contextMenu()` from
-   * `@tvui-kit/base/input/context-menu`, …): an app pays only for those it imports. Read once.
+   * `@tv-ui/base/input/context-menu`, …): an app pays only for those it imports. Read once.
    */
   extensions?: readonly TextFieldExtension[];
 }

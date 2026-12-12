@@ -1,6 +1,6 @@
 // Live versions of the examples on docs/base/pagination.
 import { createSignal } from "solid-js";
-import { Box, List, Pagination, Text } from "@tvui-kit/base";
+import { Box, List, Pagination, Text } from "@tv-ui/base";
 import { useLook, usePalette, type Palette } from "./look";
 
 // The current page ($pressed) filled in the accent color, with text on it; the focused one ringed.

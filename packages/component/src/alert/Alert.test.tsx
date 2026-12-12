@@ -1,7 +1,7 @@
 import { expect, test, vi } from "vitest";
-import { mount } from "@tvui-kit/adapter-test";
-import { withAlpha } from "@tvui-kit/core";
-import { Box } from "@tvui-kit/base";
+import { mount } from "@tv-ui/adapter-test";
+import { withAlpha } from "@tv-ui/core";
+import { Box } from "@tv-ui/base";
 import { darkTheme, lightTheme } from "../theme";
 import { Alert, alertColor } from "./Alert";
 

@@ -1,6 +1,6 @@
 // Live versions of the examples on docs/base/toggle.
 import { createSignal } from "solid-js";
-import { Box, Button, List, Text, Toggle, createToggle, type ToggleStateProps } from "@tvui-kit/base";
+import { Box, Button, List, Text, Toggle, createToggle, type ToggleStateProps } from "@tv-ui/base";
 import { useLook, usePalette } from "./look";
 
 export const uncontrolled = () => {

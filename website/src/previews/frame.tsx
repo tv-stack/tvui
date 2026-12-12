@@ -1,6 +1,6 @@
 // What every adapter's stage shares: the factory's contract, and the frame a preview sits in.
 import { omit, type Component } from "solid-js";
-import { Box, ThemeProvider, type BoxProps, type ThemeTokens } from "@tvui-kit/component";
+import { Box, ThemeProvider, type BoxProps, type ThemeTokens } from "@tv-ui/component";
 
 /** What a stage factory gets: the preview to show and the theme to show it in. */
 export interface StageOptions {

@@ -16,7 +16,7 @@ import {
   createRadioGroup,
   useRadioGroup,
   type RadioProps,
-} from "@tvui-kit/base";
+} from "@tv-ui/base";
 ```
 
 ## Cách dùng
@@ -160,7 +160,7 @@ Mọi prop của [Focusable](/base/host#focusable) trừ `onPress`, cùng với:
 
 ### `createRadioGroup(props)` và `useRadioGroup()`
 
-`createRadioGroup` nhận các prop trạng thái của nhóm và trả về context mà một `RadioGroup` cung cấp: `value()`, `select(value)`, `disabled()`, `followFocus()`, `count()`, `checkedIndex()` và `register(value)`, hàm mà một radio gọi để tự đăng ký (nó trả về accessor vị trí của radio và một hàm để gỡ nó ra). `useRadioGroup()` trả về context của nhóm gần nhất, hoặc `null` khi nằm ngoài nhóm. Câu đọc lên là `radioLabel(label, state)` trong `@tvui-kit/core`, không dùng Solid.
+`createRadioGroup` nhận các prop trạng thái của nhóm và trả về context mà một `RadioGroup` cung cấp: `value()`, `select(value)`, `disabled()`, `followFocus()`, `count()`, `checkedIndex()` và `register(value)`, hàm mà một radio gọi để tự đăng ký (nó trả về accessor vị trí của radio và một hàm để gỡ nó ra). `useRadioGroup()` trả về context của nhóm gần nhất, hoặc `null` khi nằm ngoài nhóm. Câu đọc lên là `radioLabel(label, state)` trong `@tv-ui/core`, không dùng Solid.
 
 ## Trạng thái
 

@@ -10,9 +10,9 @@ order: 67
 ## Import
 
 ```tsx
-import { GridItem, GridLayout, type GridArea } from "@tvui-kit/component";
+import { GridItem, GridLayout, type GridArea } from "@tv-ui/component";
 // Only for editing:
-import { gridEditor } from "@tvui-kit/component/grid-layout/edit";
+import { gridEditor } from "@tv-ui/component/grid-layout/edit";
 ```
 
 ## Usage

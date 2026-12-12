@@ -1,7 +1,7 @@
 // Live versions of the examples on docs/component/tag.
 import { For, createSignal } from "solid-js";
-import { Box, Image, List, Tag, Text, useTheme } from "@tvui-kit/component";
-import { flame, sparkles, star, zap } from "@tvui-kit/component/icons";
+import { Box, Image, List, Tag, Text, useTheme } from "@tv-ui/component";
+import { flame, sparkles, star, zap } from "@tv-ui/component/icons";
 import { img } from "../assets";
 
 function Caption(props: { children: string }) {

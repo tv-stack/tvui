@@ -1,9 +1,9 @@
 import { Show } from "solid-js";
-import { Button } from "@tvui-kit/component";
-import { TitleDetail } from "@tvui-kit/block/title-detail";
-import { EpisodeList } from "@tvui-kit/block/episodes";
-import { ContentRail } from "@tvui-kit/block/rail";
-import { ErrorState } from "@tvui-kit/block/states";
+import { Button } from "@tv-ui/component";
+import { TitleDetail } from "@tv-ui/block/title-detail";
+import { EpisodeList } from "@tv-ui/block/episodes";
+import { ContentRail } from "@tv-ui/block/rail";
+import { ErrorState } from "@tv-ui/block/states";
 import { byId, factsOf, history, similarTo } from "../data";
 import { back, paths, push, watchPath } from "../router";
 import { inList, toggleList } from "../state";

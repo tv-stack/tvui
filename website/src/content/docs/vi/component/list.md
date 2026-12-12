@@ -10,7 +10,7 @@ order: 24
 ## Import
 
 ```tsx
-import { List, VirtualList } from "@tvui-kit/component";
+import { List, VirtualList } from "@tv-ui/component";
 ```
 
 ## Cách dùng

@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import type { Element } from "solid-js";
-import { mount } from "@tvui-kit/adapter-test";
+import { mount } from "@tv-ui/adapter-test";
 import { Button, Checkbox, Skeleton, Switch } from ".";
 
 // Leaving a state restores each key it set from the base style; a key without a base value is

@@ -10,7 +10,7 @@ order: 27
 ## Import
 
 ```tsx
-import { Spinner } from "@tvui-kit/component";
+import { Spinner } from "@tv-ui/component";
 ```
 
 ## Cách dùng
@@ -117,7 +117,7 @@ Không xử lý con trỏ: hover và click đi xuyên qua.
 
 ## Adapter
 
-Chạy trên mọi adapter: chỉ có các box và độ trong suốt. Vòng lặp chạy trên đồng hồ khung hình của adapter khi có (`motion` từ `@tvui-kit/adapter-solidtv/motion`).
+Chạy trên mọi adapter: chỉ có các box và độ trong suốt. Vòng lặp chạy trên đồng hồ khung hình của adapter khi có (`motion` từ `@tv-ui/adapter-solidtv/motion`).
 
 ## Theme token
 

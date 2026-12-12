@@ -1,9 +1,9 @@
 import { For, Match, Show, Switch, createEffect, createMemo, createSignal, omit, untrack, type Accessor, type Element } from "solid-js";
-import { TREE_WORDS, edgeIndex, edgeKey, flattenTree, treeItemLabel, treePath, type Color, type TreeRow, type TreeWords } from "@tvui-kit/core";
+import { TREE_WORDS, edgeIndex, edgeKey, flattenTree, treeItemLabel, treePath, type Color, type TreeRow, type TreeWords } from "@tv-ui/core";
 import { Box, Focusable, HostList, Text, useFocus, type BoxProps, type HostKeyEvent, type HostNode, type OmitProps, useFocusVisible } from "../host";
 import { Inert, createFocusWithin, FIT, styleFor, type StyleFor } from "../navigation";
 
-export type { TreeWords } from "@tvui-kit/core";
+export type { TreeWords } from "@tv-ui/core";
 
 /** One destination of a sidebar, with sub-items of its own. */
 export interface SidebarItem {

@@ -1,2 +1,2 @@
 export * from "./Carousel";
-export { useCarousel, type CarouselAlign } from "@tvui-kit/base";
+export { useCarousel, type CarouselAlign } from "@tv-ui/base";

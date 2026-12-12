@@ -1,23 +1,23 @@
 ---
 title: Adapter
-description: Cách tvui-kit vẽ qua bất kỳ thư viện giao diện TV nào, và một adapter cung cấp những gì.
+description: Cách tv-ui vẽ qua bất kỳ thư viện giao diện TV nào, và một adapter cung cấp những gì.
 group: Guide
 order: 2
 ---
 
-Component của tvui-kit không bao giờ tự tạo phần tử của một thư viện giao diện TV. Chúng được dựng từ một vài **host component** (`Box`, `Text`, `Focusable`, `List`, `VirtualList`) và ba dịch vụ (nhập liệu bằng con trỏ, thông báo cho trình đọc màn hình, focus). Một **adapter** cung cấp những thứ này cho một thư viện cụ thể. Đổi adapter là mọi component sẽ vẽ qua thư viện khác, với cùng props và cùng hành vi.
+Component của tv-ui không bao giờ tự tạo phần tử của một thư viện giao diện TV. Chúng được dựng từ một vài **host component** (`Box`, `Text`, `Focusable`, `List`, `VirtualList`) và ba dịch vụ (nhập liệu bằng con trỏ, thông báo cho trình đọc màn hình, focus). Một **adapter** cung cấp những thứ này cho một thư viện cụ thể. Đổi adapter là mọi component sẽ vẽ qua thư viện khác, với cùng props và cùng hành vi.
 
 | Adapter | Vẽ bằng | Trạng thái |
 | --- | --- | --- |
-| `@tvui-kit/adapter-solidtv` | @solidtv/solid và @solidtv/renderer (WebGL hoặc Canvas) | Đã có |
+| `@tv-ui/adapter-solidtv` | @solidtv/solid và @solidtv/renderer (WebGL hoặc Canvas) | Đã có |
 
 ## Chọn adapter
 
-Ứng dụng chọn adapter một lần, ở gốc, bằng `HostProvider`; trang [Bắt đầu](/docs/getting-started) hướng dẫn thiết lập cho `@tvui-kit/adapter-solidtv`, với `createRenderer` làm sẵn việc đó cho bạn. Nếu không có adapter, component đầu tiên của kit sẽ ném lỗi `tvui-kit: no adapter`.
+Ứng dụng chọn adapter một lần, ở gốc, bằng `HostProvider`; trang [Bắt đầu](/docs/getting-started) hướng dẫn thiết lập cho `@tv-ui/adapter-solidtv`, với `createRenderer` làm sẵn việc đó cho bạn. Nếu không có adapter, component đầu tiên của kit sẽ ném lỗi `tv-ui: no adapter`.
 
 ```tsx
-import { HostProvider } from "@tvui-kit/component";
-import { solidtv } from "@tvui-kit/adapter-solidtv";
+import { HostProvider } from "@tv-ui/component";
+import { solidtv } from "@tv-ui/adapter-solidtv";
 
 <HostProvider adapter={solidtv}>
   <App />
@@ -30,19 +30,19 @@ Mọi thứ mà các component của kit thiết lập đều đi qua một bộ
 
 ## Props riêng của thư viện
 
-Adapter có thể cho phép host component nhận cả props riêng của thư viện nó dùng. `@tvui-kit/adapter-solidtv` làm điều này bằng declaration merging của TypeScript: khi đã cài adapter, `Box`, `Button` và các component khác cũng nhận node props của @solidtv/solid (shader, effect, hàm xử lý phím, các tùy chọn flex mà kit không dùng chung), và chuyển thẳng chúng xuống.
+Adapter có thể cho phép host component nhận cả props riêng của thư viện nó dùng. `@tv-ui/adapter-solidtv` làm điều này bằng declaration merging của TypeScript: khi đã cài adapter, `Box`, `Button` và các component khác cũng nhận node props của @solidtv/solid (shader, effect, hàm xử lý phím, các tùy chọn flex mà kit không dùng chung), và chuyển thẳng chúng xuống.
 
 Những props này **không dùng chung được**: adapter khác sẽ bỏ qua chúng, hoặc kiểu dữ liệu của nó sẽ từ chối chúng. Chỉ dùng chúng ở những phần của ứng dụng sẽ luôn chạy trên thư viện đó.
 
-`ref` trên một component của kit trả về node của adapter: với `@tvui-kit/adapter-solidtv` đó là một `ElementNode`.
+`ref` trên một component của kit trả về node của adapter: với `@tv-ui/adapter-solidtv` đó là một `ElementNode`.
 
 ## Cách kit được biên dịch
 
-Code của kit không chứa phần tử gốc nào (không có `<view>` hay `<text>`): chỉ có component. JSX của nó được biên dịch thành ba hàm trợ giúp (`createComponent`, `mergeProps`, `memo`) lấy từ chính `solid-js`, thông qua `@tvui-kit/base/jsx-runtime`. Vì vậy các package đã phát hành không import renderer nào, và một bản build dùng được cho mọi adapter. Chỉ adapter, và ứng dụng của bạn, mới biên dịch JSX cho một renderer cụ thể.
+Code của kit không chứa phần tử gốc nào (không có `<view>` hay `<text>`): chỉ có component. JSX của nó được biên dịch thành ba hàm trợ giúp (`createComponent`, `mergeProps`, `memo`) lấy từ chính `solid-js`, thông qua `@tv-ui/base/jsx-runtime`. Vì vậy các package đã phát hành không import renderer nào, và một bản build dùng được cho mọi adapter. Chỉ adapter, và ứng dụng của bạn, mới biên dịch JSX cho một renderer cụ thể.
 
 ## Viết một adapter
 
-Adapter là một object hiện thực `HostAdapter` từ `@tvui-kit/base`:
+Adapter là một object hiện thực `HostAdapter` từ `@tv-ui/base`:
 
 ```ts
 interface HostAdapter {
@@ -70,17 +70,17 @@ Repository chạy một **bộ kiểm thử tương thích** (conformance suite)
 
 ### Tính năng adapter tùy chọn
 
-Một số phần của `HostAdapter` không bắt buộc, dành cho các tính năng mà ứng dụng tự chọn dùng: `Overlay` và `bounds(node)` (một lớp phía trên ứng dụng, và vị trí của một node trên stage), `FocusScope`, `viewport()`, `activeNode()` và `hasFocusable(node)` (một phần của cây focus nhận các phím còn lại, kích thước stage, node đang có focus, một node có thứ gì để focus không: cho dialog và các overlay khác), `clipboard` (`writeText`, `read`), `onContextMenu` và `onHover` của `Focusable`, tệp trong `TextInputSession.onPaste(text, data)`, `frames` và `reducedMotion` (đồng hồ của các hoạt ảnh lặp và cài đặt giảm chuyển động của nền tảng), `scroll` (vị trí cuộn của một danh sách, con trỏ và con lăn cho một [Scroll Bar](/base/scroll-bar)), `focusVisible()` (dáng focus có hiện hay không: `false` khi con trỏ đang được dùng, được đọc bởi các component tự vẽ dáng focus từ trạng thái focus của riêng chúng), cùng `view(node, orientation)` với `onScroll(callback)` (phần nào của một node đang hiện, và một lần gọi sau mỗi lần cuộn: một lưới dài dùng chúng để chỉ tạo các hàng ở gần vùng nhìn; xem [Host components](/base/host#một-node-hiện-ở-đâu)). Component dùng đến chúng sẽ kiểm tra trước và vẫn chạy khi thiếu. Một `HostAdapterExtension` là hàm `(adapter) => adapter` thêm một phần như vậy; `extendAdapter(adapter, ...extensions)` áp dụng chúng. `@tvui-kit/adapter-solidtv` cung cấp `overlay`, `focusScope`, `rightClick`, `hover`, `clipboard`, `pasteFiles`, `motion`, `scroll`, `dragScroll`, `nearestVisible` (một phím đi vào danh sách mà con trỏ đã cuộn sẽ rơi vào thứ đang hiện), `focusVisible` (dáng focus ẩn khi con trỏ đang được dùng và hiện lại ở phím kế tiếp), `reveal` (đưa focus vào vùng nhìn thấy dù nó đến bằng cách nào, kèm `view` và `onScroll`; `scroll` áp dụng nó) và `touch` (ngón tay trên điện thoại hoặc máy tính bảng: chạm không hover, vuốt để cuộn, trang không phóng to) thành các module riêng, nên ứng dụng không import module nào thì không phải mang module đó theo:
+Một số phần của `HostAdapter` không bắt buộc, dành cho các tính năng mà ứng dụng tự chọn dùng: `Overlay` và `bounds(node)` (một lớp phía trên ứng dụng, và vị trí của một node trên stage), `FocusScope`, `viewport()`, `activeNode()` và `hasFocusable(node)` (một phần của cây focus nhận các phím còn lại, kích thước stage, node đang có focus, một node có thứ gì để focus không: cho dialog và các overlay khác), `clipboard` (`writeText`, `read`), `onContextMenu` và `onHover` của `Focusable`, tệp trong `TextInputSession.onPaste(text, data)`, `frames` và `reducedMotion` (đồng hồ của các hoạt ảnh lặp và cài đặt giảm chuyển động của nền tảng), `scroll` (vị trí cuộn của một danh sách, con trỏ và con lăn cho một [Scroll Bar](/base/scroll-bar)), `focusVisible()` (dáng focus có hiện hay không: `false` khi con trỏ đang được dùng, được đọc bởi các component tự vẽ dáng focus từ trạng thái focus của riêng chúng), cùng `view(node, orientation)` với `onScroll(callback)` (phần nào của một node đang hiện, và một lần gọi sau mỗi lần cuộn: một lưới dài dùng chúng để chỉ tạo các hàng ở gần vùng nhìn; xem [Host components](/base/host#một-node-hiện-ở-đâu)). Component dùng đến chúng sẽ kiểm tra trước và vẫn chạy khi thiếu. Một `HostAdapterExtension` là hàm `(adapter) => adapter` thêm một phần như vậy; `extendAdapter(adapter, ...extensions)` áp dụng chúng. `@tv-ui/adapter-solidtv` cung cấp `overlay`, `focusScope`, `rightClick`, `hover`, `clipboard`, `pasteFiles`, `motion`, `scroll`, `dragScroll`, `nearestVisible` (một phím đi vào danh sách mà con trỏ đã cuộn sẽ rơi vào thứ đang hiện), `focusVisible` (dáng focus ẩn khi con trỏ đang được dùng và hiện lại ở phím kế tiếp), `reveal` (đưa focus vào vùng nhìn thấy dù nó đến bằng cách nào, kèm `view` và `onScroll`; `scroll` áp dụng nó) và `touch` (ngón tay trên điện thoại hoặc máy tính bảng: chạm không hover, vuốt để cuộn, trang không phóng to) thành các module riêng, nên ứng dụng không import module nào thì không phải mang module đó theo:
 
 ```tsx
-import { createRendererWith } from "@tvui-kit/adapter-solidtv";
-import { overlay } from "@tvui-kit/adapter-solidtv/overlay";
-import { rightClick } from "@tvui-kit/adapter-solidtv/right-click";
+import { createRendererWith } from "@tv-ui/adapter-solidtv";
+import { overlay } from "@tv-ui/adapter-solidtv/overlay";
+import { rightClick } from "@tv-ui/adapter-solidtv/right-click";
 
 const { render } = createRendererWith([overlay, rightClick]);
 ```
 
-Bộ kiểm tra tuân thủ cũng kiểm tra từng phần: overlay vẽ phía trên ứng dụng, nhận focus và lần nhấn, báo lần nhấn bên ngoài, xếp chồng theo `layer` và cho lần nhấn đi qua khi `inert`; focus scope chuyển tiếp các phím còn lại, giữ các phím mũi tên và báo focus bên trong; `bounds` trả về tọa độ stage; nhấp chuột phải tới được `onContextMenu`; lướt qua tới được `onHover`; clipboard sao chép rồi đọc lại được; và `frames` cho một hoạt ảnh lặp chạy rồi dừng khi được yêu cầu. `scroll` đọc các vị trí do bố cục tính ra, điều mà adapter kiểm thử không tính, nên nó chỉ được kiểm tra với `@tvui-kit/adapter-solidtv` (`packages/adapter-solidtv/test/scroll.test.tsx`), cũng như `view`, `onScroll`, việc đưa focus vào tầm nhìn `nearestVisible` và `focusVisible` (`grid-window.test.tsx`, `focus-entry.test.tsx`, `focus-visible.test.tsx`).
+Bộ kiểm tra tuân thủ cũng kiểm tra từng phần: overlay vẽ phía trên ứng dụng, nhận focus và lần nhấn, báo lần nhấn bên ngoài, xếp chồng theo `layer` và cho lần nhấn đi qua khi `inert`; focus scope chuyển tiếp các phím còn lại, giữ các phím mũi tên và báo focus bên trong; `bounds` trả về tọa độ stage; nhấp chuột phải tới được `onContextMenu`; lướt qua tới được `onHover`; clipboard sao chép rồi đọc lại được; và `frames` cho một hoạt ảnh lặp chạy rồi dừng khi được yêu cầu. `scroll` đọc các vị trí do bố cục tính ra, điều mà adapter kiểm thử không tính, nên nó chỉ được kiểm tra với `@tv-ui/adapter-solidtv` (`packages/adapter-solidtv/test/scroll.test.tsx`), cũng như `view`, `onScroll`, việc đưa focus vào tầm nhìn `nearestVisible` và `focusVisible` (`grid-window.test.tsx`, `focus-entry.test.tsx`, `focus-visible.test.tsx`).
 
 ## Giới hạn
 

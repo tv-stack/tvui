@@ -23,13 +23,13 @@ import {
   type KeyRect,
   type ShiftState,
   type TextEditState,
-} from "@tvui-kit/core";
+} from "@tv-ui/core";
 import { Box, Focusable, Text, useAnnounce, useFocus, type Border, type BoxProps, type BoxStyle, type HostKeyEvent, type HostNode, type OmitProps, useFocusVisible } from "../host";
 import type { TextField, TextFieldExtension, TextFieldProps } from "../input/createTextField";
 
-export type { KeyboardAction, KeyboardKey, KeyboardLayout, KeyPosition } from "@tvui-kit/core";
+export type { KeyboardAction, KeyboardKey, KeyboardLayout, KeyPosition } from "@tv-ui/core";
 // The default layouts and the helpers to write a layout of your own.
-export { actionKey, bottomRow, chars, defaultKeyboardLayouts, layoutKey, qwertyLayout, symbolsLayout, symbolsMoreLayout } from "@tvui-kit/core";
+export { actionKey, bottomRow, chars, defaultKeyboardLayouts, layoutKey, qwertyLayout, symbolsLayout, symbolsMoreLayout } from "@tv-ui/core";
 
 /** A field a {@link KeyboardTarget} is bound to: its state and its props. */
 export interface KeyboardField {
@@ -130,7 +130,7 @@ export interface KeyIconState {
 }
 
 /**
- * Draws the `icon` of a key. `keyIcon` from `@tvui-kit/base/keyboard/icons` draws it with the
+ * Draws the `icon` of a key. `keyIcon` from `@tv-ui/base/keyboard/icons` draws it with the
  * [Icon](/base/icon) component; without one, a key with an icon shows its label.
  */
 export type KeyIconRenderer = (icon: IconData, state: KeyIconState) => Element;
@@ -159,7 +159,7 @@ export interface KeyboardProps extends OmitProps<BoxProps, "children" | "width" 
   /**
    * The layouts the keyboard switches between with its layout keys (`?123`, `ABC`). Default:
    * QWERTY and two pages of numbers and symbols. The others (ABC order, number pad, email, web
-   * address, search, Vietnamese, Spanish, German) come from `@tvui-kit/base/keyboard/layouts`.
+   * address, search, Vietnamese, Spanish, German) come from `@tv-ui/base/keyboard/layouts`.
    */
   layouts?: readonly KeyboardLayout[];
   /** Controlled id of the layout shown. */
@@ -199,7 +199,7 @@ export interface KeyboardProps extends OmitProps<BoxProps, "children" | "width" 
   renderKey?: (state: KeyboardKeyState) => Element;
   /**
    * Draws the keys' icons (a key with `icon`), such as `keyIcon` from
-   * `@tvui-kit/base/keyboard/icons`. A layout made with `withKeyIcons` brings its own. Without
+   * `@tv-ui/base/keyboard/icons`. A layout made with `withKeyIcons` brings its own. Without
    * either, a key with an icon shows its label, and the app ships no icon code.
    */
   keyIcon?: KeyIconRenderer;

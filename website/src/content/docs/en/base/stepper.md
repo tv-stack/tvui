@@ -5,9 +5,9 @@ group: Base
 order: 34
 ---
 
-`Stepper` shows where the user is in a flow of several steps (sign-up, setting up a TV, checking out): each step an indicator and a label, the steps before the current one complete, joined by lines that fill in as the user moves on. By default it only shows progress and takes no focus. With `interactive`, the steps become focus stops and OK or a click goes back to one already done (or to any, with `linear={false}`). A step can be marked as needing attention. You give it its look; [Stepper](/components/stepper) in `@tvui-kit/component` is the same steps in the theme's look.
+`Stepper` shows where the user is in a flow of several steps (sign-up, setting up a TV, checking out): each step an indicator and a label, the steps before the current one complete, joined by lines that fill in as the user moves on. By default it only shows progress and takes no focus. With `interactive`, the steps become focus stops and OK or a click goes back to one already done (or to any, with `linear={false}`). A step can be marked as needing attention. You give it its look; [Stepper](/components/stepper) in `@tv-ui/component` is the same steps in the theme's look.
 
-`createStepper` is the step state alone. The statuses (`stepStatus`), the rule for which steps can be chosen (`canSelectStep`) and the announcement (`stepLabel`) are plain functions in `@tvui-kit/core`.
+`createStepper` is the step state alone. The statuses (`stepStatus`), the rule for which steps can be chosen (`canSelectStep`) and the announcement (`stepLabel`) are plain functions in `@tv-ui/core`.
 
 ## Import
 
@@ -18,7 +18,7 @@ import {
   type StepItem,
   type StepState,
   type StepperProps,
-} from "@tvui-kit/base";
+} from "@tv-ui/base";
 ```
 
 ## Usage
@@ -177,7 +177,7 @@ Without `interactive`, the stepper takes no focus.
 
 Focus comes in on the current step. The stepper does not scroll: keep it short enough to fit.
 
-While the pointer is in use under an adapter that hides the focus look (`focusVisible` under `@tvui-kit/adapter-solidtv`), the `focused` state of each step is not drawn either. The focus stays where it is, and the next key draws it again (see [Host components](/base/host#the-focus-look-under-the-pointer)).
+While the pointer is in use under an adapter that hides the focus look (`focusVisible` under `@tv-ui/adapter-solidtv`), the `focused` state of each step is not drawn either. The focus stays where it is, and the next key draws it again (see [Host components](/base/host#the-focus-look-under-the-pointer)).
 
 ## Mouse and pointer
 

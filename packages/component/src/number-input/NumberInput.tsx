@@ -1,5 +1,5 @@
 import { createSignal, omit, type Element } from "solid-js";
-import { withAlpha } from "@tvui-kit/core";
+import { withAlpha } from "@tv-ui/core";
 import {
   Box,
   Focusable,
@@ -13,10 +13,10 @@ import {
   type NumberInputProps as BaseNumberInputProps,
   type OmitProps,
   useFocusVisible,
-} from "@tvui-kit/base";
+} from "@tv-ui/base";
 import { useTheme } from "../theme";
 
-export type { NumberFieldProps, NumberFieldRange, NumberTextOptions } from "@tvui-kit/base";
+export type { NumberFieldProps, NumberFieldRange, NumberTextOptions } from "@tv-ui/base";
 
 type LookProps =
   | "fontFamily"

@@ -1,6 +1,6 @@
 import { For, Show, type Element } from "solid-js";
-import { withAlpha } from "@tvui-kit/core";
-import { Box, List, Text, useTheme, useViewport } from "@tvui-kit/component";
+import { withAlpha } from "@tv-ui/core";
+import { Box, List, Text, useTheme, useViewport } from "@tv-ui/component";
 import { Artwork } from "../card";
 import { lineOf, textOf } from "../shared/style";
 

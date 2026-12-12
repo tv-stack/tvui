@@ -1,7 +1,7 @@
 // The styled Input with a MenuButton: the menu, and the adapter's overlay it draws in.
-import { createRendererWith } from "@tvui-kit/adapter-solidtv";
-import { overlay } from "@tvui-kit/adapter-solidtv/overlay";
-import { Input, List, MenuButton } from "@tvui-kit/component";
+import { createRendererWith } from "@tv-ui/adapter-solidtv";
+import { overlay } from "@tv-ui/adapter-solidtv/overlay";
+import { Input, List, MenuButton } from "@tv-ui/component";
 
 createRendererWith([overlay]).render(() => (
   <List>

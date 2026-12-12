@@ -1,5 +1,5 @@
 import { afterEach, expect, test, vi } from "vitest";
-import { mount } from "@tvui-kit/adapter-test";
+import { mount } from "@tv-ui/adapter-test";
 import { EmptyState, ErrorState, LoadingState } from ".";
 
 afterEach(() => vi.useRealTimers());

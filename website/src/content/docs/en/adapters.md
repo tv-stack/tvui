@@ -1,23 +1,23 @@
 ---
 title: Adapters
-description: How tvui-kit draws through any TV UI library, and what an adapter provides.
+description: How tv-ui draws through any TV UI library, and what an adapter provides.
 group: Guide
 order: 2
 ---
 
-tvui-kit components never create a TV UI library's elements themselves. They are built from a few **host components** (`Box`, `Text`, `Focusable`, `List`, `VirtualList`) and three services (pointer input, announcements, focus). An **adapter** provides these for one library. Change the adapter and every component draws through another library, with the same props and behavior.
+tv-ui components never create a TV UI library's elements themselves. They are built from a few **host components** (`Box`, `Text`, `Focusable`, `List`, `VirtualList`) and three services (pointer input, announcements, focus). An **adapter** provides these for one library. Change the adapter and every component draws through another library, with the same props and behavior.
 
 | Adapter | Draws with | Status |
 | --- | --- | --- |
-| `@tvui-kit/adapter-solidtv` | @solidtv/solid and @solidtv/renderer (WebGL or Canvas) | Available |
+| `@tv-ui/adapter-solidtv` | @solidtv/solid and @solidtv/renderer (WebGL or Canvas) | Available |
 
 ## Choose an adapter
 
-An app picks its adapter once, at the root, with `HostProvider`; [Getting started](/docs/getting-started) shows the setup for `@tvui-kit/adapter-solidtv`, whose `createRenderer` does it for you. Without an adapter, the first kit component throws `tvui-kit: no adapter`.
+An app picks its adapter once, at the root, with `HostProvider`; [Getting started](/docs/getting-started) shows the setup for `@tv-ui/adapter-solidtv`, whose `createRenderer` does it for you. Without an adapter, the first kit component throws `tv-ui: no adapter`.
 
 ```tsx
-import { HostProvider } from "@tvui-kit/component";
-import { solidtv } from "@tvui-kit/adapter-solidtv";
+import { HostProvider } from "@tv-ui/component";
+import { solidtv } from "@tv-ui/adapter-solidtv";
 
 <HostProvider adapter={solidtv}>
   <App />
@@ -30,19 +30,19 @@ Everything the kit's components set goes through one vocabulary, documented on [
 
 ## Library-only props
 
-An adapter may let the host components take its library's own props too. `@tvui-kit/adapter-solidtv` does this with TypeScript declaration merging: with it installed, `Box`, `Button` and the rest also accept @solidtv/solid's node props (shaders, effects, key handlers, flex options the kit does not share), and pass them straight through.
+An adapter may let the host components take its library's own props too. `@tv-ui/adapter-solidtv` does this with TypeScript declaration merging: with it installed, `Box`, `Button` and the rest also accept @solidtv/solid's node props (shaders, effects, key handlers, flex options the kit does not share), and pass them straight through.
 
 These props are **not portable**: another adapter ignores them, or its types reject them. Keep them in the parts of an app that will only ever run on that library.
 
-A `ref` on a kit component gives the adapter's node: an `ElementNode` with `@tvui-kit/adapter-solidtv`.
+A `ref` on a kit component gives the adapter's node: an `ElementNode` with `@tv-ui/adapter-solidtv`.
 
 ## How the kit compiles
 
-Kit code contains no intrinsic elements (no `<view>` or `<text>`): only components. Its JSX compiles to three helpers (`createComponent`, `mergeProps`, `memo`) that come from `solid-js` itself, through `@tvui-kit/base/jsx-runtime`. So the published packages do not import any renderer, and one build serves every adapter. Only the adapter, and your app, compile JSX for a specific renderer.
+Kit code contains no intrinsic elements (no `<view>` or `<text>`): only components. Its JSX compiles to three helpers (`createComponent`, `mergeProps`, `memo`) that come from `solid-js` itself, through `@tv-ui/base/jsx-runtime`. So the published packages do not import any renderer, and one build serves every adapter. Only the adapter, and your app, compile JSX for a specific renderer.
 
 ## Writing an adapter
 
-An adapter is an object that implements `HostAdapter` from `@tvui-kit/base`:
+An adapter is an object that implements `HostAdapter` from `@tv-ui/base`:
 
 ```ts
 interface HostAdapter {
@@ -70,17 +70,17 @@ The repository runs one **conformance suite** against every adapter: it renders 
 
 ### Opt-in adapter features
 
-Some parts of `HostAdapter` are optional, for features an app opts into: `Overlay` and `bounds(node)` (a layer above the app, and a node's place on the stage), `FocusScope`, `viewport()`, `activeNode()` and `hasFocusable(node)` (a part of the focus tree that takes leftover keys, the stage's size, the focused node, whether a node has something to focus: for dialogs and other overlays), `clipboard` (`writeText`, `read`), `Focusable`'s `onContextMenu` and `onHover`, files in `TextInputSession.onPaste(text, data)`, `frames` and `reducedMotion` (the clock of looping animations and the platform's reduce-motion setting), `scroll` (a list's scroll position, the pointer and the wheel for a [Scroll Bar](/base/scroll-bar)), `focusVisible()` (whether the focus look shows: `false` while the pointer is in use, read by the components that draw a focus look from their own focus state), and `view(node, orientation)` with `onScroll(callback)` (what part of a node shows, and a call after each scroll: a long grid makes only the rows near the view with them; see [Host components](/base/host#where-a-node-shows)). A component that uses one checks for it and does without. A `HostAdapterExtension` is a function `(adapter) => adapter` that adds one; `extendAdapter(adapter, ...extensions)` applies them. `@tvui-kit/adapter-solidtv` ships `overlay`, `focusScope`, `rightClick`, `hover`, `clipboard`, `pasteFiles`, `motion`, `scroll`, `dragScroll`, `nearestVisible` (a key into a list the pointer scrolled lands on what shows), `focusVisible` (the focus look hides while the pointer is in use and shows again at the next key), `reveal` (focus brought into view however it lands, with `view` and `onScroll`; `scroll` applies it) and `touch` (a finger on a phone or a tablet: taps with no hover, swipes that scroll, no page zoom) as separate modules, so an app that does not import one does not ship it:
+Some parts of `HostAdapter` are optional, for features an app opts into: `Overlay` and `bounds(node)` (a layer above the app, and a node's place on the stage), `FocusScope`, `viewport()`, `activeNode()` and `hasFocusable(node)` (a part of the focus tree that takes leftover keys, the stage's size, the focused node, whether a node has something to focus: for dialogs and other overlays), `clipboard` (`writeText`, `read`), `Focusable`'s `onContextMenu` and `onHover`, files in `TextInputSession.onPaste(text, data)`, `frames` and `reducedMotion` (the clock of looping animations and the platform's reduce-motion setting), `scroll` (a list's scroll position, the pointer and the wheel for a [Scroll Bar](/base/scroll-bar)), `focusVisible()` (whether the focus look shows: `false` while the pointer is in use, read by the components that draw a focus look from their own focus state), and `view(node, orientation)` with `onScroll(callback)` (what part of a node shows, and a call after each scroll: a long grid makes only the rows near the view with them; see [Host components](/base/host#where-a-node-shows)). A component that uses one checks for it and does without. A `HostAdapterExtension` is a function `(adapter) => adapter` that adds one; `extendAdapter(adapter, ...extensions)` applies them. `@tv-ui/adapter-solidtv` ships `overlay`, `focusScope`, `rightClick`, `hover`, `clipboard`, `pasteFiles`, `motion`, `scroll`, `dragScroll`, `nearestVisible` (a key into a list the pointer scrolled lands on what shows), `focusVisible` (the focus look hides while the pointer is in use and shows again at the next key), `reveal` (focus brought into view however it lands, with `view` and `onScroll`; `scroll` applies it) and `touch` (a finger on a phone or a tablet: taps with no hover, swipes that scroll, no page zoom) as separate modules, so an app that does not import one does not ship it:
 
 ```tsx
-import { createRendererWith } from "@tvui-kit/adapter-solidtv";
-import { overlay } from "@tvui-kit/adapter-solidtv/overlay";
-import { rightClick } from "@tvui-kit/adapter-solidtv/right-click";
+import { createRendererWith } from "@tv-ui/adapter-solidtv";
+import { overlay } from "@tv-ui/adapter-solidtv/overlay";
+import { rightClick } from "@tv-ui/adapter-solidtv/right-click";
 
 const { render } = createRendererWith([overlay, rightClick]);
 ```
 
-The conformance suite checks each of them too: the overlay draws above the app, takes focus and presses and reports presses outside, stacks by `layer` and lets presses through when `inert`; a focus scope hands on leftover keys, traps the arrows and reports focus within; `bounds` gives stage coordinates, a right click reaches `onContextMenu`, hovering reaches `onHover`, the clipboard copies and reads back, and `frames` steps a looping animation and stops when asked. `scroll` reads positions a layout gave, which the test adapter does not compute, so it is checked against `@tvui-kit/adapter-solidtv` alone (`packages/adapter-solidtv/test/scroll.test.tsx`), and so are `view`, `onScroll`, the focus brought into view `nearestVisible` and `focusVisible` (`grid-window.test.tsx`, `focus-entry.test.tsx`, `focus-visible.test.tsx`).
+The conformance suite checks each of them too: the overlay draws above the app, takes focus and presses and reports presses outside, stacks by `layer` and lets presses through when `inert`; a focus scope hands on leftover keys, traps the arrows and reports focus within; `bounds` gives stage coordinates, a right click reaches `onContextMenu`, hovering reaches `onHover`, the clipboard copies and reads back, and `frames` steps a looping animation and stops when asked. `scroll` reads positions a layout gave, which the test adapter does not compute, so it is checked against `@tv-ui/adapter-solidtv` alone (`packages/adapter-solidtv/test/scroll.test.tsx`), and so are `view`, `onScroll`, the focus brought into view `nearestVisible` and `focusVisible` (`grid-window.test.tsx`, `focus-entry.test.tsx`, `focus-visible.test.tsx`).
 
 ## Limits
 

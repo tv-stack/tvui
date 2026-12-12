@@ -1,9 +1,9 @@
 // Live versions of the examples on docs/base/input.
 import { Repeat, createSignal, merge } from "solid-js";
-import { Box, Focusable, Input, List, Text, createTextField, useMeasureText, type InputProps, type TextFieldProps } from "@tvui-kit/base";
-import { contextMenu } from "@tvui-kit/base/input/context-menu";
-import { touchMenu } from "@tvui-kit/base/input/touch-menu";
-import { TokenText, createTokenTable, toMarkup, tokens, type TextToken } from "@tvui-kit/base/input/tokens";
+import { Box, Focusable, Input, List, Text, createTextField, useMeasureText, type InputProps, type TextFieldProps } from "@tv-ui/base";
+import { contextMenu } from "@tv-ui/base/input/context-menu";
+import { touchMenu } from "@tv-ui/base/input/touch-menu";
+import { TokenText, createTokenTable, toMarkup, tokens, type TextToken } from "@tv-ui/base/input/tokens";
 import { usePalette, type Palette } from "./look";
 
 // The docs' base examples are unstyled; previews add this one look so the field and its focus show.

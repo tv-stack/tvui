@@ -1,6 +1,6 @@
 // Live versions of the examples on docs/base/list.
 import { createSignal } from "solid-js";
-import { Button, List, Text, VirtualList } from "@tvui-kit/base";
+import { Button, List, Text, VirtualList } from "@tv-ui/base";
 import { useLook, usePalette } from "./look";
 
 const Item = (props: { label: string; width: number; height: number }) => {

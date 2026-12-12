@@ -6,7 +6,7 @@ import { transformAsync } from "@solidjs/compiler";
  * The JSX runtime of the renderer-agnostic packages. Their JSX names components only, which
  * compiles to createComponent, mergeProps and memo: none of them depends on a renderer.
  */
-export const KIT_JSX = "@tvui-kit/base/jsx-runtime";
+export const KIT_JSX = "@tv-ui/base/jsx-runtime";
 
 /**
  * Which module a file's compiled JSX imports its runtime from. An `@jsxImportSource <module>`
@@ -15,7 +15,7 @@ export const KIT_JSX = "@tvui-kit/base/jsx-runtime";
  */
 export function jsxModuleFor(id, code = "") {
   const pragma = /@jsxImportSource\s+(\S+)/.exec(code)?.[1];
-  if (pragma) return pragma === "@tvui-kit/base" ? KIT_JSX : pragma;
+  if (pragma) return pragma === "@tv-ui/base" ? KIT_JSX : pragma;
   if (/\/packages\/adapter-solidtv\/|\/@solidtv\/solid\//.test(id)) return "@solidtv/solid";
   return KIT_JSX;
 }
@@ -24,7 +24,7 @@ export function jsxModuleFor(id, code = "") {
 // external, Solid JSX compiled for the runtime jsxModuleFor picks. Every entry point is an export
 // of package.json (`./dist/<path>.js` built from `src/<path>.ts` or `.tsx`), and modules are kept
 // one file each, so an app's bundler drops what the app does not import (opt-in subpaths such as
-// `@tvui-kit/base/input/context-menu` cost nothing until imported).
+// `@tv-ui/base/input/context-menu` cost nothing until imported).
 export function packageConfig(dir) {
   const pkg = JSON.parse(readFileSync(join(dir, "package.json"), "utf8"));
   const deps = [...Object.keys({ ...pkg.dependencies, ...pkg.peerDependencies }), pkg.name];

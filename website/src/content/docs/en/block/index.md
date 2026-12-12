@@ -5,14 +5,14 @@ group: Block
 order: 0
 ---
 
-`@tvui-kit/block` is a set of screen sections an OTT app needs on almost every screen: a featured hero, rails of posters, card grids, a top or side menu, a title page with seasons and episodes, player controls, search with an on-screen keyboard, a profile picker, a settings list, and empty, error and loading states. Each block is a small, typed component built only from [Component](/components) controls, host components and theme tokens, so it takes the theme, the focus ring and the motion of the rest of the app, and runs on any [adapter](/docs/adapters).
+`@tv-ui/block` is a set of screen sections an OTT app needs on almost every screen: a featured hero, rails of posters, card grids, a top or side menu, a title page with seasons and episodes, player controls, search with an on-screen keyboard, a profile picker, a settings list, and empty, error and loading states. Each block is a small, typed component built only from [Component](/components) controls, host components and theme tokens, so it takes the theme, the focus ring and the motion of the rest of the app, and runs on any [adapter](/docs/adapters).
 
 Blocks are meant to be composed: a home screen is a `TopNav` above a `HeroBanner` and a vertical `List` of `ContentRail`s; a series page is a `TitleDetail` with an `EpisodeList` inside it. The [OTT app](/blocks/ott-demo) puts every block together: [try it live](/apps/ott).
 
 ## Install
 
 ```sh
-pnpm add @tvui-kit/block @tvui-kit/component solid-js
+pnpm add @tv-ui/block @tv-ui/component solid-js
 ```
 
 That is all the kit needs. To draw, the app adds an [adapter](/docs/adapters) and sets it up at the root; see [Getting started](/docs/getting-started).
@@ -22,30 +22,30 @@ That is all the kit needs. To draw, the app adds an [adapter](/docs/adapters) an
 Every block is its own subpath, and the package has no side effects (`"sideEffects": false`), so an app pays only for the blocks it imports:
 
 ```tsx
-import { ContentRail } from "@tvui-kit/block/rail";
-import { HeroBanner } from "@tvui-kit/block/hero";
+import { ContentRail } from "@tv-ui/block/rail";
+import { HeroBanner } from "@tv-ui/block/hero";
 ```
 
-The package root re-exports everything (`import { ContentRail } from "@tvui-kit/block"`) and tree-shakes to the same modules. The repository's size check (`pnpm size`) bundles one app per block and fails if a block pulls in another block it is not built from.
+The package root re-exports everything (`import { ContentRail } from "@tv-ui/block"`) and tree-shakes to the same modules. The repository's size check (`pnpm size`) bundles one app per block and fails if a block pulls in another block it is not built from.
 
 | Subpath | Blocks | Built from |
 | --- | --- | --- |
-| `@tvui-kit/block/card` | `Card`, `Artwork` | |
-| `@tvui-kit/block/rail` | `ContentRail` | card |
-| `@tvui-kit/block/continue-watching` | `ContinueWatchingRail` | rail, card |
-| `@tvui-kit/block/hero` | `HeroBanner` | card |
-| `@tvui-kit/block/grid` | `CardGrid` | card |
-| `@tvui-kit/block/top-nav` | `TopNav` | |
-| `@tvui-kit/block/side-nav` | `SideNav` | |
-| `@tvui-kit/block/title-detail` | `TitleDetail` | card |
-| `@tvui-kit/block/episodes` | `EpisodeList` | card |
-| `@tvui-kit/block/player-controls` | `PlayerControls` | |
-| `@tvui-kit/block/player-controls/pointer-seek` | `pointerSeek` (opt-in mouse seeking) | |
-| `@tvui-kit/block/keyboard` | `OnScreenKeyboard` | |
-| `@tvui-kit/block/search` | `SearchPanel` | grid, keyboard, card |
-| `@tvui-kit/block/profile-picker` | `ProfilePicker` | |
-| `@tvui-kit/block/settings-list` | `SettingsList` | |
-| `@tvui-kit/block/states` | `EmptyState`, `ErrorState`, `LoadingState` | card |
+| `@tv-ui/block/card` | `Card`, `Artwork` | |
+| `@tv-ui/block/rail` | `ContentRail` | card |
+| `@tv-ui/block/continue-watching` | `ContinueWatchingRail` | rail, card |
+| `@tv-ui/block/hero` | `HeroBanner` | card |
+| `@tv-ui/block/grid` | `CardGrid` | card |
+| `@tv-ui/block/top-nav` | `TopNav` | |
+| `@tv-ui/block/side-nav` | `SideNav` | |
+| `@tv-ui/block/title-detail` | `TitleDetail` | card |
+| `@tv-ui/block/episodes` | `EpisodeList` | card |
+| `@tv-ui/block/player-controls` | `PlayerControls` | |
+| `@tv-ui/block/player-controls/pointer-seek` | `pointerSeek` (opt-in mouse seeking) | |
+| `@tv-ui/block/keyboard` | `OnScreenKeyboard` | |
+| `@tv-ui/block/search` | `SearchPanel` | grid, keyboard, card |
+| `@tv-ui/block/profile-picker` | `ProfilePicker` | |
+| `@tv-ui/block/settings-list` | `SettingsList` | |
+| `@tv-ui/block/states` | `EmptyState`, `ErrorState`, `LoadingState` | card |
 
 ## Mouse and pointer
 
@@ -57,4 +57,4 @@ Blocks lay out to the stage they are drawn on: without a `width` (and, for full-
 
 ## Images
 
-The host components have no image yet, so the cards, the hero and the title page draw an `Artwork`: a filled, rounded placeholder with a box carrying `src` on top. `@tvui-kit/adapter-solidtv` draws that image; while it loads, the placeholder shows. Without an image, the placeholder shows the title instead.
+The host components have no image yet, so the cards, the hero and the title page draw an `Artwork`: a filled, rounded placeholder with a box carrying `src` on top. `@tv-ui/adapter-solidtv` draws that image; while it loads, the placeholder shows. Without an image, the placeholder shows the title instead.

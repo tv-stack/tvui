@@ -5,12 +5,12 @@ group: Component
 order: 0
 ---
 
-`@tvui-kit/component` là bộ kit có style: mọi control đều có giao diện TV hoàn chỉnh, lấy từ màu sắc, thang cỡ chữ, khoảng cách, vòng focus và chuyển động của theme. Package này đi kèm một theme tối và một theme sáng, và được xây dựng trên [Base](/base), package được cài cùng với nó. Giống như Base, nó vẽ qua một [adapter](/docs/adapters), nên cùng các component đó chạy được trên mọi thư viện giao diện TV có adapter. Hãy dùng nó để có ngay các component dùng được; còn nếu muốn tự xây giao diện của riêng mình, hãy chỉ dùng Base.
+`@tv-ui/component` là bộ kit có style: mọi control đều có giao diện TV hoàn chỉnh, lấy từ màu sắc, thang cỡ chữ, khoảng cách, vòng focus và chuyển động của theme. Package này đi kèm một theme tối và một theme sáng, và được xây dựng trên [Base](/base), package được cài cùng với nó. Giống như Base, nó vẽ qua một [adapter](/docs/adapters), nên cùng các component đó chạy được trên mọi thư viện giao diện TV có adapter. Hãy dùng nó để có ngay các component dùng được; còn nếu muốn tự xây giao diện của riêng mình, hãy chỉ dùng Base.
 
 ## Cài đặt
 
 ```sh
-pnpm add @tvui-kit/component solid-js
+pnpm add @tv-ui/component solid-js
 ```
 
 Kit chỉ cần chừng đó. Để vẽ được, ứng dụng thêm một [adapter](/docs/adapters) và thiết lập nó ở gốc; xem [Bắt đầu](/docs/getting-started).

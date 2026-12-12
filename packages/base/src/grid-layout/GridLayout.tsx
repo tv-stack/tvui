@@ -10,7 +10,7 @@ import {
   type GridArea,
   type GridMetrics,
   type GridRect,
-} from "@tvui-kit/core";
+} from "@tv-ui/core";
 import {
   Box,
   Focusable,
@@ -64,7 +64,7 @@ export interface GridEditSession {
 
 /**
  * Makes a grid layout editable: called once by the layout with its {@link GridEditTarget}. Create
- * one with `gridEditor()` from `@tvui-kit/base/grid-layout/edit`; a layout that is only shown and
+ * one with `gridEditor()` from `@tv-ui/base/grid-layout/edit`; a layout that is only shown and
  * navigated does not ship the editing code.
  */
 export type GridEditor = (target: GridEditTarget) => GridEditSession;
@@ -123,7 +123,7 @@ export interface GridLayoutProps extends OmitProps<BoxProps, "height"> {
   minRows?: number;
   /** How items slide to a new place. Default 200 ms; `false` jumps. */
   motion?: Motion | false;
-  /** Makes the layout editable: `gridEditor()` from `@tvui-kit/base/grid-layout/edit`. Read once. */
+  /** Makes the layout editable: `gridEditor()` from `@tv-ui/base/grid-layout/edit`. Read once. */
   editor?: GridEditor;
   /** With an `editor`: items are moved and resized instead of pressed. */
   editing?: boolean;

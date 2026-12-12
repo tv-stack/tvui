@@ -12,7 +12,7 @@ On a TV the remote stays in the sheet while it is open, **Back** closes it, and 
 ## Import
 
 ```tsx
-import { Sheet, useOverlay } from "@tvui-kit/component";
+import { Sheet, useOverlay } from "@tv-ui/component";
 ```
 
 ## Usage
@@ -273,7 +273,7 @@ Opening announces the title and the description, then the focused item announces
 
 ## Adapters
 
-Like [Dialog](/components/dialog#adapters): `Overlay` and `FocusScope`, the `overlay` and `focusScope` modules of `@tvui-kit/adapter-solidtv`.
+Like [Dialog](/components/dialog#adapters): `Overlay` and `FocusScope`, the `overlay` and `focusScope` modules of `@tv-ui/adapter-solidtv`.
 
 ## Theme tokens
 

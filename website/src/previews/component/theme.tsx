@@ -1,6 +1,6 @@
 // Live versions of the examples on docs/component/theme.
 import type { Element } from "solid-js";
-import { Box, Button, List, ThemeProvider, darkTheme, lightTheme, useTheme, type ThemeTokens } from "@tvui-kit/component";
+import { Box, Button, List, ThemeProvider, darkTheme, lightTheme, useTheme, type ThemeTokens } from "@tv-ui/component";
 
 const brand: ThemeTokens = {
   ...darkTheme,

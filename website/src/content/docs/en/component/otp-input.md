@@ -12,7 +12,7 @@ On a TV the field is one focus stop. The remote's digit keys fill the cells in o
 ## Import
 
 ```tsx
-import { OtpInput } from "@tvui-kit/component";
+import { OtpInput } from "@tv-ui/component";
 ```
 
 ## Usage
@@ -175,7 +175,7 @@ Every [base OTP Input](/base/otp-input#props) prop except `invalid`, plus:
 
 The caret never goes past the first empty cell. Focus puts it there (or empties the code with `clearOnFocus`).
 
-While the pointer is in use under an adapter that hides the focus look (`focusVisible` under `@tvui-kit/adapter-solidtv`), the active cell's ring and caret is not drawn either. The focus stays where it is, and the next key draws it again (see [Host components](/base/host#the-focus-look-under-the-pointer)).
+While the pointer is in use under an adapter that hides the focus look (`focusVisible` under `@tv-ui/adapter-solidtv`), the active cell's ring and caret is not drawn either. The focus stays where it is, and the next key draws it again (see [Host components](/base/host#the-focus-look-under-the-pointer)).
 
 ## Mouse and pointer
 
@@ -191,7 +191,7 @@ On focus the announcer reads `"Code, one-time code, 4 of 6 entered, 1 2 3 4"`, o
 
 ## Adapters
 
-Works on every adapter that has `Focusable`'s `onKeyDown` and `onPointerDown`; the on-screen keyboard and paste need the adapter's text entry, which `@tvui-kit/adapter-solidtv` provides.
+Works on every adapter that has `Focusable`'s `onKeyDown` and `onPointerDown`; the on-screen keyboard and paste need the adapter's text entry, which `@tv-ui/adapter-solidtv` provides.
 
 ## Theme tokens
 

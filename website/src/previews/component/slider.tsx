@@ -1,7 +1,7 @@
 // Live versions of the examples on docs/component/slider.
 import { createSignal } from "solid-js";
-import { sliderThumbs } from "@tvui-kit/core";
-import { Box, List, Slider, Text, useTheme, type SliderValue } from "@tvui-kit/component";
+import { sliderThumbs } from "@tv-ui/core";
+import { Box, List, Slider, Text, useTheme, type SliderValue } from "@tv-ui/component";
 
 function Caption(props: { children: string }) {
   const theme = useTheme();

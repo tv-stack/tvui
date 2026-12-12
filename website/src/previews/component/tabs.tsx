@@ -1,6 +1,6 @@
 // Live versions of the examples on docs/component/tabs.
 import { createSignal } from "solid-js";
-import { Button, List, Tabs, Text, useTheme, type TabItem } from "@tvui-kit/component";
+import { Button, List, Tabs, Text, useTheme, type TabItem } from "@tv-ui/component";
 
 const items: TabItem[] = [
   { value: "home", label: "Home" },

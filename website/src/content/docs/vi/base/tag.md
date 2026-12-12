@@ -10,7 +10,7 @@ order: 44
 ## Import
 
 ```tsx
-import { Tag } from "@tvui-kit/base";
+import { Tag } from "@tv-ui/base";
 ```
 
 ## Cách dùng

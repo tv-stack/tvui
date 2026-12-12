@@ -9,12 +9,12 @@ order: 28
 
 On a TV the rating is one focus stop: Left and Right change it, a digit key on the remote sets it at once, and Up and Down move focus on.
 
-The default item is a solid star [Icon](/components/icon): `star` for a full or an empty item, `starHalf` over it for a half. Icons are images, so on `@tvui-kit/adapter-solidtv` the app enables the opt-in `image` module (see [Adapters](#adapters)); without images the items fall back to round pips drawn from boxes. Pass `item` to draw an image or any shape, or `RatingPip` for the pips.
+The default item is a solid star [Icon](/components/icon): `star` for a full or an empty item, `starHalf` over it for a half. Icons are images, so on `@tv-ui/adapter-solidtv` the app enables the opt-in `image` module (see [Adapters](#adapters)); without images the items fall back to round pips drawn from boxes. Pass `item` to draw an image or any shape, or `RatingPip` for the pips.
 
 ## Import
 
 ```tsx
-import { Rating } from "@tvui-kit/component";
+import { Rating } from "@tv-ui/component";
 ```
 
 ## Usage
@@ -181,7 +181,7 @@ Every [base Rating](/base/rating) prop except `size`, `spacing`, `emptyColor`, `
 | **Up** / **Down** | Not consumed: they move focus. |
 | **Enter** / OK, **Back** | Not consumed. |
 
-While the pointer is in use under an adapter that hides the focus look (`focusVisible` under `@tvui-kit/adapter-solidtv`), the focused look of the stars is not drawn either. The focus stays where it is, and the next key draws it again (see [Host components](/base/host#the-focus-look-under-the-pointer)).
+While the pointer is in use under an adapter that hides the focus look (`focusVisible` under `@tv-ui/adapter-solidtv`), the focused look of the stars is not drawn either. The focus stays where it is, and the next key draws it again (see [Host components](/base/host#the-focus-look-under-the-pointer)).
 
 ## Mouse and pointer
 
@@ -202,16 +202,16 @@ On focus the announcer reads `"Rate this film, 3 of 5 stars"`, or `"Your rating,
 
 ## Adapters
 
-Works on every adapter: it is built from [host components](/base/host). The default stars are icons, drawn by the adapter's `Image`; on `@tvui-kit/adapter-solidtv` enable the opt-in `image` module:
+Works on every adapter: it is built from [host components](/base/host). The default stars are icons, drawn by the adapter's `Image`; on `@tv-ui/adapter-solidtv` enable the opt-in `image` module:
 
 ```tsx
-import { createRendererWith } from "@tvui-kit/adapter-solidtv";
-import { image } from "@tvui-kit/adapter-solidtv/image";
+import { createRendererWith } from "@tv-ui/adapter-solidtv";
+import { image } from "@tv-ui/adapter-solidtv/image";
 
 createRendererWith([image]).render(() => <App />);
 ```
 
-Without images the items are round pips drawn from boxes (through @solidtv/solid's default shaders, `registerDefaultShaders`), so the rating still shows its value. Only the `star` and `starHalf` icons are bundled, not the whole set. Hover previews need `Focusable`'s `onHover`, which `@tvui-kit/adapter-solidtv` adds with its opt-in `hover` module; without it, the pointer still sets the value.
+Without images the items are round pips drawn from boxes (through @solidtv/solid's default shaders, `registerDefaultShaders`), so the rating still shows its value. Only the `star` and `starHalf` icons are bundled, not the whole set. Hover previews need `Focusable`'s `onHover`, which `@tv-ui/adapter-solidtv` adds with its opt-in `hover` module; without it, the pointer still sets the value.
 
 ## Theme tokens
 

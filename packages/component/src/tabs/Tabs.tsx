@@ -1,9 +1,9 @@
 import { merge, omit } from "solid-js";
-import { Box, Tabs as BaseTabs, Text, useMeasureText, type BoxStyleSheet, type TabItem, type TabState, type TabsProps as BaseTabsProps, type OmitProps } from "@tvui-kit/base";
-import type { Color } from "@tvui-kit/core";
+import { Box, Tabs as BaseTabs, Text, useMeasureText, type BoxStyleSheet, type TabItem, type TabState, type TabsProps as BaseTabsProps, type OmitProps } from "@tv-ui/base";
+import type { Color } from "@tv-ui/core";
 import { useTheme } from "../theme";
 
-export type { TabItem, TabState, TabsActivation, TabWords } from "@tvui-kit/base";
+export type { TabItem, TabState, TabsActivation, TabWords } from "@tv-ui/base";
 
 export type TabsVariant = "underline" | "pill" | "segmented" | "outline";
 export type TabsSize = "sm" | "md" | "lg";

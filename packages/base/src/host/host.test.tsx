@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { createRoot } from "solid-js";
-import { mount } from "@tvui-kit/adapter-test";
+import { mount } from "@tv-ui/adapter-test";
 import { Box, Focusable, Text, useAnnounce, useFocus, usePointer, useHost } from "./index";
 import { ThemeProvider, type ThemeTokens } from "../theme";
 

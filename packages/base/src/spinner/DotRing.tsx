@@ -1,5 +1,5 @@
 import { For, type Element } from "solid-js";
-import { ringPoints } from "@tvui-kit/core";
+import { ringPoints } from "@tv-ui/core";
 import { Box, type BoxStyle } from "../host";
 
 export interface DotRingProps {

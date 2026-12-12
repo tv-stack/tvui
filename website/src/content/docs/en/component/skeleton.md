@@ -10,7 +10,7 @@ order: 28
 ## Import
 
 ```tsx
-import { Skeleton, SkeletonText } from "@tvui-kit/component";
+import { Skeleton, SkeletonText } from "@tv-ui/component";
 ```
 
 ## Usage
@@ -169,7 +169,7 @@ A focusable placeholder is announced as its `label`: name the item (`"Loading Du
 
 ## Adapters
 
-Works on every adapter. Under `@tvui-kit/adapter-solidtv`, the rounded corners and the focus ring draw through @solidtv/solid's default shaders (`registerDefaultShaders`).
+Works on every adapter. Under `@tv-ui/adapter-solidtv`, the rounded corners and the focus ring draw through @solidtv/solid's default shaders (`registerDefaultShaders`).
 
 ## Theme tokens
 

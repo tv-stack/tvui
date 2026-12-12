@@ -12,17 +12,17 @@ On a TV the field is first a focus stop like any other: D-pad keys move past it.
 ## Import
 
 ```tsx
-import { Input } from "@tvui-kit/component";
+import { Input } from "@tv-ui/component";
 ```
 
 The edit menus are opt-in modules, in the theme's look; an app that does not import them does not ship them:
 
 ```tsx
-import { contextMenu } from "@tvui-kit/component/input/context-menu";
-import { touchMenu } from "@tvui-kit/component/input/touch-menu";
-import { tokens, TokenText } from "@tvui-kit/component/input/tokens";
+import { contextMenu } from "@tv-ui/component/input/context-menu";
+import { touchMenu } from "@tv-ui/component/input/touch-menu";
+import { tokens, TokenText } from "@tv-ui/component/input/tokens";
 // The theme's look for a menu of your own built on the base EditMenu:
-import { editMenuLook } from "@tvui-kit/component/input/edit-menu";
+import { editMenuLook } from "@tv-ui/component/input/edit-menu";
 ```
 
 ## Usage
@@ -250,12 +250,12 @@ const [vnd, setVnd] = createSignal("");
 
 ### Right-click menu
 
-`contextMenu()` from `@tvui-kit/component/input/context-menu` gives the field a menu on a right click, drawn in the theme: Cut, Copy, Paste and Select all, only those that apply (a read-only field offers Copy and Select all, a masked one never Cut or Copy). A right click outside the selection moves the caret there; inside, the selection stays. The remote moves through the menu and OK chooses; Back, Escape or a click elsewhere close it. The ContextMenu key and Shift+F10 open it at the caret:
+`contextMenu()` from `@tv-ui/component/input/context-menu` gives the field a menu on a right click, drawn in the theme: Cut, Copy, Paste and Select all, only those that apply (a read-only field offers Copy and Select all, a masked one never Cut or Copy). A right click outside the selection moves the caret there; inside, the selection stays. The remote moves through the menu and OK chooses; Back, Escape or a click elsewhere close it. The ContextMenu key and Shift+F10 open it at the caret:
 
 <tv-preview name="component/input/contextMenuUsage"></tv-preview>
 
 ```tsx
-import { contextMenu } from "@tvui-kit/component/input/context-menu";
+import { contextMenu } from "@tv-ui/component/input/context-menu";
 
 <List orientation="vertical" gap={24}>
   <Input
@@ -306,13 +306,13 @@ const [found, setFound] = createSignal("");
 
 ### Touch edit menu
 
-`touchMenu()` from `@tvui-kit/component/input/touch-menu` shows the same menu as a bar above a touch selection when a long press lifts: Cut, Copy, Paste and Select all over a word, Paste and Select all over a space or an empty field. It steps aside while a handle is dragged or the page scrolls, comes back above the selection, and a tap on the selection brings it back. It goes with the handles when a key, typing or a tap elsewhere moves the selection. Use both menus together:
+`touchMenu()` from `@tv-ui/component/input/touch-menu` shows the same menu as a bar above a touch selection when a long press lifts: Cut, Copy, Paste and Select all over a word, Paste and Select all over a space or an empty field. It steps aside while a handle is dragged or the page scrolls, comes back above the selection, and a tap on the selection brings it back. It goes with the handles when a key, typing or a tap elsewhere moves the selection. Use both menus together:
 
 <tv-preview name="component/input/menus"></tv-preview>
 
 ```tsx
-import { contextMenu } from "@tvui-kit/component/input/context-menu";
-import { touchMenu } from "@tvui-kit/component/input/touch-menu";
+import { contextMenu } from "@tv-ui/component/input/context-menu";
+import { touchMenu } from "@tv-ui/component/input/touch-menu";
 
 <Input
   label="Title"
@@ -375,7 +375,7 @@ const theme = useTheme();
 
 ### Inline tokens
 
-`tokens()` from `@tvui-kit/component/input/tokens` puts atomic tokens in the text, drawn as chips in the theme: a person after `@`, a document after `#`. A token is one unit for the caret, the selection and Backspace. Suggestions open as the query is typed (Up, Down, Enter; a click or a tap). The arrows select a chip before they step past it: OK then activates it (`onActivate`), and so does a click. Its `preview` shows above it while it is selected or under the pointer. See the [base Input](/base/input#inline-tokens) for every option, `derive` (tokens from typed text) and which fields can hold tokens (not masked, formatted or patterned fields):
+`tokens()` from `@tv-ui/component/input/tokens` puts atomic tokens in the text, drawn as chips in the theme: a person after `@`, a document after `#`. A token is one unit for the caret, the selection and Backspace. Suggestions open as the query is typed (Up, Down, Enter; a click or a tap). The arrows select a chip before they step past it: OK then activates it (`onActivate`), and so does a click. Its `preview` shows above it while it is selected or under the pointer. See the [base Input](/base/input#inline-tokens) for every option, `derive` (tokens from typed text) and which fields can hold tokens (not masked, formatted or patterned fields):
 
 <tv-preview name="component/input/tokensUsage"></tv-preview>
 
@@ -384,7 +384,7 @@ import {
   createTokenTable,
   tokens,
   type TextToken,
-} from "@tvui-kit/component/input/tokens";
+} from "@tv-ui/component/input/tokens";
 
 const find = (list: TextToken[]) => (q: string) =>
   list.filter((t) => t.label.toLowerCase().includes(q.toLowerCase()));
@@ -431,7 +431,7 @@ import {
   fromMarkup,
   toMarkup,
   tokens,
-} from "@tvui-kit/component/input/tokens";
+} from "@tv-ui/component/input/tokens";
 
 const table = createTokenTable();
 const [draft, setDraft] = createSignal(
@@ -658,7 +658,7 @@ A keyboard adds the usual editing keys: Shift with the arrows selects; Ctrl (or 
 
 Editing opens the platform's text entry, so a TV's or a phone's on-screen keyboard comes up and input methods for languages like Vietnamese, Chinese or Korean compose text in the field.
 
-While the pointer is in use under an adapter that hides the focus look (`focusVisible` under `@tvui-kit/adapter-solidtv`), the field's ring (its border in `colors.ring`) is not drawn either. The focus stays where it is, and the next key draws it again (see [Host components](/base/host#the-focus-look-under-the-pointer)).
+While the pointer is in use under an adapter that hides the focus look (`focusVisible` under `@tv-ui/adapter-solidtv`), the field's ring (its border in `colors.ring`) is not drawn either. The focus stays where it is, and the next key draws it again (see [Host components](/base/host#the-focus-look-under-the-pointer)).
 
 ## Mouse and pointer
 
@@ -696,16 +696,16 @@ The hidden platform input that receives the on-screen keyboard is hidden from sc
 
 ## Adapters
 
-Works on every adapter that implements text measurement and the platform's text entry (see [Adapters](/docs/adapters)); an adapter without text entry still edits with keys. Under `@tvui-kit/adapter-solidtv`, text is measured with the renderer's font metrics and editing opens a hidden DOM input, which brings up the on-screen keyboard on webOS, Tizen, Android TV and phones. Remote Back keys (webOS `GoBack`, Tizen `XF86Back`) work like Escape.
+Works on every adapter that implements text measurement and the platform's text entry (see [Adapters](/docs/adapters)); an adapter without text entry still edits with keys. Under `@tv-ui/adapter-solidtv`, text is measured with the renderer's font metrics and editing opens a hidden DOM input, which brings up the on-screen keyboard on webOS, Tizen, Android TV and phones. Remote Back keys (webOS `GoBack`, Tizen `XF86Back`) work like Escape.
 
 The menus and file paste need opt-in adapter modules, added where the app is created:
 
 ```tsx
-import { createRendererWith } from "@tvui-kit/adapter-solidtv";
-import { clipboard } from "@tvui-kit/adapter-solidtv/clipboard";
-import { overlay } from "@tvui-kit/adapter-solidtv/overlay";
-import { pasteFiles } from "@tvui-kit/adapter-solidtv/paste-files";
-import { rightClick } from "@tvui-kit/adapter-solidtv/right-click";
+import { createRendererWith } from "@tv-ui/adapter-solidtv";
+import { clipboard } from "@tv-ui/adapter-solidtv/clipboard";
+import { overlay } from "@tv-ui/adapter-solidtv/overlay";
+import { pasteFiles } from "@tv-ui/adapter-solidtv/paste-files";
+import { rightClick } from "@tv-ui/adapter-solidtv/right-click";
 
 const { render } = createRendererWith([
   overlay,

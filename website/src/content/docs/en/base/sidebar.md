@@ -5,9 +5,9 @@ group: Base
 order: 32
 ---
 
-`Sidebar` is an unstyled side navigation: the app's sections in groups under headings, the current page marked, and branches that open in place to show their sub-items. On a TV it usually sits on the left edge, narrow with icons only while the user browses the content, and opens when focus comes in (`collapsed="auto"`). Up and Down move through the items across groups, Right opens a branch or leaves the sidebar for the content, and focus comes in on the current page. You give it its look; [Sidebar](/components/sidebar) in `@tvui-kit/component` is the same navigation in the theme's look.
+`Sidebar` is an unstyled side navigation: the app's sections in groups under headings, the current page marked, and branches that open in place to show their sub-items. On a TV it usually sits on the left edge, narrow with icons only while the user browses the content, and opens when focus comes in (`collapsed="auto"`). Up and Down move through the items across groups, Right opens a branch or leaves the sidebar for the content, and focus comes in on the current page. You give it its look; [Sidebar](/components/sidebar) in `@tv-ui/component` is the same navigation in the theme's look.
 
-Flattening the tree of open branches (`flattenTree`, `treePath`) and the announcement (`treeItemLabel`) are plain functions in `@tvui-kit/core`.
+Flattening the tree of open branches (`flattenTree`, `treePath`) and the announcement (`treeItemLabel`) are plain functions in `@tv-ui/core`.
 
 ## Import
 
@@ -18,7 +18,7 @@ import {
   type SidebarItem,
   type SidebarItemState,
   type SidebarProps,
-} from "@tvui-kit/base";
+} from "@tv-ui/base";
 ```
 
 ## Usage
@@ -199,7 +199,7 @@ While collapsed, the labels fade out and branches show closed; the current page 
 
 With `side="right"`, Left and Right swap. Focus comes into the sidebar on the current page.
 
-While the pointer is in use under an adapter that hides the focus look (`focusVisible` under `@tvui-kit/adapter-solidtv`), the `focused` state of each row is not drawn either. The focus stays where it is, and the next key draws it again (see [Host components](/base/host#the-focus-look-under-the-pointer)).
+While the pointer is in use under an adapter that hides the focus look (`focusVisible` under `@tv-ui/adapter-solidtv`), the `focused` state of each row is not drawn either. The focus stays where it is, and the next key draws it again (see [Host components](/base/host#the-focus-look-under-the-pointer)).
 
 ## Mouse and pointer
 

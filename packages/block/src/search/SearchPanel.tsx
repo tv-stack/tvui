@@ -1,5 +1,5 @@
 import { Show, type Element } from "solid-js";
-import { Box, List, Text, useTheme, useViewport, type ScrollBarFeature } from "@tvui-kit/component";
+import { Box, List, Text, useTheme, useViewport, type ScrollBarFeature } from "@tv-ui/component";
 import type { CardItem, CardVariant } from "../card";
 import { CardGrid } from "../grid";
 import { OnScreenKeyboard } from "../keyboard";
@@ -34,7 +34,7 @@ export interface SearchPanelProps<T extends CardItem = CardItem> {
   autofocus?: boolean;
   /**
    * A scroll bar along the results' right edge, for the pointer and the finger: `scrollBar()` from
-   * `@tvui-kit/component/scroll-bar`. The results then scroll by the wheel, the bar, a drag and a
+   * `@tv-ui/component/scroll-bar`. The results then scroll by the wheel, the bar, a drag and a
    * swipe. Default: the app's default bar (`ScrollBarProvider`'s `bar`), else none.
    */
   scrollBar?: ScrollBarFeature;

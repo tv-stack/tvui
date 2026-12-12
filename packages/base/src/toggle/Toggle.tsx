@@ -1,9 +1,9 @@
 import { createSignal, omit, untrack, type Accessor } from "solid-js";
-import { stateLabel, toggleState, type ToggleStateProps } from "@tvui-kit/core";
+import { stateLabel, toggleState, type ToggleStateProps } from "@tv-ui/core";
 import { Button, type ButtonProps } from "../button";
 import type { OmitProps } from "../host";
 
-export type { ToggleStateProps } from "@tvui-kit/core";
+export type { ToggleStateProps } from "@tv-ui/core";
 
 /** Pressed state that is controlled when `props.pressed` is set, else held internally. */
 export function createToggle(props: ToggleStateProps): [pressed: Accessor<boolean>, toggle: () => void] {

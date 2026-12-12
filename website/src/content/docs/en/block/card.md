@@ -10,7 +10,7 @@ order: 40
 ## Import
 
 ```tsx
-import { Card, Artwork } from "@tvui-kit/block/card";
+import { Card, Artwork } from "@tv-ui/block/card";
 ```
 
 ## Usage

@@ -1,6 +1,6 @@
 // Live versions of the examples on docs/component/switch.
 import { createSignal } from "solid-js";
-import { List, Switch } from "@tvui-kit/component";
+import { List, Switch } from "@tv-ui/component";
 
 export const usage = () => <Switch autofocus label="Autoplay next episode" defaultPressed />;
 

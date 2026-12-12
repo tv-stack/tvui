@@ -10,10 +10,10 @@ import {
   type OmitProps,
   type RadioGroupProps as BaseRadioGroupProps,
   type RadioProps as BaseRadioProps,
-} from "@tvui-kit/base";
+} from "@tv-ui/base";
 import { useTheme } from "../theme";
 
-export { useRadioGroup, createRadioGroup, type RadioGroupContext, type RadioGroupStateProps, type RadioStateProps } from "@tvui-kit/base";
+export { useRadioGroup, createRadioGroup, type RadioGroupContext, type RadioGroupStateProps, type RadioStateProps } from "@tv-ui/base";
 
 export type RadioSize = "sm" | "md" | "lg";
 

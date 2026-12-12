@@ -18,7 +18,7 @@ import {
   createNumberField,
   holdToRepeat,
   type NumberInputProps,
-} from "@tvui-kit/base";
+} from "@tv-ui/base";
 ```
 
 ## Cách dùng
@@ -150,7 +150,7 @@ Nhận các prop ở trên từ `value` tới `readOnly` và trả về:
 
 `holdToRepeat(run)` trả về `onPointerDown` và `onPointerUp`: chạy `run` ngay, rồi sau 400 ms cứ 80 ms một lần cho tới khi thả. `StepIcon` nhận `plus`, `size` và `color`.
 
-Logic văn bản nằm trong `@tvui-kit/core`, không có Solid: `parseNumberText`, `formatNumberText`, `isNumberDraft`, `normalizeDigits`, `clampNumber` và `stepNumber`.
+Logic văn bản nằm trong `@tv-ui/core`, không có Solid: `parseNumberText`, `formatNumberText`, `isNumberDraft`, `normalizeDigits`, `clampNumber` và `stepNumber`.
 
 ## Trạng thái
 

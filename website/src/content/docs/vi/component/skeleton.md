@@ -10,7 +10,7 @@ order: 28
 ## Import
 
 ```tsx
-import { Skeleton, SkeletonText } from "@tvui-kit/component";
+import { Skeleton, SkeletonText } from "@tv-ui/component";
 ```
 
 ## Cách dùng
@@ -169,7 +169,7 @@ Khung giữ chỗ focusable được đọc là `label` của nó: hãy gọi t�
 
 ## Adapter
 
-Chạy trên mọi adapter. Với `@tvui-kit/adapter-solidtv`, góc bo và viền focus được vẽ qua các shader mặc định của @solidtv/solid (`registerDefaultShaders`).
+Chạy trên mọi adapter. Với `@tv-ui/adapter-solidtv`, góc bo và viền focus được vẽ qua các shader mặc định của @solidtv/solid (`registerDefaultShaders`).
 
 ## Theme token
 

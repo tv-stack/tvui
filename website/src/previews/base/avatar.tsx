@@ -1,5 +1,5 @@
 // Live versions of the examples on docs/base/avatar.
-import { Avatar, AvatarGroup, Box, Text } from "@tvui-kit/base";
+import { Avatar, AvatarGroup, Box, Text } from "@tv-ui/base";
 import { people } from "../assets";
 import { usePalette } from "./look";
 

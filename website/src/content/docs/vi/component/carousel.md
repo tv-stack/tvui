@@ -10,7 +10,7 @@ order: 66
 ## Import
 
 ```tsx
-import { Carousel, CarouselItem } from "@tvui-kit/component";
+import { Carousel, CarouselItem } from "@tv-ui/component";
 ```
 
 ## Cách dùng
@@ -227,7 +227,7 @@ Mọi prop của [Box](/base/host#box), cộng thêm `index` (`number`, bắt bu
 
 Các nút và chấm dành cho con trỏ: remote không bao giờ dừng ở chúng, và một phím mũi tên trên chúng trả focus về viewport.
 
-Khi con trỏ đang được dùng với một adapter ẩn dáng focus (`focusVisible` với `@tvui-kit/adapter-solidtv`), viền focus của mục đang chọn cũng không được vẽ. Focus vẫn ở nguyên chỗ, và phím kế tiếp vẽ lại nó (xem [Host components](/base/host#dáng-focus-khi-dùng-con-trỏ)).
+Khi con trỏ đang được dùng với một adapter ẩn dáng focus (`focusVisible` với `@tv-ui/adapter-solidtv`), viền focus của mục đang chọn cũng không được vẽ. Focus vẫn ở nguyên chỗ, và phím kế tiếp vẽ lại nó (xem [Host components](/base/host#dáng-focus-khi-dùng-con-trỏ)).
 
 ## Chuột và con trỏ
 

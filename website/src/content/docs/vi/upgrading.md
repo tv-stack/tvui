@@ -1,16 +1,16 @@
 ---
 title: Nâng cấp
-description: Chuyển một ứng dụng từ tvui-kit trên @solidtv/solid sang tvui-kit với adapter.
+description: Chuyển một ứng dụng từ tv-ui trên @solidtv/solid sang tv-ui với adapter.
 group: Guide
 order: 3
 ---
 
-Các phiên bản tvui-kit trước đây được xây dựng trực tiếp trên @solidtv/solid. Giờ đây kit vẽ thông qua một [adapter](/docs/adapters). Ứng dụng đang dùng @solidtv/solid vẫn chạy tiếp với `@tvui-kit/adapter-solidtv` sau các thay đổi dưới đây.
+Các phiên bản tv-ui trước đây được xây dựng trực tiếp trên @solidtv/solid. Giờ đây kit vẽ thông qua một [adapter](/docs/adapters). Ứng dụng đang dùng @solidtv/solid vẫn chạy tiếp với `@tv-ui/adapter-solidtv` sau các thay đổi dưới đây.
 
 ## Cài adapter
 
 ```sh
-pnpm add @tvui-kit/adapter-solidtv @solidtv/renderer
+pnpm add @tv-ui/adapter-solidtv @solidtv/renderer
 ```
 
 ## Render qua adapter
@@ -19,7 +19,7 @@ Import `createRenderer` từ adapter thay vì từ @solidtv/solid. Hàm này nh�
 
 ```diff
 - import { createRenderer } from "@solidtv/solid";
-+ import { createRenderer } from "@tvui-kit/adapter-solidtv";
++ import { createRenderer } from "@tv-ui/adapter-solidtv";
 ```
 
 Nếu bạn giữ `createRenderer` của @solidtv/solid, hãy bọc ứng dụng trong `<HostProvider adapter={solidtv}>`; xem [Bắt đầu](/docs/getting-started#thiết-lập-adapter). Giữ nguyên `"jsxImportSource": "@solidtv/solid"` cho JSX của chính ứng dụng.
@@ -76,4 +76,4 @@ Với bố cục của riêng bạn, hãy dùng [`Box` và `Text`](/base/host) t
 
 ## Pointer
 
-`usePointer` giữ nguyên các tùy chọn. Hàm này giờ nằm trong `@tvui-kit/base` và gọi tới adapter, nên cần có adapter; xem [Pointer](/base/pointer).
+`usePointer` giữ nguyên các tùy chọn. Hàm này giờ nằm trong `@tv-ui/base` và gọi tới adapter, nên cần có adapter; xem [Pointer](/base/pointer).

@@ -23,7 +23,7 @@ import {
   CarouselPagination,
   CarouselPrevious,
   useCarousel,
-} from "@tvui-kit/base";
+} from "@tv-ui/base";
 ```
 
 ## Cách dùng

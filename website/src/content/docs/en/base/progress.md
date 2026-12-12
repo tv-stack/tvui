@@ -15,7 +15,7 @@ import {
   ProgressCircle,
   createProgress,
   type ProgressStateProps,
-} from "@tvui-kit/base";
+} from "@tv-ui/base";
 ```
 
 ## Usage
@@ -232,15 +232,15 @@ No pointer handling: hover and clicks pass through to what is under the bar. A b
 
 - `label` names the task; the announcer reads it with the value: `"Downloading, 45 percent"`, `"Installing, 3 of 10 files"`, or `"Connecting, busy"` while indeterminate.
 - `announceEvery` reads milestones instead of every change, so the screen reader is not flooded; reaching 100 percent is always read.
-- Motion follows the platform's reduce-motion setting (with `@tvui-kit/adapter-solidtv/motion`) and the theme's `motion.reduced`: an unknown progress pulses in place, and value changes jump.
+- Motion follows the platform's reduce-motion setting (with `@tv-ui/adapter-solidtv/motion`) and the theme's `motion.reduced`: an unknown progress pulses in place, and value changes jump.
 
 ## Adapters
 
-Works on every adapter: boxes, a clip and the adapter's frame clock. The indeterminate loop runs on `frames` when the adapter has it (`motion` in `@tvui-kit/adapter-solidtv`: the browser's animation frames) and on a timer otherwise; a page with no loop running costs nothing. See [Host components](/base/host#motion).
+Works on every adapter: boxes, a clip and the adapter's frame clock. The indeterminate loop runs on `frames` when the adapter has it (`motion` in `@tv-ui/adapter-solidtv`: the browser's animation frames) and on a timer otherwise; a page with no loop running costs nothing. See [Host components](/base/host#motion).
 
 ```tsx
-import { createRendererWith } from "@tvui-kit/adapter-solidtv";
-import { motion } from "@tvui-kit/adapter-solidtv/motion";
+import { createRendererWith } from "@tv-ui/adapter-solidtv";
+import { motion } from "@tv-ui/adapter-solidtv/motion";
 
 createRendererWith([motion]).render(() => <App />);
 ```

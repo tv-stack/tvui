@@ -1,6 +1,6 @@
 // Grid layout arithmetic: areas placed on a grid of equal columns and fixed-height rows, where
 // each area sits in pixels, which cell a point falls in, and which area an arrow key moves to.
-// Editing (moving and resizing areas) is in the opt-in `@tvui-kit/core/grid-edit`.
+// Editing (moving and resizing areas) is in the opt-in `@tv-ui/core/grid-edit`.
 import type { Direction } from "./list";
 
 /** One area of a grid layout, in grid cells. */

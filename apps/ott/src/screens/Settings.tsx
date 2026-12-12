@@ -1,4 +1,4 @@
-import { SettingsList } from "@tvui-kit/block/settings-list";
+import { SettingsList } from "@tv-ui/block/settings-list";
 import { appRoot, back, paths, push } from "../router";
 import { audio, autoplay, profile, quality, setAudio, setAutoplay, setQuality, setShowScrollBars, setSubtitles, showScrollBars, subtitles } from "../state";
 import { Shell } from "./Shell";

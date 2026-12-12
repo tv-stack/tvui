@@ -1,7 +1,7 @@
-// Icons on keyboard keys, opt-in: import { keyIcon } from "@tvui-kit/base/keyboard/icons". An app
+// Icons on keyboard keys, opt-in: import { keyIcon } from "@tv-ui/base/keyboard/icons". An app
 // that imports neither this nor a layout made with withKeyIcons ships no icon code.
 import { Icon } from "../../icon";
-import type { KeyboardLayout } from "@tvui-kit/core";
+import type { KeyboardLayout } from "@tv-ui/core";
 import type { KeyboardLayoutWithIcons, KeyIconRenderer } from "../Keyboard";
 
 /** Draws a key's icon with the Icon component, in the key's text color. Pass it as `keyIcon`. */

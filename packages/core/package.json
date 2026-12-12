@@ -1,7 +1,7 @@
 {
-  "name": "@tvui-kit/core",
+  "name": "@tv-ui/core",
   "version": "0.0.0",
-  "description": "Renderer- and framework-free core of tvui-kit: theme token types, named easing curves, color helpers, toggle and list state logic, avatar, badge and highlight helpers, carousel and grid layout arithmetic, icon data, and accessibility labels. No dependencies.",
+  "description": "Renderer- and framework-free core of tv-ui: theme token types, named easing curves, color helpers, toggle and list state logic, avatar, badge and highlight helpers, carousel and grid layout arithmetic, icon data, and accessibility labels. No dependencies.",
   "type": "module",
   "sideEffects": false,
   "files": [

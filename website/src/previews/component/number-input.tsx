@@ -1,6 +1,6 @@
 // Live versions of the examples on docs/component/number-input.
 import { createSignal } from "solid-js";
-import { Box, List, NumberInput, Text, useTheme } from "@tvui-kit/component";
+import { Box, List, NumberInput, Text, useTheme } from "@tv-ui/component";
 
 function Caption(props: { children: string }) {
   const theme = useTheme();

@@ -12,8 +12,8 @@ Một icon được vẽ một lần, màu trắng, rồi được tô màu (tin
 ## Import
 
 ```tsx
-import { Icon } from "@tvui-kit/component";
-import { play, search, star } from "@tvui-kit/component/icons";
+import { Icon } from "@tv-ui/component";
+import { play, search, star } from "@tv-ui/component/icons";
 ```
 
 Mỗi icon trong bộ là một export riêng: app chỉ mang theo những icon nó import. Icon được vẽ như ảnh, với module image tuỳ chọn của adapter (xem [Adapter](#adapter)).
@@ -146,7 +146,7 @@ const [liked, setLiked] = createSignal(false);
 
 ### Bộ icon
 
-`@tvui-kit/component/icons` (giống `@tvui-kit/base/icons` và `@tvui-kit/core/icons`) chứa 105 icon nét cho app TV, chuyển thể từ [Lucide](https://lucide.dev) (giấy phép ISC):
+`@tv-ui/component/icons` (giống `@tv-ui/base/icons` và `@tv-ui/core/icons`) chứa 105 icon nét cho app TV, chuyển thể từ [Lucide](https://lucide.dev) (giấy phép ISC):
 
 <tv-preview name="component/icon/set"></tv-preview>
 
@@ -192,7 +192,7 @@ Icon không được đọc. Một nút chỉ có icon phải có `label` (`"Sea
 
 ## Adapter
 
-`Icon` vẽ SVG của nó như một ảnh qua host component `Image` tuỳ chọn của adapter, tô bằng màu của node; với `@tvui-kit/adapter-solidtv` hãy thêm module `image` (`createRendererWith([image])`). Renderer raster hoá SVG ở đúng kích thước được vẽ, nên icon sắc nét ở mọi kích thước. Không có module, icon là một box rỗng bằng kích thước của nó. Việc quay dùng transition rotation của adapter.
+`Icon` vẽ SVG của nó như một ảnh qua host component `Image` tuỳ chọn của adapter, tô bằng màu của node; với `@tv-ui/adapter-solidtv` hãy thêm module `image` (`createRendererWith([image])`). Renderer raster hoá SVG ở đúng kích thước được vẽ, nên icon sắc nét ở mọi kích thước. Không có module, icon là một box rỗng bằng kích thước của nó. Việc quay dùng transition rotation của adapter.
 
 ## Theme token
 

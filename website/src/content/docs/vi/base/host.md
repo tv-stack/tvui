@@ -5,7 +5,7 @@ group: Base
 order: 9
 ---
 
-tvui-kit không tự vẽ gì cả. Mọi component được dựng từ một vài **host component**, và một **adapter** vẽ chúng bằng một thư viện giao diện TV: `@tvui-kit/adapter-solidtv` vẽ chúng bằng @solidtv/solid và @solidtv/renderer. Hãy dùng host component cho cả bố cục của riêng bạn, và cùng một màn hình sẽ chạy được trên mọi adapter. Xem [Adapter](/docs/adapters) để biết hợp đồng giữa kit và adapter, và cách tự viết một adapter.
+tv-ui không tự vẽ gì cả. Mọi component được dựng từ một vài **host component**, và một **adapter** vẽ chúng bằng một thư viện giao diện TV: `@tv-ui/adapter-solidtv` vẽ chúng bằng @solidtv/solid và @solidtv/renderer. Hãy dùng host component cho cả bố cục của riêng bạn, và cùng một màn hình sẽ chạy được trên mọi adapter. Xem [Adapter](/docs/adapters) để biết hợp đồng giữa kit và adapter, và cách tự viết một adapter.
 
 ## Import
 
@@ -18,10 +18,10 @@ import {
   useHost,
   useAnnounce,
   useFocus,
-} from "@tvui-kit/base";
+} from "@tv-ui/base";
 ```
 
-`@tvui-kit/component` export lại các thành phần này, nên chỉ cần bộ kit có style là đủ.
+`@tv-ui/component` export lại các thành phần này, nên chỉ cần bộ kit có style là đủ.
 
 ## Cách dùng
 
@@ -34,10 +34,10 @@ import {
 </Box>;
 ```
 
-Adapter được đặt một lần, ở gốc. `createRenderer` của `@tvui-kit/adapter-solidtv` làm việc đó cho bạn; nếu muốn tự làm, hãy bọc ứng dụng trong `HostProvider`:
+Adapter được đặt một lần, ở gốc. `createRenderer` của `@tv-ui/adapter-solidtv` làm việc đó cho bạn; nếu muốn tự làm, hãy bọc ứng dụng trong `HostProvider`:
 
 ```tsx
-import { solidtv } from "@tvui-kit/adapter-solidtv";
+import { solidtv } from "@tv-ui/adapter-solidtv";
 
 <HostProvider adapter={solidtv}>
   <App />
@@ -92,7 +92,7 @@ Một đoạn văn bản.
 
 ## Image
 
-Một component tuỳ chọn: một `Box` vẽ thêm một bức ảnh. [Image](/base/image) và [Icon](/base/icon) vẽ qua nó; `useHasImages()` cho biết adapter có nó hay không. Với `@tvui-kit/adapter-solidtv`, nó nằm trong module tuỳ chọn `image`: `createRendererWith([image])`, hoặc `extendAdapter(solidtv, image)`.
+Một component tuỳ chọn: một `Box` vẽ thêm một bức ảnh. [Image](/base/image) và [Icon](/base/icon) vẽ qua nó; `useHasImages()` cho biết adapter có nó hay không. Với `@tv-ui/adapter-solidtv`, nó nằm trong module tuỳ chọn `image`: `createRendererWith([image])`, hoặc `extendAdapter(solidtv, image)`.
 
 | Prop | Kiểu | Mô tả |
 | --- | --- | --- |
@@ -113,8 +113,8 @@ Một `Box` có thể nhận focus: Enter, hoặc một cú click bằng con tr�
 | `onPointerDown` | `(e: HostPointerEvent) => boolean \| void` | Một lần nhấn (nút chuột được nhấn xuống, ngón tay chạm vào), với `x` và `y` theo tọa độ của chính node, `clicks` (1, 2 hoặc 3 cho double click hay triple click, hoặc chạm hai, ba lần), `shift` và `pointerType` (`"mouse"`, `"touch"` hoặc `"pen"`). Trả về `true` để nhận lần nhấn: `onPress` không được gọi, và các lần di chuyển cùng lần nhả sẽ theo sau. |
 | `onPointerMove` | `(e: HostPointerEvent) => boolean \| void` | Lần nhấn mà nó nhận đang di chuyển, kể cả ra ngoài node. Trả về `true` để giữ lần di chuyển: khi đó cú chạm không cuộn trang, và rê chuột không đánh dấu node khác. |
 | `onPointerUp` | `(e: HostPointerUpEvent) => void` | Lần nhấn mà nó nhận kết thúc; `canceled` là `true` khi nền tảng lấy mất lần nhấn (thu phóng bằng hai ngón, cuộn, cửa sổ mất focus). |
-| `onContextMenu` | `(e: HostPointerEvent) => boolean \| void` | Một lần nhấp chuột phải lên nó, tại điểm được nhấn. Trả về `true` để nhận nó: menu riêng của nền tảng không hiện. Nhấn giữ bằng cảm ứng không phải là nhấp phải. Chỉ có với adapter báo nhấp chuột phải (`rightClick` trong `@tvui-kit/adapter-solidtv`). |
-| `onHover` | `(e: HostPointerEvent \| null) => void` | Con trỏ lướt qua nó mà không nhấn, tại một điểm theo tọa độ của chính nó; `null` khi con trỏ rời đi. Chỉ có với adapter báo việc lướt qua (`hover` trong `@tvui-kit/adapter-solidtv`). |
+| `onContextMenu` | `(e: HostPointerEvent) => boolean \| void` | Một lần nhấp chuột phải lên nó, tại điểm được nhấn. Trả về `true` để nhận nó: menu riêng của nền tảng không hiện. Nhấn giữ bằng cảm ứng không phải là nhấp phải. Chỉ có với adapter báo nhấp chuột phải (`rightClick` trong `@tv-ui/adapter-solidtv`). |
+| `onHover` | `(e: HostPointerEvent \| null) => void` | Con trỏ lướt qua nó mà không nhấn, tại một điểm theo tọa độ của chính nó; `null` khi con trỏ rời đi. Chỉ có với adapter báo việc lướt qua (`hover` trong `@tv-ui/adapter-solidtv`). |
 
 ## Dịch vụ
 
@@ -142,11 +142,11 @@ Hai host component tùy chọn vẽ những gì nằm phía trên ứng dụng: 
 
 | Hàm | Mô tả |
 | --- | --- |
-| `useViewport()` | Trả về `() => { width, height }`, kích thước stage (1920 × 1080 khi adapter không biết). Các overlay được đặt trong đó, và các block toàn màn hình lấy nó làm kích thước mặc định. `@tvui-kit/adapter-solidtv` báo `appWidth` và `appHeight` của renderer, không đổi khi renderer đang chạy. |
+| `useViewport()` | Trả về `() => { width, height }`, kích thước stage (1920 × 1080 khi adapter không biết). Các overlay được đặt trong đó, và các block toàn màn hình lấy nó làm kích thước mặc định. `@tv-ui/adapter-solidtv` báo `appWidth` và `appHeight` của renderer, không đổi khi renderer đang chạy. |
 | `useActiveNode()` | Trả về `() => node \| null`, node đang có focus, để trả focus lại sau. |
 | `useHasFocusable()` | Trả về `(node) => boolean`: việc cho node đó focus có rơi vào thứ nhận focus được không (chính nó, hoặc một node bên trong), mà không di chuyển focus. `true` khi adapter không biết. |
 
-Trong `@tvui-kit/adapter-solidtv` chúng đến từ các module tùy chọn `overlay` và `focusScope`; xem [Dialog](/base/dialog#adapter).
+Trong `@tv-ui/adapter-solidtv` chúng đến từ các module tùy chọn `overlay` và `focusScope`; xem [Dialog](/base/dialog#adapter).
 
 ## Chuyển động
 
@@ -157,7 +157,7 @@ Các hoạt ảnh lặp (một [Spinner](/base/spinner), nhịp nhấp nháy c�
 | `frames(callback)` | Gọi `callback(time)` trước mỗi khung hình nền tảng vẽ, cho tới khi hàm được trả về được gọi. Không có nó, kit chạy các vòng lặp trên một bộ hẹn giờ 16 ms. |
 | `reducedMotion()` | Nền tảng có yêu cầu giảm chuyển động hay không. Khi đọc trong một scope reactive, nó theo kịp cài đặt ở những nơi adapter theo dõi được. Không có nó, chuyển động được bật. |
 
-`@tvui-kit/adapter-solidtv/motion` thêm cả hai: các animation frame của trình duyệt và media query `prefers-reduced-motion`. `useReducedMotion()` trả về một accessor có giá trị true khi adapter hoặc `motion.reduced` của theme được cung cấp yêu cầu giảm chuyển động; `createLoop(() => ({ period, running?, once? }))` trả về pha của một vòng lặp, từ 0 đến 1 (xem [Spinner](/base/spinner#vòng-lặp-của-riêng-bạn-trên-createloop)).
+`@tv-ui/adapter-solidtv/motion` thêm cả hai: các animation frame của trình duyệt và media query `prefers-reduced-motion`. `useReducedMotion()` trả về một accessor có giá trị true khi adapter hoặc `motion.reduced` của theme được cung cấp yêu cầu giảm chuyển động; `createLoop(() => ({ period, running?, once? }))` trả về pha của một vòng lặp, từ 0 đến 1 (xem [Spinner](/base/spinner#vòng-lặp-của-riêng-bạn-trên-createloop)).
 
 ## Cuộn
 
@@ -172,7 +172,7 @@ Các hoạt ảnh lặp (một [Spinner](/base/spinner), nhịp nhấp nháy c�
 | `pointerActive()` | `true` khi chuột di chuyển hoặc con lăn quay, `false` trở lại sau một phím remote. Có tính phản ứng. |
 | `drag?(node, orientation, onDrag, options?)` | Tùy chọn. Cho chuột, ngón tay hoặc bút kéo danh sách: một lần nhấn trên khung nhìn mà di chuyển quá 6 pixel là một lần kéo, không nhấn gì và không dời focus. Mỗi bước di chuyển, đoạn trôi sau khi thả, và với `options.snap` đoạn trượt về mục gần nhất, đến `onDrag(delta, smooth)` như các delta của con lăn đến `onWheel`. |
 
-`@tvui-kit/adapter-solidtv/scroll` thêm nó: `createRendererWith([scroll])`. `@tvui-kit/adapter-solidtv/drag-scroll` thêm `drag`, sau nó: `createRendererWith([scroll, dragScroll])`. `@tvui-kit/adapter-solidtv/focus-entry` thêm `nearestVisible`, sau nó: một phím đi vào danh sách mà con trỏ đã cuộn sẽ rơi vào thứ đang hiện (xem [Scroll Bar](/components/scroll-bar#remote-đi-tiếp-từ-đâu-sau-con-trỏ)).
+`@tv-ui/adapter-solidtv/scroll` thêm nó: `createRendererWith([scroll])`. `@tv-ui/adapter-solidtv/drag-scroll` thêm `drag`, sau nó: `createRendererWith([scroll, dragScroll])`. `@tv-ui/adapter-solidtv/focus-entry` thêm `nearestVisible`, sau nó: một phím đi vào danh sách mà con trỏ đã cuộn sẽ rơi vào thứ đang hiện (xem [Scroll Bar](/components/scroll-bar#remote-đi-tiếp-từ-đâu-sau-con-trỏ)).
 
 ### Một node hiện ở đâu
 
@@ -183,11 +183,11 @@ Hai dịch vụ không bắt buộc khác cho phép một component chỉ tạo 
 | `view(node, orientation)` | Phần của `node` mà stage hiện theo `orientation`, khi các danh sách đang cuộn nó đã tới nơi (lần cuộn của một phím remote được tính ở điểm cuối): `{ start, end }`, tính bằng điểm ảnh của chính node từ đầu của nó, bị cắt bởi các cha cắt nội dung và bởi stage. Cả hai không bị cắt theo kích thước node: `end` bằng hoặc dưới 0, hay `start` bằng hoặc quá chiều dài của nó, nghĩa là không phần nào hiện. |
 | `onScroll(callback)` | Gọi `callback` sau khi một danh sách di chuyển tới chỗ mới hoặc được dàn trang: một lần cho lần cuộn của một phím remote, và mỗi khung hình con trỏ cuộn một danh sách. Trả về hàm để dừng. Ngoài ra không có gì chạy mỗi khung hình. |
 
-`@tvui-kit/adapter-solidtv` thêm cả hai bằng extension `reveal` (`createRendererWith([reveal])`, từ `@tvui-kit/adapter-solidtv/reveal`; `scroll` cũng áp dụng nó), nên ứng dụng không import nó thì không mang theo cái nào. Một adapter không có chúng vẫn chạy mọi component: khi đó lưới tạo tất cả các hàng.
+`@tv-ui/adapter-solidtv` thêm cả hai bằng extension `reveal` (`createRendererWith([reveal])`, từ `@tv-ui/adapter-solidtv/reveal`; `scroll` cũng áp dụng nó), nên ứng dụng không import nó thì không mang theo cái nào. Một adapter không có chúng vẫn chạy mọi component: khi đó lưới tạo tất cả các hàng.
 
 ## Props riêng của adapter
 
-Adapter có thể nhận props của chính thư viện nó dùng thông qua declaration merging của TypeScript: khi đã import `@tvui-kit/adapter-solidtv`, một `Box` cũng nhận mọi node prop của @solidtv/solid (shader, effect, `flexBoundary`, hàm xử lý phím, v.v.) và chuyển thẳng chúng xuống. Những props này **không dùng chung được**: adapter khác sẽ bỏ qua chúng, hoặc kiểu dữ liệu của nó sẽ từ chối chúng. Đừng dùng chúng trong những component bạn muốn chạy ở mọi nơi.
+Adapter có thể nhận props của chính thư viện nó dùng thông qua declaration merging của TypeScript: khi đã import `@tv-ui/adapter-solidtv`, một `Box` cũng nhận mọi node prop của @solidtv/solid (shader, effect, `flexBoundary`, hàm xử lý phím, v.v.) và chuyển thẳng chúng xuống. Những props này **không dùng chung được**: adapter khác sẽ bỏ qua chúng, hoặc kiểu dữ liệu của nó sẽ từ chối chúng. Đừng dùng chúng trong những component bạn muốn chạy ở mọi nơi.
 
 ## Focus và phím remote
 
@@ -197,11 +197,11 @@ Adapter có thể nhận props của chính thư viện nó dùng thông qua dec
 
 Trên TV, dáng focus (viền, và mọi thứ mà `$focus` của một style sheet thay đổi) luôn hiện: đó là chỗ của remote. Trên máy tính hay điện thoại, ứng dụng có thể ẩn nó khi chuột, ngón tay hoặc remote có con trỏ đang được dùng, như trình duyệt chỉ hiện `:focus-visible` cho bàn phím. Focus không dời đi: mục có focus vẫn giữ nó, mỗi danh sách vẫn giữ mục đã chọn, chỉ dáng của nó mất đi. Phím kế tiếp hiện lại dáng đó trên mục mà phím đi tới (một phím mũi tên đi tiếp như thường lệ, trong cùng một lần nhấn; **OK** nhấn mục có focus, trừ khi con trỏ đã cuộn nó khỏi tầm nhìn, khi đó nó được đưa trở lại trước). Shift, Control, Alt và Meta nhấn riêng không làm hiện lại. Hover vẫn giữ dáng của riêng nó, kể cả trên mục có focus, và một cú click focus thứ nó trúng mà không có dáng focus.
 
-Với `@tvui-kit/adapter-solidtv`, đó là phần mở rộng `focusVisible`, chạy cùng con trỏ (`usePointer`):
+Với `@tv-ui/adapter-solidtv`, đó là phần mở rộng `focusVisible`, chạy cùng con trỏ (`usePointer`):
 
 ```tsx
-import { createRendererWith } from "@tvui-kit/adapter-solidtv";
-import { focusVisible } from "@tvui-kit/adapter-solidtv/focus-visible";
+import { createRendererWith } from "@tv-ui/adapter-solidtv";
+import { focusVisible } from "@tv-ui/adapter-solidtv/focus-visible";
 
 const { render } = createRendererWith([focusVisible]);
 ```
@@ -209,7 +209,7 @@ const { render } = createRendererWith([focusVisible]);
 Không có `usePointer` thì không phần nào của nó chạy, và ứng dụng không import nó thì không phải mang nó theo. Một dáng mà component tự vẽ từ trạng thái focus của riêng nó thay vì từ style `$focus` (nhãn của một slider, viền của một number input, mục có focus của một menu) cũng ẩn đi: `focusVisible()` không bắt buộc của adapter cho biết dáng focus có hiện hay không, và component như vậy đọc nó bằng `useFocusVisible()`, luôn là `true` với một adapter không có nó. Một component của riêng bạn làm giống vậy:
 
 ```tsx
-import { useFocusVisible } from "@tvui-kit/base";
+import { useFocusVisible } from "@tv-ui/base";
 
 const shown = useFocusVisible();
 const borderColor = () =>

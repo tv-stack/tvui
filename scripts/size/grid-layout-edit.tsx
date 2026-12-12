@@ -1,7 +1,7 @@
 // The styled Input and an editable grid layout: the grid editor and the core's grid editing on top.
-import { createRenderer } from "@tvui-kit/adapter-solidtv";
-import { Box, GridItem, GridLayout, Input } from "@tvui-kit/component";
-import { gridEditor } from "@tvui-kit/component/grid-layout/edit";
+import { createRenderer } from "@tv-ui/adapter-solidtv";
+import { Box, GridItem, GridLayout, Input } from "@tv-ui/component";
+import { gridEditor } from "@tv-ui/component/grid-layout/edit";
 
 createRenderer().render(() => (
   <Box direction="column">

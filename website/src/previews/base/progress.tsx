@@ -1,5 +1,5 @@
 // Live versions of the examples on docs/base/progress.
-import { Box, Button, List, Progress, ProgressCircle, Text, createProgress, type BoxStyle, type ProgressStateProps } from "@tvui-kit/base";
+import { Box, Button, List, Progress, ProgressCircle, Text, createProgress, type BoxStyle, type ProgressStateProps } from "@tv-ui/base";
 import { createTicker } from "../ticker";
 import { useLook, usePalette, type Palette } from "./look";
 

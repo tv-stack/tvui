@@ -12,7 +12,7 @@ Các ô được vẽ theo `look`; `renderCell` vẽ ô của riêng bạn.
 ## Import
 
 ```tsx
-import { OtpInput, type OtpInputLook, type OtpCellState } from "@tvui-kit/base";
+import { OtpInput, type OtpInputLook, type OtpCellState } from "@tv-ui/base";
 ```
 
 ## Cách dùng
@@ -133,7 +133,7 @@ Mọi prop của [Focusable](/base/host#focusable) trừ `children`, `onKeyDown`
 | `separator` | | Vẽ giữa các nhóm. |
 | `maskChar` | `"•"` | Ký tự bị che. |
 
-Logic mã nằm trong `@tvui-kit/core`, không có Solid: `otpInsert`, `otpBackspace`, `otpDelete`, `otpMove`, `otpChars`, `otpAccepts`, `otpGroups` và `otpLabel`.
+Logic mã nằm trong `@tv-ui/core`, không có Solid: `otpInsert`, `otpBackspace`, `otpDelete`, `otpMove`, `otpChars`, `otpAccepts`, `otpGroups` và `otpLabel`.
 
 ## Trạng thái
 
@@ -158,7 +158,7 @@ Logic mã nằm trong `@tvui-kit/core`, không có Solid: `otpInsert`, `otpBacks
 
 Caret không bao giờ đi quá ô trống đầu tiên, nên mã luôn được gõ theo thứ tự. Khi nhận focus, caret tới ô trống đầu tiên; với `clearOnFocus` thì mã bị xóa.
 
-Khi con trỏ đang được dùng với một adapter ẩn dáng focus (`focusVisible` với `@tvui-kit/adapter-solidtv`), viền và con trỏ nhập của ô đang hoạt động (và `active`, `focused` trong `renderCell`) cũng không được vẽ. Focus vẫn ở nguyên chỗ, và phím kế tiếp vẽ lại nó (xem [Host components](/base/host#dáng-focus-khi-dùng-con-trỏ)).
+Khi con trỏ đang được dùng với một adapter ẩn dáng focus (`focusVisible` với `@tv-ui/adapter-solidtv`), viền và con trỏ nhập của ô đang hoạt động (và `active`, `focused` trong `renderCell`) cũng không được vẽ. Focus vẫn ở nguyên chỗ, và phím kế tiếp vẽ lại nó (xem [Host components](/base/host#dáng-focus-khi-dùng-con-trỏ)).
 
 ## Chuột và con trỏ
 
@@ -174,7 +174,7 @@ Khi nhận focus, trình đọc màn hình đọc `"<label>, one-time code, 4 of
 
 ## Adapter
 
-Cần `onKeyDown` và `onPointerDown` của `Focusable`, và phần nhập văn bản từ `useTextInput` cho bàn phím ảo và việc dán. Với `@tvui-kit/adapter-solidtv`, bàn phím của nền tảng là một input ẩn, nên điện thoại và việc dán của trình duyệt đều hoạt động.
+Cần `onKeyDown` và `onPointerDown` của `Focusable`, và phần nhập văn bản từ `useTextInput` cho bàn phím ảo và việc dán. Với `@tv-ui/adapter-solidtv`, bàn phím của nền tảng là một input ẩn, nên điện thoại và việc dán của trình duyệt đều hoạt động.
 
 ## Theme token
 

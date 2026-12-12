@@ -10,7 +10,7 @@ order: 44
 ## Import
 
 ```tsx
-import { CardGrid } from "@tvui-kit/block/grid";
+import { CardGrid } from "@tv-ui/block/grid";
 ```
 
 ## Usage
@@ -77,7 +77,7 @@ A long grid makes only the rows near the view: those that show, a row's height a
 - **With a mouse, a drag or a swipe**, the buffer is made at once as the list moves, so a fast glide never shows an empty row. An arrow from a focused card the pointer scrolled far away goes to the row next to it, which is kept made, and scrolls it into view.
 - **Focus given to a row that is not made** (going back to a screen that remembered a far card) lands on the row's stand-in, which makes the row and hands the focus to it; the page then scrolls the row into view.
 
-There is no prop to set, and a short grid that fits makes all its rows. It needs the adapter's `view` and `onScroll` ([Host components](/base/host)): under `@tvui-kit/adapter-solidtv`, add the `reveal` extension (`createRendererWith([reveal])`, from `@tvui-kit/adapter-solidtv/reveal`), which also brings focus given back to a far card into view; `scroll` applies it too. Under an adapter without them, the grid makes every row.
+There is no prop to set, and a short grid that fits makes all its rows. It needs the adapter's `view` and `onScroll` ([Host components](/base/host)): under `@tv-ui/adapter-solidtv`, add the `reveal` extension (`createRendererWith([reveal])`, from `@tv-ui/adapter-solidtv/reveal`), which also brings focus given back to a far card into view; `scroll` applies it too. Under an adapter without them, the grid makes every row.
 
 ## Props
 
@@ -98,7 +98,7 @@ There is no prop to set, and a short grid that fits makes all its rows. It needs
 | `fallback` | `Element` | | Shown instead of the grid when `items` is empty. |
 | `height` | `number` | | Height of the grid, heading included; rows scroll inside it. The grid clips them with room to spare outside its `width` and `height` (the theme's `focus.ringWidth` plus `spacing.xs` on every side), so a focused card at an edge keeps its whole ring. |
 | `flat` | `boolean` | `false` | Puts the heading and the rows straight into the parent vertical `List`, so the screen scrolls as one page (see above). `x` places every row, `rowGap` adds space above each row after the first, on top of the parent's gap, and `autofocus` focuses the first card. `height`, `scrollBar` and the list props are not used. Read once. |
-| `scrollBar` | `ScrollBarFeature` | the app's default bar, with a `height` | A scroll bar over the grid's right edge, under the heading; give the grid a `width` and a `height`, for the pointer: `scrollBar()` from [`@tvui-kit/component/scroll-bar`](/components/scroll-bar). Without it, a grid with a `height` (which scrolls by itself) draws the default bar of the nearest [`ScrollBarProvider`](/components/scroll-bar); a grid without one scrolls with the page around it. |
+| `scrollBar` | `ScrollBarFeature` | the app's default bar, with a `height` | A scroll bar over the grid's right edge, under the heading; give the grid a `width` and a `height`, for the pointer: `scrollBar()` from [`@tv-ui/component/scroll-bar`](/components/scroll-bar). Without it, a grid with a `height` (which scrolls by itself) draws the default bar of the nearest [`ScrollBarProvider`](/components/scroll-bar); a grid without one scrolls with the page around it. |
 
 ## Focus and remote keys
 

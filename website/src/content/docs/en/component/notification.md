@@ -12,7 +12,7 @@ You make a **toaster** once, put one `Toaster` in the app to draw it, and call `
 ## Import
 
 ```tsx
-import { Toaster, createToaster } from "@tvui-kit/component";
+import { Toaster, createToaster } from "@tv-ui/component";
 ```
 
 ## Usage
@@ -278,7 +278,7 @@ A message that the user must act on should be a [Dialog](/components/dialog) or 
 
 ## Adapters
 
-It needs `Overlay` and `FocusScope` from the adapter: the `overlay` and `focusScope` modules of `@tvui-kit/adapter-solidtv`.
+It needs `Overlay` and `FocusScope` from the adapter: the `overlay` and `focusScope` modules of `@tv-ui/adapter-solidtv`.
 
 ## Theme tokens
 

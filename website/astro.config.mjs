@@ -10,7 +10,7 @@ import stylex from "@stylexjs/unplugin";
 // (project page, user/org page or custom domain); these defaults are for local builds.
 const site = process.env.SITE_URL || "https://tv-stack.github.io";
 // An empty BASE_PATH (user/org page or custom domain) means the site root.
-const base = (process.env.BASE_PATH ?? "/tvui") || "/";
+const base = (process.env.BASE_PATH ?? "/tv-ui") || "/";
 const prefix = base.replace(/\/$/, "");
 const src = (path) => fileURLToPath(new URL(path, import.meta.url));
 
@@ -128,15 +128,15 @@ export default defineConfig({
       noExternal: ["@ui-sdk/solid"],
       // The workspace packages run from source. Exact matches, so a subpath alias is not swallowed by its package's.
       alias: [
-        { find: /^@tvui-kit\/core$/, replacement: src("../packages/core/src/index.ts") },
-        { find: /^@tvui-kit\/base\/jsx-runtime$/, replacement: src("../packages/base/src/jsx-runtime.ts") },
-        { find: /^@tvui-kit\/base$/, replacement: src("../packages/base/src/index.ts") },
-        { find: /^@tvui-kit\/component$/, replacement: src("../packages/component/src/index.ts") },
-        { find: /^@tvui-kit\/block$/, replacement: src("../packages/block/src/index.ts") },
-        { find: /^@tvui-kit\/adapter-solidtv$/, replacement: src("../packages/adapter-solidtv/src/index.ts") },
+        { find: /^@tv-ui\/core$/, replacement: src("../packages/core/src/index.ts") },
+        { find: /^@tv-ui\/base\/jsx-runtime$/, replacement: src("../packages/base/src/jsx-runtime.ts") },
+        { find: /^@tv-ui\/base$/, replacement: src("../packages/base/src/index.ts") },
+        { find: /^@tv-ui\/component$/, replacement: src("../packages/component/src/index.ts") },
+        { find: /^@tv-ui\/block$/, replacement: src("../packages/block/src/index.ts") },
+        { find: /^@tv-ui\/adapter-solidtv$/, replacement: src("../packages/adapter-solidtv/src/index.ts") },
         // Opt-in subpaths: a folder with an index in core, base, component and block, a file in an adapter.
-        { find: /^@tvui-kit\/(core|base|component|block)\/(.+)$/, replacement: src("../packages/$1/src/$2/index") },
-        { find: /^@tvui-kit\/adapter-solidtv\/(.+)$/, replacement: src("../packages/adapter-solidtv/src/$1") },
+        { find: /^@tv-ui\/(core|base|component|block)\/(.+)$/, replacement: src("../packages/$1/src/$2/index") },
+        { find: /^@tv-ui\/adapter-solidtv\/(.+)$/, replacement: src("../packages/adapter-solidtv/src/$1") },
       ],
     },
   },

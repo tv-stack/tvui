@@ -12,7 +12,7 @@ Label là chữ, không phải control: nó không nhận focus và không đư�
 ## Import
 
 ```tsx
-import { Label } from "@tvui-kit/component";
+import { Label } from "@tv-ui/component";
 ```
 
 ## Cách dùng

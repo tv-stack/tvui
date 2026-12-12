@@ -1,4 +1,4 @@
-// The JSX runtime of tvui-kit's renderer-agnostic packages. Their JSX only ever names components
+// The JSX runtime of tv-ui's renderer-agnostic packages. Their JSX only ever names components
 // (never intrinsic elements such as <view>), so Solid's universal compiler emits calls to these
 // three functions alone, and none of them depends on a renderer: one build runs under any adapter.
 // A file that uses an intrinsic element imports createElement from here and fails to build, and its

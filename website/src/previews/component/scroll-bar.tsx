@@ -1,7 +1,7 @@
 // Live versions of the examples on docs/component/scroll-bar.
 import { createSignal } from "solid-js";
-import { Box, Button, List, Switch, type HostNode } from "@tvui-kit/component";
-import { ScrollBar, scrollBar } from "@tvui-kit/component/scroll-bar";
+import { Box, Button, List, Switch, type HostNode } from "@tv-ui/component";
+import { ScrollBar, scrollBar } from "@tv-ui/component/scroll-bar";
 
 const settings = ["Autoplay", "Subtitles", "Audio description", "Data saver", "Parental lock", "Notifications", "Previews", "Dark mode", "Captions", "Downloads"];
 

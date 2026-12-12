@@ -1,6 +1,6 @@
 import { Show, type Element } from "solid-js";
-import { withAlpha } from "@tvui-kit/core";
-import { Box, Button, Focusable, List, Text, useTheme, useViewport, type FocusableProps, type HostKeyEvent } from "@tvui-kit/component";
+import { withAlpha } from "@tv-ui/core";
+import { Box, Button, Focusable, List, Text, useTheme, useViewport, type FocusableProps, type HostKeyEvent } from "@tv-ui/component";
 import { isBack, lineOf, motionOf, textOf } from "../shared/style";
 
 /** What a timeline extension gets: the timeline's width, the length, and the way to seek. */
@@ -39,7 +39,7 @@ export interface PlayerControlsProps {
   step?: number;
   /**
    * Opt-in additions to the timeline, each from its own module so an app pays only for those it uses:
-   * `pointerSeek()` from `@tvui-kit/block/player-controls/pointer-seek` seeks by clicking or dragging it.
+   * `pointerSeek()` from `@tv-ui/block/player-controls/pointer-seek` seeks by clicking or dragging it.
    */
   timelineExtensions?: readonly TimelineExtension[];
   /** More buttons after the transport ones: Subtitles, Audio, Next episode. */

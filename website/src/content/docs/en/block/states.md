@@ -10,7 +10,7 @@ Three blocks for the moments a screen has no content to show: `EmptyState` when 
 ## Import
 
 ```tsx
-import { EmptyState, ErrorState, LoadingState } from "@tvui-kit/block/states";
+import { EmptyState, ErrorState, LoadingState } from "@tv-ui/block/states";
 ```
 
 ## EmptyState

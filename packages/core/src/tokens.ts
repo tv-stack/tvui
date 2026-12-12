@@ -72,7 +72,7 @@ export interface ThemeTokens {
     blink?: number | false;
   };
   /**
-   * Scroll bars (`@tvui-kit/component/scroll-bar`). Optional, and so is each field: without them a
+   * Scroll bars (`@tv-ui/component/scroll-bar`). Optional, and so is each field: without them a
    * bar is 8 pixels thick (16 while the pointer is over it or drags it), with a `mutedForeground`
    * thumb (`foreground` while active) on a `muted` track, and a thumb never shorter than 48.
    */

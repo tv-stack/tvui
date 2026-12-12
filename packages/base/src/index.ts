@@ -1,4 +1,4 @@
-// Public API of @tvui-kit/base: unstyled behavior, state and theme tokens, on any TV UI library
+// Public API of @tv-ui/base: unstyled behavior, state and theme tokens, on any TV UI library
 // through an adapter (see ./host).
 export * from "./host";
 export * from "./theme";

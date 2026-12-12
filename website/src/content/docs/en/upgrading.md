@@ -1,16 +1,16 @@
 ---
 title: Upgrading
-description: Move an app from tvui-kit on @solidtv/solid to tvui-kit with adapters.
+description: Move an app from tv-ui on @solidtv/solid to tv-ui with adapters.
 group: Guide
 order: 3
 ---
 
-Earlier versions of tvui-kit were built directly on @solidtv/solid. Now the kit draws through an [adapter](/docs/adapters). An app that used @solidtv/solid keeps working with `@tvui-kit/adapter-solidtv` after these changes.
+Earlier versions of tv-ui were built directly on @solidtv/solid. Now the kit draws through an [adapter](/docs/adapters). An app that used @solidtv/solid keeps working with `@tv-ui/adapter-solidtv` after these changes.
 
 ## Install the adapter
 
 ```sh
-pnpm add @tvui-kit/adapter-solidtv @solidtv/renderer
+pnpm add @tv-ui/adapter-solidtv @solidtv/renderer
 ```
 
 ## Render through the adapter
@@ -19,7 +19,7 @@ Import `createRenderer` from the adapter instead of @solidtv/solid. It takes the
 
 ```diff
 - import { createRenderer } from "@solidtv/solid";
-+ import { createRenderer } from "@tvui-kit/adapter-solidtv";
++ import { createRenderer } from "@tv-ui/adapter-solidtv";
 ```
 
 If you keep @solidtv/solid's `createRenderer`, wrap the app in `<HostProvider adapter={solidtv}>` instead; see [Getting started](/docs/getting-started#set-up-the-adapter). Keep `"jsxImportSource": "@solidtv/solid"` for your app's own JSX.
@@ -76,4 +76,4 @@ A `ref` still gives the @solidtv/solid `ElementNode`. Every other @solidtv/solid
 
 ## Pointer
 
-`usePointer` keeps its options. It now lives in `@tvui-kit/base` and calls the adapter, so it needs the adapter in place; see [Pointer](/base/pointer).
+`usePointer` keeps its options. It now lives in `@tv-ui/base` and calls the adapter, so it needs the adapter in place; see [Pointer](/base/pointer).

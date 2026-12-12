@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { createSignal, flush } from "solid-js";
-import { mount, type TestNode } from "@tvui-kit/adapter-test";
-import { Box, List, Text } from "@tvui-kit/base";
+import { mount, type TestNode } from "@tv-ui/adapter-test";
+import { Box, List, Text } from "@tv-ui/base";
 import { Button } from "../button";
 import { ThemeProvider, darkTheme, lightTheme } from "../theme";
 import { Dialog } from "../dialog";

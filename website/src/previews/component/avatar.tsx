@@ -1,8 +1,8 @@
 // Live versions of the examples on docs/component/avatar.
 import { For, createSignal } from "solid-js";
-import { Avatar, AvatarGroup, Box, Focusable, Icon, List, Text, useTheme } from "@tvui-kit/component";
-import { avatarGroupLabel } from "@tvui-kit/core";
-import { plus, tv } from "@tvui-kit/component/icons";
+import { Avatar, AvatarGroup, Box, Focusable, Icon, List, Text, useTheme } from "@tv-ui/component";
+import { avatarGroupLabel } from "@tv-ui/core";
+import { plus, tv } from "@tv-ui/component/icons";
 import { people } from "../assets";
 
 export const usage = () => (

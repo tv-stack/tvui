@@ -20,7 +20,7 @@ const href = (path: string) => localeHref(locale, path);
 // The app is one page for every language, so its link has no language prefix. The slash is the
 // folder's own URL: GitHub Pages would redirect the URL without it.
 const preview = site("/apps/ott/preview/");
-const source = "https://github.com/tv-stack/tvui/tree/main/apps/ott";
+const source = "https://github.com/tv-stack/tv-ui/tree/main/apps/ott";
 const shot = (name: string) => site(`/apps/ott/${name}.jpg`);
 
 // The blocks the screens use, in the order a viewer meets them; each links to its docs page.
@@ -128,7 +128,7 @@ const shots = [
         <h2 {...sx(home.sectionTitle)}>{t("ott.linksTitle")}</h2>
         <div {...sx(home.actions)}>
           <LinkButton solid href={preview} text={t("ott.open")} />
-          <LinkButton href={href("/blocks")} text="@tvui-kit/block" />
+          <LinkButton href={href("/blocks")} text="@tv-ui/block" />
           <LinkButton href={source} text={t("ott.source")} />
         </div>
       </div>

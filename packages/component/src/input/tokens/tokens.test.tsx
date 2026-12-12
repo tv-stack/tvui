@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { mount } from "@tvui-kit/adapter-test";
+import { mount } from "@tv-ui/adapter-test";
 import { Input } from "../Input";
 import { ThemeProvider, lightTheme } from "../../theme";
 import { TokenText, createTokenTable, tokens } from "./index";

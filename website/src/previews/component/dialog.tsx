@@ -1,6 +1,6 @@
 // Live versions of the examples on docs/component/dialog.
 import { createSignal } from "solid-js";
-import { AlertDialog, Box, Button, Dialog, Input, List, Switch, Text, useOverlay, useTheme } from "@tvui-kit/component";
+import { AlertDialog, Box, Button, Dialog, Input, List, Switch, Text, useOverlay, useTheme } from "@tv-ui/component";
 import { Caption, StatusMark } from "../shared/overlays";
 
 function Body(props: { children: string }) {

@@ -15,7 +15,7 @@ import {
   symbolsMoreLayout,
   useTheme,
   type KeyboardLayout,
-} from "@tvui-kit/component";
+} from "@tv-ui/component";
 import {
   alphabetLayout,
   alphanumericGridLayout,
@@ -28,7 +28,7 @@ import {
   spanishLayout,
   urlLayout,
   vietnameseLayout,
-} from "@tvui-kit/component/keyboard/layouts";
+} from "@tv-ui/component/keyboard/layouts";
 
 function Caption(props: { children: string }) {
   const theme = useTheme();

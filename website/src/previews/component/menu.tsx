@@ -1,6 +1,6 @@
 // Live versions of the examples on docs/component/menu.
 import { createSignal, onSettled } from "solid-js";
-import { Button, List, Menu, MenuButton, Text, createMenuTrigger, useTheme, type MenuEntry } from "@tvui-kit/component";
+import { Button, List, Menu, MenuButton, Text, createMenuTrigger, useTheme, type MenuEntry } from "@tv-ui/component";
 
 /** A MenuButton whose menu is open as the page loads, so the example shows it. */
 function Opened(props: { items: readonly MenuEntry[]; label: string }) {

@@ -1,6 +1,6 @@
 ---
-name: tvui-component-docs
-description: Write or finish the docs page of a tvui component in website/src/content/docs (Base and Components, English and Vietnamese) with its live previews. Use when adding a component, when a page is marked coming-soon, when props or behavior change, or when asked to document a component, its props, variants, sizes, states, remote keys, accessibility or theme tokens.
+name: tv-ui-component-docs
+description: Write or finish the docs page of a tv-ui component in website/src/content/docs (Base and Components, English and Vietnamese) with its live previews. Use when adding a component, when a page is marked coming-soon, when props or behavior change, or when asked to document a component, its props, variants, sizes, states, remote keys, accessibility or theme tokens.
 ---
 
 # Write a component docs page
@@ -17,9 +17,9 @@ website/src/previews/base/<name>.tsx
 website/src/previews/component/<name>.tsx
 ```
 
-A block of `@tvui-kit/block` has one page, `website/src/content/docs/en/block/<name>.md`, with
+A block of `@tv-ui/block` has one page, `website/src/content/docs/en/block/<name>.md`, with
 previews in `website/src/previews/block/<name>.tsx`, the same sections plus `## Mouse and pointer`
-(model: `en/block/rail.md`). Apps (`apps/`) are not docs pages: see the `tvui-deploy` skill.
+(model: `en/block/rail.md`). Apps (`apps/`) are not docs pages: see the `tv-ui-deploy` skill.
 
 Model pages: `website/src/content/docs/en/component/tag.md` (a short component) and
 `website/src/content/docs/en/component/select.md` (a large one). Read one before writing.
@@ -65,8 +65,8 @@ display-only component); never rename one.
 
 1. **Intro paragraph** (no heading): what it is for, on a TV, in two or three sentences. A
    Component page says which base component it is built on and links it (`[Tag](/base/tag)`).
-2. `## Import`: one `tsx` block with the real import (`@tvui-kit/component` or `@tvui-kit/base`,
-   plus any subpath such as `@tvui-kit/component/select/search`).
+2. `## Import`: one `tsx` block with the real import (`@tv-ui/component` or `@tv-ui/base`,
+   plus any subpath such as `@tv-ui/component/select/search`).
 3. `## Usage`: a `<tv-preview>` followed by the same code. Then one `###` per use case:
    variants or tones, sizes, icons, controlled state, disabled, a realistic screen (a details page,
    a settings screen). Each use case has its own preview and code block.
@@ -97,7 +97,7 @@ display-only component); never rename one.
   when a preview is not used by any page, or when one does not render with either adapter. The
   English and Vietnamese pages use the same preview names.
 - The file starts with `// Live versions of the examples on docs/<group>/<name>.` and imports only
-  from `@tvui-kit/component` (or `@tvui-kit/base` for base previews) and their subpaths. Images come
+  from `@tv-ui/component` (or `@tv-ui/base` for base previews) and their subpaths. Images come
   from `../assets`. Base previews take their colors and sizes from
   `website/src/previews/base/look.ts` (`usePalette()`, `useLook()`, and `useOverlayKit()` in
   `overlay-kit.ts` for overlays). Those read the frame's theme, so a base preview reads in dark and
@@ -112,8 +112,8 @@ display-only component); never rename one.
   (signals, `For`, a `List` with `autofocus` so the remote can reach the controls).
 - A preview that needs an adapter extension works because `website/src/previews/stages/solidtv.tsx`
   installs them all. Say in `## Adapters` which ones the component needs.
-- The kit itself does not need `@solidtv/solid`. Name it only for what `@tvui-kit/adapter-solidtv`
-  does, starting with "Under `@tvui-kit/adapter-solidtv`, …" ("Với `@tvui-kit/adapter-solidtv`, …"
+- The kit itself does not need `@solidtv/solid`. Name it only for what `@tv-ui/adapter-solidtv`
+  does, starting with "Under `@tv-ui/adapter-solidtv`, …" ("Với `@tv-ui/adapter-solidtv`, …"
   in Vietnamese). An install command for a kit package lists it with `solid-js` only.
 
 ## Code blocks and links
@@ -124,7 +124,7 @@ display-only component); never rename one.
 - Internal links have no locale or base path: `/components/<page>` for a Component page,
   `/base/<page>` for a Base page, `/docs/<page>` for a guide. `check-links.mjs` fails the build on a
   broken link or `#fragment`.
-- Describe tvui on its own terms: do not name or compare with other UI libraries.
+- Describe tv-ui on its own terms: do not name or compare with other UI libraries.
 
 ## Vietnamese pages
 
@@ -143,5 +143,5 @@ pnpm --filter website check:translations
 pnpm --filter "website..." build
 ```
 
-Then open the page in the dev server (`pnpm --filter website dev`, then http://localhost:4321/tvui/components/<name>) and
+Then open the page in the dev server (`pnpm --filter website dev`, then http://localhost:4321/tv-ui/components/<name>) and
 move through the previews with the arrow keys.

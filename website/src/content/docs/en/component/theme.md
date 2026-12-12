@@ -5,7 +5,7 @@ group: Component
 order: 20
 ---
 
-`@tvui-kit/component` ships two complete themes sized for a 1920×1080 stage viewed from about three metres: `darkTheme` (the default) and `lightTheme`. Every styled component reads them through `useTheme`, which falls back to `darkTheme` when no `ThemeProvider` is mounted, so the components work without any setup.
+`@tv-ui/component` ships two complete themes sized for a 1920×1080 stage viewed from about three metres: `darkTheme` (the default) and `lightTheme`. Every styled component reads them through `useTheme`, which falls back to `darkTheme` when no `ThemeProvider` is mounted, so the components work without any setup.
 
 ## Import
 
@@ -16,10 +16,10 @@ import {
   lightTheme,
   useTheme,
   type ThemeTokens,
-} from "@tvui-kit/component";
+} from "@tv-ui/component";
 ```
 
-`ThemeProvider` and the token types are the same ones as in [`@tvui-kit/base`](/base/theme).
+`ThemeProvider` and the token types are the same ones as in [`@tv-ui/base`](/base/theme).
 
 ## Usage
 

@@ -1,6 +1,6 @@
 // Live versions of the examples on docs/component/skeleton.
 import { For, Show, createSignal, onCleanup } from "solid-js";
-import { Box, Button, List, Skeleton, SkeletonText, Text } from "@tvui-kit/component";
+import { Box, Button, List, Skeleton, SkeletonText, Text } from "@tv-ui/component";
 
 export const usage = () => <Skeleton width={480} height={270} />;
 

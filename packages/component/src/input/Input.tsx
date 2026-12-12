@@ -1,5 +1,5 @@
 import { createSignal, omit, onCleanup, untrack, type Element } from "solid-js";
-import { textLength, withAlpha } from "@tvui-kit/core";
+import { textLength, withAlpha } from "@tv-ui/core";
 import {
   Box,
   Button,
@@ -14,7 +14,7 @@ import {
   type OmitProps,
   type TextField,
   useFocusVisible,
-} from "@tvui-kit/base";
+} from "@tv-ui/base";
 import { useTheme } from "../theme";
 
 export type InputSize = "sm" | "md" | "lg";

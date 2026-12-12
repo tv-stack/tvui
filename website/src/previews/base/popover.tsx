@@ -1,6 +1,6 @@
 // Live versions of the examples on docs/base/popover.
 import { createSignal } from "solid-js";
-import { Box, Button, Focusable, List, Popover, Text, useOverlay } from "@tvui-kit/base";
+import { Box, Button, Focusable, List, Popover, Text, useOverlay } from "@tv-ui/base";
 import { useLook, usePalette, type Palette } from "./look";
 import { useOverlayKit } from "./overlay-kit";
 

@@ -7,9 +7,9 @@ order: 31
 
 `Menu` là một danh sách hành động vẽ phía trên ứng dụng, cạnh thứ đã mở nó: các hành động thường, mục checkbox (Phụ đề bật hay tắt), mục radio (một ngôn ngữ âm thanh trong nhiều ngôn ngữ), tiêu đề nhóm, đường phân cách và menu con mở ra bên cạnh. Khi đang mở, nó giữ focus của remote: Lên và Xuống di chuyển giữa các mục và không bao giờ rời menu, OK chọn, Back đóng menu, và focus quay về thứ đã mở nó.
 
-`createMenuTrigger` giữ trạng thái mở và đưa ra các prop để mở menu: cho một **nút menu** (OK, click hoặc chạm sẽ mở) hoặc cho một **menu ngữ cảnh** trên bất kỳ điểm focus nào (click chuột phải, nhấn giữ, hoặc phím Menu). [Menu](/components/menu) trong `@tvui-kit/component` là cùng menu đó với giao diện của theme, kèm `MenuButton`.
+`createMenuTrigger` giữ trạng thái mở và đưa ra các prop để mở menu: cho một **nút menu** (OK, click hoặc chạm sẽ mở) hoặc cho một **menu ngữ cảnh** trên bất kỳ điểm focus nào (click chuột phải, nhấn giữ, hoặc phím Menu). [Menu](/components/menu) trong `@tv-ui/component` là cùng menu đó với giao diện của theme, kèm `MenuButton`.
 
-Vị trí của menu (`placePopup`, lật và dịch menu để nằm trong màn hình), tính năng gõ để nhảy và các câu đọc lên là hàm thuần trong `@tvui-kit/core`.
+Vị trí của menu (`placePopup`, lật và dịch menu để nằm trong màn hình), tính năng gõ để nhảy và các câu đọc lên là hàm thuần trong `@tv-ui/core`.
 
 ## Import
 
@@ -21,7 +21,7 @@ import {
   type MenuEntry,
   type MenuLook,
   type MenuProps,
-} from "@tvui-kit/base";
+} from "@tv-ui/base";
 ```
 
 Menu vẽ trong overlay của adapter: thêm `overlay` ở nơi tạo ứng dụng (xem [Adapter](#adapter)). Ứng dụng không import `Menu` hay overlay thì không phải mang theo chúng.
@@ -233,7 +233,7 @@ Mọi mục còn nhận `icon` (một glyph trước nhãn), `hint`, `descriptio
 
 Trên trigger: **OK** mở menu của nút menu; **Menu** (`ContextMenu`) hoặc **Shift+F10** mở menu ngữ cảnh.
 
-Khi con trỏ đang được dùng với một adapter ẩn dáng focus (`focusVisible` với `@tvui-kit/adapter-solidtv`), `focusColor` và `focusTextColor` của mục có focus (và trạng thái `focused` của một mục tự vẽ) cũng không được vẽ. Focus vẫn ở nguyên chỗ, và phím kế tiếp vẽ lại nó (xem [Host components](/base/host#dáng-focus-khi-dùng-con-trỏ)).
+Khi con trỏ đang được dùng với một adapter ẩn dáng focus (`focusVisible` với `@tv-ui/adapter-solidtv`), `focusColor` và `focusTextColor` của mục có focus (và trạng thái `focused` của một mục tự vẽ) cũng không được vẽ. Focus vẫn ở nguyên chỗ, và phím kế tiếp vẽ lại nó (xem [Host components](/base/host#dáng-focus-khi-dùng-con-trỏ)).
 
 ## Chuột và con trỏ
 
@@ -256,17 +256,17 @@ Khi mở, `label` của menu được đọc lên: `"Options, menu"`. Các mục
 
 ## Adapter
 
-Menu cần hai phần tuỳ chọn của adapter: `Overlay` (một lớp phía trên ứng dụng) và `bounds(node)` (vị trí của anchor), và nó đọc kích thước stage từ `viewport()`. Click chuột phải trên trigger cần `onContextMenu` của `Focusable`. Không có `Overlay` thì không vẽ gì. `@tvui-kit/adapter-solidtv` cung cấp chúng dưới dạng module tuỳ chọn:
+Menu cần hai phần tuỳ chọn của adapter: `Overlay` (một lớp phía trên ứng dụng) và `bounds(node)` (vị trí của anchor), và nó đọc kích thước stage từ `viewport()`. Click chuột phải trên trigger cần `onContextMenu` của `Focusable`. Không có `Overlay` thì không vẽ gì. `@tv-ui/adapter-solidtv` cung cấp chúng dưới dạng module tuỳ chọn:
 
 ```tsx
-import { createRendererWith } from "@tvui-kit/adapter-solidtv";
-import { overlay } from "@tvui-kit/adapter-solidtv/overlay";
-import { rightClick } from "@tvui-kit/adapter-solidtv/right-click";
+import { createRendererWith } from "@tv-ui/adapter-solidtv";
+import { overlay } from "@tv-ui/adapter-solidtv/overlay";
+import { rightClick } from "@tv-ui/adapter-solidtv/right-click";
 
 const { render } = createRendererWith([overlay, rightClick]);
 ```
 
-`@tvui-kit/adapter-test` có đủ tất cả, với stage 1920×1080.
+`@tv-ui/adapter-test` có đủ tất cả, với stage 1920×1080.
 
 ## Theme token
 

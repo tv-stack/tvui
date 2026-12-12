@@ -10,14 +10,14 @@ order: 40
 ## Import
 
 ```tsx
-import { Image } from "@tvui-kit/base";
+import { Image } from "@tv-ui/base";
 ```
 
-Adapter phải vẽ được ảnh; với `@tvui-kit/adapter-solidtv`, hãy thêm module tuỳ chọn `image` của nó:
+Adapter phải vẽ được ảnh; với `@tv-ui/adapter-solidtv`, hãy thêm module tuỳ chọn `image` của nó:
 
 ```tsx
-import { createRendererWith } from "@tvui-kit/adapter-solidtv";
-import { image } from "@tvui-kit/adapter-solidtv/image";
+import { createRendererWith } from "@tv-ui/adapter-solidtv";
+import { image } from "@tv-ui/adapter-solidtv/image";
 
 const { render } = createRendererWith([image]);
 ```
@@ -156,7 +156,7 @@ Tự nó không có: focusable bao quanh nhận hover và click.
 
 ## Adapter
 
-Component `Image` tuỳ chọn của host contract vẽ một box có ảnh (`HostImageProps`: `src`, `fit`, `svg`, `color` của box làm tint, `onLoad`, `onError`); `useHasImages()` cho biết adapter có nó hay không. Không có nó, `Image` hiện fallback. `@tvui-kit/adapter-solidtv` hiện thực nó trong module `image` bằng một `<view src>`: `fit` thành `resizeMode` của renderer, `svg` thành `imageType`, và sự kiện `loaded` và `failed` của renderer gọi `onLoad` và `onError`. Renderer tải ảnh khi nó lần đầu xuất hiện trên màn hình.
+Component `Image` tuỳ chọn của host contract vẽ một box có ảnh (`HostImageProps`: `src`, `fit`, `svg`, `color` của box làm tint, `onLoad`, `onError`); `useHasImages()` cho biết adapter có nó hay không. Không có nó, `Image` hiện fallback. `@tv-ui/adapter-solidtv` hiện thực nó trong module `image` bằng một `<view src>`: `fit` thành `resizeMode` của renderer, `svg` thành `imageType`, và sự kiện `loaded` và `failed` của renderer gọi `onLoad` và `onError`. Renderer tải ảnh khi nó lần đầu xuất hiện trên màn hình.
 
 ## Theme token
 

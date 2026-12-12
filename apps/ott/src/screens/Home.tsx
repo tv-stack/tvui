@@ -1,7 +1,7 @@
-import { Button } from "@tvui-kit/component";
-import { HeroBanner } from "@tvui-kit/block/hero";
-import { ContinueWatchingRail } from "@tvui-kit/block/continue-watching";
-import { ContentRail } from "@tvui-kit/block/rail";
+import { Button } from "@tv-ui/component";
+import { HeroBanner } from "@tv-ui/block/hero";
+import { ContinueWatchingRail } from "@tv-ui/block/continue-watching";
+import { ContentRail } from "@tv-ui/block/rail";
 import { factsOf, featured, genres, history, type HistoryItem, type Title } from "../data";
 import { paths, push, watchPath } from "../router";
 import { Shell } from "./Shell";

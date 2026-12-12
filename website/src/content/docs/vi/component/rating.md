@@ -9,12 +9,12 @@ order: 28
 
 Trên TV, rating là một điểm dừng focus: Left và Right đổi giá trị, một phím số trên remote đặt giá trị ngay, còn Up và Down chuyển focus đi.
 
-Biểu tượng mặc định là một [Icon](/components/icon) ngôi sao đặc: `star` cho biểu tượng đầy hay rỗng, `starHalf` phủ lên cho nửa đơn vị. Icon là ảnh, nên trên `@tvui-kit/adapter-solidtv` ứng dụng cần bật module tùy chọn `image` (xem [Adapter](#adapter)); không có ảnh thì biểu tượng trở về chấm tròn vẽ bằng các box. Truyền `item` để vẽ một ảnh hay hình bất kỳ, hoặc `RatingPip` để dùng chấm tròn.
+Biểu tượng mặc định là một [Icon](/components/icon) ngôi sao đặc: `star` cho biểu tượng đầy hay rỗng, `starHalf` phủ lên cho nửa đơn vị. Icon là ảnh, nên trên `@tv-ui/adapter-solidtv` ứng dụng cần bật module tùy chọn `image` (xem [Adapter](#adapter)); không có ảnh thì biểu tượng trở về chấm tròn vẽ bằng các box. Truyền `item` để vẽ một ảnh hay hình bất kỳ, hoặc `RatingPip` để dùng chấm tròn.
 
 ## Import
 
 ```tsx
-import { Rating } from "@tvui-kit/component";
+import { Rating } from "@tv-ui/component";
 ```
 
 ## Cách dùng
@@ -181,7 +181,7 @@ Mọi prop của [Rating của base](/base/rating) trừ `size`, `spacing`, `emp
 | **Up** / **Down** | Không bị giữ lại: chúng chuyển focus. |
 | **Enter** / OK, **Back** | Không bị giữ lại. |
 
-Khi con trỏ đang được dùng với một adapter ẩn dáng focus (`focusVisible` với `@tvui-kit/adapter-solidtv`), dáng focus của các ngôi sao cũng không được vẽ. Focus vẫn ở nguyên chỗ, và phím kế tiếp vẽ lại nó (xem [Host components](/base/host#dáng-focus-khi-dùng-con-trỏ)).
+Khi con trỏ đang được dùng với một adapter ẩn dáng focus (`focusVisible` với `@tv-ui/adapter-solidtv`), dáng focus của các ngôi sao cũng không được vẽ. Focus vẫn ở nguyên chỗ, và phím kế tiếp vẽ lại nó (xem [Host components](/base/host#dáng-focus-khi-dùng-con-trỏ)).
 
 ## Chuột và con trỏ
 
@@ -202,16 +202,16 @@ Khi nhận focus, trình đọc màn hình đọc `"Rate this film, 3 of 5 stars
 
 ## Adapter
 
-Chạy được trên mọi adapter: nó được dựng từ các [host component](/base/host). Ngôi sao mặc định là icon, được vẽ bằng `Image` của adapter; trên `@tvui-kit/adapter-solidtv` hãy bật module tùy chọn `image`:
+Chạy được trên mọi adapter: nó được dựng từ các [host component](/base/host). Ngôi sao mặc định là icon, được vẽ bằng `Image` của adapter; trên `@tv-ui/adapter-solidtv` hãy bật module tùy chọn `image`:
 
 ```tsx
-import { createRendererWith } from "@tvui-kit/adapter-solidtv";
-import { image } from "@tvui-kit/adapter-solidtv/image";
+import { createRendererWith } from "@tv-ui/adapter-solidtv";
+import { image } from "@tv-ui/adapter-solidtv/image";
 
 createRendererWith([image]).render(() => <App />);
 ```
 
-Không có ảnh, các biểu tượng là chấm tròn vẽ bằng các box (qua các shader mặc định của @solidtv/solid, `registerDefaultShaders`), nên rating vẫn hiện giá trị. Chỉ hai icon `star` và `starHalf` được đóng gói, không phải cả bộ. Xem thử khi rê chuột cần `onHover` của `Focusable`, mà `@tvui-kit/adapter-solidtv` thêm bằng module tùy chọn `hover`; không có nó, con trỏ vẫn đặt được giá trị.
+Không có ảnh, các biểu tượng là chấm tròn vẽ bằng các box (qua các shader mặc định của @solidtv/solid, `registerDefaultShaders`), nên rating vẫn hiện giá trị. Chỉ hai icon `star` và `starHalf` được đóng gói, không phải cả bộ. Xem thử khi rê chuột cần `onHover` của `Focusable`, mà `@tv-ui/adapter-solidtv` thêm bằng module tùy chọn `hover`; không có nó, con trỏ vẫn đặt được giá trị.
 
 ## Theme token
 

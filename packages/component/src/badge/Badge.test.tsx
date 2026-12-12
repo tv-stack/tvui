@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
-import { mount } from "@tvui-kit/adapter-test";
-import { check } from "@tvui-kit/core/icons";
-import { Box } from "@tvui-kit/base";
+import { mount } from "@tv-ui/adapter-test";
+import { check } from "@tv-ui/core/icons";
+import { Box } from "@tv-ui/base";
 import { darkTheme } from "../theme";
 import { Icon } from "../icon";
 import { Badge } from "./Badge";

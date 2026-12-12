@@ -1,6 +1,6 @@
 import { For, omit, type Element } from "solid-js";
-import { withAlpha } from "@tvui-kit/core";
-import { Box, Skeleton as BaseSkeleton, type OmitProps, type SkeletonProps as BaseSkeletonProps } from "@tvui-kit/base";
+import { withAlpha } from "@tv-ui/core";
+import { Box, Skeleton as BaseSkeleton, type OmitProps, type SkeletonProps as BaseSkeletonProps } from "@tv-ui/base";
 import { useTheme } from "../theme";
 
 export type SkeletonShape = "rect" | "circle" | "text";

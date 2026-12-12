@@ -1,7 +1,7 @@
 // The styled Input and a carousel: the Carousel modules and their arithmetic (its chevrons need the image extension).
-import { createRendererWith } from "@tvui-kit/adapter-solidtv";
-import { image } from "@tvui-kit/adapter-solidtv/image";
-import { Box, Carousel, CarouselItem, Input } from "@tvui-kit/component";
+import { createRendererWith } from "@tv-ui/adapter-solidtv";
+import { image } from "@tv-ui/adapter-solidtv/image";
+import { Box, Carousel, CarouselItem, Input } from "@tv-ui/component";
 
 createRendererWith([image]).render(() => (
   <Box direction="column">

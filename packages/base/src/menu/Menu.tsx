@@ -11,7 +11,7 @@ import {
   type MenuWords,
   type PopupPlacement,
   type Rect,
-} from "@tvui-kit/core";
+} from "@tv-ui/core";
 import {
   Box,
   Focusable,
@@ -30,7 +30,7 @@ import {
 } from "../host";
 import { Inert } from "../navigation";
 
-export type { MenuWords, PopupPlacement } from "@tvui-kit/core";
+export type { MenuWords, PopupPlacement } from "@tv-ui/core";
 
 const sameRect = (a: Rect, b: Rect) => a.x === b.x && a.y === b.y && a.width === b.width && a.height === b.height;
 

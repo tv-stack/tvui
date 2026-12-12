@@ -1,6 +1,6 @@
 // The styled Empty state on top of the plain Input.
-import { createRenderer } from "@tvui-kit/adapter-solidtv";
-import { Empty, Input } from "@tvui-kit/component";
+import { createRenderer } from "@tv-ui/adapter-solidtv";
+import { Empty, Input } from "@tv-ui/component";
 
 createRenderer().render(() => (
   <>

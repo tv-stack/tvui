@@ -10,7 +10,7 @@ order: 64
 ## Import
 
 ```tsx
-import { Tag } from "@tvui-kit/component";
+import { Tag } from "@tv-ui/component";
 ```
 
 ## Usage

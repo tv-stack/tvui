@@ -1,6 +1,6 @@
 // Where overlays go and when they open: the geometry of dialogs, sheets and anchored popups (a
 // popover, a tooltip), their open state, and the tooltip's timing. Plain functions, no Solid and no
-// renderer. Opt-in: `@tvui-kit/core/overlay`, in an app only when it uses an overlay component.
+// renderer. Opt-in: `@tv-ui/core/overlay`, in an app only when it uses an overlay component.
 
 /** A rectangle on the stage, in stage pixels. */
 export interface Rect {

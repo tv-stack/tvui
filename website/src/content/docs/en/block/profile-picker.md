@@ -10,7 +10,7 @@ order: 52
 ## Import
 
 ```tsx
-import { ProfilePicker, initials } from "@tvui-kit/block/profile-picker";
+import { ProfilePicker, initials } from "@tv-ui/block/profile-picker";
 ```
 
 ## Usage

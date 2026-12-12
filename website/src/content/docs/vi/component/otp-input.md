@@ -12,7 +12,7 @@ Trên TV, ô nhập là một điểm dừng focus. Các phím số của remote
 ## Import
 
 ```tsx
-import { OtpInput } from "@tvui-kit/component";
+import { OtpInput } from "@tv-ui/component";
 ```
 
 ## Cách dùng
@@ -175,7 +175,7 @@ Mọi prop của [OTP Input của base](/base/otp-input#props) trừ `invalid`, 
 
 Caret không bao giờ đi quá ô trống đầu tiên. Focus đặt nó ở đó (hoặc làm trống mã với `clearOnFocus`).
 
-Khi con trỏ đang được dùng với một adapter ẩn dáng focus (`focusVisible` với `@tvui-kit/adapter-solidtv`), viền và con trỏ nhập của ô đang hoạt động cũng không được vẽ. Focus vẫn ở nguyên chỗ, và phím kế tiếp vẽ lại nó (xem [Host components](/base/host#dáng-focus-khi-dùng-con-trỏ)).
+Khi con trỏ đang được dùng với một adapter ẩn dáng focus (`focusVisible` với `@tv-ui/adapter-solidtv`), viền và con trỏ nhập của ô đang hoạt động cũng không được vẽ. Focus vẫn ở nguyên chỗ, và phím kế tiếp vẽ lại nó (xem [Host components](/base/host#dáng-focus-khi-dùng-con-trỏ)).
 
 ## Chuột và con trỏ
 
@@ -191,7 +191,7 @@ Khi nhận focus, trình đọc màn hình đọc `"Code, one-time code, 4 of 6 
 
 ## Adapter
 
-Chạy được trên mọi adapter có `onKeyDown` và `onPointerDown` của `Focusable`; bàn phím ảo và việc dán cần phần nhập văn bản của adapter, mà `@tvui-kit/adapter-solidtv` cung cấp.
+Chạy được trên mọi adapter có `onKeyDown` và `onPointerDown` của `Focusable`; bàn phím ảo và việc dán cần phần nhập văn bản của adapter, mà `@tv-ui/adapter-solidtv` cung cấp.
 
 ## Theme token
 

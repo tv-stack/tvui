@@ -6,14 +6,14 @@
 // view moves so it rests where the keys would have put it. Event-driven: it runs once per focus
 // change, never per frame, and does nothing when the focus is in view.
 // Opt-in, with the adapter's `view` and `onScroll` (a long grid makes only the rows near the view with
-// them): `createRendererWith([reveal], options, target)`, from `@tvui-kit/adapter-solidtv/reveal`.
+// them): `createRendererWith([reveal], options, target)`, from `@tv-ui/adapter-solidtv/reveal`.
 // The `scroll` extension applies it too.
 import { createEffect, createRoot, runWithOwner } from "solid-js";
 import { ElementNode, activeElement } from "@solidtv/solid";
-import type { HostAdapterExtension } from "@tvui-kit/base";
+import type { HostAdapterExtension } from "@tv-ui/base";
 import { listHooks } from "./list-hooks";
 import { absOf, axisOf, isList, onScroll, orientationOf, restOf, restingMetrics, scrolled, sizeOf, view, type ListNode } from "./view";
-import type { Orientation } from "@tvui-kit/core";
+import type { Orientation } from "@tv-ui/core";
 
 /**
  * Where `list` would rest, as an offset from its start, for `child` to sit where the keys put it, or

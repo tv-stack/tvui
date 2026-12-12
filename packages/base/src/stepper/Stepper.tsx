@@ -1,9 +1,9 @@
 import { For, Show, createMemo, createSignal, omit, untrack, type Accessor, type Element } from "solid-js";
-import { STEP_WORDS, canSelectStep, stepLabel, stepStatus, type Color, type Orientation, type StepStatus, type StepWords } from "@tvui-kit/core";
+import { STEP_WORDS, canSelectStep, stepLabel, stepStatus, type Color, type Orientation, type StepStatus, type StepWords } from "@tv-ui/core";
 import { Box, Focusable, HostList, Text, useMeasureText, type BoxProps, type BoxStyleSheet, type OmitProps, useFocusVisible } from "../host";
 import { Inert, styleFor, type StyleFor } from "../navigation";
 
-export type { StepStatus, StepWords } from "@tvui-kit/core";
+export type { StepStatus, StepWords } from "@tv-ui/core";
 
 /** One step. */
 export interface StepItem {

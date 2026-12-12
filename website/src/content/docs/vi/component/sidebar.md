@@ -10,11 +10,7 @@ order: 52
 ## Import
 
 ```tsx
-import {
-  Sidebar,
-  type SidebarGroup,
-  type SidebarItem,
-} from "@tvui-kit/component";
+import { Sidebar, type SidebarGroup, type SidebarItem } from "@tv-ui/component";
 ```
 
 ## Cách dùng
@@ -182,7 +178,7 @@ Nhận mọi prop của [Sidebar của base](/base/sidebar#props) trừ `itemSty
 | **Phải** | Mở một nhánh hoặc đi vào nó; trên mục thường, quay về nội dung. |
 | **Trái** | Đóng một nhánh hoặc về mục cha. |
 
-Khi con trỏ đang được dùng với một adapter ẩn dáng focus (`focusVisible` với `@tvui-kit/adapter-solidtv`), dáng của hàng có focus cũng không được vẽ. Focus vẫn ở nguyên chỗ, và phím kế tiếp vẽ lại nó (xem [Host components](/base/host#dáng-focus-khi-dùng-con-trỏ)).
+Khi con trỏ đang được dùng với một adapter ẩn dáng focus (`focusVisible` với `@tv-ui/adapter-solidtv`), dáng của hàng có focus cũng không được vẽ. Focus vẫn ở nguyên chỗ, và phím kế tiếp vẽ lại nó (xem [Host components](/base/host#dáng-focus-khi-dùng-con-trỏ)).
 
 ## Chuột và con trỏ
 
@@ -198,7 +194,7 @@ Các mục đọc `"Drama, current page"`, `"Movies, expanded"`, `"Downloads, 3"
 
 ## Adapter
 
-Chạy trên mọi adapter: nó chỉ được dựng từ các [host component](/base/host) và theme token. Với `@tvui-kit/adapter-solidtv`, góc bo được vẽ qua các shader mặc định của @solidtv/solid (`registerDefaultShaders`).
+Chạy trên mọi adapter: nó chỉ được dựng từ các [host component](/base/host) và theme token. Với `@tv-ui/adapter-solidtv`, góc bo được vẽ qua các shader mặc định của @solidtv/solid (`registerDefaultShaders`).
 
 ## Theme token
 

@@ -3,9 +3,9 @@
 // shows it again. Focus itself stays where it is: the item keeps the focus, each list keeps its
 // selection, and the key goes on from there. Hover keeps its own look, on the focused item too. Opt-in,
 // with the pointer: `createRendererWith([focusVisible], options, target)`, from
-// `@tvui-kit/adapter-solidtv/focus-visible`. Without a pointer (`usePointer`), nothing of it runs.
+// `@tv-ui/adapter-solidtv/focus-visible`. Without a pointer (`usePointer`), nothing of it runs.
 import { createEffect, createRoot, createSignal, runWithOwner } from "solid-js";
-import type { HostAdapterExtension } from "@tvui-kit/base";
+import type { HostAdapterExtension } from "@tv-ui/base";
 import { Config, activeElement, type ElementNode } from "@solidtv/solid";
 import { pointerExtension } from "./pointer-extension";
 

@@ -8,12 +8,12 @@ import {
   type AvatarProps as BaseAvatarProps,
   type Color,
   type OmitProps,
-} from "@tvui-kit/base";
-import { user } from "@tvui-kit/core/icons";
+} from "@tv-ui/base";
+import { user } from "@tv-ui/core/icons";
 import { Icon } from "../icon";
 import { useTheme } from "../theme";
 
-export type { AvatarItem } from "@tvui-kit/base";
+export type { AvatarItem } from "@tv-ui/base";
 
 /** `sm` 64, `md` 96, `lg` 144, `xl` 192 pixels. */
 export type AvatarSize = "sm" | "md" | "lg" | "xl";

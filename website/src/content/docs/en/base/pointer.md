@@ -5,24 +5,24 @@ group: Base
 order: 14
 ---
 
-`usePointer` turns on pointer input for the whole app: an LG Magic Remote, a desktop mouse, a trackpad or touch. The adapter supplies it: `@tvui-kit/adapter-solidtv` hit-tests the node tree, and every tvui component is built to work with it. The remote keeps working exactly as before. The key focus and the pointer stay apart: hovering only marks what is under the pointer, and the focus moves only by a key, a click or a tap.
+`usePointer` turns on pointer input for the whole app: an LG Magic Remote, a desktop mouse, a trackpad or touch. The adapter supplies it: `@tv-ui/adapter-solidtv` hit-tests the node tree, and every tv-ui component is built to work with it. The remote keeps working exactly as before. The key focus and the pointer stay apart: hovering only marks what is under the pointer, and the focus moves only by a key, a click or a tap.
 
 ## Import
 
 ```tsx
-import { usePointer } from "@tvui-kit/base";
+import { usePointer } from "@tv-ui/base";
 // or, with the styled kit:
-import { usePointer } from "@tvui-kit/component";
+import { usePointer } from "@tv-ui/component";
 ```
 
 ## Usage
 
-Call it once, near the root of the app. With `@tvui-kit/adapter-solidtv`, call it after @solidtv/solid's `useFocusManager`:
+Call it once, near the root of the app. With `@tv-ui/adapter-solidtv`, call it after @solidtv/solid's `useFocusManager`:
 
 ```tsx
-import { createRenderer } from "@tvui-kit/adapter-solidtv";
+import { createRenderer } from "@tv-ui/adapter-solidtv";
 import { useFocusManager } from "@solidtv/solid/primitives";
-import { usePointer } from "@tvui-kit/component";
+import { usePointer } from "@tv-ui/component";
 
 const { render } = createRenderer();
 
@@ -67,7 +67,7 @@ usePointer({ enabled: pointerOn });
 
 ## Adapters
 
-`usePointer` calls the adapter's `usePointer`. Under `@tvui-kit/adapter-solidtv` it sets the `$hover` state on the node under the mouse and the canvas's CSS `cursor` (in the same throttled hover step, and only when the cursor changes), focuses and presses on a click, turns the wheel into the arrow keys, and follows mouse and touch presses for a `Focusable` with `onPointerDown`; it needs `useFocusManager` running. Its opt-in `touch` extension (`@tvui-kit/adapter-solidtv/touch`) drops the mouse events a browser makes up after a tap, so a touch never hovers or sets a cursor, and gives the canvas every gesture (no page pan or zoom). The test adapter records the options and does nothing else.
+`usePointer` calls the adapter's `usePointer`. Under `@tv-ui/adapter-solidtv` it sets the `$hover` state on the node under the mouse and the canvas's CSS `cursor` (in the same throttled hover step, and only when the cursor changes), focuses and presses on a click, turns the wheel into the arrow keys, and follows mouse and touch presses for a `Focusable` with `onPointerDown`; it needs `useFocusManager` running. Its opt-in `touch` extension (`@tv-ui/adapter-solidtv/touch`) drops the mouse events a browser makes up after a tap, so a touch never hovers or sets a cursor, and gives the canvas every gesture (no page pan or zoom). The test adapter records the options and does nothing else.
 
 ## Accessibility
 

@@ -3,9 +3,9 @@
 // pan, no pinch or double-tap zoom, no pull to refresh); and with `scroll` and `dragScroll`, a swipe
 // scrolls the list under it and glides on (see ./drag-scroll). Opt-in, after them:
 // `createRendererWith([scroll, dragScroll, touch], options, target)`, from
-// `@tvui-kit/adapter-solidtv/touch`. Nothing runs until a finger touches the screen.
+// `@tv-ui/adapter-solidtv/touch`. Nothing runs until a finger touches the screen.
 import { createEffect, getOwner, onCleanup, runWithOwner } from "solid-js";
-import type { HostAdapterExtension, PointerOptions } from "@tvui-kit/base";
+import type { HostAdapterExtension, PointerOptions } from "@tv-ui/base";
 
 /** A browser's mouse events after a touch come within this many ms of it. */
 const AFTER = 1000;

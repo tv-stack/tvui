@@ -1,6 +1,6 @@
 // Live versions of the examples on docs/base/radio.
 import { createSignal } from "solid-js";
-import { Box, Radio, RadioGroup, Text, useRadioGroup, type RadioProps } from "@tvui-kit/base";
+import { Box, Radio, RadioGroup, Text, useRadioGroup, type RadioProps } from "@tv-ui/base";
 import { useLook, usePalette, type Palette } from "./look";
 
 // The checked radio ($pressed) filled in the accent color, the focused one ringed.

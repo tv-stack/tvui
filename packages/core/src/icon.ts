@@ -1,6 +1,6 @@
 /**
  * A vector icon: the SVG elements inside a square `viewBox` (default 24, a 24x24 grid), drawn as
- * strokes. The icons in `@tvui-kit/core/icons` take this form; an app's own icons can too.
+ * strokes. The icons in `@tv-ui/core/icons` take this form; an app's own icons can too.
  */
 export interface IconData {
   /** SVG markup inside the `<svg>` element: `<path d="…"/>`, `<circle …/>`… */

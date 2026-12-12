@@ -1,5 +1,5 @@
 import { children, createComponent, createRenderEffect, createRoot, flush, type Element } from "solid-js";
-import { HostProvider } from "@tvui-kit/base";
+import { HostProvider } from "@tv-ui/base";
 import { createTestHost, type TestHost } from "./adapter";
 import { TestNode } from "./node";
 

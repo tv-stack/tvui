@@ -1,6 +1,6 @@
 import { children, createSignal, omit, untrack, type Element } from "solid-js";
-import { centerRect, type CloseReason, type DisclosureProps } from "@tvui-kit/core/overlay";
-import type { Color } from "@tvui-kit/core";
+import { centerRect, type CloseReason, type DisclosureProps } from "@tv-ui/core/overlay";
+import type { Color } from "@tv-ui/core";
 import { type OmitProps, useViewport, type HostLayout, type Motion } from "../host";
 import { Layer, OverlayProvider, createDisclosure, createPresence, firstHostNode, type LayerProps, type OverlayControl } from "../overlay";
 

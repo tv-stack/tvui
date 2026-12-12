@@ -1,6 +1,6 @@
 // Opt-in: seek by clicking or dragging the player's timeline with a mouse, a pointer remote or a
 // finger. Its own module, so an app that drives the player with the remote alone pays nothing for it.
-import type { HostPointerEvent } from "@tvui-kit/component";
+import type { HostPointerEvent } from "@tv-ui/component";
 import type { TimelineContext, TimelineExtension } from "../PlayerControls";
 
 export interface PointerSeekOptions {

@@ -1,7 +1,7 @@
 // Live versions of the examples on docs/component/select.
 import { createSignal } from "solid-js";
-import { Box, List, Select, Text, useTheme, type SelectOption } from "@tvui-kit/component";
-import { selectSearch } from "@tvui-kit/component/select/search";
+import { Box, List, Select, Text, useTheme, type SelectOption } from "@tv-ui/component";
+import { selectSearch } from "@tv-ui/component/select/search";
 
 function Caption(props: { children: string }) {
   const theme = useTheme();

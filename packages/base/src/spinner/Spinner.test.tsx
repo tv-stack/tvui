@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { mount } from "@tvui-kit/adapter-test";
+import { mount } from "@tv-ui/adapter-test";
 import { Spinner } from "./Spinner";
 
 test("a ring spinner lights one dot at a time, moving with the clock", async () => {

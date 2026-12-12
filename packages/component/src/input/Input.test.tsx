@@ -1,7 +1,7 @@
 import { expect, test, vi } from "vitest";
 import { flush } from "solid-js";
-import { mount, type TestNode } from "@tvui-kit/adapter-test";
-import type { TextField } from "@tvui-kit/base";
+import { mount, type TestNode } from "@tv-ui/adapter-test";
+import type { TextField } from "@tv-ui/base";
 import { darkTheme } from "../theme";
 import { Input, type InputProps } from "./Input";
 

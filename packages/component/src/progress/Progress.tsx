@@ -1,5 +1,5 @@
 import { omit, type Element } from "solid-js";
-import { progressFraction, progressPercent } from "@tvui-kit/core";
+import { progressFraction, progressPercent } from "@tv-ui/core";
 import {
   Box,
   Text,
@@ -9,7 +9,7 @@ import {
   type OmitProps,
   type ProgressCircleProps as BaseProgressCircleProps,
   type ProgressProps as BaseProgressProps,
-} from "@tvui-kit/base";
+} from "@tv-ui/base";
 import { useTheme } from "../theme";
 
 export type ProgressSize = "sm" | "md" | "lg";

@@ -10,7 +10,7 @@ order: 45
 ## Import
 
 ```tsx
-import { TopNav, type NavItem } from "@tvui-kit/block/top-nav";
+import { TopNav, type NavItem } from "@tv-ui/block/top-nav";
 ```
 
 ## Usage

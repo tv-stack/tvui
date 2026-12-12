@@ -10,7 +10,7 @@ order: 12
 ## Import
 
 ```tsx
-import { Toggle, createToggle, type ToggleStateProps } from "@tvui-kit/base";
+import { Toggle, createToggle, type ToggleStateProps } from "@tv-ui/base";
 ```
 
 ## Usage
@@ -80,7 +80,7 @@ function Star(props: ToggleStateProps & { label: string }) {
 
 ### `createToggle(props)`
 
-Takes `ToggleStateProps` (`pressed`, `defaultPressed`, `onPressedChange`) and returns `[pressed, toggle]`: an accessor for the current state and a function that flips it. Call it inside a component. The logic itself is `toggleState` in `@tvui-kit/core`, which has no Solid in it, for adapters that build views without Solid.
+Takes `ToggleStateProps` (`pressed`, `defaultPressed`, `onPressedChange`) and returns `[pressed, toggle]`: an accessor for the current state and a function that flips it. Call it inside a component. The logic itself is `toggleState` in `@tv-ui/core`, which has no Solid in it, for adapters that build views without Solid.
 
 ## States
 

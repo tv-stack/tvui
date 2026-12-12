@@ -2,7 +2,7 @@ import { afterEach, describe, expect, test, vi } from "vitest";
 import { createRoot, createSignal, flush } from "solid-js";
 import { View, type ElementNode } from "@solidtv/solid";
 import { host, mountWithPointer } from "./harness";
-import { Toggle, createToggle, type ToggleProps } from "@tvui-kit/base";
+import { Toggle, createToggle, type ToggleProps } from "@tv-ui/base";
 
 const enter = (el: ElementNode) => (el.onEnter as Function).call(el, {}, el, el);
 

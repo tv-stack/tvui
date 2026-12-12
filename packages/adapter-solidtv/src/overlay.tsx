@@ -3,7 +3,7 @@
 // on the stage. Opt-in: `createRendererWith([overlay], options, target)`.
 import { onCleanup, runWithOwner, type Element } from "solid-js";
 import { Config, ElementNode, insertNode } from "@solidtv/solid";
-import type { HostAdapterExtension, HostLayout, OverlayProps } from "@tvui-kit/base";
+import type { HostAdapterExtension, HostLayout, OverlayProps } from "@tv-ui/base";
 import { viewport } from "./viewport";
 
 const ratio = () => Config.rendererOptions?.deviceLogicalPixelRatio || 1;

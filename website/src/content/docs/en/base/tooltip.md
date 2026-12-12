@@ -7,12 +7,12 @@ order: 20
 
 `Tooltip` wraps one or more focusable nodes and shows its `content` next to the focused one after a short wait, while the focus stays inside. It is drawn on an inert layer: it never takes the focus or a press, so the remote and the pointer act as if it were not there. Moving from one tooltip to the next shows the next one at once.
 
-The timing rule is `tooltipDelay(now, lastClosedAt, delay, skip)` in `@tvui-kit/core/overlay`, with `TOOLTIP_DELAY` (500), `TOOLTIP_CLOSE_DELAY` (150) and `TOOLTIP_SKIP_DELAY` (300).
+The timing rule is `tooltipDelay(now, lastClosedAt, delay, skip)` in `@tv-ui/core/overlay`, with `TOOLTIP_DELAY` (500), `TOOLTIP_CLOSE_DELAY` (150) and `TOOLTIP_SKIP_DELAY` (300).
 
 ## Import
 
 ```tsx
-import { Tooltip, type TooltipProps } from "@tvui-kit/base";
+import { Tooltip, type TooltipProps } from "@tv-ui/base";
 ```
 
 ## Usage
@@ -85,7 +85,7 @@ A tap focuses a child; the tooltip shows after the delay.
 
 ## Adapters
 
-`Overlay` (with `inert`), `FocusScope` (for `onFocusWithin` and Back), `bounds(node)` and `activeNode()`. In `@tvui-kit/adapter-solidtv`, the `overlay` and `focusScope` modules; an inert layer is left out of the pointer's hit test.
+`Overlay` (with `inert`), `FocusScope` (for `onFocusWithin` and Back), `bounds(node)` and `activeNode()`. In `@tv-ui/adapter-solidtv`, the `overlay` and `focusScope` modules; an inert layer is left out of the pointer's hit test.
 
 ## Theme tokens
 

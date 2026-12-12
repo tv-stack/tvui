@@ -12,7 +12,7 @@ A label is text, not a control: it takes no focus and is not announced. A contro
 ## Import
 
 ```tsx
-import { Label } from "@tvui-kit/component";
+import { Label } from "@tv-ui/component";
 ```
 
 ## Usage

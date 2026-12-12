@@ -16,7 +16,7 @@ import {
   createAlert,
   useAlert,
   type AlertCloseReason,
-} from "@tvui-kit/base";
+} from "@tv-ui/base";
 ```
 
 ## Usage

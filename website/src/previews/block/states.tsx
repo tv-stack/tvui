@@ -1,5 +1,5 @@
 // Live versions of the examples on docs/block/states.
-import { EmptyState, ErrorState, LoadingState } from "@tvui-kit/block/states";
+import { EmptyState, ErrorState, LoadingState } from "@tv-ui/block/states";
 
 export const empty = () => (
   <EmptyState width={1600} title="Your list is empty" message="Add movies and series to watch them later." actionLabel="Browse titles" onAction={() => console.log("browse")} />

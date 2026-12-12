@@ -18,7 +18,7 @@ import {
   createNumberField,
   holdToRepeat,
   type NumberInputProps,
-} from "@tvui-kit/base";
+} from "@tv-ui/base";
 ```
 
 ## Usage
@@ -150,7 +150,7 @@ Takes the props above from `value` to `readOnly` and returns:
 
 `holdToRepeat(run)` returns `onPointerDown` and `onPointerUp`: `run` at once, then after 400 ms every 80 ms until the release. `StepIcon` takes `plus`, `size` and `color`.
 
-The text logic is in `@tvui-kit/core`, with no Solid in it: `parseNumberText`, `formatNumberText`, `isNumberDraft`, `normalizeDigits`, `clampNumber` and `stepNumber`.
+The text logic is in `@tv-ui/core`, with no Solid in it: `parseNumberText`, `formatNumberText`, `isNumberDraft`, `normalizeDigits`, `clampNumber` and `stepNumber`.
 
 ## States
 

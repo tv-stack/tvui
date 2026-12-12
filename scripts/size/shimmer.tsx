@@ -1,6 +1,6 @@
 // The styled Input plus Shimmer text.
-import { createRenderer } from "@tvui-kit/adapter-solidtv";
-import { Input, Shimmer } from "@tvui-kit/component";
+import { createRenderer } from "@tv-ui/adapter-solidtv";
+import { Input, Shimmer } from "@tv-ui/component";
 
 createRenderer().render(() => (
   <>

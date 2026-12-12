@@ -6,7 +6,7 @@
 // the click that ends it is not a second press.
 import { onCleanup, runWithOwner } from "solid-js";
 import { Config, ElementNode, isFocused } from "@solidtv/solid";
-import type { FocusableProps, HostPointerEvent, HostPointerType, HostPointerUpEvent } from "@tvui-kit/base";
+import type { FocusableProps, HostPointerEvent, HostPointerType, HostPointerUpEvent } from "@tv-ui/base";
 import { listHooks } from "./list-hooks";
 
 /** What a kit Focusable hangs on its node for this layer. */

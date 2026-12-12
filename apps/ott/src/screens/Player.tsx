@@ -1,9 +1,9 @@
 import { createSignal, onCleanup } from "solid-js";
-import { withAlpha } from "@tvui-kit/core";
-import { Box, Button, Text, useTheme } from "@tvui-kit/component";
-import { Artwork } from "@tvui-kit/block/card";
-import { PlayerControls } from "@tvui-kit/block/player-controls";
-import { pointerSeek } from "@tvui-kit/block/player-controls/pointer-seek";
+import { withAlpha } from "@tv-ui/core";
+import { Box, Button, Text, useTheme } from "@tv-ui/component";
+import { Artwork } from "@tv-ui/block/card";
+import { PlayerControls } from "@tv-ui/block/player-controls";
+import { pointerSeek } from "@tv-ui/block/player-controls/pointer-seek";
 import { byId, history } from "../data";
 import { back } from "../router";
 import { subtitles, setSubtitles } from "../state";

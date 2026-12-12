@@ -3,7 +3,7 @@
 // nodes back in kit terms. It lives with the repo's tests and is not published.
 import { describe, expect, test, vi } from "vitest";
 import { createSignal, flush, untrack, type Element } from "solid-js";
-import type { Direction } from "@tvui-kit/core";
+import type { Direction } from "@tv-ui/core";
 import {
   Box,
   Button,
@@ -52,8 +52,8 @@ import {
   Popover,
   Sheet,
   useOverlay,
-} from "@tvui-kit/base";
-import { Switch, darkTheme, Button as StyledButton } from "@tvui-kit/component";
+} from "@tv-ui/base";
+import { Switch, darkTheme, Button as StyledButton } from "@tv-ui/component";
 
 /** A style property as the probe reports it: colors as lowercase `#rrggbbaa`. */
 export type ProbeStyleKey = "x" | "y" | "width" | "height" | "gap" | "color" | "radius" | "alpha" | "scale" | "border" | "rotation";

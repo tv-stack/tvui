@@ -19,9 +19,9 @@ import {
   createKeyboardTarget,
   type KeyboardLayout,
   type KeyboardLook,
-} from "@tvui-kit/base";
+} from "@tv-ui/base";
 // Opt-in layouts, one export each:
-import { vietnameseLayout } from "@tvui-kit/base/keyboard/layouts";
+import { vietnameseLayout } from "@tv-ui/base/keyboard/layouts";
 ```
 
 ## Usage
@@ -132,13 +132,13 @@ The actions are `char`, `text`, `space`, `backspace`, `clear`, `left`, `right`, 
 
 ### Keys with icons
 
-A key can have an `icon` (an `IconData`, such as one from `@tvui-kit/core/icons`). Drawing it is opt-in, so a keyboard with no icons ships no icon code: `keyIcon` from `@tvui-kit/base/keyboard/icons` draws it with the [Icon](/base/icon) component, in the key's text color, in place of its label. Pass it as the Keyboard's `keyIcon`, or make a layout that brings it with `withKeyIcons(layout)`. Without either, the key shows its label. The label is still what `renderKey` gets, and the spoken name does not change. `alphanumericGridLayout`, from `@tvui-kit/base/keyboard/layouts`, is made with `withKeyIcons`: it shows Shift, Space and Delete as icons, on a grid of 12 equal columns, with nothing more to import (the one in `@tvui-kit/core/keyboard-layouts` is data only). The look's `border` outlines every key, and `focusTextColor` is the text and icon color of a focused key whose `focus` fills it:
+A key can have an `icon` (an `IconData`, such as one from `@tv-ui/core/icons`). Drawing it is opt-in, so a keyboard with no icons ships no icon code: `keyIcon` from `@tv-ui/base/keyboard/icons` draws it with the [Icon](/base/icon) component, in the key's text color, in place of its label. Pass it as the Keyboard's `keyIcon`, or make a layout that brings it with `withKeyIcons(layout)`. Without either, the key shows its label. The label is still what `renderKey` gets, and the spoken name does not change. `alphanumericGridLayout`, from `@tv-ui/base/keyboard/layouts`, is made with `withKeyIcons`: it shows Shift, Space and Delete as icons, on a grid of 12 equal columns, with nothing more to import (the one in `@tv-ui/core/keyboard-layouts` is data only). The look's `border` outlines every key, and `focusTextColor` is the text and icon color of a focused key whose `focus` fills it:
 
 <tv-preview name="base/keyboard/grid"></tv-preview>
 
 ```tsx
-import { alphanumericGridLayout } from "@tvui-kit/base/keyboard/layouts";
-import { space } from "@tvui-kit/core/icons";
+import { alphanumericGridLayout } from "@tv-ui/base/keyboard/layouts";
+import { space } from "@tv-ui/core/icons";
 
 <Keyboard
   autofocus
@@ -156,8 +156,8 @@ import { space } from "@tvui-kit/core/icons";
 A layout of your own with icons:
 
 ```tsx
-import { keyIcon, withKeyIcons } from "@tvui-kit/base/keyboard/icons";
-import { space } from "@tvui-kit/core/icons";
+import { keyIcon, withKeyIcons } from "@tv-ui/base/keyboard/icons";
+import { space } from "@tv-ui/core/icons";
 
 const spaceKey = { ...actionKey({ type: "space" }, 3), icon: space };
 const myLayout = withKeyIcons({
@@ -240,7 +240,7 @@ Every [Box](/base/host#box) prop except `children`, `width` and `height` (the ke
 | `disabled` | `boolean` | `false` | The keys ignore OK and the pointer, with `$disabled`. |
 | `look` | `KeyboardLook` | | The keys' look, below. |
 | `renderKey` | `(key: KeyboardKeyState) => Element` | | Draws inside a key. |
-| `keyIcon` | `KeyIconRenderer` | the layout's, else none | Draws the keys' icons: `keyIcon` from `@tvui-kit/base/keyboard/icons`. Without it, a key with an icon shows its label. |
+| `keyIcon` | `KeyIconRenderer` | the layout's, else none | Draws the keys' icons: `keyIcon` from `@tv-ui/base/keyboard/icons`. Without it, a key with an icon shows its label. |
 
 ### `KeyboardLook`
 
@@ -264,7 +264,7 @@ Returns a `KeyboardTarget`: `input`, a [text field extension](/base/input) to gi
 
 ### Core
 
-The logic is in `@tvui-kit/core`, with no Solid in it: `keyboardGeometry` (where each key is), `keyboardMove` (where an arrow goes), `keyUnder` and `nearestInRow` (the key under a point of a row, the nearest one), `keyboardNearest` (the key to focus after a switch), `keyboardEdit` (what a key does to a text and caret), `applyMark` and `vietnameseToneIndex` (accents and tones), `nextShiftState`, `keyLabel` and `keySpokenLabel`. The opt-in layouts are in `@tvui-kit/core/keyboard-layouts`, re-exported by `@tvui-kit/base/keyboard/layouts`.
+The logic is in `@tv-ui/core`, with no Solid in it: `keyboardGeometry` (where each key is), `keyboardMove` (where an arrow goes), `keyUnder` and `nearestInRow` (the key under a point of a row, the nearest one), `keyboardNearest` (the key to focus after a switch), `keyboardEdit` (what a key does to a text and caret), `applyMark` and `vietnameseToneIndex` (accents and tones), `nextShiftState`, `keyLabel` and `keySpokenLabel`. The opt-in layouts are in `@tv-ui/core/keyboard-layouts`, re-exported by `@tv-ui/base/keyboard/layouts`.
 
 ## States
 
@@ -285,7 +285,7 @@ The logic is in `@tvui-kit/core`, with no Solid in it: `keyboardGeometry` (where
 
 Each key is a `Focusable` in a `Box`, not in a `List`: the keyboard moves focus itself with `useFocus`, from its geometry. After a layout switch the key under the center of the one pressed (or else the nearest) takes focus (`autofocus` on the new key); Shift and Caps lock only change the labels.
 
-While the pointer is in use under an adapter that hides the focus look (`focusVisible` under `@tvui-kit/adapter-solidtv`), the focused key's `focusTextColor` (and `focused` in `renderKey`) is not drawn either. The focus stays where it is, and the next key draws it again (see [Host components](/base/host#the-focus-look-under-the-pointer)).
+While the pointer is in use under an adapter that hides the focus look (`focusVisible` under `@tv-ui/adapter-solidtv`), the focused key's `focusTextColor` (and `focused` in `renderKey`) is not drawn either. The focus stays where it is, and the next key draws it again (see [Host components](/base/host#the-focus-look-under-the-pointer)).
 
 ## Mouse and pointer
 

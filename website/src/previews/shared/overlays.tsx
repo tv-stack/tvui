@@ -1,6 +1,6 @@
 // Small pieces the overlay previews share: a caption, a status line and a round icon button.
-import { Box, Text, useTheme } from "@tvui-kit/component";
-import { Button as BaseButton } from "@tvui-kit/base";
+import { Box, Text, useTheme } from "@tv-ui/component";
+import { Button as BaseButton } from "@tv-ui/base";
 
 export function Caption(props: { children: string }) {
   const theme = useTheme();

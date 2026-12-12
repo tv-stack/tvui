@@ -10,7 +10,7 @@ order: 53
 ## Import
 
 ```tsx
-import { Pagination } from "@tvui-kit/component";
+import { Pagination } from "@tv-ui/component";
 ```
 
 ## Cách dùng
@@ -120,7 +120,7 @@ Các nút điều khiển được vẽ bằng `<`, `>`, `|<` và `>|`, font nà
 | **Page Down** / **Channel Down** | Trang sau. |
 | **Home** / **End** | Trang đầu hoặc trang cuối. |
 
-Khi con trỏ đang được dùng với một adapter ẩn dáng focus (`focusVisible` với `@tvui-kit/adapter-solidtv`), dáng của control có focus cũng không được vẽ. Focus vẫn ở nguyên chỗ, và phím kế tiếp vẽ lại nó (xem [Host components](/base/host#dáng-focus-khi-dùng-con-trỏ)).
+Khi con trỏ đang được dùng với một adapter ẩn dáng focus (`focusVisible` với `@tv-ui/adapter-solidtv`), dáng của control có focus cũng không được vẽ. Focus vẫn ở nguyên chỗ, và phím kế tiếp vẽ lại nó (xem [Host components](/base/host#dáng-focus-khi-dùng-con-trỏ)).
 
 ## Chuột và con trỏ
 
@@ -136,7 +136,7 @@ Các nút trang đọc `"Page 3 of 10"` và `"Page 3 of 10, current"`; các nút
 
 ## Adapter
 
-Chạy trên mọi adapter: nó chỉ được dựng từ các [host component](/base/host) và theme token, và tính kích thước nút trang bằng `measureText`. Với `@tvui-kit/adapter-solidtv`, nút bo tròn được vẽ qua các shader mặc định của @solidtv/solid (`registerDefaultShaders`).
+Chạy trên mọi adapter: nó chỉ được dựng từ các [host component](/base/host) và theme token, và tính kích thước nút trang bằng `measureText`. Với `@tv-ui/adapter-solidtv`, nút bo tròn được vẽ qua các shader mặc định của @solidtv/solid (`registerDefaultShaders`).
 
 ## Theme token
 

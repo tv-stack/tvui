@@ -1,7 +1,7 @@
 {
-  "name": "@tvui-kit/base",
+  "name": "@tv-ui/base",
   "version": "0.0.0",
-  "description": "Unstyled behavior, state, and infrastructure for TV apps, on any TV UI library through an adapter (such as @tvui-kit/adapter-solidtv). Intended for applications that want to build and own their own design systems. Provides interaction behavior, focus, accessibility semantics, transitions, virtual lists, theme tokens, and other foundational capabilities without imposing a visual style.",
+  "description": "Unstyled behavior, state, and infrastructure for TV apps, on any TV UI library through an adapter (such as @tv-ui/adapter-solidtv). Intended for applications that want to build and own their own design systems. Provides interaction behavior, focus, accessibility semantics, transitions, virtual lists, theme tokens, and other foundational capabilities without imposing a visual style.",
   "type": "module",
   "sideEffects": false,
   "files": [
@@ -64,7 +64,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@tvui-kit/core": "workspace:*"
+    "@tv-ui/core": "workspace:*"
   },
   "peerDependencies": {
     "solid-js": "^2.0.5"

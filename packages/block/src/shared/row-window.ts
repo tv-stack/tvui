@@ -4,7 +4,7 @@
 // the adapter (`view`, heard again through `onScroll` after a key's scroll, a reveal, a pointer's
 // scroll frame or a layout): nothing runs per frame for it. An adapter without them gets every row.
 import { createSignal, onCleanup, untrack } from "solid-js";
-import { useHost, useViewport, type HostNode } from "@tvui-kit/component";
+import { useHost, useViewport, type HostNode } from "@tv-ui/component";
 
 export interface RowWindow {
   /** Whether rows are created only near the view (the adapter gives `view` and `onScroll`). */

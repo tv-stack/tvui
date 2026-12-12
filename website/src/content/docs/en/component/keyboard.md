@@ -12,9 +12,9 @@ Focus follows where keys are on screen, not a column remembered per row: Up and 
 ## Import
 
 ```tsx
-import { Keyboard, createKeyboardTarget } from "@tvui-kit/component";
+import { Keyboard, createKeyboardTarget } from "@tv-ui/component";
 // Opt-in layouts, one export each:
-import { vietnameseLayout } from "@tvui-kit/component/keyboard/layouts";
+import { vietnameseLayout } from "@tv-ui/component/keyboard/layouts";
 ```
 
 ## Usage
@@ -62,7 +62,7 @@ const target = createKeyboardTarget();
 <tv-preview name="component/keyboard/alphabet"></tv-preview>
 
 ```tsx
-import { alphabetLayout } from "@tvui-kit/component/keyboard/layouts";
+import { alphabetLayout } from "@tv-ui/component/keyboard/layouts";
 
 <Keyboard
   target={target}
@@ -72,12 +72,12 @@ import { alphabetLayout } from "@tvui-kit/component/keyboard/layouts";
 
 ### Letters and numbers grid
 
-`alphanumericGridLayout` is a grid of 12 equal columns: `a` to `l`, `m` to `x`, then `y`, `z` and `0` to `9`. The last row has `#$%` (to the symbols), Shift, `@`, `.`, a wide Space, Clear and Delete. Shift, Space and Delete show icons (`arrowUpFromLine`, `space` and `deleteLeft` from `@tvui-kit/core/icons`), which this layout draws itself: only an app that imports it ships the icon code. There is no Done key; Back leaves the keyboard. Its id is `"abc"`, so the symbols' `ABC` key comes back to it. `variant="outline"` draws keys with an outline and fills the focused one:
+`alphanumericGridLayout` is a grid of 12 equal columns: `a` to `l`, `m` to `x`, then `y`, `z` and `0` to `9`. The last row has `#$%` (to the symbols), Shift, `@`, `.`, a wide Space, Clear and Delete. Shift, Space and Delete show icons (`arrowUpFromLine`, `space` and `deleteLeft` from `@tv-ui/core/icons`), which this layout draws itself: only an app that imports it ships the icon code. There is no Done key; Back leaves the keyboard. Its id is `"abc"`, so the symbols' `ABC` key comes back to it. `variant="outline"` draws keys with an outline and fills the focused one:
 
 <tv-preview name="component/keyboard/grid"></tv-preview>
 
 ```tsx
-import { alphanumericGridLayout } from "@tvui-kit/component/keyboard/layouts";
+import { alphanumericGridLayout } from "@tv-ui/component/keyboard/layouts";
 
 <Keyboard
   target={target}
@@ -100,7 +100,7 @@ import {
   numericLayout,
   phoneLayout,
   pinLayout,
-} from "@tvui-kit/component/keyboard/layouts";
+} from "@tv-ui/component/keyboard/layouts";
 
 const [pin, setPin] = createSignal("");
 
@@ -118,7 +118,7 @@ const [pin, setPin] = createSignal("");
 <tv-preview name="component/keyboard/email"></tv-preview>
 
 ```tsx
-import { emailLayout } from "@tvui-kit/component/keyboard/layouts";
+import { emailLayout } from "@tv-ui/component/keyboard/layouts";
 
 <Keyboard
   target={target}
@@ -133,7 +133,7 @@ import { emailLayout } from "@tvui-kit/component/keyboard/layouts";
 <tv-preview name="component/keyboard/url"></tv-preview>
 
 ```tsx
-import { urlLayout } from "@tvui-kit/component/keyboard/layouts";
+import { urlLayout } from "@tv-ui/component/keyboard/layouts";
 
 <Keyboard
   target={target}
@@ -148,7 +148,7 @@ import { urlLayout } from "@tvui-kit/component/keyboard/layouts";
 <tv-preview name="component/keyboard/search"></tv-preview>
 
 ```tsx
-import { searchLayout } from "@tvui-kit/component/keyboard/layouts";
+import { searchLayout } from "@tv-ui/component/keyboard/layouts";
 
 const [query, setQuery] = createSignal("");
 
@@ -165,7 +165,7 @@ const [query, setQuery] = createSignal("");
 <tv-preview name="component/keyboard/vietnamese"></tv-preview>
 
 ```tsx
-import { vietnameseLayout } from "@tvui-kit/component/keyboard/layouts";
+import { vietnameseLayout } from "@tv-ui/component/keyboard/layouts";
 
 <Keyboard
   target={target}
@@ -184,7 +184,7 @@ import {
   germanLayout,
   spanishLayout,
   vietnameseLayout,
-} from "@tvui-kit/component/keyboard/layouts";
+} from "@tv-ui/component/keyboard/layouts";
 
 const languages = {
   English: qwertyLayout,
@@ -208,7 +208,7 @@ A layout is an object: an `id`, a `name` (announced when the keyboard switches t
 <tv-preview name="component/keyboard/custom"></tv-preview>
 
 ```tsx
-import { actionKey, chars, type KeyboardLayout } from "@tvui-kit/component";
+import { actionKey, chars, type KeyboardLayout } from "@tv-ui/component";
 
 const hexLayout: KeyboardLayout = {
   id: "hex",
@@ -325,11 +325,11 @@ Every [base Keyboard](/base/keyboard#props) prop, with `look` from the theme, pl
 | `disabled` | `boolean` | `false` | The keys ignore OK and the pointer, dimmed. |
 | `look` | `KeyboardLook` | from the theme | Overrides the keys' look. |
 | `renderKey` | `(key: KeyboardKeyState) => Element` | | Draws inside a key. |
-| `keyIcon` | `KeyIconRenderer` | the layout's, else none | Draws the keys' icons: `keyIcon` from `@tvui-kit/component/keyboard/icons`. `alphanumericGridLayout` brings its own; see [Keys with icons](/base/keyboard#keys-with-icons). |
+| `keyIcon` | `KeyIconRenderer` | the layout's, else none | Draws the keys' icons: `keyIcon` from `@tv-ui/component/keyboard/icons`. `alphanumericGridLayout` brings its own; see [Keys with icons](/base/keyboard#keys-with-icons). |
 
 `keyboardLook(theme, size, variant)` returns the look the keyboard uses, to start a look of your own from. `createKeyboardTarget()`, `chars`, `actionKey`, `layoutKey`, `bottomRow`, `qwertyLayout`, `symbolsLayout`, `symbolsMoreLayout` and `defaultKeyboardLayouts` are exported too.
 
-The opt-in layouts are in `@tvui-kit/component/keyboard/layouts`: `alphabetLayout`, `alphanumericGridLayout`, `numericLayout`, `pinLayout`, `phoneLayout`, `emailLayout`, `urlLayout`, `searchLayout`, `vietnameseLayout`, `spanishLayout` and `germanLayout`. An app ships only those it imports.
+The opt-in layouts are in `@tv-ui/component/keyboard/layouts`: `alphabetLayout`, `alphanumericGridLayout`, `numericLayout`, `pinLayout`, `phoneLayout`, `emailLayout`, `urlLayout`, `searchLayout`, `vietnameseLayout`, `spanishLayout` and `germanLayout`. An app ships only those it imports.
 
 ## States
 
@@ -353,7 +353,7 @@ The opt-in layouts are in `@tvui-kit/component/keyboard/layouts`: `alphabetLayou
 
 After a layout key, focus goes to the key of the new layout under the center of the one pressed (or else the nearest), so `?123` and `ABC` sit under each other. Shift changes the labels only; focus does not move.
 
-While the pointer is in use under an adapter that hides the focus look (`focusVisible` under `@tvui-kit/adapter-solidtv`), the focused key's look is not drawn either. The focus stays where it is, and the next key draws it again (see [Host components](/base/host#the-focus-look-under-the-pointer)).
+While the pointer is in use under an adapter that hides the focus look (`focusVisible` under `@tv-ui/adapter-solidtv`), the focused key's look is not drawn either. The focus stays where it is, and the next key draws it again (see [Host components](/base/host#the-focus-look-under-the-pointer)).
 
 ## Mouse and pointer
 

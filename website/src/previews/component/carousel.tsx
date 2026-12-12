@@ -1,6 +1,6 @@
 // Live versions of the examples on docs/component/carousel.
 import { For, createSignal } from "solid-js";
-import { Box, Button, Carousel, CarouselItem, Image, List, Text, useTheme } from "@tvui-kit/component";
+import { Box, Button, Carousel, CarouselItem, Image, List, Text, useTheme } from "@tv-ui/component";
 import { img, titles } from "../assets";
 
 function Caption(props: { children: string }) {

@@ -3,7 +3,7 @@
 // pointer 1:1, glides on after the release and slows down (or eases to the nearest item with
 // `snap`), and stops at the ends. Every move goes through the bar's own wheel handler, so a drag, the
 // wheel and the remote share one offset. Opt-in, on top of `scroll`:
-// `createRendererWith([scroll, dragScroll], options, target)`, from `@tvui-kit/adapter-solidtv/drag-scroll`.
+// `createRendererWith([scroll, dragScroll], options, target)`, from `@tv-ui/adapter-solidtv/drag-scroll`.
 // Nothing runs until a pointer presses: no listener reacts to a remote key but to stop a glide.
 import { createEffect, getOwner, onCleanup, runWithOwner } from "solid-js";
 import { ElementNode } from "@solidtv/solid";
@@ -21,9 +21,9 @@ import {
   TOUCH_SLOP,
   type DragSample,
   type ScrollMetrics,
-} from "@tvui-kit/core/scroll-bar";
-import type { HostAdapterExtension, HostScroll, PointerOptions } from "@tvui-kit/base";
-import type { Orientation } from "@tvui-kit/core";
+} from "@tv-ui/core/scroll-bar";
+import type { HostAdapterExtension, HostScroll, PointerOptions } from "@tv-ui/base";
+import type { Orientation } from "@tv-ui/core";
 import { cursorArea, holdCursor } from "./cursor";
 import { animationFrames, prefersReducedMotion } from "./motion";
 import { inside, ratio, scrollMetrics, shown } from "./scroll";

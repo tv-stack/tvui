@@ -1,6 +1,6 @@
 import { expect, test, vi } from "vitest";
 import { flush } from "solid-js";
-import { mount } from "@tvui-kit/adapter-test";
+import { mount } from "@tv-ui/adapter-test";
 import { Button } from "../button";
 import { List } from "../list";
 import { Sidebar, type SidebarGroup } from "./Sidebar";

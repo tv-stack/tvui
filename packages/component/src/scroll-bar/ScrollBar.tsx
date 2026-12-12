@@ -1,9 +1,9 @@
 import { merge, omit, type Element } from "solid-js";
-import { ScrollBar as BaseScrollBar, scrollBarRect, scrollBarShow, type ScrollBarOptions as BaseScrollBarOptions, type ScrollBarProps as BaseScrollBarProps } from "@tvui-kit/base/scroll-bar";
-import type { OmitProps, ScrollBarFeature, ThemeTokens } from "@tvui-kit/base";
+import { ScrollBar as BaseScrollBar, scrollBarRect, scrollBarShow, type ScrollBarOptions as BaseScrollBarOptions, type ScrollBarProps as BaseScrollBarProps } from "@tv-ui/base/scroll-bar";
+import type { OmitProps, ScrollBarFeature, ThemeTokens } from "@tv-ui/base";
 import { useTheme } from "../theme";
 
-export { ScrollBarProvider, type ScrollBarProviderProps, type ScrollBarShow, type ScrollMetrics } from "@tvui-kit/base/scroll-bar";
+export { ScrollBarProvider, type ScrollBarProviderProps, type ScrollBarShow, type ScrollMetrics } from "@tv-ui/base/scroll-bar";
 
 type Look = "track" | "thumb" | "thumbActive";
 
@@ -27,7 +27,7 @@ function themed(theme: ThemeTokens) {
  * A scroll bar for a List, in the theme's look: a `muted` track and a `mutedForeground` thumb that
  * turns `foreground` and thickens while the pointer is over it or drags it (or the theme's
  * `scrollBar` tokens). It shows while the pointer is in use and hides after a remote key. Opt-in:
- * `import { ScrollBar } from "@tvui-kit/component/scroll-bar"`.
+ * `import { ScrollBar } from "@tv-ui/component/scroll-bar"`.
  */
 export function ScrollBar(props: ScrollBarProps): Element {
   const theme = useTheme();

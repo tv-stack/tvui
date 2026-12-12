@@ -1,6 +1,6 @@
 import { Show, createMemo, createSignal, omit, untrack } from "solid-js";
-import { Tag as BaseTag, Text, type IconData, type OmitProps, type TagProps as BaseTagProps } from "@tvui-kit/base";
-import { check, x } from "@tvui-kit/core/icons";
+import { Tag as BaseTag, Text, type IconData, type OmitProps, type TagProps as BaseTagProps } from "@tv-ui/base";
+import { check, x } from "@tv-ui/core/icons";
 import { Icon } from "../icon";
 import { toneColors, useTheme, type Tone } from "../theme";
 

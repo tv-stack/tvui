@@ -1,6 +1,6 @@
 import { For, createSignal, omit, untrack, type Element } from "solid-js";
-import { pressRating, ratingAt, ratingFill, ratingLabel, snapRating, stepRating, type Color } from "@tvui-kit/core";
-import { star, starHalf } from "@tvui-kit/core/icons";
+import { pressRating, ratingAt, ratingFill, ratingLabel, snapRating, stepRating, type Color } from "@tv-ui/core";
+import { star, starHalf } from "@tv-ui/core/icons";
 import { Box, Focusable, useAnnounce, useHasImages, type FocusableProps, type HostPointerEvent, type OmitProps, useFocusVisible } from "../host";
 import { Icon } from "../icon";
 

@@ -1,5 +1,5 @@
 // Live versions of the examples on docs/component/empty.
-import { Box, Empty } from "@tvui-kit/component";
+import { Box, Empty } from "@tv-ui/component";
 
 export const usage = () => (
   <Empty

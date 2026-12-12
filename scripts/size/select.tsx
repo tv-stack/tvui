@@ -1,7 +1,7 @@
 // The styled Input and a styled Select, with the overlay its menu opens in: what the select modules cost.
-import { createRendererWith } from "@tvui-kit/adapter-solidtv";
-import { overlay } from "@tvui-kit/adapter-solidtv/overlay";
-import { Input, Select } from "@tvui-kit/component";
+import { createRendererWith } from "@tv-ui/adapter-solidtv";
+import { overlay } from "@tv-ui/adapter-solidtv/overlay";
+import { Input, Select } from "@tv-ui/component";
 
 createRendererWith([overlay]).render(() => (
   <>

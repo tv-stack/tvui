@@ -1,7 +1,7 @@
 import { createContext, useContext, type Element } from "solid-js";
-import type { ThemeTokens } from "@tvui-kit/core";
+import type { ThemeTokens } from "@tv-ui/core";
 
-export type { Color, TextStyleToken, ThemeTokens, Easing, EasingName } from "@tvui-kit/core";
+export type { Color, TextStyleToken, ThemeTokens, Easing, EasingName } from "@tv-ui/core";
 
 const ThemeContext = createContext<ThemeTokens | null>(null);
 

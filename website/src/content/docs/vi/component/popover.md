@@ -12,7 +12,7 @@ Trên TV, remote đi vào popover khi nó mở và ở lại đó; **Back** đó
 ## Import
 
 ```tsx
-import { Popover, useOverlay } from "@tvui-kit/component";
+import { Popover, useOverlay } from "@tv-ui/component";
 ```
 
 ## Cách dùng
@@ -269,7 +269,7 @@ Focus đi vào popover khi nó mở: `title` của nó được đọc lên (ho�
 
 ## Adapter
 
-Nó cần `Overlay`, `FocusScope` và `bounds` (vị trí của nút trên stage) từ adapter: các module `overlay` và `focusScope` của `@tvui-kit/adapter-solidtv` (bounds có sẵn). `rightClick` thêm click chuột phải cho `openAt`, `hover` báo khi con trỏ lướt qua một focusable (`onHover`).
+Nó cần `Overlay`, `FocusScope` và `bounds` (vị trí của nút trên stage) từ adapter: các module `overlay` và `focusScope` của `@tv-ui/adapter-solidtv` (bounds có sẵn). `rightClick` thêm click chuột phải cho `openAt`, `hover` báo khi con trỏ lướt qua một focusable (`onHover`).
 
 ## Theme token
 

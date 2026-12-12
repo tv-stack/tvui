@@ -1,5 +1,5 @@
 // Live versions of the examples on docs/base/number-input.
-import { NumberInput, type NumberInputProps } from "@tvui-kit/base";
+import { NumberInput, type NumberInputProps } from "@tv-ui/base";
 import { useLook, usePalette, type Palette } from "./look";
 
 // The docs' base examples are unstyled; previews add this one look so the field and its focus show.

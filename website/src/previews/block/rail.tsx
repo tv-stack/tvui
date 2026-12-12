@@ -1,6 +1,6 @@
 // Live versions of the examples on docs/block/rail.
-import { List } from "@tvui-kit/component";
-import { ContentRail } from "@tvui-kit/block/rail";
+import { List } from "@tv-ui/component";
+import { ContentRail } from "@tv-ui/block/rail";
 import { posters, thumbs } from "./data";
 
 export const usage = () => (

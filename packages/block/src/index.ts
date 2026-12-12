@@ -1,5 +1,5 @@
-// Public API of @tvui-kit/block: ready-made screen sections for TV and OTT apps, built from
-// @tvui-kit/component. Every block is also its own subpath (`@tvui-kit/block/rail`); importing from
+// Public API of @tv-ui/block: ready-made screen sections for TV and OTT apps, built from
+// @tv-ui/component. Every block is also its own subpath (`@tv-ui/block/rail`); importing from
 // a subpath, or from here, costs only the blocks an app uses (the package has no side effects).
 export * from "./card";
 export * from "./rail";

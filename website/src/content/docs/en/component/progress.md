@@ -10,7 +10,7 @@ order: 26
 ## Import
 
 ```tsx
-import { Progress, ProgressCircle } from "@tvui-kit/component";
+import { Progress, ProgressCircle } from "@tv-ui/component";
 ```
 
 ## Usage
@@ -194,7 +194,7 @@ No pointer handling: hover and clicks pass through.
 
 ## Adapters
 
-Works on every adapter. The indeterminate loop runs on the adapter's frame clock when it has one (`motion` from `@tvui-kit/adapter-solidtv/motion`), otherwise on a timer. Under `@tvui-kit/adapter-solidtv`, the rounded corners draw through @solidtv/solid's default shaders (`registerDefaultShaders`).
+Works on every adapter. The indeterminate loop runs on the adapter's frame clock when it has one (`motion` from `@tv-ui/adapter-solidtv/motion`), otherwise on a timer. Under `@tv-ui/adapter-solidtv`, the rounded corners draw through @solidtv/solid's default shaders (`registerDefaultShaders`).
 
 ## Theme tokens
 

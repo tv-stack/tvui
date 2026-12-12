@@ -12,12 +12,12 @@ import {
   type ToasterProps as BaseToasterProps,
   type ToastType,
   type HostLayout,
-} from "@tvui-kit/base";
-import type { Color, ThemeTokens } from "@tvui-kit/core";
+} from "@tv-ui/base";
+import type { Color, ThemeTokens } from "@tv-ui/core";
 import { useTheme } from "../theme";
 import { Button } from "../button";
 
-export { createToaster, type Toast, type ToastAction, type ToastControl, type ToastOptions, type ToastPlacement, type ToastType, type ToasterOptions, type ToasterStore, type ToastDismissReason } from "@tvui-kit/base";
+export { createToaster, type Toast, type ToastAction, type ToastControl, type ToastOptions, type ToastPlacement, type ToastType, type ToasterOptions, type ToasterStore, type ToastDismissReason } from "@tv-ui/base";
 
 /** A notification type's color: the theme's status colors, else blue, green and amber; errors are `destructive`. */
 export function toastColor(theme: ThemeTokens, type: ToastType): Color | undefined {

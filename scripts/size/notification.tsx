@@ -1,9 +1,9 @@
 // The styled notifications: a toaster and its Toaster.
 // vs: plain-button
-import { createRendererWith } from "@tvui-kit/adapter-solidtv";
-import { overlay } from "@tvui-kit/adapter-solidtv/overlay";
-import { focusScope } from "@tvui-kit/adapter-solidtv/focus-scope";
-import { Button, Toaster, createToaster } from "@tvui-kit/component";
+import { createRendererWith } from "@tv-ui/adapter-solidtv";
+import { overlay } from "@tv-ui/adapter-solidtv/overlay";
+import { focusScope } from "@tv-ui/adapter-solidtv/focus-scope";
+import { Button, Toaster, createToaster } from "@tv-ui/component";
 
 const toaster = createToaster();
 

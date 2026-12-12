@@ -1,4 +1,4 @@
-// Public API of @tvui-kit/core: what every renderer adapter and every component shares.
+// Public API of @tv-ui/core: what every renderer adapter and every component shares.
 // Plain TypeScript: no Solid, no renderer, no DOM.
 export * from "./tokens";
 export * from "./color";

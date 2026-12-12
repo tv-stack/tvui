@@ -1,5 +1,5 @@
 import { Show, createContext, createEffect, createSignal, omit, onCleanup, untrack, useContext, type Accessor, type Element } from "solid-js";
-import { isDismissKey, timeLeft } from "@tvui-kit/core";
+import { isDismissKey, timeLeft } from "@tv-ui/core";
 import { Button, type ButtonProps } from "../button";
 import { Box, useAnnounce, type BoxProps, type HostPointerEvent } from "../host";
 

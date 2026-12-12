@@ -5,7 +5,7 @@ group: Base
 order: 9
 ---
 
-tvui-kit does not draw anything itself. Every component is built from a few **host components**, and an **adapter** draws them with a TV UI library: `@tvui-kit/adapter-solidtv` draws them with @solidtv/solid and @solidtv/renderer. Use the host components for your own layouts too, and the same screen runs on any adapter. See [Adapters](/docs/adapters) for the contract and for writing one.
+tv-ui does not draw anything itself. Every component is built from a few **host components**, and an **adapter** draws them with a TV UI library: `@tv-ui/adapter-solidtv` draws them with @solidtv/solid and @solidtv/renderer. Use the host components for your own layouts too, and the same screen runs on any adapter. See [Adapters](/docs/adapters) for the contract and for writing one.
 
 ## Import
 
@@ -18,10 +18,10 @@ import {
   useHost,
   useAnnounce,
   useFocus,
-} from "@tvui-kit/base";
+} from "@tv-ui/base";
 ```
 
-`@tvui-kit/component` re-exports them, so the styled kit alone is enough.
+`@tv-ui/component` re-exports them, so the styled kit alone is enough.
 
 ## Usage
 
@@ -34,10 +34,10 @@ import {
 </Box>;
 ```
 
-An adapter is set once, at the root. `createRenderer` from `@tvui-kit/adapter-solidtv` does it for you; to do it by hand, wrap the app in `HostProvider`:
+An adapter is set once, at the root. `createRenderer` from `@tv-ui/adapter-solidtv` does it for you; to do it by hand, wrap the app in `HostProvider`:
 
 ```tsx
-import { solidtv } from "@tvui-kit/adapter-solidtv";
+import { solidtv } from "@tv-ui/adapter-solidtv";
 
 <HostProvider adapter={solidtv}>
   <App />
@@ -92,7 +92,7 @@ One run of text.
 
 ## Image
 
-An optional component: a `Box` that also draws a picture. [Image](/base/image) and [Icon](/base/icon) draw through it; `useHasImages()` tells whether the adapter has one. Under `@tvui-kit/adapter-solidtv` it comes with the opt-in `image` module: `createRendererWith([image])`, or `extendAdapter(solidtv, image)`.
+An optional component: a `Box` that also draws a picture. [Image](/base/image) and [Icon](/base/icon) draw through it; `useHasImages()` tells whether the adapter has one. Under `@tv-ui/adapter-solidtv` it comes with the opt-in `image` module: `createRendererWith([image])`, or `extendAdapter(solidtv, image)`.
 
 | Prop | Type | Description |
 | --- | --- | --- |
@@ -113,8 +113,8 @@ A `Box` that takes focus: Enter, or a pointer click, calls `onPress`. [Button](/
 | `onPointerDown` | `(e: HostPointerEvent) => boolean \| void` | A press (a mouse button goes down, a finger touches), with `x` and `y` in the node's own coordinates, `clicks` (1, 2 or 3 for a double or triple click or tap), `shift` and `pointerType` (`"mouse"`, `"touch"` or `"pen"`). Return `true` to take the press: `onPress` is not called, and the moves and the release follow. |
 | `onPointerMove` | `(e: HostPointerEvent) => boolean \| void` | The press it took moves, even outside the node. Return `true` to keep the move: a touch then does not scroll the page, and hover does not mark other nodes. |
 | `onPointerUp` | `(e: HostPointerUpEvent) => void` | The press it took ends; `canceled` is `true` when the platform took it away (a pinch, a scroll, the window losing focus). |
-| `onContextMenu` | `(e: HostPointerEvent) => boolean \| void` | A right click on it, at the point pressed. Return `true` to take it: the platform's own menu is not shown. A touch's long press is not one. Only with an adapter that reports right clicks (`rightClick` in `@tvui-kit/adapter-solidtv`). |
-| `onHover` | `(e: HostPointerEvent \| null) => void` | A pointer hovers it without pressing, at a point in its own coordinates; `null` when the pointer leaves. Only with an adapter that reports hovering (`hover` in `@tvui-kit/adapter-solidtv`). |
+| `onContextMenu` | `(e: HostPointerEvent) => boolean \| void` | A right click on it, at the point pressed. Return `true` to take it: the platform's own menu is not shown. A touch's long press is not one. Only with an adapter that reports right clicks (`rightClick` in `@tv-ui/adapter-solidtv`). |
+| `onHover` | `(e: HostPointerEvent \| null) => void` | A pointer hovers it without pressing, at a point in its own coordinates; `null` when the pointer leaves. Only with an adapter that reports hovering (`hover` in `@tv-ui/adapter-solidtv`). |
 
 ## Services
 
@@ -142,11 +142,11 @@ Two optional host components draw what goes above the app: dialogs, sheets, popo
 
 | Function | Description |
 | --- | --- |
-| `useViewport()` | Returns `() => { width, height }`, the stage's size (1920 × 1080 when the adapter cannot tell). Overlays are placed in it, and full-screen blocks default to it. `@tvui-kit/adapter-solidtv` reports its renderer's `appWidth` and `appHeight`, which stay fixed while it runs. |
+| `useViewport()` | Returns `() => { width, height }`, the stage's size (1920 × 1080 when the adapter cannot tell). Overlays are placed in it, and full-screen blocks default to it. `@tv-ui/adapter-solidtv` reports its renderer's `appWidth` and `appHeight`, which stay fixed while it runs. |
 | `useActiveNode()` | Returns `() => node \| null`, the node that has the focus, to give it back later. |
 | `useHasFocusable()` | Returns `(node) => boolean`: whether giving the node focus lands on something focusable (it, or one inside), without moving focus. `true` when the adapter cannot tell. |
 
-In `@tvui-kit/adapter-solidtv` they come from the opt-in `overlay` and `focusScope` modules; see [Dialog](/base/dialog#adapters).
+In `@tv-ui/adapter-solidtv` they come from the opt-in `overlay` and `focusScope` modules; see [Dialog](/base/dialog#adapters).
 
 ## Motion
 
@@ -157,7 +157,7 @@ Looping animations (a [Spinner](/base/spinner), a [Skeleton](/base/skeleton)'s p
 | `frames(callback)` | Calls `callback(time)` before every frame the platform draws, until the returned function is called. Without it, the kit steps loops on a 16 ms timer. |
 | `reducedMotion()` | Whether the platform asks for less motion. Read in a reactive scope, it follows the setting where the adapter can watch it. Without it, motion is on. |
 
-`@tvui-kit/adapter-solidtv/motion` adds both: the browser's animation frames and the `prefers-reduced-motion` media query. `useReducedMotion()` returns an accessor that is true when the adapter or the provided theme's `motion.reduced` asks for less motion; `createLoop(() => ({ period, running?, once? }))` returns a loop's phase, from 0 to 1 (see [Spinner](/base/spinner#a-loop-of-your-own-on-createloop)).
+`@tv-ui/adapter-solidtv/motion` adds both: the browser's animation frames and the `prefers-reduced-motion` media query. `useReducedMotion()` returns an accessor that is true when the adapter or the provided theme's `motion.reduced` asks for less motion; `createLoop(() => ({ period, running?, once? }))` returns a loop's phase, from 0 to 1 (see [Spinner](/base/spinner#a-loop-of-your-own-on-createloop)).
 
 ## Scrolling
 
@@ -172,7 +172,7 @@ Looping animations (a [Spinner](/base/spinner), a [Skeleton](/base/skeleton)'s p
 | `pointerActive()` | `true` once a mouse moves or a wheel turns, `false` again after a remote key. Reactive. |
 | `drag?(node, orientation, onDrag, options?)` | Optional. Lets the mouse, a finger or a pen drag the list: a press over its viewport that moves more than 6 pixels is a drag, which presses nothing and moves no focus. Each move, the glide after the release, and with `options.snap` the ease to the nearest item, reach `onDrag(delta, smooth)` as the wheel's deltas reach `onWheel`. |
 
-`@tvui-kit/adapter-solidtv/scroll` adds it: `createRendererWith([scroll])`. `@tvui-kit/adapter-solidtv/drag-scroll` adds `drag`, after it: `createRendererWith([scroll, dragScroll])`. `@tvui-kit/adapter-solidtv/focus-entry` adds `nearestVisible`, after it: a key into a list the pointer scrolled lands on what shows (see [Scroll Bar](/components/scroll-bar#where-the-remote-goes-on-after-the-pointer)).
+`@tv-ui/adapter-solidtv/scroll` adds it: `createRendererWith([scroll])`. `@tv-ui/adapter-solidtv/drag-scroll` adds `drag`, after it: `createRendererWith([scroll, dragScroll])`. `@tv-ui/adapter-solidtv/focus-entry` adds `nearestVisible`, after it: a key into a list the pointer scrolled lands on what shows (see [Scroll Bar](/components/scroll-bar#where-the-remote-goes-on-after-the-pointer)).
 
 ### Where a node shows
 
@@ -183,11 +183,11 @@ Two more optional services let a component make only what is near the view, as a
 | `view(node, orientation)` | The part of `node` the stage shows along `orientation`, once the lists scrolling it get where they are going (a remote key's scroll counts at its end): `{ start, end }`, in the node's own pixels from its start, cut by its clipping parents and the stage. Neither is cut to the node's size: `end` at or below 0, or `start` at or past its length, means none of it shows. |
 | `onScroll(callback)` | Calls `callback` after a list moves to a new place or is laid out: once for a remote key's scroll, and each frame the pointer scrolls one. Returns the function that stops it. Nothing runs per frame otherwise. |
 
-`@tvui-kit/adapter-solidtv` adds both with its `reveal` extension (`createRendererWith([reveal])`, from `@tvui-kit/adapter-solidtv/reveal`; `scroll` applies it too), so an app that does not import it ships neither. An adapter without them still runs every component: a grid then makes all its rows.
+`@tv-ui/adapter-solidtv` adds both with its `reveal` extension (`createRendererWith([reveal])`, from `@tv-ui/adapter-solidtv/reveal`; `scroll` applies it too), so an app that does not import it ships neither. An adapter without them still runs every component: a grid then makes all its rows.
 
 ## Adapter-only props
 
-An adapter may accept props of its own library through TypeScript declaration merging: with `@tvui-kit/adapter-solidtv` imported, a `Box` also takes every @solidtv/solid node prop (shaders, effects, `flexBoundary`, key handlers and so on) and passes it straight through. Such props are **not portable**: another adapter ignores them, or its types reject them. Keep them out of components you want to run everywhere.
+An adapter may accept props of its own library through TypeScript declaration merging: with `@tv-ui/adapter-solidtv` imported, a `Box` also takes every @solidtv/solid node prop (shaders, effects, `flexBoundary`, key handlers and so on) and passes it straight through. Such props are **not portable**: another adapter ignores them, or its types reject them. Keep them out of components you want to run everywhere.
 
 ## Focus and remote keys
 
@@ -197,11 +197,11 @@ An adapter may accept props of its own library through TypeScript declaration me
 
 On a TV the focus look (the ring, and anything a style sheet's `$focus` changes) always shows: it is where the remote is. On a desktop or a phone, an app can hide it while the mouse, a finger or a pointer remote is in use, the way a browser shows `:focus-visible` to keys alone. The focus does not move: the focused item keeps it, each list keeps its selection, and only its look goes. The next key shows it again on the item the key goes to (an arrow moves on as usual, in the same press; **OK** presses the focused item, unless the pointer scrolled it out of view, which brings it back first). Shift, Control, Alt and Meta alone keep it hidden. Hover keeps its own look, on the focused item too, and a click focuses what it hits without the focus look.
 
-Under `@tvui-kit/adapter-solidtv` it is the `focusVisible` extension, which runs with the pointer (`usePointer`):
+Under `@tv-ui/adapter-solidtv` it is the `focusVisible` extension, which runs with the pointer (`usePointer`):
 
 ```tsx
-import { createRendererWith } from "@tvui-kit/adapter-solidtv";
-import { focusVisible } from "@tvui-kit/adapter-solidtv/focus-visible";
+import { createRendererWith } from "@tv-ui/adapter-solidtv";
+import { focusVisible } from "@tv-ui/adapter-solidtv/focus-visible";
 
 const { render } = createRendererWith([focusVisible]);
 ```
@@ -209,7 +209,7 @@ const { render } = createRendererWith([focusVisible]);
 Without `usePointer`, nothing of it runs, and an app that does not import it does not ship it. A look a component draws from its own focus state rather than from a `$focus` style (a slider's label, a number input's border, a menu's focused item) hides too: the adapter's optional `focusVisible()` says whether the focus look shows, and such a component reads it with `useFocusVisible()`, which is always `true` under an adapter without it. A component of your own does the same:
 
 ```tsx
-import { useFocusVisible } from "@tvui-kit/base";
+import { useFocusVisible } from "@tv-ui/base";
 
 const shown = useFocusVisible();
 const borderColor = () =>

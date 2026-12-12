@@ -10,7 +10,7 @@ The styled `List` is the base [List](/base/list) with the theme's `spacing.md` b
 ## Import
 
 ```tsx
-import { List, VirtualList } from "@tvui-kit/component";
+import { List, VirtualList } from "@tv-ui/component";
 ```
 
 ## Usage

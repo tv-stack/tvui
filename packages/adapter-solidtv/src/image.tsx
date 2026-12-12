@@ -1,9 +1,9 @@
 /** @jsxImportSource @solidtv/solid */
 // The image extension: the kit's `Image` host component, drawn by @solidtv/renderer's textures.
-// Opt-in: `createRendererWith([image], options, target)`, from `@tvui-kit/adapter-solidtv/image`.
+// Opt-in: `createRendererWith([image], options, target)`, from `@tv-ui/adapter-solidtv/image`.
 import { omit, runWithOwner, type Element } from "solid-js";
 import type { ElementNode, NodeProps } from "@solidtv/solid";
-import type { BoxProps, HostAdapterExtension, ImageFit, HostImageProps } from "@tvui-kit/base";
+import type { BoxProps, HostAdapterExtension, ImageFit, HostImageProps } from "@tv-ui/base";
 import { toNodeProps } from "./translate";
 
 /** `fit` as the renderer's texture options: `contain` and `cover` are resize modes, `fill` is none. */

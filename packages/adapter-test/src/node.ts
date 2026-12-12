@@ -1,6 +1,6 @@
 import { children as resolveChildren, createRenderEffect, createSignal, flush, untrack, type Accessor } from "solid-js";
-import { listStep, nextListIndex, type Direction, type Orientation } from "@tvui-kit/core";
-import type { BoxStyle, HostLayout, HostPointerEvent, StateName } from "@tvui-kit/base";
+import { listStep, nextListIndex, type Direction, type Orientation } from "@tv-ui/core";
+import type { BoxStyle, HostLayout, HostPointerEvent, StateName } from "@tv-ui/base";
 import type { TestHost } from "./adapter";
 
 export type TestNodeKind = "box" | "text" | "focusable" | "list" | "virtual" | "overlay" | "scope" | "image";

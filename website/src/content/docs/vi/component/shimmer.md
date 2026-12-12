@@ -10,7 +10,7 @@ order: 29
 ## Import
 
 ```tsx
-import { Shimmer } from "@tvui-kit/component";
+import { Shimmer } from "@tv-ui/component";
 ```
 
 ## Cách dùng

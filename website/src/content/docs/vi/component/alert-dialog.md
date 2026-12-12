@@ -12,7 +12,7 @@ Khác với dialog, một lần nhấn bên ngoài không đóng nó, và nó đ
 ## Import
 
 ```tsx
-import { AlertDialog } from "@tvui-kit/component";
+import { AlertDialog } from "@tv-ui/component";
 ```
 
 ## Cách dùng
@@ -207,7 +207,7 @@ Khi mở, tiêu đề và mô tả được đọc lên ngay lập tức, ngắt
 
 ## Adapter
 
-Như [Dialog](/components/dialog#adapter): nó cần `Overlay` và `FocusScope`, các module `overlay` và `focusScope` của `@tvui-kit/adapter-solidtv`.
+Như [Dialog](/components/dialog#adapter): nó cần `Overlay` và `FocusScope`, các module `overlay` và `focusScope` của `@tv-ui/adapter-solidtv`.
 
 ## Theme token
 

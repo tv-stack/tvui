@@ -2,14 +2,15 @@ import { createInstance, type TFunction } from "i18next";
 import en from "./locales/en.json";
 import vi from "./locales/vi.json";
 
-// The site's languages. English is the default and lives at the unprefixed URLs (/tvui/...);
-// every other language gets its own prefix (/tvui/vi/...). To add one, see docs/translating
+// The site's languages. English is the default and lives at the unprefixed URLs (/tv-ui/...);
+// every other language gets its own prefix (/tv-ui/vi/...). To add one, see docs/translating
 // (src/content/docs/en/translating.md).
 export const LOCALES = ["en", "vi"] as const;
 export type Locale = (typeof LOCALES)[number];
 export const DEFAULT_LOCALE: Locale = "en";
 
 // localStorage keys of i18n/client.ts: the reader's own choice, and that the first-visit detection ran.
+// They keep the project's former name so a reader's saved language survives the rename.
 export const STORAGE_KEY = "tvui-lang";
 export const DETECTED_KEY = "tvui-lang-detected";
 
@@ -52,7 +53,7 @@ const base = () => import.meta.env.BASE_URL.replace(/\/$/, "");
 /**
  * A site path ("/base/button", "/" for home) in a language, with the base path: the URL GitHub
  * Pages serves without a redirect. Pages are built as x.html, served at /x; the English home is
- * the base path's index.html, served at /tvui/ (GitHub Pages redirects /tvui to it).
+ * the base path's index.html, served at /tv-ui/ (GitHub Pages redirects /tv-ui to it).
  */
 export function localeHref(locale: Locale, path: string): string {
   const prefix = locale === DEFAULT_LOCALE ? "" : `/${locale}`;

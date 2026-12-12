@@ -1,5 +1,5 @@
 // Live version of the example on docs/base/theme.
-import { Box, List, ThemeProvider, useTheme, type ThemeTokens } from "@tvui-kit/base";
+import { Box, List, ThemeProvider, useTheme, type ThemeTokens } from "@tv-ui/base";
 
 const myTheme: ThemeTokens = {
   colors: {

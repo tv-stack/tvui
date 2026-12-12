@@ -5,24 +5,24 @@ group: Base
 order: 14
 ---
 
-`usePointer` bật nhập liệu bằng con trỏ cho toàn bộ ứng dụng: LG Magic Remote, chuột trên máy tính, trackpad hoặc cảm ứng. Adapter cung cấp tính năng này: `@tvui-kit/adapter-solidtv` kiểm tra va chạm (hit-test) trên cây node, và mọi component của tvui đều được xây dựng để hoạt động với nó. Remote vẫn hoạt động y như trước. Focus của phím và con trỏ tách biệt nhau: rê chuột chỉ đánh dấu thứ nằm dưới con trỏ, còn focus chỉ di chuyển bằng một phím, một cú click hoặc một cú chạm.
+`usePointer` bật nhập liệu bằng con trỏ cho toàn bộ ứng dụng: LG Magic Remote, chuột trên máy tính, trackpad hoặc cảm ứng. Adapter cung cấp tính năng này: `@tv-ui/adapter-solidtv` kiểm tra va chạm (hit-test) trên cây node, và mọi component của tv-ui đều được xây dựng để hoạt động với nó. Remote vẫn hoạt động y như trước. Focus của phím và con trỏ tách biệt nhau: rê chuột chỉ đánh dấu thứ nằm dưới con trỏ, còn focus chỉ di chuyển bằng một phím, một cú click hoặc một cú chạm.
 
 ## Import
 
 ```tsx
-import { usePointer } from "@tvui-kit/base";
+import { usePointer } from "@tv-ui/base";
 // or, with the styled kit:
-import { usePointer } from "@tvui-kit/component";
+import { usePointer } from "@tv-ui/component";
 ```
 
 ## Cách dùng
 
-Gọi hàm này một lần, gần gốc ứng dụng. Với `@tvui-kit/adapter-solidtv`, hãy gọi sau `useFocusManager` của @solidtv/solid:
+Gọi hàm này một lần, gần gốc ứng dụng. Với `@tv-ui/adapter-solidtv`, hãy gọi sau `useFocusManager` của @solidtv/solid:
 
 ```tsx
-import { createRenderer } from "@tvui-kit/adapter-solidtv";
+import { createRenderer } from "@tv-ui/adapter-solidtv";
 import { useFocusManager } from "@solidtv/solid/primitives";
-import { usePointer } from "@tvui-kit/component";
+import { usePointer } from "@tv-ui/component";
 
 const { render } = createRenderer();
 
@@ -67,7 +67,7 @@ usePointer({ enabled: pointerOn });
 
 ## Adapter
 
-`usePointer` gọi `usePointer` của adapter. Với `@tvui-kit/adapter-solidtv`, nó gán trạng thái `$hover` cho node dưới chuột và CSS `cursor` của canvas (trong cùng bước hover đã được điều tiết, và chỉ khi hình con trỏ đổi), chuyển focus và bấm khi click, biến con lăn thành các phím mũi tên, và theo dõi các lần nhấn bằng chuột và cảm ứng cho `Focusable` có `onPointerDown`; nó cần `useFocusManager` đang chạy. Extension tùy chọn `touch` của nó (`@tvui-kit/adapter-solidtv/touch`) bỏ các sự kiện chuột mà trình duyệt tự tạo sau một cú chạm, nên cảm ứng không bao giờ hover hay đổi hình con trỏ, và giao mọi cử chỉ cho canvas (trang không bị kéo hay phóng to). Adapter kiểm thử chỉ ghi lại các tùy chọn và không làm gì khác.
+`usePointer` gọi `usePointer` của adapter. Với `@tv-ui/adapter-solidtv`, nó gán trạng thái `$hover` cho node dưới chuột và CSS `cursor` của canvas (trong cùng bước hover đã được điều tiết, và chỉ khi hình con trỏ đổi), chuyển focus và bấm khi click, biến con lăn thành các phím mũi tên, và theo dõi các lần nhấn bằng chuột và cảm ứng cho `Focusable` có `onPointerDown`; nó cần `useFocusManager` đang chạy. Extension tùy chọn `touch` của nó (`@tv-ui/adapter-solidtv/touch`) bỏ các sự kiện chuột mà trình duyệt tự tạo sau một cú chạm, nên cảm ứng không bao giờ hover hay đổi hình con trỏ, và giao mọi cử chỉ cho canvas (trang không bị kéo hay phóng to). Adapter kiểm thử chỉ ghi lại các tùy chọn và không làm gì khác.
 
 ## Trợ năng
 

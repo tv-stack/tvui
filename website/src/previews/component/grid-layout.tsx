@@ -1,7 +1,7 @@
 // Live versions of the examples on docs/component/grid-layout.
 import { createSignal } from "solid-js";
-import { Box, Button, GridItem, GridLayout, Image, List, Text, useTheme, type GridArea } from "@tvui-kit/component";
-import { gridEditor } from "@tvui-kit/component/grid-layout/edit";
+import { Box, Button, GridItem, GridLayout, Image, List, Text, useTheme, type GridArea } from "@tv-ui/component";
+import { gridEditor } from "@tv-ui/component/grid-layout/edit";
 import { img } from "../assets";
 
 function Line(props: { children: string; muted?: boolean }) {

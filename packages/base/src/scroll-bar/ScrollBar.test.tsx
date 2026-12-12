@@ -1,7 +1,7 @@
 import { afterEach, expect, test, vi } from "vitest";
 import { createSignal, flush } from "solid-js";
-import { createTestHost, mount, type TestNode } from "@tvui-kit/adapter-test";
-import { Box, useScrollBar, type HostScroll, type HostScrollBarInput, type HostScrollMetrics, type ScrollBarFeature } from "@tvui-kit/base";
+import { createTestHost, mount, type TestNode } from "@tv-ui/adapter-test";
+import { Box, useScrollBar, type HostScroll, type HostScrollBarInput, type HostScrollMetrics, type ScrollBarFeature } from "@tv-ui/base";
 import { ScrollBar, ScrollBarProvider, scrollBar, scrollBarRect } from ".";
 
 /** A host whose `scroll` is driven by the test: metrics it sets, and what the bar asked for. */

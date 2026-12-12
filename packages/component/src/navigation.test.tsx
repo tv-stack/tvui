@@ -1,6 +1,6 @@
 import { expect, test, vi } from "vitest";
 import { flush } from "solid-js";
-import { mount, type TestNode } from "@tvui-kit/adapter-test";
+import { mount, type TestNode } from "@tv-ui/adapter-test";
 import { darkTheme } from "./theme";
 import { Tabs } from "./tabs";
 import { Pagination } from "./pagination";

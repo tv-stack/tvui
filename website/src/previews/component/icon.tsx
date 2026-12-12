@@ -1,8 +1,8 @@
 // Live versions of the examples on docs/component/icon.
 import { For, createSignal } from "solid-js";
-import { Box, Focusable, Icon, List, Text, type IconData, useTheme } from "@tvui-kit/component";
-import * as icons from "@tvui-kit/component/icons";
-import { bell, chevronRight, heart, loaderCircle, play, search, settings, star, starHalf, user } from "@tvui-kit/component/icons";
+import { Box, Focusable, Icon, List, Text, type IconData, useTheme } from "@tv-ui/component";
+import * as icons from "@tv-ui/component/icons";
+import { bell, chevronRight, heart, loaderCircle, play, search, settings, star, starHalf, user } from "@tv-ui/component/icons";
 import { img } from "../assets";
 
 export const usage = () => (

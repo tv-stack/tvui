@@ -7,14 +7,14 @@ order: 47
 
 `GridLayout` places items on a grid of equal columns and fixed-height rows: a home screen of tiles, a dashboard of widgets. Each `GridItem` fills an area (a column, a row and how many of each it spans). The arrows move focus to the item on that side, and leave the grid at its edges.
 
-With an editor from `@tvui-kit/base/grid-layout/edit`, the user rearranges the grid: OK picks an item up, the arrows move and resize it, and the others make room. A pointer drags items and their corners. The editor is a separate module: a grid that is only shown does not ship it.
+With an editor from `@tv-ui/base/grid-layout/edit`, the user rearranges the grid: OK picks an item up, the arrows move and resize it, and the others make room. A pointer drags items and their corners. The editor is a separate module: a grid that is only shown does not ship it.
 
 ## Import
 
 ```tsx
-import { GridItem, GridLayout, type GridArea } from "@tvui-kit/base";
+import { GridItem, GridLayout, type GridArea } from "@tv-ui/base";
 // Only for editing:
-import { gridEditor } from "@tvui-kit/base/grid-layout/edit";
+import { gridEditor } from "@tv-ui/base/grid-layout/edit";
 ```
 
 ## Usage
@@ -115,10 +115,10 @@ An area with `locked: true` is neither moved nor pushed away; `minColSpan`, `max
 
 ### Layout arithmetic
 
-The grid's arithmetic is in `@tvui-kit/core`: `gridRect` (where an area sits in pixels), `gridCellAt` (the cell under a point), `gridNeighbor` (the item an arrow goes to) and `gridReadingOrder`. Editing is in `@tvui-kit/core/grid-edit`: `moveArea`, `resizeArea`, `compactAreas`, and `reflowAreas`, which lays a layout out again on fewer columns (a narrower screen):
+The grid's arithmetic is in `@tv-ui/core`: `gridRect` (where an area sits in pixels), `gridCellAt` (the cell under a point), `gridNeighbor` (the item an arrow goes to) and `gridReadingOrder`. Editing is in `@tv-ui/core/grid-edit`: `moveArea`, `resizeArea`, `compactAreas`, and `reflowAreas`, which lays a layout out again on fewer columns (a narrower screen):
 
 ```tsx
-import { reflowAreas } from "@tvui-kit/core/grid-edit";
+import { reflowAreas } from "@tv-ui/core/grid-edit";
 
 const narrow = reflowAreas(areas, 2);
 ```

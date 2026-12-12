@@ -12,7 +12,7 @@ Badge không nhận focus và không được đọc: hãy nói điều nó th�
 ## Import
 
 ```tsx
-import { Badge } from "@tvui-kit/component";
+import { Badge } from "@tv-ui/component";
 ```
 
 ## Cách dùng
@@ -257,7 +257,7 @@ Badge không nhận input con trỏ: hover và click tới control bao quanh ho�
 
 ## Trợ năng
 
-Badge chỉ được vẽ, không được đọc. Thêm điều nó thể hiện vào label của control mà nó thuộc về: `badgeLabel(count, max?, noun?)` từ `@tvui-kit/core` cho `"3 new"`, `"12 unread"` hoặc `"more than 99 new"`, và `""` khi không có, nên label sẽ là `"Messages, " + badgeLabel(3, 99, "unread")`. Một chấm chỉ có nghĩa nếu label nói ra (`"Ada Lovelace, online"`).
+Badge chỉ được vẽ, không được đọc. Thêm điều nó thể hiện vào label của control mà nó thuộc về: `badgeLabel(count, max?, noun?)` từ `@tv-ui/core` cho `"3 new"`, `"12 unread"` hoặc `"more than 99 new"`, và `""` khi không có, nên label sẽ là `"Messages, " + badgeLabel(3, 99, "unread")`. Một chấm chỉ có nghĩa nếu label nói ra (`"Ada Lovelace, online"`).
 
 ## Adapter
 

@@ -12,14 +12,14 @@ Một ảnh không phải điểm dừng focus. Để bấm được một ảnh
 ## Import
 
 ```tsx
-import { Image } from "@tvui-kit/component";
+import { Image } from "@tv-ui/component";
 ```
 
 Ảnh được vẽ bởi module image tuỳ chọn của adapter, thêm vào nơi tạo app (xem [Adapter](#adapter)):
 
 ```tsx
-import { createRendererWith } from "@tvui-kit/adapter-solidtv";
-import { image } from "@tvui-kit/adapter-solidtv/image";
+import { createRendererWith } from "@tv-ui/adapter-solidtv";
+import { image } from "@tv-ui/adapter-solidtv/image";
 
 const { render } = createRendererWith([image]);
 ```
@@ -293,7 +293,7 @@ Mọi prop của [Image base](/base/image), cùng với:
 
 ## Adapter
 
-`Image` vẽ bằng host component `Image` tuỳ chọn của adapter. Với `@tvui-kit/adapter-solidtv` đó là module tuỳ chọn `image` (`@tvui-kit/adapter-solidtv/image`): một `<view src>` có `fit` thành `resizeMode` của renderer, `tint` là màu của node, và việc tải xong hay lỗi đến từ sự kiện `loaded` và `failed` của renderer. Renderer tải ảnh khi nó lần đầu xuất hiện trên màn hình. Không có module này, mọi Image hiện fallback, nên một app không hiện ảnh nào không phải mang theo module.
+`Image` vẽ bằng host component `Image` tuỳ chọn của adapter. Với `@tv-ui/adapter-solidtv` đó là module tuỳ chọn `image` (`@tv-ui/adapter-solidtv/image`): một `<view src>` có `fit` thành `resizeMode` của renderer, `tint` là màu của node, và việc tải xong hay lỗi đến từ sự kiện `loaded` và `failed` của renderer. Renderer tải ảnh khi nó lần đầu xuất hiện trên màn hình. Không có module này, mọi Image hiện fallback, nên một app không hiện ảnh nào không phải mang theo module.
 
 ## Theme token
 

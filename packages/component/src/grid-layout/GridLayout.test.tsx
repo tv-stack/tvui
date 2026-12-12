@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
-import { mount, type TestNode } from "@tvui-kit/adapter-test";
-import type { GridArea } from "@tvui-kit/core";
+import { mount, type TestNode } from "@tv-ui/adapter-test";
+import type { GridArea } from "@tv-ui/core";
 import { darkTheme } from "../theme";
 import { GridItem, GridLayout } from "./GridLayout";
 import { gridEditor } from "./edit";

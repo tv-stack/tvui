@@ -1,8 +1,8 @@
 // The docs' base examples are unstyled; previews add this one look so items and focus are visible.
 // Its colors come from the theme of the frame the preview is shown in (dark or light), so every base
 // preview reads in both. Every key a state sets has a base value, so leaving the state restores it.
-import type { BoxStyleSheet, Color } from "@tvui-kit/base";
-import { useTheme } from "@tvui-kit/component";
+import type { BoxStyleSheet, Color } from "@tv-ui/base";
+import { useTheme } from "@tv-ui/component";
 
 /** The frame theme's colors, under the names the base previews use. */
 export interface Palette {

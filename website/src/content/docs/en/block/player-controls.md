@@ -10,7 +10,7 @@ order: 49
 ## Import
 
 ```tsx
-import { PlayerControls, formatTime } from "@tvui-kit/block/player-controls";
+import { PlayerControls, formatTime } from "@tv-ui/block/player-controls";
 ```
 
 ## Usage
@@ -71,7 +71,7 @@ With [`usePointer`](/base/pointer) running, hovering a control shows its hover l
 Clicking or dragging on the timeline to seek is opt-in, so an app driven only by a remote does not ship it. Import `pointerSeek` from its own subpath and pass it in `timelineExtensions`:
 
 ```tsx
-import { pointerSeek } from "@tvui-kit/block/player-controls/pointer-seek";
+import { pointerSeek } from "@tv-ui/block/player-controls/pointer-seek";
 
 <PlayerControls {...props} timelineExtensions={[pointerSeek()]} />;
 ```

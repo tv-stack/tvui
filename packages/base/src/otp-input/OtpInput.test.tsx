@@ -1,5 +1,5 @@
 import { expect, test, vi } from "vitest";
-import { mount, type TestNode } from "@tvui-kit/adapter-test";
+import { mount, type TestNode } from "@tv-ui/adapter-test";
 import { OtpInput, type OtpInputProps } from "./OtpInput";
 
 const chars = (root: TestNode) => root.children.map((cell) => cell.children.find((n) => n.kind === "text")?.text ?? "");

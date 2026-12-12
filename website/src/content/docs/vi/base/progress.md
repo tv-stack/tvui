@@ -15,7 +15,7 @@ import {
   ProgressCircle,
   createProgress,
   type ProgressStateProps,
-} from "@tvui-kit/base";
+} from "@tv-ui/base";
 ```
 
 ## Cách dùng
@@ -232,15 +232,15 @@ Không xử lý con trỏ: hover và click đi xuyên qua tới những gì nằ
 
 - `label` gọi tên công việc; trình đọc màn hình đọc nó kèm giá trị: `"Downloading, 45 percent"`, `"Installing, 3 of 10 files"`, hoặc `"Connecting, busy"` khi không xác định.
 - `announceEvery` đọc các mốc thay vì mọi thay đổi, để trình đọc màn hình không bị dồn dập; mốc 100 phần trăm luôn được đọc.
-- Chuyển động theo cài đặt giảm chuyển động của nền tảng (với `@tvui-kit/adapter-solidtv/motion`) và `motion.reduced` của theme: tiến trình không xác định nhấp nháy tại chỗ, và thay đổi giá trị nhảy thẳng.
+- Chuyển động theo cài đặt giảm chuyển động của nền tảng (với `@tv-ui/adapter-solidtv/motion`) và `motion.reduced` của theme: tiến trình không xác định nhấp nháy tại chỗ, và thay đổi giá trị nhảy thẳng.
 
 ## Adapter
 
-Chạy trên mọi adapter: các box, một vùng cắt và đồng hồ khung hình của adapter. Vòng lặp không xác định chạy trên `frames` khi adapter có nó (`motion` trong `@tvui-kit/adapter-solidtv`: các animation frame của trình duyệt), nếu không thì trên một bộ hẹn giờ; một trang không có vòng lặp nào đang chạy thì không tốn gì. Xem [Host components](/base/host#chuyển-động).
+Chạy trên mọi adapter: các box, một vùng cắt và đồng hồ khung hình của adapter. Vòng lặp không xác định chạy trên `frames` khi adapter có nó (`motion` trong `@tv-ui/adapter-solidtv`: các animation frame của trình duyệt), nếu không thì trên một bộ hẹn giờ; một trang không có vòng lặp nào đang chạy thì không tốn gì. Xem [Host components](/base/host#chuyển-động).
 
 ```tsx
-import { createRendererWith } from "@tvui-kit/adapter-solidtv";
-import { motion } from "@tvui-kit/adapter-solidtv/motion";
+import { createRendererWith } from "@tv-ui/adapter-solidtv";
+import { motion } from "@tv-ui/adapter-solidtv/motion";
 
 createRendererWith([motion]).render(() => <App />);
 ```

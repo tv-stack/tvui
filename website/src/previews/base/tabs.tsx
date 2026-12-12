@@ -1,6 +1,6 @@
 // Live versions of the examples on docs/base/tabs.
 import { createSignal } from "solid-js";
-import { Box, Button, List, Tabs, Text, type TabItem } from "@tvui-kit/base";
+import { Box, Button, List, Tabs, Text, type TabItem } from "@tv-ui/base";
 import { useLook, usePalette, type Palette } from "./look";
 
 const items: TabItem[] = [

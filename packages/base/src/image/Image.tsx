@@ -1,5 +1,5 @@
 import { Show, children, createEffect, createSignal, omit, untrack, type Element } from "solid-js";
-import type { Color } from "@tvui-kit/core";
+import type { Color } from "@tv-ui/core";
 import { Box, HostImage, useHasImages, type BoxProps, type ImageFit, type ImageSize, type Motion, type OmitProps } from "../host";
 
 export type { ImageFit, ImageSize } from "../host";

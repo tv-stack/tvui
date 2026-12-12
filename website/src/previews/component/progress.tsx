@@ -1,5 +1,5 @@
 // Live versions of the examples on docs/component/progress.
-import { Box, Button, List, Progress, ProgressCircle, Text } from "@tvui-kit/component";
+import { Box, Button, List, Progress, ProgressCircle, Text } from "@tv-ui/component";
 import { createTicker } from "../ticker";
 
 export const usage = () => <Progress label="Downloading update" value={45} showValue />;

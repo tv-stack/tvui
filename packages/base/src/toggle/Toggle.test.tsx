@@ -1,6 +1,6 @@
 import { expect, test, vi } from "vitest";
 import { createRoot, createSignal, flush } from "solid-js";
-import { mount } from "@tvui-kit/adapter-test";
+import { mount } from "@tv-ui/adapter-test";
 import { Toggle, createToggle } from "./Toggle";
 
 test("uncontrolled toggle flips on Enter and announces its state", async () => {

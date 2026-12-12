@@ -10,7 +10,7 @@ order: 45
 ## Import
 
 ```tsx
-import { Label } from "@tvui-kit/base";
+import { Label } from "@tv-ui/base";
 ```
 
 ## Usage
@@ -67,7 +67,7 @@ Every [Box](/base/host#box) prop except `children`, `direction`, `justify` and `
 | `highlightColor` | `Color` | `textColor` | The highlighted text's color. |
 | `highlightBackground` | `Color` | | A fill behind highlighted text. |
 
-`highlightRuns(text, query, options)` and `maskText(text, char)` from `@tvui-kit/core` give the same pieces for a text of your own.
+`highlightRuns(text, query, options)` and `maskText(text, char)` from `@tv-ui/core` give the same pieces for a text of your own.
 
 ## Focus and remote keys
 

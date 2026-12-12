@@ -14,9 +14,9 @@ import {
   type Motion,
   type OmitProps,
   useFocusVisible,
-} from "@tvui-kit/base";
-import type { CarouselAlign } from "@tvui-kit/core";
-import { chevronDown, chevronLeft, chevronRight, chevronUp, pause, play } from "@tvui-kit/core/icons";
+} from "@tv-ui/base";
+import type { CarouselAlign } from "@tv-ui/core";
+import { chevronDown, chevronLeft, chevronRight, chevronUp, pause, play } from "@tv-ui/core/icons";
 import { Icon } from "../icon";
 import { useTheme } from "../theme";
 

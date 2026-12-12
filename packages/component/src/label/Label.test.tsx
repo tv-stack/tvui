@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
-import { withAlpha } from "@tvui-kit/core";
-import { mount } from "@tvui-kit/adapter-test";
+import { withAlpha } from "@tv-ui/core";
+import { mount } from "@tv-ui/adapter-test";
 import { darkTheme } from "../theme";
 import { Label } from "./Label";
 

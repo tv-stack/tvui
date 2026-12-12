@@ -1,6 +1,6 @@
 // Live versions of the examples on docs/base/image.
 import { For, createSignal } from "solid-js";
-import { Box, Button, Image, List, Text, type ImageStatus } from "@tvui-kit/base";
+import { Box, Button, Image, List, Text, type ImageStatus } from "@tv-ui/base";
 import { img, titles } from "../assets";
 import { usePalette } from "./look";
 

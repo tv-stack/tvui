@@ -1,6 +1,6 @@
 // Live versions of the examples on docs/block/search.
 import { createMemo, createSignal } from "solid-js";
-import { SearchPanel } from "@tvui-kit/block/search";
+import { SearchPanel } from "@tv-ui/block/search";
 import { posters } from "./data";
 
 export const usage = () => {

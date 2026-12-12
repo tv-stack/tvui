@@ -1,8 +1,8 @@
 // Atomic inline tokens in a text field: a person after `@`, a document, a tag, drawn as chips in the
-// text. Opt-in: `extensions={[tokens({ table })]}` on an Input, from `@tvui-kit/base/input/tokens`.
-// The editing model (one private-use character per token) is `@tvui-kit/core/text-tokens`. The
+// text. Opt-in: `extensions={[tokens({ table })]}` on an Input, from `@tv-ui/base/input/tokens`.
+// The editing model (one private-use character per token) is `@tv-ui/core/text-tokens`. The
 // suggestions and the preview need an adapter with `Overlay` and `bounds` (`overlay` from
-// `@tvui-kit/adapter-solidtv`); without them, tokens still insert, draw and edit.
+// `@tv-ui/adapter-solidtv`); without them, tokens still insert, draw and edit.
 import { For, createEffect, createMemo, createSignal, untrack, type Element } from "solid-js";
 import {
   deriveTokens,
@@ -16,12 +16,12 @@ import {
   type TokenPlace,
   type TokenRule,
   type TokenTable,
-} from "@tvui-kit/core/text-tokens";
-import type { Color } from "@tvui-kit/core";
+} from "@tv-ui/core/text-tokens";
+import type { Color } from "@tv-ui/core";
 import { Box, Focusable, Overlay, Text, useBounds, useFocus, useMeasureText, type HostNode } from "../../host";
 import type { TextFieldExtension } from "../createTextField";
 
-export * from "@tvui-kit/core/text-tokens";
+export * from "@tv-ui/core/text-tokens";
 
 /** How a chip, the suggestions and the preview look. The styled kit passes its theme's. */
 export interface TokenLook {
@@ -120,7 +120,7 @@ export function tokens(options: TokensOptions): TextFieldExtension {
   return (field, props, place, view) => {
     const reason = untrack(() => tokenSupport(props));
     if (reason) {
-      console.warn(`tvui-kit: tokens: ${reason}`);
+      console.warn(`tv-ui: tokens: ${reason}`);
       return;
     }
     const { table } = options;

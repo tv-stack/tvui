@@ -1,6 +1,6 @@
 // The styled Input and a styled RadioGroup: what the radio modules cost.
-import { createRenderer } from "@tvui-kit/adapter-solidtv";
-import { Input, RadioGroup } from "@tvui-kit/component";
+import { createRenderer } from "@tv-ui/adapter-solidtv";
+import { Input, RadioGroup } from "@tv-ui/component";
 
 createRenderer().render(() => (
   <>

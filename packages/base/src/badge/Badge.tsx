@@ -1,5 +1,5 @@
 import { Show, children, createSignal, omit, type Element } from "solid-js";
-import { badgeText, type Color } from "@tvui-kit/core";
+import { badgeText, type Color } from "@tv-ui/core";
 import { Box, Text, useMeasureText, type BoxProps, type HostLayout, type Motion, type OmitProps } from "../host";
 
 /** Which corner of its content a badge sits on. */

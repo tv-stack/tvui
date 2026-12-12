@@ -1,6 +1,6 @@
 // Live versions of the examples on docs/component/alert-dialog.
 import { createSignal, onCleanup } from "solid-js";
-import { AlertDialog, Box, Button, List } from "@tvui-kit/component";
+import { AlertDialog, Box, Button, List } from "@tv-ui/component";
 import { Caption, StatusMark } from "../shared/overlays";
 
 export const usage = () => {

@@ -10,7 +10,7 @@ order: 45
 ## Import
 
 ```tsx
-import { Label } from "@tvui-kit/base";
+import { Label } from "@tv-ui/base";
 ```
 
 ## Cách dùng
@@ -67,7 +67,7 @@ Mọi prop của [Box](/base/host#box) trừ `children`, `direction`, `justify` 
 | `highlightColor` | `Color` | `textColor` | Màu chữ được tô sáng. |
 | `highlightBackground` | `Color` | | Nền phía sau chữ được tô sáng. |
 
-`highlightRuns(text, query, options)` và `maskText(text, char)` từ `@tvui-kit/core` cho ra các phần tương tự cho chữ của riêng bạn.
+`highlightRuns(text, query, options)` và `maskText(text, char)` từ `@tv-ui/core` cho ra các phần tương tự cho chữ của riêng bạn.
 
 ## Focus và phím remote
 

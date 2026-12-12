@@ -10,7 +10,7 @@ order: 47
 ## Import
 
 ```tsx
-import { TitleDetail } from "@tvui-kit/block/title-detail";
+import { TitleDetail } from "@tv-ui/block/title-detail";
 ```
 
 ## Usage
@@ -54,7 +54,7 @@ import { TitleDetail } from "@tvui-kit/block/title-detail";
 | `children` | `Element` | | Sections below the header; each is one stop for Up and Down. |
 | `width` | `number` | the stage's width | `useViewport()`: 1920 on a TV, the window's on a desktop app that grows its stage. |
 | `height` | `number` | the stage's height | `useViewport()`: 1080 on a TV. |
-| `scrollBar` | `ScrollBarFeature` | the app's default bar | A scroll bar over the screen's right edge, for the pointer and the finger: `scrollBar()` from [`@tvui-kit/component/scroll-bar`](/components/scroll-bar). Without it, the default bar of the nearest [`ScrollBarProvider`](/components/scroll-bar) (`bar`); without that, none. |
+| `scrollBar` | `ScrollBarFeature` | the app's default bar | A scroll bar over the screen's right edge, for the pointer and the finger: `scrollBar()` from [`@tv-ui/component/scroll-bar`](/components/scroll-bar). Without it, the default bar of the nearest [`ScrollBarProvider`](/components/scroll-bar) (`bar`); without that, none. |
 
 ## Focus and remote keys
 

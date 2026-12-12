@@ -9,7 +9,7 @@
 //   scripts/size-baseline.json by more than noise.
 // - Every other app shows what one feature (or one more component) costs on top of the plain
 //   styled Input.
-// - Each block app (block-<name>.tsx) imports one block of @tvui-kit/block: it may contain only that
+// - Each block app (block-<name>.tsx) imports one block of @tv-ui/block: it may contain only that
 //   block's modules and those of the blocks it is built from (BLOCK_DEPS), and no opt-in Input
 //   module. block-root-hero imports the hero from the package root, to show the root tree-shakes the same.
 //   An opt-in module of a block (pointer-seek) may appear only in the app named after it, and a
@@ -55,7 +55,7 @@ const FOCUS_VISIBLE = /\/adapter-solidtv\/dist\/focus-visible\.js$/;
 // extension point itself (the `extensions` loop, the props an extension adds to the focusable, the
 // paste data argument, a caret blink that follows its prop); every feature lives in its own module.
 const NOISE = 0.01;
-// The folders of @tvui-kit/block's dist each block may pull in: itself, the blocks it is built from,
+// The folders of @tv-ui/block's dist each block may pull in: itself, the blocks it is built from,
 // and the internal shared helpers.
 const BLOCK_DEPS = {
   card: ["card"],
@@ -124,7 +124,7 @@ for (const file of apps) {
     if (!BLOCK_DEPS[block]) errors.push(`${name}: add "${block}" to BLOCK_DEPS in scripts/size-check.mjs`);
     const paths = r.modules.map((m) => m.replaceAll("\\", "/"));
     const blocks = paths.map((m) => BLOCK_MODULE.exec(m)).filter(Boolean);
-    if (blocks.length === 0) errors.push(`${name} contains no @tvui-kit/block module: is the package built?`);
+    if (blocks.length === 0) errors.push(`${name} contains no @tv-ui/block module: is the package built?`);
     const extra = blocks.filter((m) => !allowed.has(m[1] ?? "index")).map((m) => m[0]);
     if (extra.length) errors.push(`${name} contains other blocks' modules:\n    ${extra.join("\n    ")}`);
     const optIn = block.endsWith("-pointer-seek") ? [] : paths.filter((m) => BLOCK_OPT_IN.test(m));

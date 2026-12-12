@@ -1,6 +1,6 @@
 // Live versions of the examples on docs/base/tag.
 import { For, createSignal } from "solid-js";
-import { Box, List, Tag, Text } from "@tvui-kit/base";
+import { Box, List, Tag, Text } from "@tv-ui/base";
 import { usePalette, type Palette } from "./look";
 
 // A chosen chip ($pressed) turns to the text color, with text in the stage color on it.

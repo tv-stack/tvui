@@ -12,7 +12,7 @@ An avatar is not a focus stop: for a profile picker, put each one in a focusable
 ## Import
 
 ```tsx
-import { Avatar, AvatarGroup } from "@tvui-kit/component";
+import { Avatar, AvatarGroup } from "@tv-ui/component";
 ```
 
 Pictures are drawn with the adapter's opt-in image module (see [Adapters](#adapters)); initials need nothing.
@@ -164,7 +164,7 @@ function Profile(props: { name: string; src?: string; onPress: () => void }) {
 
 ### A group in a control
 
-A group says nothing to the announcer. `avatarGroupLabel(names, limit)` from `@tvui-kit/core` makes the words for the control it sits in: `"Ada Lovelace, Grace Hopper, Alan Turing and 2 more"`. Here the ring takes the button's color so the avatars cut out of it:
+A group says nothing to the announcer. `avatarGroupLabel(names, limit)` from `@tv-ui/core` makes the words for the control it sits in: `"Ada Lovelace, Grace Hopper, Alan Turing and 2 more"`. Here the ring takes the button's color so the avatars cut out of it:
 
 <tv-preview name="component/avatar/groupLabel"></tv-preview>
 
@@ -236,7 +236,7 @@ Avatars are not announced. Name the person in the label of the control that hold
 
 ## Adapters
 
-Initials and placeholders are boxes and text and work on every adapter. Pictures need the adapter's `Image` host component: under `@tvui-kit/adapter-solidtv`, the `image` module (`createRendererWith([image])`). Without it, every avatar shows its initials.
+Initials and placeholders are boxes and text and work on every adapter. Pictures need the adapter's `Image` host component: under `@tv-ui/adapter-solidtv`, the `image` module (`createRendererWith([image])`). Without it, every avatar shows its initials.
 
 ## Theme tokens
 

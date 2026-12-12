@@ -7,12 +7,12 @@ order: 19
 
 `Popover` là một bảng không style phía trên ứng dụng, cạnh thứ đã mở nó: dưới một nút, bên cạnh một poster, tại điểm của một cú click chuột phải. Nó tự đặt mình ở phía bạn yêu cầu, lật sang phía bên kia khi không đủ chỗ, và được giữ trong một ranh giới (stage). Nó không có lớp phủ: ứng dụng vẫn hiện rõ. Như một dialog, nó nhận focus khi mở, giữ các phím mũi tên bên trong, đóng bằng Back hoặc một lần nhấn bên ngoài và trả focus lại.
 
-Việc đặt vị trí là `placeAnchored({ anchor, size, side, align, offset, boundary, margin, flip })` trong `@tvui-kit/core/overlay`, một hàm thuần.
+Việc đặt vị trí là `placeAnchored({ anchor, size, side, align, offset, boundary, margin, flip })` trong `@tv-ui/core/overlay`, một hàm thuần.
 
 ## Import
 
 ```tsx
-import { Popover, useOverlay, type PopoverProps } from "@tvui-kit/base";
+import { Popover, useOverlay, type PopoverProps } from "@tv-ui/base";
 ```
 
 ## Cách dùng
@@ -132,7 +132,7 @@ Focus đi vào khi nó mở và quay lại khi nó đóng. `announce` được �
 
 ## Adapter
 
-`Overlay`, `FocusScope`, `bounds(node)` (vị trí của anchor) và `viewport()`. `rightClick` trong `@tvui-kit/adapter-solidtv` báo các cú click chuột phải tới `onContextMenu`, cho `openAt`.
+`Overlay`, `FocusScope`, `bounds(node)` (vị trí của anchor) và `viewport()`. `rightClick` trong `@tv-ui/adapter-solidtv` báo các cú click chuột phải tới `onContextMenu`, cho `openAt`.
 
 ## Theme token
 

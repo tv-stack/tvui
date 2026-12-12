@@ -1,7 +1,7 @@
 // Live versions of the examples on docs/block/top-nav.
 import { createSignal } from "solid-js";
-import { Button, Text, useTheme } from "@tvui-kit/component";
-import { TopNav } from "@tvui-kit/block/top-nav";
+import { Button, Text, useTheme } from "@tv-ui/component";
+import { TopNav } from "@tv-ui/block/top-nav";
 
 const sections = [
   { id: "home", label: "Home" },

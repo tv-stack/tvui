@@ -1,11 +1,11 @@
 import { describe, expect, test, vi } from "vitest";
 import { flush } from "solid-js";
-import { mount } from "@tvui-kit/adapter-test";
+import { mount } from "@tv-ui/adapter-test";
 import { Input } from "./Input";
 import { ThemeProvider, darkTheme, lightTheme } from "../theme";
 import { contextMenu } from "./context-menu";
 import { touchMenu } from "./touch-menu";
-import type { TextField } from "@tvui-kit/base";
+import type { TextField } from "@tv-ui/base";
 
 const settle = async () => {
   for (let i = 0; i < 3; i++) {

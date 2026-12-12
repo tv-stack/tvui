@@ -12,7 +12,7 @@ Trên TV, thanh trượt là một điểm dừng focus. Các phím mũi tên d�
 ## Import
 
 ```tsx
-import { Slider } from "@tvui-kit/component";
+import { Slider } from "@tv-ui/component";
 ```
 
 ## Cách dùng
@@ -237,7 +237,7 @@ Mọi prop của [Slider của base](/base/slider) trừ các prop giao diện, 
 
 Khi giữ, một phím mũi tên nhanh dần: một bước mỗi lần trong những lần lặp đầu, rồi 2, rồi 5, rồi `largeStep` bước mỗi lần. Các phím mũi tên dọc theo thanh trượt vẫn bị giữ lại ngay cả ở hai đầu, nên phím đang giữ không đưa focus ra khỏi nó. Mỗi bước gọi `onValueChange`; một lần bấm gọi `onValueCommit` ngay, còn phím đang giữ gọi nó một phần tư giây sau khi được nhả.
 
-Khi con trỏ đang được dùng với một adapter ẩn dáng focus (`focusVisible` với `@tvui-kit/adapter-solidtv`), dáng của nút kéo đang hoạt động và màu sáng hơn của nhãn cũng không được vẽ. Focus vẫn ở nguyên chỗ, và phím kế tiếp vẽ lại nó (xem [Host components](/base/host#dáng-focus-khi-dùng-con-trỏ)).
+Khi con trỏ đang được dùng với một adapter ẩn dáng focus (`focusVisible` với `@tv-ui/adapter-solidtv`), dáng của nút kéo đang hoạt động và màu sáng hơn của nhãn cũng không được vẽ. Focus vẫn ở nguyên chỗ, và phím kế tiếp vẽ lại nó (xem [Host components](/base/host#dáng-focus-khi-dùng-con-trỏ)).
 
 ## Chuột và con trỏ
 
@@ -259,7 +259,7 @@ Khi nhận focus, trình đọc màn hình đọc nhãn, vai trò và giá trị
 
 ## Adapter
 
-Chạy được trên mọi adapter có `onKeyDown` và các handler con trỏ của `Focusable` (`onPointerDown`, `onPointerMove`, `onPointerUp`). Với `@tvui-kit/adapter-solidtv`, các thao tác kéo bằng chuột và cảm ứng đi tới thanh trượt và kéo bằng cảm ứng không cuộn trang; việc lặp phím do nền tảng cung cấp.
+Chạy được trên mọi adapter có `onKeyDown` và các handler con trỏ của `Focusable` (`onPointerDown`, `onPointerMove`, `onPointerUp`). Với `@tv-ui/adapter-solidtv`, các thao tác kéo bằng chuột và cảm ứng đi tới thanh trượt và kéo bằng cảm ứng không cuộn trang; việc lặp phím do nền tảng cung cấp.
 
 ## Theme token
 

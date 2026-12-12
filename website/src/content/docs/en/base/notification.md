@@ -7,7 +7,7 @@ order: 21
 
 A notification, or toast, is a short message that shows in a place on the stage and goes by itself. The base gives you the state and behavior: `createToaster()` makes a store you call from anywhere, and `Toaster` draws its toasts in stacks above the app with a `render` function you write. It handles the timers (paused while the focus or pointer is on a toast), at most `max` toasts per place with the rest waiting, Back on a focused toast, the focus going back, and speaking each toast.
 
-The list rules (adding, replacing by id, what shows where, the clock) are plain functions in `@tvui-kit/core/toast`: `upsertToast`, `removeToast`, `visibleToasts`, `toastPlacements`, `startClock`, `pauseClock`, `resumeClock`, `clockLeft`, `toastAnnouncement`.
+The list rules (adding, replacing by id, what shows where, the clock) are plain functions in `@tv-ui/core/toast`: `upsertToast`, `removeToast`, `visibleToasts`, `toastPlacements`, `startClock`, `pauseClock`, `resumeClock`, `clockLeft`, `toastAnnouncement`.
 
 ## Import
 
@@ -19,7 +19,7 @@ import {
   type ToastControl,
   type ToastOptions,
   type ToasterStore,
-} from "@tvui-kit/base";
+} from "@tv-ui/base";
 ```
 
 ## Usage
@@ -98,7 +98,7 @@ Each new toast is spoken once with `toastAnnouncement`: `"Error"` or `"Warning"`
 
 ## Adapters
 
-`Overlay` (one per place, at `layer`), `FocusScope` (for the focus inside a toast and Back), `viewport()` and `activeNode()`: the `overlay` and `focusScope` modules of `@tvui-kit/adapter-solidtv`.
+`Overlay` (one per place, at `layer`), `FocusScope` (for the focus inside a toast and Back), `viewport()` and `activeNode()`: the `overlay` and `focusScope` modules of `@tv-ui/adapter-solidtv`.
 
 ## Theme tokens
 

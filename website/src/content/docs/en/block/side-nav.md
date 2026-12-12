@@ -10,7 +10,7 @@ order: 46
 ## Import
 
 ```tsx
-import { SideNav } from "@tvui-kit/block/side-nav";
+import { SideNav } from "@tv-ui/block/side-nav";
 ```
 
 ## Usage

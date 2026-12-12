@@ -1,7 +1,7 @@
 // Every loading indicator, with the adapter's motion extension (animation frames, reduced motion).
-import { createRendererWith } from "@tvui-kit/adapter-solidtv";
-import { motion } from "@tvui-kit/adapter-solidtv/motion";
-import { Input, Progress, ProgressCircle, Shimmer, Skeleton, Spinner } from "@tvui-kit/component";
+import { createRendererWith } from "@tv-ui/adapter-solidtv";
+import { motion } from "@tv-ui/adapter-solidtv/motion";
+import { Input, Progress, ProgressCircle, Shimmer, Skeleton, Spinner } from "@tv-ui/component";
 
 createRendererWith([motion]).render(() => (
   <>

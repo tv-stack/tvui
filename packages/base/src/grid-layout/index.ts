@@ -1,2 +1,2 @@
 export * from "./GridLayout";
-export type { GridArea, GridRect, GridMetrics } from "@tvui-kit/core";
+export type { GridArea, GridRect, GridMetrics } from "@tv-ui/core";

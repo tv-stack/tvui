@@ -1,7 +1,7 @@
 // The styled right-click menu of an Input: `extensions={[contextMenu()]}`, from
-// `@tvui-kit/component/input/context-menu`. The base's menu, in the theme's look.
-import { contextMenu as baseContextMenu, type ContextMenuOptions } from "@tvui-kit/base/input/context-menu";
-import type { TextFieldExtension } from "@tvui-kit/base";
+// `@tv-ui/component/input/context-menu`. The base's menu, in the theme's look.
+import { contextMenu as baseContextMenu, type ContextMenuOptions } from "@tv-ui/base/input/context-menu";
+import type { TextFieldExtension } from "@tv-ui/base";
 import { useTheme } from "../../theme";
 import { editMenuLook } from "../edit-menu";
 
@@ -12,7 +12,7 @@ export {
   type EditMenuItem,
   type EditMenuLook,
   type EditMenuProps,
-} from "@tvui-kit/base/input/context-menu";
+} from "@tv-ui/base/input/context-menu";
 
 /** The right-click menu (see the base's `contextMenu`), drawn in the theme. `look` overrides parts of it. */
 export function contextMenu(options: ContextMenuOptions = {}): TextFieldExtension {

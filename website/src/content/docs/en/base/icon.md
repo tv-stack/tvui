@@ -10,11 +10,11 @@ order: 41
 ## Import
 
 ```tsx
-import { Icon } from "@tvui-kit/base";
-import { heart, play } from "@tvui-kit/base/icons";
+import { Icon } from "@tv-ui/base";
+import { heart, play } from "@tv-ui/base/icons";
 ```
 
-`@tvui-kit/base/icons` holds the kit's 105 icons, each its own export, so an app ships only the ones it imports; see the styled [Icon](/components/icon#the-icon-set) for the list. Icons draw through the adapter's image module (see [Adapters](#adapters)).
+`@tv-ui/base/icons` holds the kit's 105 icons, each its own export, so an app ships only the ones it imports; see the styled [Icon](/components/icon#the-icon-set) for the list. Icons draw through the adapter's image module (see [Adapters](#adapters)).
 
 ## Usage
 
@@ -31,7 +31,7 @@ import { heart, play } from "@tvui-kit/base/icons";
 
 ### Icons of your own
 
-An icon is `IconData`: `{ body, viewBox? }`, the SVG elements of a stroke icon on a 24-unit square (or `viewBox`). `iconSvg(icon, options)` from `@tvui-kit/core` turns one into a complete SVG document, and `svgDataUrl(svg)` into an address, for a renderer of your own.
+An icon is `IconData`: `{ body, viewBox? }`, the SVG elements of a stroke icon on a 24-unit square (or `viewBox`). `iconSvg(icon, options)` from `@tv-ui/core` turns one into a complete SVG document, and `svgDataUrl(svg)` into an address, for a renderer of your own.
 
 ```tsx
 const subtitles: IconData = {
@@ -74,7 +74,7 @@ An icon is not announced. An icon-only button needs a `label` of its own.
 
 ## Adapters
 
-`Icon` draws through the host contract's optional `Image` component with `svg` set and the color as the tint, and spins with a `rotation` transition (part of [Box](/base/host#box) since this release). Under `@tvui-kit/adapter-solidtv`, add the `image` module; the renderer rasterizes the SVG at the drawn size, so it stays sharp. Without image support, an icon is an empty box of its size.
+`Icon` draws through the host contract's optional `Image` component with `svg` set and the color as the tint, and spins with a `rotation` transition (part of [Box](/base/host#box) since this release). Under `@tv-ui/adapter-solidtv`, add the `image` module; the renderer rasterizes the SVG at the drawn size, so it stays sharp. Without image support, an icon is an empty box of its size.
 
 ## Theme tokens
 

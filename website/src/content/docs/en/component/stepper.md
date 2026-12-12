@@ -10,7 +10,7 @@ order: 54
 ## Import
 
 ```tsx
-import { Stepper, type StepItem } from "@tvui-kit/component";
+import { Stepper, type StepItem } from "@tv-ui/component";
 ```
 
 ## Usage
@@ -162,7 +162,7 @@ Without `interactive` the stepper takes no focus. With it:
 - **OK** makes the focused step current.
 - Focus comes in on the current step.
 
-While the pointer is in use under an adapter that hides the focus look (`focusVisible` under `@tvui-kit/adapter-solidtv`), the focused step's look is not drawn either. The focus stays where it is, and the next key draws it again (see [Host components](/base/host#the-focus-look-under-the-pointer)).
+While the pointer is in use under an adapter that hides the focus look (`focusVisible` under `@tv-ui/adapter-solidtv`), the focused step's look is not drawn either. The focus stays where it is, and the next key draws it again (see [Host components](/base/host#the-focus-look-under-the-pointer)).
 
 ## Mouse and pointer
 
@@ -178,7 +178,7 @@ A step announces `"Step 2 of 4, Plan, current"`, then its description; statuses 
 
 ## Adapters
 
-Works on every adapter: it is built only from [host components](/base/host) and theme tokens, and sizes the labels with `measureText`. Under `@tvui-kit/adapter-solidtv`, round indicators draw through @solidtv/solid's default shaders (`registerDefaultShaders`).
+Works on every adapter: it is built only from [host components](/base/host) and theme tokens, and sizes the labels with `measureText`. Under `@tv-ui/adapter-solidtv`, round indicators draw through @solidtv/solid's default shaders (`registerDefaultShaders`).
 
 ## Theme tokens
 

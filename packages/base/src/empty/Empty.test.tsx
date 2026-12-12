@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { mount } from "@tvui-kit/adapter-test";
+import { mount } from "@tv-ui/adapter-test";
 import { Box, Text } from "../host";
 import { Button } from "../button";
 import { Empty } from "./Empty";

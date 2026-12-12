@@ -1,6 +1,6 @@
 // Live versions of the examples on docs/component/rating.
 import { createSignal } from "solid-js";
-import { Box, List, Rating, Text, useTheme } from "@tvui-kit/component";
+import { Box, List, Rating, Text, useTheme } from "@tv-ui/component";
 
 function Caption(props: { children: string }) {
   const theme = useTheme();

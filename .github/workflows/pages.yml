@@ -1,9 +1,9 @@
 name: Deploy docs to GitHub Pages
 
 # The docs site (website/), with the demo apps inside it (apps/ott at /apps/ott/preview/), goes to
-# this repository's own Pages: https://tv-stack.github.io/tvui/. The org's homepage and its apps
+# this repository's own Pages: https://tv-stack.github.io/tv-ui/. The org's homepage and its apps
 # gallery (https://tv-stack.github.io/ and /apps) are built in the tv-stack/tv-stack.github.io
-# repository, which this workflow does not touch. See the tvui-deploy skill.
+# repository, which this workflow does not touch. See the tv-ui-deploy skill.
 
 on:
   push:
@@ -33,8 +33,8 @@ jobs:
       - id: pages
         uses: actions/configure-pages@v5
       # "website..." builds the website and every workspace package it depends on, the OTT app
-      # (apps/ott) included: both read BASE_PATH (/tvui), and the site publishes the app at
-      # /tvui/apps/ott/preview/.
+      # (apps/ott) included: both read BASE_PATH (/tv-ui), and the site publishes the app at
+      # /tv-ui/apps/ott/preview/.
       - run: pnpm --filter "website..." build
         env:
           SITE_URL: ${{ steps.pages.outputs.origin }}

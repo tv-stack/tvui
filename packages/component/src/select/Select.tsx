@@ -1,10 +1,10 @@
 import { omit, type Element } from "solid-js";
-import type { ThemeTokens } from "@tvui-kit/core";
-import { Box, Select as BaseSelect, Text, type Color, type OmitProps, type SelectLook, type SelectProps as BaseSelectProps } from "@tvui-kit/base";
+import type { ThemeTokens } from "@tv-ui/core";
+import { Box, Select as BaseSelect, Text, type Color, type OmitProps, type SelectLook, type SelectProps as BaseSelectProps } from "@tv-ui/base";
 import { useTheme } from "../theme";
 
-export type { SelectEntry, SelectGroup, SelectItem, SelectItemState, SelectLook, SelectOption, SelectSearch, SelectSearchProps } from "@tvui-kit/base";
-export { Chevron } from "@tvui-kit/base";
+export type { SelectEntry, SelectGroup, SelectItem, SelectItemState, SelectLook, SelectOption, SelectSearch, SelectSearchProps } from "@tv-ui/base";
+export { Chevron } from "@tv-ui/base";
 
 export type SelectSize = "sm" | "md" | "lg";
 

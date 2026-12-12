@@ -5,9 +5,9 @@ group: Base
 order: 33
 ---
 
-`Pagination` là một bộ nút trang không style: Trước, các trang quanh trang hiện tại với khoảng trống (`…`) cho các trang bị ẩn, và Sau. Nó dùng cho kết quả tìm kiếm, một danh mục hay một danh sách dài chia thành trang, và cho các chấm dưới một carousel. Phím mũi tên di chuyển giữa các nút, OK hoặc click đi tới một trang, và Page Up, Page Down (phím Channel của remote) lật trang từ bất kỳ nút nào. Sau khi đổi trang, focus ở lại trang người dùng vừa chọn, dù các nút quanh nó được đánh số lại. Bạn tự cho nó giao diện; [Pagination](/components/pagination) trong `@tvui-kit/component` là cùng control đó với giao diện của theme.
+`Pagination` là một bộ nút trang không style: Trước, các trang quanh trang hiện tại với khoảng trống (`…`) cho các trang bị ẩn, và Sau. Nó dùng cho kết quả tìm kiếm, một danh mục hay một danh sách dài chia thành trang, và cho các chấm dưới một carousel. Phím mũi tên di chuyển giữa các nút, OK hoặc click đi tới một trang, và Page Up, Page Down (phím Channel của remote) lật trang từ bất kỳ nút nào. Sau khi đổi trang, focus ở lại trang người dùng vừa chọn, dù các nút quanh nó được đánh số lại. Bạn tự cho nó giao diện; [Pagination](/components/pagination) trong `@tv-ui/component` là cùng control đó với giao diện của theme.
 
-`createPagination` chỉ là trạng thái trang. Việc chọn trang nào để hiện (`paginationItems`), các phím (`paginationKey`) và câu đọc lên (`pageLabel`) là hàm thuần trong `@tvui-kit/core`.
+`createPagination` chỉ là trạng thái trang. Việc chọn trang nào để hiện (`paginationItems`), các phím (`paginationKey`) và câu đọc lên (`pageLabel`) là hàm thuần trong `@tv-ui/core`.
 
 ## Import
 
@@ -18,7 +18,7 @@ import {
   type PaginationButtonState,
   type PaginationControl,
   type PaginationProps,
-} from "@tvui-kit/base";
+} from "@tv-ui/base";
 ```
 
 ## Cách dùng
@@ -182,7 +182,7 @@ Nhận `total`, `page`, `defaultPage` và `onPageChange`; trả về `page()` (l
 
 Sau khi đổi trang, focus tới trang hiện tại mới; một nút điều khiển giữ focus trừ khi lần đổi trang vô hiệu hoá nó (Sau ở trang cuối), khi đó focus chuyển tới trang hiện tại.
 
-Khi con trỏ đang được dùng với một adapter ẩn dáng focus (`focusVisible` với `@tvui-kit/adapter-solidtv`), trạng thái `focused` của mỗi control cũng không được vẽ. Focus vẫn ở nguyên chỗ, và phím kế tiếp vẽ lại nó (xem [Host components](/base/host#dáng-focus-khi-dùng-con-trỏ)).
+Khi con trỏ đang được dùng với một adapter ẩn dáng focus (`focusVisible` với `@tv-ui/adapter-solidtv`), trạng thái `focused` của mỗi control cũng không được vẽ. Focus vẫn ở nguyên chỗ, và phím kế tiếp vẽ lại nó (xem [Host components](/base/host#dáng-focus-khi-dùng-con-trỏ)).
 
 ## Chuột và con trỏ
 

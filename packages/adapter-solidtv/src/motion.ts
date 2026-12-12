@@ -1,9 +1,9 @@
 // The motion extension: looping animations (spinners, pulses, shimmers) step on the browser's
 // animation frames, and the platform's "reduce motion" setting reaches the kit. Opt-in:
-// `createRendererWith([motion], options, target)`, from `@tvui-kit/adapter-solidtv/motion`.
+// `createRendererWith([motion], options, target)`, from `@tv-ui/adapter-solidtv/motion`.
 // Without it, the kit steps its loops on a timer and assumes motion is on.
 import { createSignal, runWithOwner } from "solid-js";
-import type { HostAdapterExtension } from "@tvui-kit/base";
+import type { HostAdapterExtension } from "@tv-ui/base";
 
 type Frame = (callback: (time: number) => void) => unknown;
 type Cancel = (handle: unknown) => void;

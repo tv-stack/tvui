@@ -2,8 +2,8 @@ import { afterEach, describe, expect, test, vi } from "vitest";
 import { createRoot, flush } from "solid-js";
 import { View, type ElementNode } from "@solidtv/solid";
 import { host, mountWithPointer } from "./harness";
-import { darkTheme } from "@tvui-kit/component";
-import { Switch } from "@tvui-kit/component";
+import { darkTheme } from "@tv-ui/component";
+import { Switch } from "@tv-ui/component";
 
 const enter = (el: ElementNode) => (el.onEnter as Function).call(el, {}, el, el);
 const c = darkTheme.colors;

@@ -2,8 +2,8 @@ import { afterEach, describe, expect, test, vi } from "vitest";
 import { createRoot } from "solid-js";
 import { View, type ElementNode } from "@solidtv/solid";
 import { host, mountWithPointer } from "./harness";
-import { Button } from "@tvui-kit/base";
-import { List, VirtualList } from "@tvui-kit/base";
+import { Button } from "@tv-ui/base";
+import { List, VirtualList } from "@tv-ui/base";
 
 const items = () => [<View width={10} height={10} />, <View width={10} height={10} />];
 

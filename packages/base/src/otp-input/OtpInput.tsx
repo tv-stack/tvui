@@ -1,5 +1,5 @@
 import { createSignal, omit, untrack, type Element } from "solid-js";
-import { otpBackspace, otpChars, otpDelete, otpGroups, otpInsert, otpLabel, otpMove, type Color, type OtpMode, type OtpState } from "@tvui-kit/core";
+import { otpBackspace, otpChars, otpDelete, otpGroups, otpInsert, otpLabel, otpMove, type Color, type OtpMode, type OtpState } from "@tv-ui/core";
 import {
   Box,
   Focusable,
@@ -13,7 +13,7 @@ import {
   useFocusVisible,
 } from "../host";
 
-export type { OtpMode, OtpState } from "@tvui-kit/core";
+export type { OtpMode, OtpState } from "@tv-ui/core";
 
 /** How the unstyled cells look. The styled kit passes its theme's. */
 export interface OtpInputLook {

@@ -5,14 +5,14 @@ group: Base
 order: 10
 ---
 
-The base theme module defines **what a theme is**, not what it looks like. It gives you the `ThemeTokens` type, a `ThemeProvider` to put a theme in context and `useTheme` to read it. Base components ship no default theme: bring your own, or use the ready-made themes in [`@tvui-kit/component`](/components/theme).
+The base theme module defines **what a theme is**, not what it looks like. It gives you the `ThemeTokens` type, a `ThemeProvider` to put a theme in context and `useTheme` to read it. Base components ship no default theme: bring your own, or use the ready-made themes in [`@tv-ui/component`](/components/theme).
 
 ## Import
 
 ```tsx
-import { ThemeProvider, useTheme, type ThemeTokens } from "@tvui-kit/base";
+import { ThemeProvider, useTheme, type ThemeTokens } from "@tv-ui/base";
 // The token types and helpers, without Solid, for adapters and tools:
-import { type Easing, easingToCss, colorToNumber } from "@tvui-kit/core";
+import { type Easing, easingToCss, colorToNumber } from "@tv-ui/core";
 ```
 
 ## Usage
@@ -103,13 +103,13 @@ Tokens are semantic: components ask for a meaning such as `primary` or `surface`
 
 ### Easing
 
-`Easing` is a named curve, `"linear"`, `"ease"`, `"ease-in"`, `"ease-out"` or `"ease-in-out"`, or the control points of a cubic Bézier, `[x1, y1, x2, y2]` as in CSS `cubic-bezier()`. Every adapter supports all of them: `@tvui-kit/adapter-solidtv` passes the CSS form (`easingToCss`), and a renderer that tweens in JavaScript uses `easingToFunction`. Both are in `@tvui-kit/core`.
+`Easing` is a named curve, `"linear"`, `"ease"`, `"ease-in"`, `"ease-out"` or `"ease-in-out"`, or the control points of a cubic Bézier, `[x1, y1, x2, y2]` as in CSS `cubic-bezier()`. Every adapter supports all of them: `@tv-ui/adapter-solidtv` passes the CSS form (`easingToCss`), and a renderer that tweens in JavaScript uses `easingToFunction`. Both are in `@tv-ui/core`.
 
 ```ts
 const motion = { duration: 250, easing: [0.2, 0, 0, 1] } as const;
 ```
 
-The token types, `Color` helpers (`isColor`, `colorToNumber`, `numberToColor`, `colorToRgba`) and easing helpers live in `@tvui-kit/core`, which has no dependencies; `@tvui-kit/base` re-exports the types.
+The token types, `Color` helpers (`isColor`, `colorToNumber`, `numberToColor`, `colorToRgba`) and easing helpers live in `@tv-ui/core`, which has no dependencies; `@tv-ui/base` re-exports the types.
 
 ## Focus and remote keys
 

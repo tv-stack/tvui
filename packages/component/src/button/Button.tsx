@@ -1,5 +1,5 @@
 import { omit } from "solid-js";
-import { Button as BaseButton, Text, type ButtonProps as BaseButtonProps, type OmitProps } from "@tvui-kit/base";
+import { Button as BaseButton, Text, type ButtonProps as BaseButtonProps, type OmitProps } from "@tv-ui/base";
 import { useTheme } from "../theme";
 
 export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";

@@ -1,7 +1,7 @@
 import { expect, test, vi } from "vitest";
 import { createSignal, flush } from "solid-js";
-import { createTestHost, mount } from "@tvui-kit/adapter-test";
-import { star, starHalf } from "@tvui-kit/core/icons";
+import { createTestHost, mount } from "@tv-ui/adapter-test";
+import { star, starHalf } from "@tv-ui/core/icons";
 import { Rating, RatingPip } from "./Rating";
 
 type Node = { kind: string; props: Record<string, unknown>; children: Node[]; get(k: string): unknown };

@@ -7,12 +7,12 @@ order: 13
 
 `ScrollBar` là một thanh cuộn không style cho một [List](/base/list), vẽ bên trong ứng dụng: một rãnh dọc theo viewport của danh sách và một con chạy dài bằng phần nội dung đang hiện, nằm ở vị trí tương ứng với quãng danh sách đã cuộn. Con trỏ kéo con chạy, một lần nhấn trên rãnh lật một trang, còn con lăn hoặc bàn di chuột cuộn danh sách theo từng điểm ảnh; hover lên thanh làm nó dày lên. Thanh không nhận focus. Giao diện đến từ props của bạn; [Scroll Bar](/components/scroll-bar) có style dùng giao diện của theme.
 
-Nó là tính năng tự chọn: ứng dụng không import `@tvui-kit/base/scroll-bar` thì không mang theo chút mã nào của nó.
+Nó là tính năng tự chọn: ứng dụng không import `@tv-ui/base/scroll-bar` thì không mang theo chút mã nào của nó.
 
 ## Import
 
 ```tsx
-import { ScrollBar, scrollBar } from "@tvui-kit/base/scroll-bar";
+import { ScrollBar, scrollBar } from "@tv-ui/base/scroll-bar";
 ```
 
 ## Cách dùng
@@ -48,13 +48,13 @@ const [list, setList] = createSignal<HostNode>();
 
 Với thanh dọc, `height` là chiều dài rãnh (mặc định: chiều dài viewport) và `width` là khoảng mà con trỏ có (mặc định `hoverThickness`); với thanh của một hàng thì ngược lại. Rãnh và con chạy được vẽ dày `thickness`, sát cạnh xa (bên phải của thanh dọc, bên dưới của thanh hàng ngang), và dày lên `hoverThickness` khi con trỏ nằm trên thanh hoặc đang kéo nó, nên thanh chiếm cùng một khoảng trong cả hai trường hợp.
 
-Phần tính toán nằm trong `@tvui-kit/core/scroll-bar`, dưới dạng các hàm thuần: `thumbGeometry(metrics, track, minThumb)` (vị trí bắt đầu và độ dài con chạy), `dragScroll` (offset mà một lần kéo yêu cầu), `pageScroll` và `trackPressDirection` (một lần nhấn trên rãnh), `wheelScroll`, `wheelPixels`, `wheelAlong` và `wheelKind` (con lăn), `revealScroll` (đưa một mục vào tầm nhìn) và `scrollBarVisible`.
+Phần tính toán nằm trong `@tv-ui/core/scroll-bar`, dưới dạng các hàm thuần: `thumbGeometry(metrics, track, minThumb)` (vị trí bắt đầu và độ dài con chạy), `dragScroll` (offset mà một lần kéo yêu cầu), `pageScroll` và `trackPressDirection` (một lần nhấn trên rãnh), `wheelScroll`, `wheelPixels`, `wheelAlong` và `wheelKind` (con lăn), `revealScroll` (đưa một mục vào tầm nhìn) và `scrollBarVisible`.
 
 ### Cho một block
 
 `scrollBar(options)` trả về một `ScrollBarFeature`: thứ mà prop `scrollBar` của một block nhận. Block gọi nó với một `ScrollBarSlot` (`target`, `orientation`, và `x`, `y`, `width`, `height` của viewport), và `scrollBarRect(slot, breadth, placement)` đặt thanh đè lên cạnh xa của viewport (`inside`, mặc định cho danh sách dọc) hoặc ngay bên ngoài nó (`outside`, mặc định cho một hàng). Một hàng chỉ nhận con lăn, không có thanh, trừ khi tùy chọn yêu cầu bằng `horizontal: true`.
 
-`ScrollBarProvider` (`enabled`) là công tắc chung cho cả ứng dụng: bên dưới nó, các thanh chỉ được vẽ khi `enabled` bật, và con lăn vẫn cuộn trong mọi trường hợp. `bar` của nó là thanh mặc định của ứng dụng: một block không có `scrollBar` sẽ vẽ thanh này cho list của mình, nên mọi màn hình cao hơn cửa sổ cuộn được bằng con lăn, thanh cuộn, kéo và vuốt. Block đọc nó bằng `useScrollBar(() => props.scrollBar)` từ `@tvui-kit/base` (thanh riêng, nếu không thì thanh mặc định, nếu không thì không có), còn màn hình của ứng dụng dùng `useScrollBar()`. Bỏ `bar` trên TV: các block khi đó vẽ đúng như khi không có nó. Xem [Mọi màn hình cuộn được theo mặc định](/components/scroll-bar#mọi-màn-hình-cuộn-được-theo-mặc-định).
+`ScrollBarProvider` (`enabled`) là công tắc chung cho cả ứng dụng: bên dưới nó, các thanh chỉ được vẽ khi `enabled` bật, và con lăn vẫn cuộn trong mọi trường hợp. `bar` của nó là thanh mặc định của ứng dụng: một block không có `scrollBar` sẽ vẽ thanh này cho list của mình, nên mọi màn hình cao hơn cửa sổ cuộn được bằng con lăn, thanh cuộn, kéo và vuốt. Block đọc nó bằng `useScrollBar(() => props.scrollBar)` từ `@tv-ui/base` (thanh riêng, nếu không thì thanh mặc định, nếu không thì không có), còn màn hình của ứng dụng dùng `useScrollBar()`. Bỏ `bar` trên TV: các block khi đó vẽ đúng như khi không có nó. Xem [Mọi màn hình cuộn được theo mặc định](/components/scroll-bar#mọi-màn-hình-cuộn-được-theo-mặc-định).
 
 ```tsx
 <SettingsList items={items} height={600} scrollBar={scrollBar({ thumb })} />;
@@ -109,7 +109,7 @@ Thanh không bao giờ có focus và không đọc gì: trình đọc màn hình
 
 ## Adapter
 
-Nó cần `scroll` không bắt buộc của adapter (xem [Host components](/base/host#cuộn)): đọc số đo của danh sách mỗi khung hình nó di chuyển, di chuyển nó, và đưa con trỏ cùng con lăn cho thanh. Với `@tvui-kit/adapter-solidtv`, nó đến từ `@tvui-kit/adapter-solidtv/scroll`: `createRendererWith([scroll])`. Không có nó, `ScrollBar` không vẽ gì. `drag` dùng `scroll.drag` không bắt buộc của adapter: với `@tvui-kit/adapter-solidtv`, đó là extension `dragScroll` từ `@tvui-kit/adapter-solidtv/drag-scroll`, đặt sau `scroll`. Không có nó, `drag` không làm gì.
+Nó cần `scroll` không bắt buộc của adapter (xem [Host components](/base/host#cuộn)): đọc số đo của danh sách mỗi khung hình nó di chuyển, di chuyển nó, và đưa con trỏ cùng con lăn cho thanh. Với `@tv-ui/adapter-solidtv`, nó đến từ `@tv-ui/adapter-solidtv/scroll`: `createRendererWith([scroll])`. Không có nó, `ScrollBar` không vẽ gì. `drag` dùng `scroll.drag` không bắt buộc của adapter: với `@tv-ui/adapter-solidtv`, đó là extension `dragScroll` từ `@tv-ui/adapter-solidtv/drag-scroll`, đặt sau `scroll`. Không có nó, `drag` không làm gì.
 
 ## Theme token
 

@@ -1,7 +1,7 @@
 // Sample content for the block previews: made-up titles, and placeholder photos from Lorem Picsum
 // (free to use under the Unsplash License), picked by a seed so each title keeps its picture.
-import type { CardItem } from "@tvui-kit/block/card";
-import type { Season } from "@tvui-kit/block/episodes";
+import type { CardItem } from "@tv-ui/block/card";
+import type { Season } from "@tv-ui/block/episodes";
 
 export const photo = (seed: string, width: number, height: number) => `https://picsum.photos/seed/${seed}/${width}/${height}`;
 

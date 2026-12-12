@@ -1,8 +1,8 @@
 // The frame of every top-bar section: the menu bar above the section's content, in one vertical
 // List, so Down goes from the bar to the content and Up comes back.
 import { createSignal, type Element } from "solid-js";
-import { Box, Button, List, Text, useScrollBar, useTheme, type HostNode } from "@tvui-kit/component";
-import { TopNav } from "@tvui-kit/block/top-nav";
+import { Box, Button, List, Text, useScrollBar, useTheme, type HostNode } from "@tv-ui/component";
+import { TopNav } from "@tv-ui/block/top-nav";
 import { appRoot, push, showSection, type Section } from "../router";
 import { profile } from "../state";
 import { stage } from "../desktop";

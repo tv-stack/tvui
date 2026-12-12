@@ -7,12 +7,12 @@ order: 18
 
 `Sheet` là một [Dialog](/base/dialog) đặt dọc theo một cạnh của stage, suốt chiều dài cạnh đó: một ngăn kéo cho cài đặt, bộ lọc hoặc menu bên cạnh màn hình mà nó thuộc về. Khi có `motion`, nó trượt vào từ cạnh đó và trượt ra trở lại. Mọi thứ khác (focus đi vào và quay lại, phím mũi tên bị giữ bên trong, Back và lần nhấn bên ngoài đóng nó) hoạt động như trong một dialog.
 
-Hình chữ nhật đến từ `sheetRect(side, size, stage, hidden)` trong `@tvui-kit/core/overlay`.
+Hình chữ nhật đến từ `sheetRect(side, size, stage, hidden)` trong `@tv-ui/core/overlay`.
 
 ## Import
 
 ```tsx
-import { Sheet, useOverlay, type SheetProps } from "@tvui-kit/base";
+import { Sheet, useOverlay, type SheetProps } from "@tv-ui/base";
 ```
 
 ## Cách dùng

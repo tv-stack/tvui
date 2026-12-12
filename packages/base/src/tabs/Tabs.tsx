@@ -1,9 +1,9 @@
 import { For, createMemo, createSignal, omit, onSettled, untrack, type Accessor, type Element } from "solid-js";
-import { TAB_WORDS, edgeIndex, edgeKey, tabLabel, type Color, type TabWords, type TabsActivation } from "@tvui-kit/core";
+import { TAB_WORDS, edgeIndex, edgeKey, tabLabel, type Color, type TabWords, type TabsActivation } from "@tv-ui/core";
 import { Focusable, HostList, Text, useFocus, type HostKeyEvent, type HostNode, type ListProps, type BoxProps, type OmitProps, useFocusVisible } from "../host";
 import { createFocusWithin, FIT, styleFor, type StyleFor } from "../navigation";
 
-export type { TabWords, TabsActivation } from "@tvui-kit/core";
+export type { TabWords, TabsActivation } from "@tv-ui/core";
 
 /** One tab. */
 export interface TabItem {

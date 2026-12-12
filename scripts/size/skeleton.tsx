@@ -1,6 +1,6 @@
 // The styled Input plus Skeleton placeholders.
-import { createRenderer } from "@tvui-kit/adapter-solidtv";
-import { Input, Skeleton, SkeletonText } from "@tvui-kit/component";
+import { createRenderer } from "@tv-ui/adapter-solidtv";
+import { Input, Skeleton, SkeletonText } from "@tv-ui/component";
 
 createRenderer().render(() => (
   <>

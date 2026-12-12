@@ -10,7 +10,7 @@ order: 50
 ## Import
 
 ```tsx
-import { Tabs, type TabItem } from "@tvui-kit/component";
+import { Tabs, type TabItem } from "@tv-ui/component";
 ```
 
 ## Usage
@@ -165,7 +165,7 @@ A badge is a small pill after the label: `colors.secondary` with `secondaryForeg
 - **OK** selects the focused tab, unless `activation="automatic"` already did.
 - Focus comes into the bar on the selected tab.
 
-While the pointer is in use under an adapter that hides the focus look (`focusVisible` under `@tvui-kit/adapter-solidtv`), the focused tab's fill and text is not drawn either. The focus stays where it is, and the next key draws it again (see [Host components](/base/host#the-focus-look-under-the-pointer)).
+While the pointer is in use under an adapter that hides the focus look (`focusVisible` under `@tv-ui/adapter-solidtv`), the focused tab's fill and text is not drawn either. The focus stays where it is, and the next key draws it again (see [Host components](/base/host#the-focus-look-under-the-pointer)).
 
 ## Mouse and pointer
 
@@ -181,7 +181,7 @@ A tab announces `"Movies, tab, 2 of 5, selected"`, with its badge after the labe
 
 ## Adapters
 
-Works on every adapter: it is built only from [host components](/base/host) and theme tokens, and measures labels with `measureText`. Under `@tvui-kit/adapter-solidtv`, the rounded corners draw through @solidtv/solid's default shaders (`registerDefaultShaders`).
+Works on every adapter: it is built only from [host components](/base/host) and theme tokens, and measures labels with `measureText`. Under `@tv-ui/adapter-solidtv`, the rounded corners draw through @solidtv/solid's default shaders (`registerDefaultShaders`).
 
 ## Theme tokens
 

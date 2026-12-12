@@ -1,5 +1,5 @@
 import { Show, omit } from "solid-js";
-import { Box, Focusable, Text, useTheme, type FocusableProps, type OmitProps } from "@tvui-kit/component";
+import { Box, Focusable, Text, useTheme, type FocusableProps, type OmitProps } from "@tv-ui/component";
 import { motionOf, textOf } from "../shared/style";
 import { CardArtwork } from "./Artwork";
 

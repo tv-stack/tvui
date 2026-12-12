@@ -1,6 +1,6 @@
 // Live versions of the examples on docs/component/notification.
 import { createSignal, onCleanup } from "solid-js";
-import { Box, Button, List, Text, Toaster, createToaster, useTheme, type ToastPlacement } from "@tvui-kit/component";
+import { Box, Button, List, Text, Toaster, createToaster, useTheme, type ToastPlacement } from "@tv-ui/component";
 
 export const usage = () => {
   const toaster = createToaster();

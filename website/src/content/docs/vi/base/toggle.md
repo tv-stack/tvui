@@ -10,7 +10,7 @@ order: 12
 ## Import
 
 ```tsx
-import { Toggle, createToggle, type ToggleStateProps } from "@tvui-kit/base";
+import { Toggle, createToggle, type ToggleStateProps } from "@tv-ui/base";
 ```
 
 ## Cách dùng
@@ -80,7 +80,7 @@ function Star(props: ToggleStateProps & { label: string }) {
 
 ### `createToggle(props)`
 
-Nhận `ToggleStateProps` (`pressed`, `defaultPressed`, `onPressedChange`) và trả về `[pressed, toggle]`: một accessor cho trạng thái hiện tại và một hàm để đảo trạng thái. Hãy gọi nó bên trong một component. Bản thân phần logic là `toggleState` trong `@tvui-kit/core`, không dính tới Solid, dành cho các adapter dựng giao diện mà không dùng Solid.
+Nhận `ToggleStateProps` (`pressed`, `defaultPressed`, `onPressedChange`) và trả về `[pressed, toggle]`: một accessor cho trạng thái hiện tại và một hàm để đảo trạng thái. Hãy gọi nó bên trong một component. Bản thân phần logic là `toggleState` trong `@tv-ui/core`, không dính tới Solid, dành cho các adapter dựng giao diện mà không dùng Solid.
 
 ## Trạng thái
 

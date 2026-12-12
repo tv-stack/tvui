@@ -1,5 +1,5 @@
 // The commands of a text field's edit menu (a right click's, a touch selection's), and which of
-// them apply. Pure: an opt-in module, `@tvui-kit/core/edit-commands`.
+// them apply. Pure: an opt-in module, `@tv-ui/core/edit-commands`.
 import { caret, selectionRange, type TextSelection } from "../text";
 
 export type EditCommand = "cut" | "copy" | "paste" | "selectAll";

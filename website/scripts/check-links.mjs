@@ -13,7 +13,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 const dist = new URL("../dist/", import.meta.url);
 // The canonical and hreflang URLs are absolute, on the site's origin (as in astro.config.mjs).
 const origin = new URL(process.env.SITE_URL || "https://tv-stack.github.io").origin;
-const base = ((process.env.BASE_PATH ?? "/tvui") || "/").replace(/\/$/, "");
+const base = ((process.env.BASE_PATH ?? "/tv-ui") || "/").replace(/\/$/, "");
 // The languages besides English (default, unprefixed); keep in step with src/i18n/index.ts.
 const LOCALES = ["vi"];
 // The pages a reader may type with or without the slash, in every language.

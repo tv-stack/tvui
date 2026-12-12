@@ -1,6 +1,6 @@
-import { useTheme as useBaseTheme, type ThemeTokens } from "@tvui-kit/base";
+import { useTheme as useBaseTheme, type ThemeTokens } from "@tv-ui/base";
 
-export { ThemeProvider, type Color, type ThemeTokens, type TextStyleToken, type Easing, type EasingName } from "@tvui-kit/base";
+export { ThemeProvider, type Color, type ThemeTokens, type TextStyleToken, type Easing, type EasingName } from "@tv-ui/base";
 
 // Sizes for a 1920x1080 stage viewed from about three metres.
 const shared: Omit<ThemeTokens, "colors"> = {

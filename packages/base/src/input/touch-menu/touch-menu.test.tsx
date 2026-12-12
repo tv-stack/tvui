@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { flush } from "solid-js";
-import { mount } from "@tvui-kit/adapter-test";
+import { mount } from "@tv-ui/adapter-test";
 import { Input, type InputProps } from "../Input";
 import { LONG_PRESS, type TextField } from "../createTextField";
 import { touchMenu } from "./index";

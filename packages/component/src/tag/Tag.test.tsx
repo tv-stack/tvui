@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { mount } from "@tvui-kit/adapter-test";
+import { mount } from "@tv-ui/adapter-test";
 import { darkTheme } from "../theme";
 import { Tag } from "./Tag";
 

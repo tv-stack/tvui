@@ -12,7 +12,7 @@ Trên TV, focus đóng vai trò của việc rê chuột trên máy tính: toolt
 ## Import
 
 ```tsx
-import { Tooltip } from "@tvui-kit/component";
+import { Tooltip } from "@tv-ui/component";
 ```
 
 ## Cách dùng
@@ -198,7 +198,7 @@ Khi nó hiện, văn bản (hoặc `announcement`) được đọc sau nhãn c�
 
 ## Adapter
 
-Nó cần `Overlay`, `FocusScope` và `bounds` từ adapter: các module `overlay` và `focusScope` của `@tvui-kit/adapter-solidtv`; con trỏ không cần gì thêm: nó đi theo focus.
+Nó cần `Overlay`, `FocusScope` và `bounds` từ adapter: các module `overlay` và `focusScope` của `@tv-ui/adapter-solidtv`; con trỏ không cần gì thêm: nó đi theo focus.
 
 ## Theme token
 

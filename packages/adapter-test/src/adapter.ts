@@ -1,6 +1,6 @@
 import { createRenderEffect, createSignal, flush, mapArray, onCleanup, untrack, type Accessor, type Element } from "solid-js";
-import type { Direction } from "@tvui-kit/core";
-import type { HostAdapter, HostFile, HostKeyEvent, HostPasteData, PointerOptions, TextFont, TextInputHandle, TextInputSession } from "@tvui-kit/base";
+import type { Direction } from "@tv-ui/core";
+import type { HostAdapter, HostFile, HostKeyEvent, HostPasteData, PointerOptions, TextFont, TextInputHandle, TextInputSession } from "@tv-ui/base";
 import { TestNode, type TestNodeKind } from "./node";
 
 /** A platform text entry the test adapter opened: what a field asked for, and what it holds now. */

@@ -1,5 +1,5 @@
 import { createSignal, omit, type Element } from "solid-js";
-import type { Color } from "@tvui-kit/core";
+import type { Color } from "@tv-ui/core";
 import { Box, Focusable, type FocusableProps, type HostKeyEvent, type HostLayout, type HostPointerEvent, type OmitProps } from "../host";
 
 export interface ScrollBodyProps

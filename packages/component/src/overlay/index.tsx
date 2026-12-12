@@ -15,8 +15,8 @@ import {
   type HostKeyEvent,
   type HostLayout,
   type HostNode,
-} from "@tvui-kit/base";
-import type { Color, ThemeTokens } from "@tvui-kit/core";
+} from "@tv-ui/base";
+import type { Color, ThemeTokens } from "@tv-ui/core";
 import { useTheme } from "../theme";
 
 /** The scrim's color: the theme's `colors.overlay`, else black at 70%. */

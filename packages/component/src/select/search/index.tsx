@@ -1,8 +1,8 @@
 // A select menu's search field, from the styled Input. Opt-in: a select without search does not
 // carry the text field.
 import type { Element } from "solid-js";
-import { menuKeys } from "@tvui-kit/base/select/search";
-import type { SelectSearch, SelectSearchProps } from "@tvui-kit/base";
+import { menuKeys } from "@tv-ui/base/select/search";
+import type { SelectSearch, SelectSearchProps } from "@tv-ui/base";
 import { Input, type InputProps } from "../../input/Input";
 import { useTheme } from "../../theme";
 

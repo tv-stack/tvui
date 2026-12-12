@@ -1,5 +1,5 @@
 import { For, createSignal, omit, untrack, type Element } from "solid-js";
-import { pulse, sweepBand, type Color } from "@tvui-kit/core";
+import { pulse, sweepBand, type Color } from "@tv-ui/core";
 import { Box, Focusable, type FocusableProps, type HostLayout } from "../host";
 import { createLoop, useReducedMotion } from "../motion";
 

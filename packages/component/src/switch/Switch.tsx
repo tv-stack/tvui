@@ -1,6 +1,6 @@
 import { omit } from "solid-js";
-import { stateLabel } from "@tvui-kit/core";
-import { Box, Button, Text, createToggle, type ButtonProps, type OmitProps, type ToggleStateProps } from "@tvui-kit/base";
+import { stateLabel } from "@tv-ui/core";
+import { Box, Button, Text, createToggle, type ButtonProps, type OmitProps, type ToggleStateProps } from "@tv-ui/base";
 import { useTheme } from "../theme";
 
 export interface SwitchProps extends ToggleStateProps, OmitProps<ButtonProps, "children" | "onPress" | "label"> {

@@ -1,5 +1,5 @@
 import { For, Show, createMemo, createSignal, omit, untrack, type Element } from "solid-js";
-import { Box, Focusable, List, Text, useTheme, type HostNode, type ListProps, type OmitProps, type ScrollBarFeature, useScrollBar } from "@tvui-kit/component";
+import { Box, Focusable, List, Text, useTheme, type HostNode, type ListProps, type OmitProps, type ScrollBarFeature, useScrollBar } from "@tv-ui/component";
 import { Card, cardHeight, cardSize, type CardItem, type CardVariant } from "../card";
 import { useRowWindow } from "../shared/row-window";
 import { chunk, lineOf, textOf } from "../shared/style";
@@ -32,7 +32,7 @@ export interface CardGridProps<T extends CardItem = CardItem> extends OmitProps<
   fallback?: Element;
   /**
    * A scroll bar along the grid's right edge, for the pointer: `scrollBar()` from
-   * `@tvui-kit/component/scroll-bar`. Give the grid a `width` and a `height`: the rows scroll inside
+   * `@tv-ui/component/scroll-bar`. Give the grid a `width` and a `height`: the rows scroll inside
    * them. Default: the app's default bar (`ScrollBarProvider`'s `bar`) when the grid has a `height`, else none.
    */
   scrollBar?: ScrollBarFeature;

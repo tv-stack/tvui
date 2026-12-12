@@ -1,9 +1,9 @@
 import { Show, omit } from "solid-js";
-import { Box, Stepper as BaseStepper, Text, useMeasureText, type BoxStyleSheet, type OmitProps, type StepItem, type StepState, type StepperProps as BaseStepperProps } from "@tvui-kit/base";
-import type { Color } from "@tvui-kit/core";
+import { Box, Stepper as BaseStepper, Text, useMeasureText, type BoxStyleSheet, type OmitProps, type StepItem, type StepState, type StepperProps as BaseStepperProps } from "@tv-ui/base";
+import type { Color } from "@tv-ui/core";
 import { useTheme } from "../theme";
 
-export type { StepItem, StepState, StepStatus, StepWords } from "@tvui-kit/base";
+export type { StepItem, StepState, StepStatus, StepWords } from "@tv-ui/base";
 
 export type StepperSize = "sm" | "md" | "lg";
 

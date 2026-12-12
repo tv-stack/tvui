@@ -1,5 +1,5 @@
 import { For, Show, createMemo, createSignal, untrack } from "solid-js";
-import { Box, Focusable, List, Text, useTheme, useViewport, type HostNode, type ScrollBarFeature, useScrollBar } from "@tvui-kit/component";
+import { Box, Focusable, List, Text, useTheme, useViewport, type HostNode, type ScrollBarFeature, useScrollBar } from "@tv-ui/component";
 import { Card, cardHeight } from "../card";
 import { lineOf, rowStyle, textOf } from "../shared/style";
 
@@ -40,7 +40,7 @@ export interface EpisodeListProps {
   width?: number;
   /**
    * A scroll bar under the episodes, for the pointer: `scrollBar()` from
-   * `@tvui-kit/component/scroll-bar`. Default: the app's default bar (`ScrollBarProvider`'s `bar`), else none.
+   * `@tv-ui/component/scroll-bar`. Default: the app's default bar (`ScrollBarProvider`'s `bar`), else none.
    */
   scrollBar?: ScrollBarFeature;
 }

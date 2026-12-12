@@ -10,7 +10,7 @@ order: 42
 ## Import
 
 ```tsx
-import { Avatar, AvatarGroup } from "@tvui-kit/base";
+import { Avatar, AvatarGroup } from "@tv-ui/base";
 ```
 
 ## Cách dùng
@@ -83,7 +83,7 @@ Mọi prop của [Box](/base/host#box) trừ `children`, `width` và `height`, c
 
 ### Hàm hỗ trợ
 
-`@tvui-kit/core` chứa phần logic, cho avatar của riêng bạn:
+`@tv-ui/core` chứa phần logic, cho avatar của riêng bạn:
 
 | Hàm | Trả về |
 | --- | --- |
