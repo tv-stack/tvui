@@ -12,7 +12,11 @@ Nó là tính năng tự chọn: nằm trong subpath riêng, và ứng dụng kh
 ## Import
 
 ```tsx
-import { ScrollBar, scrollBar } from "@tvui-kit/component/scroll-bar";
+import {
+  ScrollBar,
+  ScrollBarProvider,
+  scrollBar,
+} from "@tvui-kit/component/scroll-bar";
 ```
 
 Nó cần extension `scroll` của adapter. Với `@tvui-kit/adapter-solidtv`:
@@ -84,10 +88,10 @@ Mặc định (`show="pointer"`), thanh hiện khi chuột di chuyển hoặc co
 
 ### Trong một block
 
-Các block cuộn một danh sách nhận prop `scrollBar`: [ContentRail](/blocks/rail), [ContinueWatchingRail](/blocks/continue-watching), [CardGrid](/blocks/grid), [EpisodeList](/blocks/episodes) và [SettingsList](/blocks/settings-list). Truyền `scrollBar()`: block tự đặt thanh vào chỗ, đè lên cạnh phải của danh sách dọc hoặc nằm dưới các thẻ của một hàng. Block chỉ biết kiểu của prop, nên block không có thanh thì không mang theo mã của thanh.
+Các block cuộn một danh sách nhận prop `scrollBar`: [ContentRail](/blocks/rail), [ContinueWatchingRail](/blocks/continue-watching), [CardGrid](/blocks/grid), [EpisodeList](/blocks/episodes) và [SettingsList](/blocks/settings-list). Truyền `scrollBar()`: block tự đặt thanh vào chỗ, đè lên cạnh phải của danh sách dọc. Mặc định một hàng (một rail) không vẽ thanh: nó vẫn nhận con lăn kèm Shift, cú vuốt ngang và remote. `scrollBar({ horizontal: true })` vẽ một thanh dưới các thẻ của nó. Block chỉ biết kiểu của prop, nên block không có thanh thì không mang theo mã của thanh.
 
 ```tsx
-const bar = scrollBar();
+const bar = scrollBar({ horizontal: true });
 
 <ContentRail
   title="Trending now"
@@ -121,6 +125,22 @@ const [list, setList] = createSignal<HostNode>();
   })}
 </Box>;
 ```
+
+### Tắt tất cả
+
+`ScrollBarProvider` là công tắc chung cho cả ứng dụng: mọi thanh bên dưới nó chỉ được vẽ khi `enabled` bật, và nó theo thay đổi ngay lập tức, nên một tùy chọn "Hiện thanh cuộn" có thể bật tắt nó. Khi tắt, không thanh nào được vẽ và không thanh nào nhận con trỏ; con lăn và bàn di chuột vẫn cuộn.
+
+```tsx
+import { ScrollBarProvider } from "@tvui-kit/component/scroll-bar";
+
+const [showBars, setShowBars] = createSignal(true);
+
+<ScrollBarProvider enabled={showBars()}>
+  <App />
+</ScrollBarProvider>;
+```
+
+Không có provider thì các thanh đều bật.
 
 ### Chỉ trên máy tính
 
@@ -157,7 +177,7 @@ Mọi prop của [Scroll Bar base](/base/scroll-bar#props) trừ `track`, `thumb
 | --- | --- | --- | --- |
 | `target` | `HostNode \| (() => HostNode \| undefined) \| undefined` | bắt buộc | List mà thanh đi theo và cuộn, từ `ref` của nó. Một hàm được đọc trong phạm vi phản ứng, nên thanh có thể có trước khi danh sách được mount. |
 | `orientation` | `"vertical" \| "horizontal"` | `"vertical"` | Hướng của danh sách. Đọc một lần. |
-| `show` | `"pointer" \| "scroll" \| "always"` | `"pointer"` | Khi nào thanh hiện. Không bao giờ hiện khi mọi thứ đều vừa. |
+| `show` | `"pointer" \| "scroll" \| "always" \| "never"` | `"pointer"` | Khi nào thanh hiện. `never` không vẽ gì, và con lăn vẫn cuộn. Không bao giờ hiện khi mọi thứ đều vừa. |
 | `hideDelay` | `number` | `1000` | Số mili giây thanh còn hiện sau khi danh sách dừng, với `show="scroll"`. |
 | `thickness` | `number` | `scrollBar.thickness`, nếu không có thì 8 | Độ dày của rãnh và con chạy khi nghỉ. |
 | `hoverThickness` | `number` | `scrollBar.hoverThickness`, nếu không có thì 16 | Độ dày khi con trỏ nằm trên thanh hoặc đang kéo nó, và là bề rộng (hoặc chiều cao) của thanh với con trỏ. |
@@ -173,6 +193,7 @@ Mọi prop của [Scroll Bar base](/base/scroll-bar#props) trừ `track`, `thumb
 | Tùy chọn | Kiểu | Mặc định | Mô tả |
 | --- | --- | --- | --- |
 | `placement` | `"inside" \| "outside"` | `"inside"` cho danh sách dọc, `"outside"` cho một hàng | `inside` vẽ thanh đè lên cạnh xa của viewport, `outside` vẽ ngay bên ngoài nó (dưới các thẻ của một hàng). |
+| `horizontal` | `boolean` | `false` | Vẽ cả thanh cho một hàng (một rail). Khi tắt, hàng không có thanh và vẫn nhận con lăn kèm Shift và cú vuốt ngang. |
 
 ## Trạng thái
 

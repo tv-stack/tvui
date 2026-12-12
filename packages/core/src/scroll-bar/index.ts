@@ -101,8 +101,11 @@ export function wheelScroll(metrics: ScrollMetrics, delta: number): number | nul
   return Math.abs(next - metrics.offset) < 0.5 ? null : next;
 }
 
-/** When a bar shows: while the pointer is in use, while it scrolls, or all the time. */
-export type ScrollBarShow = "pointer" | "scroll" | "always";
+/**
+ * When a bar shows: while the pointer is in use, while it scrolls, all the time, or never (nothing is
+ * drawn, and the wheel still scrolls).
+ */
+export type ScrollBarShow = "pointer" | "scroll" | "always" | "never";
 
 /** What decides whether a bar shows. */
 export interface ScrollBarVisibility {
@@ -118,12 +121,12 @@ export interface ScrollBarVisibility {
 }
 
 /**
- * Whether a bar shows. Never when nothing scrolls. `always` shows it; `pointer` shows it while the
+ * Whether a bar shows. Never when nothing scrolls, nor with `never`. `always` shows it; `pointer` shows it while the
  * pointer is in use and hides it after a remote key; `scroll` shows it while the content moves or
  * the pointer is over it.
  */
 export function scrollBarVisible(state: ScrollBarVisibility): boolean {
-  if (!state.scrollable) return false;
+  if (!state.scrollable || state.show === "never") return false;
   if (state.show === "always") return true;
   if (state.show === "pointer") return state.pointer;
   return state.scrolling || state.hovered;

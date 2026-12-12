@@ -127,6 +127,10 @@ describe("visibility", () => {
     expect(scrollBarVisible({ ...base, show: "always", scrollable: false })).toBe(false);
     expect(scrollBarVisible({ ...base, show: "pointer", pointer: true, scrollable: false })).toBe(false);
   });
+
+  test("never: hidden whatever happens", () => {
+    expect(scrollBarVisible({ ...base, show: "never", pointer: true, scrolling: true, hovered: true })).toBe(false);
+  });
 });
 
 test("metrics change by half a pixel or more", () => {

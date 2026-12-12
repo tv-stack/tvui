@@ -1,4 +1,4 @@
-import { createEffect, createSignal, omit, onCleanup, untrack, type Element } from "solid-js";
+import { Show, createContext, createEffect, createSignal, omit, onCleanup, untrack, useContext, type Element } from "solid-js";
 import {
   canScroll,
   dragScroll,
@@ -17,6 +17,23 @@ import { useReducedMotion } from "../motion";
 
 export type { ScrollBarShow, ScrollMetrics } from "@tvui-kit/core/scroll-bar";
 
+const ScrollBarsContext = createContext<() => boolean>(() => true);
+
+export interface ScrollBarProviderProps {
+  /** Whether the scroll bars below are drawn. Off, they draw nothing and the wheel still scrolls. Default `true`. */
+  enabled?: boolean;
+  children?: Element;
+}
+
+/**
+ * The app-wide switch of the scroll bars: every bar below it is drawn only while `enabled` is on,
+ * and it follows a change at once (a "Show scroll bars" setting). Off, the wheel and the trackpad
+ * still scroll; only the bars are gone.
+ */
+export function ScrollBarProvider(props: ScrollBarProviderProps): Element {
+  return <ScrollBarsContext value={() => props.enabled !== false}>{props.children}</ScrollBarsContext>;
+}
+
 export interface ScrollBarProps extends OmitProps<BoxProps, "children" | "direction"> {
   /**
    * The container it follows and scrolls: a List's node, from its `ref`. A function is read in a
@@ -29,7 +46,7 @@ export interface ScrollBarProps extends OmitProps<BoxProps, "children" | "direct
   /**
    * When it shows: `pointer` while the pointer is in use (a mouse moved, a wheel turned) and never
    * after a remote key; `scroll` while the content moves and while the pointer is over it; `always`.
-   * Never when everything fits. Default `pointer`.
+   * `never` draws nothing, and the wheel still scrolls. Never when everything fits. Default `pointer`.
    */
   show?: ScrollBarShow;
   /** How long, in milliseconds, the bar stays after the content stops moving, with `show="scroll"`. Default 1000. */
@@ -91,6 +108,9 @@ export function ScrollBar(props: ScrollBarProps): Element {
   const vertical = untrack(() => props.orientation !== "horizontal");
   const orientation: Orientation = vertical ? "vertical" : "horizontal";
   const reduced = useReducedMotion();
+  const enabled = useContext(ScrollBarsContext);
+  // Drawn at all: on by the app's switch and not `never`. Off, the bar takes no pointer either.
+  const on = () => enabled() && props.show !== "never";
   const node = () => (typeof props.target === "function" ? (props.target as () => HostNode | undefined)() : props.target);
 
   // Written from the adapter's callbacks, which may run inside the effect that starts them.
@@ -160,7 +180,7 @@ export function ScrollBar(props: ScrollBarProps): Element {
   // A drag holds the offset and the point it started from.
   let drag: { offset: number; at: number } | undefined;
   const [bar, setBar] = createSignal<HostNode | undefined>(undefined, own);
-  createEffect(bar, (b) => {
+  createEffect(() => (on() ? bar() : undefined), (b) => {
     if (!b) return;
     return scroll.bar(b, orientation, {
       hover: (over) => setHovered(over),
@@ -199,26 +219,28 @@ export function ScrollBar(props: ScrollBarProps): Element {
   };
 
   return (
-    <Box {...rest} ref={ref} width={vertical ? across() : along()} height={vertical ? along() : across()} alpha={visible() ? 1 : 0} transition={transition()}>
-      <Box
-        style={props.track}
-        x={vertical ? edge() : 0}
-        y={vertical ? 0 : edge()}
-        width={vertical ? drawn() : along()}
-        height={vertical ? along() : drawn()}
-        radius={props.track?.radius ?? radius()}
-        transition={transition()}
-      />
-      <Box
-        style={active() ? { ...props.thumb, ...props.thumbActive } : props.thumb}
-        x={vertical ? edge() : thumb().start}
-        y={vertical ? thumb().start : edge()}
-        width={vertical ? drawn() : thumb().length}
-        height={vertical ? thumb().length : drawn()}
-        radius={props.thumb?.radius ?? radius()}
-        transition={transition()}
-      />
-    </Box>
+    <Show when={on()}>
+      <Box {...rest} ref={ref} width={vertical ? across() : along()} height={vertical ? along() : across()} alpha={visible() ? 1 : 0} transition={transition()}>
+        <Box
+          style={props.track}
+          x={vertical ? edge() : 0}
+          y={vertical ? 0 : edge()}
+          width={vertical ? drawn() : along()}
+          height={vertical ? along() : drawn()}
+          radius={props.track?.radius ?? radius()}
+          transition={transition()}
+        />
+        <Box
+          style={active() ? { ...props.thumb, ...props.thumbActive } : props.thumb}
+          x={vertical ? edge() : thumb().start}
+          y={vertical ? thumb().start : edge()}
+          width={vertical ? drawn() : thumb().length}
+          height={vertical ? thumb().length : drawn()}
+          radius={props.thumb?.radius ?? radius()}
+          transition={transition()}
+        />
+      </Box>
+    </Show>
   );
 }
 
@@ -230,7 +252,17 @@ export type ScrollBarOptions = OmitProps<ScrollBarProps, "target" | "orientation
    * rail's bar sits under its cards.
    */
   placement?: "inside" | "outside";
+  /**
+   * Draw a bar on a row (a rail) too. Default `false`: a row draws none, and the wheel with Shift, a
+   * sideways swipe and the remote still scroll it. A vertical list's bar follows `show`.
+   */
+  horizontal?: boolean;
 };
+
+/** What a {@link scrollBar} feature's bar shows: `never` on a row unless `horizontal` asks for it. */
+export function scrollBarShow(slot: ScrollBarSlot, options: ScrollBarOptions): ScrollBarShow | undefined {
+  return slot.orientation === "horizontal" && !options.horizontal ? "never" : options.show;
+}
 
 /** Where a bar of `across` thickness sits in a container's slot, and its size. */
 export function scrollBarRect(slot: ScrollBarSlot, across: number, placement?: "inside" | "outside") {
@@ -242,18 +274,20 @@ export function scrollBarRect(slot: ScrollBarSlot, across: number, placement?: "
 }
 
 /**
- * A scroll bar for a block's List, for its `scrollBar` prop: `<ContentRail scrollBar={scrollBar({ thumb })} />`.
+ * A scroll bar for a block's List, for its `scrollBar` prop: `<CardGrid scrollBar={scrollBar({ thumb })} />`.
+ * A row (a rail) gets the wheel and no bar, unless `horizontal` is on.
  * Unstyled: give it a look (`track`, `thumb`, `thumbActive`), or use the themed one from
  * `@tvui-kit/component/scroll-bar`.
  */
 export function scrollBar(options: ScrollBarOptions = {}): ScrollBarFeature {
-  const rest = omit(options, "placement");
+  const rest = omit(options, "placement", "horizontal", "show");
   return (slot) => {
     const across = () => Math.max(options.thickness ?? 8, options.hoverThickness ?? 16);
     const rect = () => scrollBarRect(slot, across(), options.placement);
     return (
       <ScrollBar
         {...rest}
+        show={scrollBarShow(slot, options)}
         target={slot.target}
         orientation={slot.orientation}
         x={rect().x}

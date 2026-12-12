@@ -52,7 +52,9 @@ The arithmetic is in `@tvui-kit/core/scroll-bar`, as plain functions: `thumbGeom
 
 ### For a block
 
-`scrollBar(options)` returns a `ScrollBarFeature`: what a block's `scrollBar` prop takes. The block calls it with a `ScrollBarSlot` (`target`, `orientation`, and its viewport's `x`, `y`, `width` and `height`), and `scrollBarRect(slot, breadth, placement)` puts the bar over the viewport's far edge (`inside`, the default for a vertical list) or just past it (`outside`, the default for a row).
+`scrollBar(options)` returns a `ScrollBarFeature`: what a block's `scrollBar` prop takes. The block calls it with a `ScrollBarSlot` (`target`, `orientation`, and its viewport's `x`, `y`, `width` and `height`), and `scrollBarRect(slot, breadth, placement)` puts the bar over the viewport's far edge (`inside`, the default for a vertical list) or just past it (`outside`, the default for a row). A row gets the wheel and no bar unless the options ask for one with `horizontal: true`.
+
+`ScrollBarProvider` (`enabled`) is the app-wide switch: below it, the bars are drawn only while `enabled` is on, and the wheel scrolls either way.
 
 ```tsx
 <SettingsList items={items} height={600} scrollBar={scrollBar({ thumb })} />;
@@ -66,7 +68,7 @@ Every [Box](/base/host#box) prop except `children` and `direction`, plus:
 | --- | --- | --- | --- |
 | `target` | `HostNode \| (() => HostNode \| undefined) \| undefined` | required | The List it follows and scrolls. |
 | `orientation` | `"vertical" \| "horizontal"` | `"vertical"` | The list's direction. Read once. |
-| `show` | `"pointer" \| "scroll" \| "always"` | `"pointer"` | `pointer`: while the pointer is in use (a mouse moved, a wheel turned), hidden after a remote key. `scroll`: while the list moves and while the pointer is over the bar. `always`. Never when everything fits. |
+| `show` | `"pointer" \| "scroll" \| "always" \| "never"` | `"pointer"` | `pointer`: while the pointer is in use (a mouse moved, a wheel turned), hidden after a remote key. `scroll`: while the list moves and while the pointer is over the bar. `always`. `never` draws nothing, and the wheel still scrolls. Never when everything fits. |
 | `hideDelay` | `number` | `1000` | Milliseconds the bar stays after the list stops, with `show="scroll"`. |
 | `thickness` | `number` | `8` | Thickness of the drawn track and thumb at rest. |
 | `hoverThickness` | `number` | `16` | Thickness while the pointer is over the bar or drags it; also the bar's breadth. |

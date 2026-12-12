@@ -12,7 +12,11 @@ It is opt-in: it lives in its own subpath, and an app that never imports it ship
 ## Import
 
 ```tsx
-import { ScrollBar, scrollBar } from "@tvui-kit/component/scroll-bar";
+import {
+  ScrollBar,
+  ScrollBarProvider,
+  scrollBar,
+} from "@tvui-kit/component/scroll-bar";
 ```
 
 It needs the adapter's `scroll` extension. Under `@tvui-kit/adapter-solidtv`:
@@ -84,10 +88,10 @@ By default (`show="pointer"`) the bar shows once the mouse moves or the wheel tu
 
 ### In a block
 
-The blocks that scroll a list take a `scrollBar` prop: [ContentRail](/blocks/rail), [ContinueWatchingRail](/blocks/continue-watching), [CardGrid](/blocks/grid), [EpisodeList](/blocks/episodes) and [SettingsList](/blocks/settings-list). Pass `scrollBar()`: the block puts the bar in place, over a vertical list's right edge or under a row's cards. The block only knows the prop's type, so a block without a bar carries no bar code.
+The blocks that scroll a list take a `scrollBar` prop: [ContentRail](/blocks/rail), [ContinueWatchingRail](/blocks/continue-watching), [CardGrid](/blocks/grid), [EpisodeList](/blocks/episodes) and [SettingsList](/blocks/settings-list). Pass `scrollBar()`: the block puts the bar in place, over a vertical list's right edge. A row (a rail) draws no bar by default: it still takes the wheel with Shift, a sideways swipe and the remote. `scrollBar({ horizontal: true })` draws one under its cards. The block only knows the prop's type, so a block without a bar carries no bar code.
 
 ```tsx
-const bar = scrollBar();
+const bar = scrollBar({ horizontal: true });
 
 <ContentRail
   title="Trending now"
@@ -97,7 +101,7 @@ const bar = scrollBar();
 />;
 ```
 
-`scrollBar(options)` takes every `ScrollBar` prop but `target`, `orientation`, `x`, `y`, `width` and `height`, plus `placement`. The feature is a function of a slot (the list, its orientation and its viewport in the container), which a screen of your own can call too:
+`scrollBar(options)` takes every `ScrollBar` prop but `target`, `orientation`, `x`, `y`, `width` and `height`, plus `placement` and `horizontal`. The feature is a function of a slot (the list, its orientation and its viewport in the container), which a screen of your own can call too:
 
 <tv-preview name="component/scroll-bar/feature"></tv-preview>
 
@@ -121,6 +125,22 @@ const [list, setList] = createSignal<HostNode>();
   })}
 </Box>;
 ```
+
+### Turn them all off
+
+`ScrollBarProvider` is the app-wide switch: every bar below it is drawn only while `enabled` is on, and it follows a change at once, so a "Show scroll bars" setting can flip it. Off, no bar is drawn and none takes the pointer; the wheel and the trackpad still scroll.
+
+```tsx
+import { ScrollBarProvider } from "@tvui-kit/component/scroll-bar";
+
+const [showBars, setShowBars] = createSignal(true);
+
+<ScrollBarProvider enabled={showBars()}>
+  <App />
+</ScrollBarProvider>;
+```
+
+Without a provider, the bars are on.
 
 ### Only on a desktop
 
@@ -157,7 +177,7 @@ Every [base Scroll Bar](/base/scroll-bar#props) prop except `track`, `thumb` and
 | --- | --- | --- | --- |
 | `target` | `HostNode \| (() => HostNode \| undefined) \| undefined` | required | The List it follows and scrolls, from its `ref`. A function is read in a reactive scope, so the bar can come before the list mounts. |
 | `orientation` | `"vertical" \| "horizontal"` | `"vertical"` | The list's direction. Read once. |
-| `show` | `"pointer" \| "scroll" \| "always"` | `"pointer"` | When it shows. Never when everything fits. |
+| `show` | `"pointer" \| "scroll" \| "always" \| "never"` | `"pointer"` | When it shows. `never` draws nothing, and the wheel still scrolls. Never when everything fits. |
 | `hideDelay` | `number` | `1000` | Milliseconds it stays after the list stops, with `show="scroll"`. |
 | `thickness` | `number` | `scrollBar.thickness`, else 8 | Thickness of the track and thumb at rest. |
 | `hoverThickness` | `number` | `scrollBar.hoverThickness`, else 16 | Thickness while the pointer is over the bar or drags it, and the bar's width (or height) for the pointer. |
@@ -173,6 +193,7 @@ Every [base Scroll Bar](/base/scroll-bar#props) prop except `track`, `thumb` and
 | Option | Type | Default | Description |
 | --- | --- | --- | --- |
 | `placement` | `"inside" \| "outside"` | `"inside"` for a vertical list, `"outside"` for a row | `inside` draws the bar over the viewport's far edge, `outside` just past it (under a row's cards). |
+| `horizontal` | `boolean` | `false` | Draw a bar on a row (a rail) too. Off, a row draws none and still takes the wheel with Shift and sideways swipes. |
 
 ## States
 

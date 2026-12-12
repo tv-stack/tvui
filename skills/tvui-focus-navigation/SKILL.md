@@ -124,6 +124,9 @@ focus restores it. When the platform asks for reduced motion, check `useReducedM
   stays where it was: the innermost list that can still move along the wheel's axis takes the
   gesture (Shift or a sideways swipe scrolls a rail). The next arrow or OK first scrolls the focused
   item back into view and is consumed (`revealFocus`). Pointer scrolling must never move focus.
+  A row's `scrollBar()` draws no bar unless `horizontal: true`, and `ScrollBarProvider enabled={false}`
+  hides every bar; in both cases the list still takes the wheel. A hidden bar takes no pointer, so
+  hover and clicks reach the cards under it.
 - `onPointerDown` / `onPointerMove` / `onPointerUp` are for drags (a slider's thumb, text
   selection). Return `true` from `onPointerDown` to take the press.
 - A disabled focusable ignores the pointer; a non-focusable never receives it.

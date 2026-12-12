@@ -2,7 +2,7 @@ import { afterEach, expect, test, vi } from "vitest";
 import { createSignal, flush } from "solid-js";
 import { createTestHost, mount, type TestNode } from "@tvui-kit/adapter-test";
 import { Box, type HostScroll, type HostScrollBarInput, type HostScrollMetrics } from "@tvui-kit/base";
-import { ScrollBar, scrollBar, scrollBarRect } from ".";
+import { ScrollBar, ScrollBarProvider, scrollBar, scrollBarRect } from ".";
 
 /** A host whose `scroll` is driven by the test: metrics it sets, and what the bar asked for. */
 function scrollHost(start: HostScrollMetrics = { content: 3240, viewport: 1080, offset: 0 }) {
@@ -234,4 +234,38 @@ test("the feature puts a column's bar over its right edge and a row's under it",
   const { host } = scrollHost();
   const { root } = await mount(() => scrollBar({ show: "always" })({ ...slot, orientation: "vertical" }), host);
   expect([root.props.x, root.props.y, root.props.width, root.props.height]).toEqual([1904, 100, 16, 980]);
+});
+
+test("the app's switch: off draws no bar and takes no pointer, the wheel still scrolls; on draws it again", async () => {
+  const { host, fake } = scrollHost();
+  const [on, setOn] = createSignal(false, { ownedWrite: true });
+  const { root } = await mount(
+    () => (
+      <Box>
+        <ScrollBarProvider enabled={on()}>
+          <ScrollBar target={list} height={900} show="always" />
+        </ScrollBarProvider>
+      </Box>
+    ),
+    host,
+  );
+  expect(root.children).toHaveLength(0);
+  expect(fake.bars).toHaveLength(0);
+  expect(fake.wheels[0]!(120, false)).toBe(true);
+  expect(fake.scrolled).toEqual([120]);
+  setOn(true);
+  flush();
+  expect(root.children).toHaveLength(1);
+  expect(fake.bars).toHaveLength(1);
+});
+
+test("the feature draws no bar on a row unless horizontal asks for it; the row still takes the wheel", async () => {
+  const slot = { target: () => list, orientation: "horizontal" as const, x: 0, y: 0, width: 1856, height: 400 };
+  const { host, fake } = scrollHost();
+  const { root } = await mount(() => <Box>{scrollBar({ show: "always" })(slot)}</Box>, host);
+  expect(root.children).toHaveLength(0);
+  expect(fake.wheels).toHaveLength(1);
+  const drawn = scrollHost();
+  const { root: row } = await mount(() => <Box>{scrollBar({ show: "always", horizontal: true })(slot)}</Box>, drawn.host);
+  expect(row.children).toHaveLength(1);
 });

@@ -52,7 +52,9 @@ Phần tính toán nằm trong `@tvui-kit/core/scroll-bar`, dưới dạng các 
 
 ### Cho một block
 
-`scrollBar(options)` trả về một `ScrollBarFeature`: thứ mà prop `scrollBar` của một block nhận. Block gọi nó với một `ScrollBarSlot` (`target`, `orientation`, và `x`, `y`, `width`, `height` của viewport), và `scrollBarRect(slot, breadth, placement)` đặt thanh đè lên cạnh xa của viewport (`inside`, mặc định cho danh sách dọc) hoặc ngay bên ngoài nó (`outside`, mặc định cho một hàng).
+`scrollBar(options)` trả về một `ScrollBarFeature`: thứ mà prop `scrollBar` của một block nhận. Block gọi nó với một `ScrollBarSlot` (`target`, `orientation`, và `x`, `y`, `width`, `height` của viewport), và `scrollBarRect(slot, breadth, placement)` đặt thanh đè lên cạnh xa của viewport (`inside`, mặc định cho danh sách dọc) hoặc ngay bên ngoài nó (`outside`, mặc định cho một hàng). Một hàng chỉ nhận con lăn, không có thanh, trừ khi tùy chọn yêu cầu bằng `horizontal: true`.
+
+`ScrollBarProvider` (`enabled`) là công tắc chung cho cả ứng dụng: bên dưới nó, các thanh chỉ được vẽ khi `enabled` bật, và con lăn vẫn cuộn trong mọi trường hợp.
 
 ```tsx
 <SettingsList items={items} height={600} scrollBar={scrollBar({ thumb })} />;
@@ -66,7 +68,7 @@ Mọi prop của [Box](/base/host#box) trừ `children` và `direction`, thêm:
 | --- | --- | --- | --- |
 | `target` | `HostNode \| (() => HostNode \| undefined) \| undefined` | bắt buộc | List mà thanh đi theo và cuộn. |
 | `orientation` | `"vertical" \| "horizontal"` | `"vertical"` | Hướng của danh sách. Đọc một lần. |
-| `show` | `"pointer" \| "scroll" \| "always"` | `"pointer"` | `pointer`: khi con trỏ đang được dùng (chuột di chuyển, con lăn quay), ẩn sau một phím remote. `scroll`: khi danh sách di chuyển và khi con trỏ nằm trên thanh. `always`. Không bao giờ hiện khi mọi thứ đều vừa. |
+| `show` | `"pointer" \| "scroll" \| "always" \| "never"` | `"pointer"` | `pointer`: khi con trỏ đang được dùng (chuột di chuyển, con lăn quay), ẩn sau một phím remote. `scroll`: khi danh sách di chuyển và khi con trỏ nằm trên thanh. `always`. `never` không vẽ gì, và con lăn vẫn cuộn. Không bao giờ hiện khi mọi thứ đều vừa. |
 | `hideDelay` | `number` | `1000` | Số mili giây thanh còn hiện sau khi danh sách dừng, với `show="scroll"`. |
 | `thickness` | `number` | `8` | Độ dày của rãnh và con chạy khi nghỉ. |
 | `hoverThickness` | `number` | `16` | Độ dày khi con trỏ nằm trên thanh hoặc đang kéo nó; cũng là bề rộng của thanh. |

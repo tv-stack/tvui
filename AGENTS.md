@@ -27,7 +27,7 @@ below it:
 Other folders:
 
 - `website/`: the docs site (Astro). Pages are in `website/src/content/docs/{en,vi}/{base,component,block}/*.md`, plus guide pages in `en/` and `vi/`. Live previews are in `website/src/previews/{base,component,block}/<page>.tsx`. The site also has the apps gallery (`/apps`, from `website/src/apps.ts`) and each app's intro page (`website/src/pages/apps/<slug>.astro` and its `vi/` twin); the built app itself is copied in at `/apps/<slug>/preview/`.
-- `apps/ott/`: the OTT app (Vite), built from the blocks. Its screen is in the URL (`apps/ott/src/router.ts`), and `apps/ott/vite.config.js` builds it for `<BASE_PATH>/apps/ott/preview/` when `BASE_PATH` is set (or `OTT_BASE`), relative otherwise.
+- `apps/ott/`: the OTT app (Vite), built from the blocks. Its screen is in the URL (`apps/ott/src/router.ts`), and `apps/ott/vite.config.js` builds it for `<BASE_PATH>/apps/ott/preview/` when `BASE_PATH` is set (or `OTT_BASE`), relative otherwise. In a browser the stage covers the window and the document never scrolls (`apps/ott/src/desktop.ts`, `apps/ott/index.html`): every scroll happens inside the canvas.
 - `.github/workflows/ci.yml` runs build, typecheck, tests and the size check on every pull request. `.github/workflows/pages.yml` deploys the site, built with `BASE_PATH=/tvui`, to this repository's own Pages on every push to `main`: https://tv-stack.github.io/tvui/. The org's homepage (https://tv-stack.github.io/) and its apps gallery (`/apps`) live in the `tv-stack/tv-stack.github.io` repository, which this repository does not write to. See the `tvui-deploy` skill.
 - `scripts/size-check.mjs`, `scripts/size/*.tsx` and `scripts/size-baseline.json`: the bundle-size check.
 - `test/conformance.tsx`: the adapter conformance suite. Every adapter runs it (`packages/adapter-test/src/conformance.test.ts`, `packages/adapter-solidtv/test/conformance.test.ts`).
@@ -182,6 +182,8 @@ The focus model is described in the `tvui-focus-navigation` skill. In short:
 - The wheel, the trackpad and the Scroll Bar (`@tvui-kit/component/scroll-bar`, with the adapter's
   `scroll` extension) scroll a list by pixels and never move focus. The next remote key brings the
   focused item back into view first (`revealFocus` in `packages/adapter-solidtv/src/scroll.ts`).
+  A row's `scrollBar()` takes the wheel and draws no bar unless `horizontal: true`; `ScrollBarProvider`
+  (`enabled`) turns every bar below it off at runtime, and the wheel still scrolls.
 
 ### Theme tokens
 

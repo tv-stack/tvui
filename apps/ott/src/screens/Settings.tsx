@@ -1,7 +1,7 @@
 import { Box } from "@tvui-kit/component";
 import { SettingsList } from "@tvui-kit/block/settings-list";
 import { back, push } from "../router";
-import { audio, autoplay, profile, quality, setAudio, setAutoplay, setQuality, setSubtitles, subtitles } from "../state";
+import { audio, autoplay, profile, quality, setAudio, setAutoplay, setQuality, setShowScrollBars, setSubtitles, showScrollBars, subtitles } from "../state";
 import { Shell } from "./Shell";
 import { bars } from "../scrollbars";
 
@@ -17,6 +17,8 @@ export function Settings() {
           items={[
             { kind: "toggle", id: "autoplay", label: "Autoplay next episode", value: autoplay(), onChange: setAutoplay },
             { kind: "toggle", id: "subtitles", label: "Subtitles", value: subtitles(), onChange: setSubtitles },
+            // Desktop only: a TV has no scroll bars to show.
+            ...(bars ? [{ kind: "toggle" as const, id: "scroll-bars", label: "Show scroll bars", value: showScrollBars(), onChange: setShowScrollBars }] : []),
             { kind: "choice", id: "quality", label: "Video quality", description: "Higher quality uses more data", options: ["Auto", "High", "Medium", "Low"], value: quality(), onChange: setQuality },
             { kind: "choice", id: "audio", label: "Audio language", options: ["English", "Spanish", "French", "Japanese"], value: audio(), onChange: setAudio },
             { kind: "link", id: "downloads", label: "Downloads", value: "None", onPress: () => push({ name: "message", kind: "downloads" }) },

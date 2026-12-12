@@ -6,6 +6,7 @@ import { TopNav } from "@tvui-kit/block/top-nav";
 import { push, showSection, type Section } from "../router";
 import { profile } from "../state";
 import { bars } from "../scrollbars";
+import { stage } from "../desktop";
 
 const sections = [
   { id: "home", label: "Home" },
@@ -24,8 +25,8 @@ export function Shell(props: { section: Section; children: Element; focusNav?: b
   const theme = useTheme();
   const [page, setPage] = createSignal<HostNode | undefined>(undefined, { ownedWrite: true });
   return (
-    <Box width={1920} height={1080} color={theme.colors.background}>
-      <List ref={setPage} orientation="vertical" width={1920} gap={theme.spacing.sm} scroll="edge">
+    <Box width={stage.width} height={stage.height} color={theme.colors.background}>
+      <List ref={setPage} orientation="vertical" width={stage.width} gap={theme.spacing.sm} scroll="edge">
         <TopNav
           autofocus={props.focusNav}
           items={sections}
@@ -40,7 +41,7 @@ export function Shell(props: { section: Section; children: Element; focusNav?: b
         />
         {props.children}
       </List>
-      {bars?.({ target: page, orientation: "vertical", x: 0, y: 0, width: 1920, height: 1080 })}
+      {bars?.({ target: page, orientation: "vertical", x: 0, y: 0, width: stage.width, height: stage.height })}
     </Box>
   );
 }

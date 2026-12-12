@@ -1,9 +1,9 @@
 import { merge, omit, type Element } from "solid-js";
-import { ScrollBar as BaseScrollBar, scrollBarRect, type ScrollBarOptions as BaseScrollBarOptions, type ScrollBarProps as BaseScrollBarProps } from "@tvui-kit/base/scroll-bar";
+import { ScrollBar as BaseScrollBar, scrollBarRect, scrollBarShow, type ScrollBarOptions as BaseScrollBarOptions, type ScrollBarProps as BaseScrollBarProps } from "@tvui-kit/base/scroll-bar";
 import type { OmitProps, ScrollBarFeature, ThemeTokens } from "@tvui-kit/base";
 import { useTheme } from "../theme";
 
-export type { ScrollBarShow, ScrollMetrics } from "@tvui-kit/base/scroll-bar";
+export { ScrollBarProvider, type ScrollBarProviderProps, type ScrollBarShow, type ScrollMetrics } from "@tvui-kit/base/scroll-bar";
 
 type Look = "track" | "thumb" | "thumbActive";
 
@@ -39,11 +39,12 @@ export type ScrollBarOptions = OmitProps<BaseScrollBarOptions, Look>;
 
 /**
  * A scroll bar for a block's List, in the theme's look, for its `scrollBar` prop:
- * `<ContentRail scrollBar={scrollBar()} />`, `<SettingsList scrollBar={scrollBar({ show: "always" })} />`.
- * A vertical list's bar sits over its right edge, a row's just under its cards.
+ * `<CardGrid scrollBar={scrollBar()} />`, `<SettingsList scrollBar={scrollBar({ show: "always" })} />`.
+ * A vertical list's bar sits over its right edge. A row (a rail) gets the wheel and no bar, unless
+ * `horizontal` is on: then its bar sits just under its cards.
  */
 export function scrollBar(options: ScrollBarOptions = {}): ScrollBarFeature {
-  const rest = omit(options, "placement");
+  const rest = omit(options, "placement", "horizontal", "show");
   return (slot) => {
     const theme = useTheme();
     const look = themed(theme);
@@ -52,6 +53,7 @@ export function scrollBar(options: ScrollBarOptions = {}): ScrollBarFeature {
     return (
       <ScrollBar
         {...rest}
+        show={scrollBarShow(slot, options)}
         target={slot.target}
         orientation={slot.orientation}
         x={rect().x}
