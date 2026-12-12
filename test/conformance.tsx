@@ -38,6 +38,7 @@ import {
   Radio,
   RadioGroup,
   Rating,
+  Select,
   Slider,
   type SliderState,
 } from "@tvui-kit/base";
@@ -752,6 +753,37 @@ export function runConformance(name: string, probe: Probe): void {
       await key("enter");
       expect(value()).toBe("c");
       expect(focused()).toBe("C, radio button, selected, 3 of 3");
+    });
+
+    test("a Select: OK opens its menu below it on the selected option; Down and OK choose; Escape closes", async () => {
+      const [value, setValue] = createSignal<string | null>("b");
+      const { root, key, keyDown, focus, focused, overlays, settle } = await mount(() => (
+        <Box width={800} height={600}>
+          <Select label="Pick" items={["a", "b", "c"]} value={value()} onValueChange={setValue} x={100} y={50} width={300} height={60} />
+        </Box>
+      ));
+      const field = root.children()[0]!;
+      await focus(field);
+      expect(focused()).toBe("Pick, pop-up button, b");
+      await key("enter");
+      await settle();
+      const [menu] = overlays();
+      expect(menu).toBeDefined();
+      expect([menu!.style("x"), menu!.style("y"), menu!.style("width")]).toEqual([100, 118, 300]);
+      expect(focused()).toBe("b, selected, 2 of 3");
+      await key("down");
+      expect(focused()).toBe("c, 3 of 3");
+      await key("enter");
+      await settle();
+      expect(value()).toBe("c");
+      expect(overlays().length).toBe(0);
+      expect(focused()).toBe("Pick, pop-up button, c");
+      await key("enter");
+      await settle();
+      await keyDown("Escape");
+      await settle();
+      expect(overlays().length).toBe(0);
+      expect(focused()).toBe("Pick, pop-up button, c");
     });
 
     test("a Rating: Right raises it, a click sets it", async () => {

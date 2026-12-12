@@ -1,0 +1,194 @@
+---
+title: Select
+description: "Một lựa chọn trong một danh sách: ô không style, mở ra một menu phía trên màn hình."
+group: Base
+order: 19
+---
+
+`Select` là một select không style: một ô nhận focus hiện lựa chọn đang chọn, và một menu các lựa chọn mà **OK**, một cú click hay một cú chạm mở ra trong overlay của adapter. Trong menu, D-pad di chuyển, **OK** chọn, và **Back** đóng nó; focus quay về ô. Giao diện của ô đến từ `style`, của menu từ `look`, còn `renderValue` và `renderItem` vẽ nội dung theo cách của bạn. Các lựa chọn, tìm kiếm, gõ để nhảy và các câu đọc lên đến từ `@tvui-kit/core` (`flattenSelect`, `filterSelect`, `typeahead`, `selectLabel`), vốn không có Solid bên trong.
+
+## Import
+
+```tsx
+import { Select } from "@tvui-kit/base";
+```
+
+Menu cần overlay của adapter. Với `@tvui-kit/adapter-solidtv`:
+
+```tsx
+import { createRendererWith } from "@tvui-kit/adapter-solidtv";
+import { overlay } from "@tvui-kit/adapter-solidtv/overlay";
+
+const { render } = createRendererWith([overlay]);
+```
+
+## Cách dùng
+
+`items` liệt kê các lựa chọn: chuỗi, `{ value, label, description?, disabled? }`, hoặc `{ group, options }`. Không có `style`, ô là một hộp tối chuyển xanh khi có focus:
+
+<tv-preview name="base/select/usage"></tv-preview>
+
+```tsx
+<Select
+  label="Quality"
+  items={["Auto", "1080p", "720p", "480p"]}
+  defaultValue="Auto"
+  width={360}
+  height={64}
+  look={{ fontSize: 30 }}
+/>;
+```
+
+### Tìm kiếm
+
+`search` nhận một hàm vẽ ô tìm kiếm của menu. `selectSearch()` từ `@tvui-kit/base/select/search` vẽ một [Input](/base/input) của base; module này là tùy chọn, nên select không có tìm kiếm sẽ không mang theo ô nhập:
+
+<tv-preview name="base/select/search"></tv-preview>
+
+```tsx
+import { selectSearch } from "@tvui-kit/base/select/search";
+
+<Select
+  label="Country"
+  placeholder="Choose a country"
+  items={countries}
+  search={selectSearch()}
+  width={420}
+  maxVisible={5}
+/>;
+```
+
+Một ô của riêng bạn nhận `SelectSearchProps`: `value` và `onValueChange` của chuỗi tìm, `placeholder`, `width`, `height`, `look` của menu, và `onKey(event, editing)`, các phím của menu, để gọi trước tiên từ hàm xử lý phím của ô. `menuKeys(props)` từ cùng module chính là hàm xử lý đó dưới dạng một [extension của Input](/base/input#extension).
+
+### Ô và menu có style
+
+`style` là giao diện của ô, với các trạng thái `$focus` và `$disabled`, như mọi focusable. `look` là của menu: màu nền, màu lựa chọn có focus, bo góc, chiều cao hàng:
+
+<tv-preview name="base/select/styled"></tv-preview>
+
+```tsx
+<Select
+  label="Speed"
+  items={["0.5x", "1x", "1.5x", "2x"]}
+  defaultValue="1x"
+  width={300}
+  height={64}
+  style={{
+    color: "#262626ff",
+    radius: 12,
+    padding: [0, 24],
+    $focus: { border: { width: 4, color: "#3b82f6ff" } },
+  }}
+  look={{
+    fontSize: 28,
+    menuColor: "#171717ff",
+    focusColor: "#a855f7ff",
+    radius: 20,
+    itemHeight: 60,
+  }}
+/>;
+```
+
+### Nội dung của riêng bạn
+
+`renderValue(option)` vẽ nội dung của ô (`option` là `null` khi chưa chọn gì) và `renderItem(option, state)` vẽ nội dung từng lựa chọn, với `state.focused` và `state.selected`. `chevron={false}` bỏ mũi tên của ô:
+
+<tv-preview name="base/select/custom"></tv-preview>
+
+```tsx
+<Select
+  label="Rating"
+  items={["G", "PG", "PG-13", "R"].map((r) => ({ value: r, label: r }))}
+  defaultValue="PG"
+  width={300}
+  height={64}
+  chevron={false}
+  renderValue={(option) => (
+    <Box direction="row" gap={12} align="center">
+      <Text fontSize={22} color="#a3a3a3ff">
+        Max
+      </Text>
+      <Text fontSize={30}>{option?.label ?? "-"}</Text>
+    </Box>
+  )}
+  renderItem={(option, state) => (
+    <Box direction="row" gap={12} align="center">
+      <Box
+        width={10}
+        height={10}
+        radius={5}
+        color={state.selected ? "#22c55eff" : "#00000000"}
+      />
+      <Text fontSize={28} color={state.focused ? "#ffffffff" : "#d4d4d4ff"}>
+        {option.label}
+      </Text>
+    </Box>
+  )}
+/>;
+```
+
+## Props
+
+Nhận mọi prop của [Focusable](/base/host#focusable) trừ `children`, `onPress`, `onKeyDown` và `label` (`width`, `height`, `disabled`, `autofocus`, `onFocusChange`…), cùng với:
+
+| Prop | Kiểu | Mặc định | Mô tả |
+| --- | --- | --- | --- |
+| `items` | `SelectItem<V>[]` | bắt buộc | Chuỗi, lựa chọn `{ value, label, description?, disabled? }`, hoặc nhóm `{ group, options }`. |
+| `value` | `V \| null` | | Giá trị controlled. `null` nghĩa là không chọn gì. |
+| `defaultValue` | `V \| null` | | Giá trị ban đầu khi uncontrolled. |
+| `onValueChange` | `(value: V \| null, option: SelectOption<V> \| null) => void` | | Được gọi với lựa chọn vừa chọn, hoặc `null` khi xóa. |
+| `open` | `boolean` | | Trạng thái mở controlled. |
+| `onOpenChange` | `(open: boolean) => void` | | Được gọi khi menu mở hoặc đóng. |
+| `placeholder` | `string` | | Hiện, và được đọc lên, khi chưa chọn gì. |
+| `label` | `string` | | Được đọc trước giá trị. |
+| `clearable` | `boolean \| string` | `false` | Một lựa chọn ở đầu menu để xóa giá trị; một chuỗi là nhãn của nó (mặc định: placeholder, nếu không thì `"None"`). |
+| `search` | `SelectSearch` | | Vẽ một ô tìm kiếm ở đầu menu. |
+| `searchPlaceholder` | `string` | `"Search"` | Placeholder của ô tìm kiếm. |
+| `match` | `(option, query) => boolean` | | Lựa chọn có khớp chuỗi tìm hay không. Mặc định: nhãn hoặc mô tả chứa chuỗi tìm, không phân biệt hoa thường và dấu. |
+| `emptyText` | `string` | `"No results"` | Hiện khi tìm không thấy gì. |
+| `menuWidth` | `number` | của ô | Chiều rộng của menu. |
+| `maxVisible` | `number` | `6` | Số lựa chọn hiện cùng lúc; phần còn lại cuộn. |
+| `placement` | `"auto" \| "below" \| "above"` | `"auto"` | Nơi menu mở ra: `auto` mở bên dưới, hoặc bên trên khi bên dưới không đủ chỗ. |
+| `stageHeight` | `number` | `1080` | Chiều cao của stage, cho `placement: "auto"`. |
+| `equals` | `(a: V, b: V) => boolean` | `Object.is` | So sánh các giá trị. |
+| `renderValue` | `(option: SelectOption<V> \| null) => Element` | | Vẽ nội dung của ô. Mặc định: nhãn, hoặc placeholder. |
+| `renderItem` | `(option: SelectOption<V>, state: SelectItemState) => Element` | | Vẽ một lựa chọn bên trong hàng của nó. Mặc định: nhãn, mô tả và một chấm khi được chọn. |
+| `style` | `BoxStyleSheet` | | Giao diện của ô. Mặc định: nền tối chuyển sang `focusColor` khi có focus. |
+| `look` | `SelectLook` | | Giao diện của menu, xem bên dưới. |
+| `chevron` | `boolean` | `true` | Một mũi tên ở cuối ô. |
+| `width`, `height` | `number` | `400`, `itemHeight` | Kích thước của ô. |
+
+`SelectLook`: `fontFamily`, `fontSize` (26), `textColor`, `mutedColor` (placeholder, tiêu đề nhóm, mô tả), `menuColor`, `focusColor`, `focusTextColor`, `checkColor`, `border`, `radius` (12), `padding` (8), `itemHeight` (`fontSize * 2`), `itemPadding` (20), `offset` (8, giữa ô và menu).
+
+`Chevron` là mũi tên của ô dưới dạng component (`color`, `size`), cho một `renderValue` của riêng bạn.
+
+## Trạng thái
+
+| Trạng thái | Khi nào |
+| --- | --- |
+| `$focus` | Ô đang có focus. |
+| `$disabled` | Select bị vô hiệu hóa: nó không nhận focus và không mở ra. |
+
+## Focus và phím remote
+
+- **Enter** / OK trên ô mở menu, focus ở lựa chọn đang chọn (hoặc lựa chọn đầu tiên không bị vô hiệu hóa, khi chưa chọn gì).
+- Một chữ cái gõ từ bàn phím trên ô chọn lựa chọn kế tiếp bắt đầu bằng chữ đó, không mở menu; các chữ gõ liền nhau (trong 0,8 giây) tạo thành một tiền tố, và gõ lặp một chữ sẽ đi lần lượt qua các lựa chọn bắt đầu bằng chữ đó.
+- Trong menu, **Up** và **Down** di chuyển giữa các lựa chọn, bỏ qua lựa chọn bị vô hiệu hóa; danh sách cuộn để focus luôn trong tầm nhìn. Ở hai đầu, và với **Left** và **Right**, các phím vẫn ở trong menu.
+- **Enter** / OK chọn lựa chọn đang có focus. Các chữ cái nhảy giống như trên ô, hoặc với `search`, gõ vào ô tìm kiếm.
+- **Back** / **Escape** đóng menu mà không đổi gì. Focus quay về ô khi menu đóng.
+
+## Chuột và con trỏ
+
+Khi [`usePointer`](/base/pointer) đang chạy, click hay chạm vào ô mở menu, rê chuột lên một lựa chọn sẽ focus nó, click hay chạm sẽ chọn nó, con lăn di chuyển qua các lựa chọn, và một cú bấm bên ngoài menu sẽ đóng nó.
+
+## Trợ năng
+
+Ô đọc `selectLabel`: `"<label>, pop-up button, <value>"`, placeholder khi chưa chọn gì, rồi `"expanded"` khi đang mở và `"dimmed"` khi bị vô hiệu hóa. Mỗi lựa chọn đọc `selectOptionLabel`: tiêu đề nhóm (ở lựa chọn đầu tiên của nhóm), nhãn, mô tả, `"selected"`, `"dimmed"` và vị trí, `"3 of 10"`. Một chữ cái gõ trên ô đang đóng sẽ đọc lên lựa chọn vừa được chọn.
+
+## Adapter
+
+Cần `Overlay` và `bounds` của adapter, vốn là tùy chọn trong [host contract](/base/host): menu được đặt dưới ô theo vị trí của ô trên stage. Thiếu chúng, menu không mở ra, và một cảnh báo được ghi lại. Adapter test có cả hai.
+
+## Theme token
+
+Không có.

@@ -9,6 +9,7 @@ export * from "./input";
 export * from "./radio";
 export * from "./slider";
 export * from "./rating";
+export * from "./select";
 export * from "./navigation";
 export * from "./tabs";
 export * from "./pagination";

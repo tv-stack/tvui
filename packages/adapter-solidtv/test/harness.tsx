@@ -24,7 +24,8 @@ const stage = { root: { w: 1920, h: 1080 } };
 function layout(node: ElementNode, absX: number, absY: number): void {
   node.rendered = true;
   // A list scrolling into place reads the stage size and asks the renderer node for an animation.
-  Object.assign(node.lng, { absX, absY, stage, animate: () => ({ start() {}, stop() {} }), insertBefore() {}, destroy() {} });
+  // measure: a text whose content changes in a flex parent is measured after the change; its font is always ready here.
+  Object.assign(node.lng, { absX, absY, stage, animate: () => ({ start() {}, stop() {} }), insertBefore() {}, destroy() {}, measure: () => true });
   const vertical = node.flexDirection === "column";
   let offset = 0;
   for (const child of node.children) {

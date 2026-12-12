@@ -1,0 +1,164 @@
+import { expect, test, vi } from "vitest";
+import { mount, type TestHost, type TestNode } from "@tvui-kit/adapter-test";
+import { Select, type SelectProps } from "./Select";
+import { selectSearch } from "./search";
+
+const countries = ["Canada", "Chile", "China", { value: "dk", label: "Denmark", disabled: true }, "Egypt"];
+
+async function setup(props: Partial<SelectProps> = {}) {
+  const mounted = await mount(() => <Select autofocus label="Country" placeholder="Choose" items={countries} {...props} />);
+  await Promise.resolve();
+  return mounted;
+}
+
+/** The rows of the open menu: its focusables. */
+const rows = (host: TestHost) => (host.overlays[0] ? [...host.overlays[0].walk()].filter((n) => n.kind === "focusable") : []);
+const texts = (node: TestNode) => [...node.walk()].filter((n) => n.kind === "text").map((n) => n.text);
+const settle = () => new Promise((r) => setTimeout(r, 0));
+
+test("OK opens the menu on the selected option; the arrows move, OK chooses and focus goes back", async () => {
+  const onValueChange = vi.fn();
+  const onOpenChange = vi.fn();
+  const { root, host } = await setup({ defaultValue: "Chile", onValueChange, onOpenChange });
+  expect(root.label).toBe("Country, pop-up button, Chile");
+  host.key("enter");
+  await settle();
+  expect(onOpenChange).toHaveBeenLastCalledWith(true);
+  expect(root.label).toBe("Country, pop-up button, Chile, expanded");
+  const list = rows(host);
+  expect(list.map((r) => r.label)).toEqual(["Canada, 1 of 5", "Chile, selected, 2 of 5", "China, 3 of 5", "Denmark, dimmed, 4 of 5", "Egypt, 5 of 5"]);
+  expect(host.focused()).toBe(list[1]);
+  host.key("down");
+  expect(host.focused()).toBe(list[2]);
+  // The disabled option is skipped.
+  host.key("down");
+  expect(host.focused()).toBe(list[4]);
+  // At the end, and across, the arrows stay in the menu.
+  expect(host.key("down")).toBe(true);
+  expect(host.key("left")).toBe(true);
+  expect(host.focused()).toBe(list[4]);
+  host.key("enter");
+  expect(onValueChange).toHaveBeenLastCalledWith("Egypt", { value: "Egypt", label: "Egypt" });
+  expect(onOpenChange).toHaveBeenLastCalledWith(false);
+  expect(host.overlays.length).toBe(0);
+  expect(host.focused()).toBe(root);
+  expect(texts(root)[0]).toBe("Egypt");
+});
+
+test("Back, Escape and a press outside close without choosing", async () => {
+  const onValueChange = vi.fn();
+  const { root, host } = await setup({ onValueChange });
+  expect(texts(root)[0]).toBe("Choose");
+  for (const close of [() => host.keyDown("Back"), () => host.keyDown("Escape"), () => host.pressOutside()]) {
+    host.key("enter");
+    await settle();
+    expect(host.overlays.length).toBe(1);
+    expect(host.focused()).toBe(rows(host)[0]);
+    close();
+    await settle();
+    expect(host.overlays.length).toBe(0);
+    expect(host.focused()).toBe(root);
+  }
+  expect(onValueChange).not.toHaveBeenCalled();
+});
+
+test("a click chooses; letters jump on the field and in the menu", async () => {
+  const onValueChange = vi.fn();
+  const { root, host } = await setup({ onValueChange });
+  // On the closed field a letter chooses the next option that starts with it.
+  host.keyDown("c");
+  expect(onValueChange).toHaveBeenLastCalledWith("Canada", { value: "Canada", label: "Canada" });
+  expect(host.spoken.at(-1)).toBe("Canada");
+  host.keyDown("c");
+  expect(onValueChange).toHaveBeenLastCalledWith("Chile", { value: "Chile", label: "Chile" });
+  root.click();
+  await settle();
+  const list = rows(host);
+  expect(host.focused()).toBe(list[1]);
+  host.keyDown("e");
+  expect(host.focused()).toBe(list[4]);
+  list[2]!.click();
+  expect(onValueChange).toHaveBeenLastCalledWith("China", { value: "China", label: "China" });
+  expect(host.overlays.length).toBe(0);
+});
+
+test("groups head their first option; clearable adds an option that clears", async () => {
+  const onValueChange = vi.fn();
+  const { root, host } = await setup({
+    items: [
+      { group: "Fruit", options: ["Apple", { value: "pear", label: "Pear", description: "Green" }] },
+      { group: "Veg", options: ["Kale"] },
+    ],
+    defaultValue: "pear",
+    clearable: true,
+    onValueChange,
+  });
+  expect(root.label).toBe("Country, pop-up button, Pear");
+  host.key("enter");
+  await settle();
+  const list = rows(host);
+  expect(list.map((r) => r.label)).toEqual(["Choose, 1 of 4", "Fruit, Apple, 2 of 4", "Pear, Green, selected, 3 of 4", "Veg, Kale, 4 of 4"]);
+  expect(texts(list[1]!)).toEqual(["Fruit", "Apple"]);
+  expect(host.focused()).toBe(list[2]);
+  host.key("up");
+  host.key("up");
+  host.key("enter");
+  expect(onValueChange).toHaveBeenLastCalledWith(null, null);
+  expect(texts(root)[0]).toBe("Choose");
+});
+
+test("search filters as letters are typed, on the field or on an option", async () => {
+  const onValueChange = vi.fn();
+  const { host } = await setup({ search: selectSearch(), onValueChange });
+  host.key("enter");
+  await settle();
+  // The first option has focus; typing there searches.
+  host.type("ch");
+  await settle();
+  let list = rows(host);
+  const field = list[0]!;
+  expect(list.slice(1).map((r) => r.label)).toEqual(["Chile, 1 of 2", "China, 2 of 2"]);
+  expect(host.focused()).toBe(list[1]);
+  host.keyDown("Backspace");
+  host.keyDown("Backspace");
+  host.type("zz");
+  await settle();
+  list = rows(host);
+  expect(list.length).toBe(1);
+  expect(texts(host.overlays[0]!)).toContain("No results");
+  // With nothing left the field has focus, and Backspace there deletes too.
+  expect(host.focused()).toBe(field);
+  host.keyDown("Backspace");
+  host.keyDown("Backspace");
+  await settle();
+  list = rows(host);
+  expect(list.length).toBe(6);
+  expect(host.focused()).toBe(field);
+  // Down reaches the options, Up the field again, where OK edits.
+  host.key("down");
+  expect(host.focused()).toBe(list[1]);
+  host.key("up");
+  expect(host.focused()).toBe(field);
+  expect(host.key("up")).toBe(true);
+  host.key("enter");
+  host.type("egy");
+  await settle();
+  list = rows(host);
+  expect(list.slice(1).map((r) => r.label)).toEqual(["Egypt, 1 of 1"]);
+  // Down leaves the field for the results.
+  host.key("down");
+  expect(host.focused()).toBe(list[1]);
+  host.key("enter");
+  expect(onValueChange).toHaveBeenLastCalledWith("Egypt", { value: "Egypt", label: "Egypt" });
+});
+
+test("disabled: no menu, no letters", async () => {
+  const onValueChange = vi.fn();
+  const { root, host } = await setup({ disabled: true, onValueChange });
+  expect(root.label).toBe("Country, pop-up button, Choose, dimmed");
+  root.click();
+  host.keyDown("c");
+  await settle();
+  expect(host.overlays.length).toBe(0);
+  expect(onValueChange).not.toHaveBeenCalled();
+});

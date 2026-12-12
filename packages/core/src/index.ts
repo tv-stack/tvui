@@ -12,6 +12,7 @@ export * from "./text-layout";
 export * from "./range";
 export * from "./slider";
 export * from "./choice";
+export * from "./select";
 export * from "./focus-group";
 export * from "./tabs";
 export * from "./pagination";

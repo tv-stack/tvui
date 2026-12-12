@@ -20,16 +20,16 @@ import { solidJsx } from "../rolldown.shared.js";
 const dir = fileURLToPath(new URL("./size/", import.meta.url));
 const baselineFile = fileURLToPath(new URL("./size-baseline.json", import.meta.url));
 const write = process.argv.includes("--write");
-// Paths of the opt-in feature modules, in the packages' dist: the Input's features, the components a
-// plain Input app does not import, their core helpers (grid editing too), the icon set, the loop clock
-// and the adapter's image and motion modules. The overlay components (dialogs, sheets, popovers,
-// tooltips, notifications) and what they share count as features too: an app that does not use one
-// must not ship any of them. So do the navigation components (a folder in base and component, a file
-// in core).
+// Paths of the opt-in feature modules, in the packages' dist: the Input's features, the Select's
+// search, the components a plain Input app does not import, their core helpers (grid editing too),
+// the icon set, the loop clock and the adapter's image and motion modules. The overlay components
+// (dialogs, sheets, popovers, tooltips, notifications) and what they share count as features too: an
+// app that does not use one must not ship any of them. So do the navigation components (a folder in
+// base and component, a file in core).
 const FEATURE =
-  /\/(input\/(context-menu|touch-menu|edit-menu|tokens)|edit-commands|text-tokens|image|icon|icons|avatar|badge|tag|label|carousel|grid-layout|grid-edit|progress|spinner|skeleton|shimmer|motion|alert|empty|overlay|dialog|alert-dialog|sheet|popover|tooltip|notification|toast)\/|\/dist\/(icon|avatar|badge|highlight|image|carousel|grid)\.js$|\/(progress|loop|motion|feedback)\.js$|\/dist\/(tabs|pagination|stepper|menu|sidebar|navigation)\/|\/core\/dist\/(tabs|pagination|stepper|menu|popup|tree|focus-group)\.js/;
+  /\/(input\/(context-menu|touch-menu|edit-menu|tokens)|select\/search|edit-commands|text-tokens|image|icon|icons|avatar|badge|tag|label|carousel|grid-layout|grid-edit|progress|spinner|skeleton|shimmer|motion|alert|empty|overlay|dialog|alert-dialog|sheet|popover|tooltip|notification|toast)\/|\/dist\/(icon|avatar|badge|highlight|image|carousel|grid)\.js$|\/(progress|loop|motion|feedback)\.js$|\/dist\/(tabs|pagination|stepper|menu|sidebar|navigation)\/|\/core\/dist\/(tabs|pagination|stepper|menu|popup|tree|focus-group)\.js/;
 // Paths of components a plain app does not use: their modules must be shaken out.
-const UNUSED = /\/(radio|slider|rating)\/|\/core\/dist\/(range|slider|choice)\.js$/;
+const UNUSED = /\/(radio|slider|rating|select)\/|\/core\/dist\/(range|slider|choice|select)\.js$/;
 // Growth of a plain app that still counts as noise: 1% of its baseline. The plain Input carries the
 // extension point itself (the `extensions` loop, the props an extension adds to the focusable, the
 // paste data argument, a caret blink that follows its prop); every feature lives in its own module.
