@@ -95,10 +95,10 @@ Hai theme dùng chung mọi thứ trừ màu sắc.
 | `surfaceForeground` | `#fafafaff` | `#0a0a0aff` |
 | `primary` | `#fafafaff` | `#171717ff` |
 | `primaryForeground` | `#171717ff` | `#fafafaff` |
-| `secondary` | `#262626ff` | `#e5e5e5ff` |
+| `secondary` | `#333333ff` | `#d9d9d9ff` |
 | `secondaryForeground` | `#fafafaff` | `#171717ff` |
 | `muted` | `#262626ff` | `#e5e5e5ff` |
-| `mutedForeground` | `#a3a3a3ff` | `#737373ff` |
+| `mutedForeground` | `#a3a3a3ff` | `#5c5c5cff` |
 | `destructive` | `#dc2626ff` | `#dc2626ff` |
 | `destructiveForeground` | `#fafafaff` | `#fafafaff` |
 | `border` | `#404040ff` | `#d4d4d4ff` |
@@ -115,3 +115,5 @@ Các theme là dữ liệu thuần và chạy được trên mọi adapter. Màu
 ## Trợ năng
 
 Không có gì được đọc lên. Màu primary và foreground là gần trắng trên gần đen (và ngược lại) để đủ tương phản khi nhìn từ xa; hãy giữ điều đó khi bạn ghi đè chúng.
+
+Các màu nền lùi xa dần khỏi `background` theo một thứ tự, mỗi màu một bậc: `surface`, rồi `muted`, rồi `secondary`. Không có hai màu nào trùng nhau, nên một màu nền luôn hiện rõ trên màu bên dưới nó (rãnh `muted` trên bảng `surface`, badge trên rãnh tab `secondary`). `foreground` và `mutedForeground` đạt độ tương phản từ 4.5:1 trở lên trên cả bốn màu, và mỗi màu `*Foreground` cũng vậy trên màu nền của nó. Khi theme không đặt `success`, `warning` hay `info`, các tone dùng màu dự phòng `#15803dff`, `#f59e0bff` và `#2563ebff`, với chữ cũng đạt từ 4.5:1 trở lên. Hãy giữ cả hai quy tắc này khi bạn viết theme của riêng mình.

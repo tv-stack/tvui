@@ -16,6 +16,11 @@ const shared: Omit<ThemeTokens, "colors"> = {
   motion: { duration: 200, easing: "ease-out" },
 };
 
+// The fills step away from the background in a fixed order, one step each, in both themes:
+// background, surface, muted, secondary. So a fill always differs from the one it sits on (a muted
+// track on a surface panel, a background badge on a secondary track), and mutedForeground reads at
+// 4.5:1 or more on all four. Theme.test.tsx checks both.
+
 /** The default theme: light text on a near-black stage. */
 export const darkTheme: ThemeTokens = {
   ...shared,
@@ -26,7 +31,7 @@ export const darkTheme: ThemeTokens = {
     surfaceForeground: "#fafafaff",
     primary: "#fafafaff",
     primaryForeground: "#171717ff",
-    secondary: "#262626ff",
+    secondary: "#333333ff",
     secondaryForeground: "#fafafaff",
     muted: "#262626ff",
     mutedForeground: "#a3a3a3ff",
@@ -46,10 +51,10 @@ export const lightTheme: ThemeTokens = {
     surfaceForeground: "#0a0a0aff",
     primary: "#171717ff",
     primaryForeground: "#fafafaff",
-    secondary: "#e5e5e5ff",
+    secondary: "#d9d9d9ff",
     secondaryForeground: "#171717ff",
     muted: "#e5e5e5ff",
-    mutedForeground: "#737373ff",
+    mutedForeground: "#5c5c5cff",
     destructive: "#dc2626ff",
     destructiveForeground: "#fafafaff",
     border: "#d4d4d4ff",

@@ -1,4 +1,4 @@
-import { createRenderEffect, createSignal, flush, mapArray, onCleanup, type Accessor, type Element } from "solid-js";
+import { createRenderEffect, createSignal, flush, mapArray, onCleanup, untrack, type Accessor, type Element } from "solid-js";
 import type { Direction } from "@tvui-kit/core";
 import type { HostAdapter, HostFile, HostKeyEvent, HostPasteData, PointerOptions, TextFont, TextInputHandle, TextInputSession } from "@tvui-kit/base";
 import { TestNode, type TestNodeKind } from "./node";
@@ -107,7 +107,9 @@ export function createTestHost(): TestHost {
   const [reducedMotion, setReducedMotion] = createSignal(false);
   const frameCallbacks = new Set<(time: number) => void>();
 
-  const node = (kind: TestNodeKind) => (props: Record<string, any>) => {
+  // A host component reads its setup props (ref, autofocus, onLayout, onMount) once, as it is made.
+  const node = (kind: TestNodeKind) => (props: Record<string, any>) => untrack(() => makeNode(kind, props));
+  const makeNode = (kind: TestNodeKind, props: Record<string, any>) => {
     const created = new TestNode(kind, props, host, () => props.children);
     if (kind === "image") {
       host.images.push(created);
@@ -168,8 +170,10 @@ export function createTestHost(): TestHost {
         (item, index) => props.children(() => item, index),
       );
       const created = new TestNode("virtual", props as Record<string, any>, host, items);
-      if (typeof (props as { ref?: unknown }).ref === "function") (props as { ref: (n: TestNode) => void }).ref(created);
-      if (props.autofocus) queueMicrotask(() => created.focus());
+      untrack(() => {
+        if (typeof (props as { ref?: unknown }).ref === "function") (props as { ref: (n: TestNode) => void }).ref(created);
+        if (props.autofocus) queueMicrotask(() => created.focus());
+      });
       return created as unknown as Element;
     },
     usePointer(options) {

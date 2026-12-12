@@ -10,7 +10,7 @@ order: 0
 ## Cài đặt
 
 ```sh
-pnpm add @tvui-kit/base @tvui-kit/adapter-solidtv @solidtv/solid @solidtv/renderer solid-js
+pnpm add @tvui-kit/base @tvui-kit/adapter-solidtv @solidtv/solid@^2.0.0-1 @solidtv/renderer solid-js
 ```
 
 Sau đó thiết lập adapter ở gốc ứng dụng; xem [Bắt đầu](/docs/getting-started).

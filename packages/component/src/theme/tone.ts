@@ -3,9 +3,9 @@ import type { Color, ThemeTokens } from "@tvui-kit/base";
 /** What a badge, a tag or an icon says with its color. */
 export type Tone = "primary" | "secondary" | "danger" | "success" | "warning" | "info";
 
-// When a theme has no status colors of its own.
+// When a theme has no status colors of its own. Each text color reads at 4.5:1 or more on its fill.
 const FALLBACK = {
-  success: ["#16a34aff", "#fafafaff"],
+  success: ["#15803dff", "#fafafaff"],
   warning: ["#f59e0bff", "#171717ff"],
   info: ["#2563ebff", "#fafafaff"],
 } as const;

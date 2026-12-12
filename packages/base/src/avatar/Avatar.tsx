@@ -104,9 +104,10 @@ export function AvatarGroup(props: AvatarGroupProps) {
   const slots = () => count().shown + (count().more > 0 ? 1 : 0);
   const rest = omit(props, "items", "limit", "size", "overlap", "ring", "renderAvatar", "renderMore", "scheme");
   const ringWidth = () => props.ring?.width ?? 0;
-  const slot = (i: number, child: Element) => (
+  // The slot's place follows its index: an avatar added in front moves the others along.
+  const slot = (i: () => number, child: Element) => (
     <Box
-      x={i * step() - ringWidth()}
+      x={i() * step() - ringWidth()}
       y={-ringWidth()}
       width={size() + 2 * ringWidth()}
       height={size() + 2 * ringWidth()}
@@ -121,11 +122,11 @@ export function AvatarGroup(props: AvatarGroupProps) {
   return (
     <Box {...rest} width={slots() > 0 ? (slots() - 1) * step() + size() : 0} height={size()}>
       <For each={props.items.slice(0, count().shown)}>
-        {(item, i) => slot(i(), props.renderAvatar ? props.renderAvatar(item, size()) : <Avatar name={item.name} src={item.src} size={size()} scheme={props.scheme} />)}
+        {(item, i) => slot(i, props.renderAvatar ? props.renderAvatar(item, size()) : <Avatar name={item.name} src={item.src} size={size()} scheme={props.scheme} />)}
       </For>
       <Show when={count().more > 0}>
         {slot(
-          count().shown,
+          () => count().shown,
           props.renderMore ? (
             props.renderMore(count().more, size())
           ) : (

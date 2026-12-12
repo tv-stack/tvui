@@ -61,16 +61,17 @@ const items: TabItem[] = [
 <tv-preview name="component/tabs/badges"></tv-preview>
 
 ```tsx
-<Tabs
-  autofocus
-  variant="pill"
-  items={[
-    { value: "all", label: "All" },
-    { value: "downloads", label: "Downloads", badge: 3 },
-    { value: "new", label: "New", badge: "12" },
-    { value: "rented", label: "Rented", disabled: true },
-  ]}
-/>;
+const items: TabItem[] = [
+  { value: "all", label: "All" },
+  { value: "downloads", label: "Downloads", badge: 3 },
+  { value: "new", label: "New", badge: "12" },
+  { value: "rented", label: "Rented", disabled: true },
+];
+
+<List orientation="vertical" gap={40}>
+  <Tabs autofocus variant="pill" items={items} />
+  <Tabs variant="segmented" items={items} />
+</List>;
 ```
 
 ### Tab kèm nội dung
@@ -155,6 +156,8 @@ Nhận mọi prop của [Tabs của base](/base/tabs#props) trừ `tabStyle`, `f
 | `$disabled` | Độ mờ 40%. |
 
 Độ phóng và màu nền chuyển dần trong `motion.duration`.
+
+Badge là một viên nhỏ sau nhãn: nền `colors.secondary` với chữ `secondaryForeground`, nền `primaryForeground` với chữ `primary` trên tab `pill` đang chọn, và nền `colors.background` với chữ `foreground` trên tab bình thường của rãnh `segmented`, nên nó không bao giờ trùng màu với nền bên dưới.
 
 ## Focus và phím remote
 

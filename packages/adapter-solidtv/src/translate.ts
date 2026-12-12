@@ -1,4 +1,4 @@
-import { merge, omit, runWithOwner } from "solid-js";
+import { merge, omit, runWithOwner, untrack } from "solid-js";
 import { easingToCss } from "@tvui-kit/core";
 import type { BoxProps, BoxStyle, BoxStyleSheet, HostLayout, Motion, TransitionProp } from "@tvui-kit/base";
 import type { ElementNode, NodeProps, NodeStyles } from "@solidtv/solid";
@@ -84,6 +84,11 @@ export function toNodeLayout(onLayout: ((layout: HostLayout) => void) | undefine
  * which has an orientation instead of a `direction`.
  */
 export function toNodeProps(props: BoxProps, drop: readonly string[] = [], axis?: "row" | "column"): NodeProps {
+  // Which props are present is read once, as the node is made; their values stay reactive (getters).
+  return untrack(() => mapProps(props, drop, axis));
+}
+
+function mapProps(props: BoxProps, drop: readonly string[], axis?: "row" | "column"): NodeProps {
   const mapped: Out = {};
   const define = (key: string, get: () => unknown) => Object.defineProperty(mapped, key, { get, enumerable: true, configurable: true });
   const read = (key: string) => (props as Out)[key];

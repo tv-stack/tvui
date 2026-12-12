@@ -1,30 +1,27 @@
 // Live versions of the examples on docs/base/toggle.
 import { createSignal } from "solid-js";
 import { Box, Button, List, Text, Toggle, createToggle, type ToggleStateProps } from "@tvui-kit/base";
-import { look } from "./look";
+import { useLook, usePalette } from "./look";
 
-export const uncontrolled = () => (
-  <Toggle
-    autofocus
-    label="Subtitles"
-    defaultPressed={false}
-    width={80}
-    height={40}
-    style={{ ...look, $pressed: { color: "#3b82f6ff" } }}
-  />
-);
+export const uncontrolled = () => {
+  const p = usePalette();
+  return <Toggle autofocus label="Subtitles" defaultPressed={false} width={80} height={40} style={{ ...useLook(p), $pressed: { color: p.accent } }} />;
+};
 
 export const controlled = () => {
+  const p = usePalette();
   const [hdr, setHdr] = createSignal(true);
   return (
     <List orientation="vertical" gap={24} align="center">
-      <Toggle autofocus label="HDR" pressed={hdr()} onPressedChange={setHdr} width={80} height={40} style={{ ...look, $pressed: { color: "#3b82f6ff" } }} />
-      <Text fontSize={30} color="#a3a3a3ff">{`HDR is ${hdr() ? "on" : "off"}`}</Text>
+      <Toggle autofocus label="HDR" pressed={hdr()} onPressedChange={setHdr} width={80} height={40} style={{ ...useLook(p), $pressed: { color: p.accent } }} />
+      <Text fontSize={30} color={p.subtle}>{`HDR is ${hdr() ? "on" : "off"}`}</Text>
     </List>
   );
 };
 
 function Star(props: ToggleStateProps & { label: string; autofocus?: boolean }) {
+  const p = usePalette();
+  const look = useLook(p);
   const [on, toggle] = createToggle(props);
   return (
     <Button
@@ -35,7 +32,7 @@ function Star(props: ToggleStateProps & { label: string; autofocus?: boolean }) 
       height={48}
       style={{ border: look.border, $focus: look.$focus }}
     >
-      <Box width={48} height={48} color={on() ? "#facc15ff" : "#404040ff"} />
+      <Box width={48} height={48} color={on() ? "#facc15ff" : p.line} />
     </Button>
   );
 }

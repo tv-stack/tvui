@@ -95,10 +95,10 @@ Both themes share everything except colors.
 | `surfaceForeground` | `#fafafaff` | `#0a0a0aff` |
 | `primary` | `#fafafaff` | `#171717ff` |
 | `primaryForeground` | `#171717ff` | `#fafafaff` |
-| `secondary` | `#262626ff` | `#e5e5e5ff` |
+| `secondary` | `#333333ff` | `#d9d9d9ff` |
 | `secondaryForeground` | `#fafafaff` | `#171717ff` |
 | `muted` | `#262626ff` | `#e5e5e5ff` |
-| `mutedForeground` | `#a3a3a3ff` | `#737373ff` |
+| `mutedForeground` | `#a3a3a3ff` | `#5c5c5cff` |
 | `destructive` | `#dc2626ff` | `#dc2626ff` |
 | `destructiveForeground` | `#fafafaff` | `#fafafaff` |
 | `border` | `#404040ff` | `#d4d4d4ff` |
@@ -115,3 +115,5 @@ The themes are plain data and work on every adapter. Colors are `#rrggbbaa` stri
 ## Accessibility
 
 Nothing is announced. Primary and foreground colors are near-white on near-black (and the reverse) for contrast at a distance; keep that when you override them.
+
+The fills step away from `background` in one order, a step each: `surface`, then `muted`, then `secondary`. No two share a color, so a fill always shows on the one under it (a `muted` track on a `surface` panel, a badge on a `secondary` tab track). `foreground` and `mutedForeground` read at 4.5:1 or more on all four, and each `*Foreground` on its own fill. When a theme sets no `success`, `warning` or `info`, the tones fall back to `#15803dff`, `#f59e0bff` and `#2563ebff`, with text that also reads at 4.5:1 or more. Keep both rules when you write a theme of your own.

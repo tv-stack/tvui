@@ -20,9 +20,9 @@ test("tones, outline, small, pill", async () => {
     </Tag>
   ));
   expect(root.get("color")).toBe("#00000000");
-  expect(root.get("border")).toEqual({ width: 2, color: "#16a34aff" });
+  expect(root.get("border")).toEqual({ width: 2, color: "#15803dff" });
   expect(root.get("radius")).toBe(darkTheme.radius.full);
-  expect(root.find((n) => n.kind === "text")!.props.color).toBe("#16a34aff");
+  expect(root.find((n) => n.kind === "text")!.props.color).toBe("#15803dff");
 });
 
 test("a filter tag: focus ring and scale; selected turns primary with a check", async () => {
