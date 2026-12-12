@@ -1,6 +1,6 @@
 import { afterEach, expect, test, vi } from "vitest";
 import { flush } from "solid-js";
-import { activeElement, type ElementNode } from "@solidtv/solid";
+import { Config, activeElement, type ElementNode } from "@solidtv/solid";
 import { Box, Button, List, extendAdapter } from "@tvui-kit/base";
 import { ScrollBar } from "@tvui-kit/base/scroll-bar";
 import { mountWithPointer } from "./harness";
@@ -170,4 +170,44 @@ test("back from the pointer, the focused item comes back into view", async () =>
   expect(list.y).toBe(0);
   // Nothing scrolled since: nothing to reveal.
   expect(revealFocus()).toBe(false);
+});
+
+test("after remote keys moved the list (with their transition), the wheel moves it at once from where it is, and stops the key animation", async () => {
+  const list = page()();
+  const node = list as ElementNode & { transitionDown?: object; rendered?: boolean };
+  // What a real renderer does with the remote's transition: the key move animates, and the list stays
+  // put until the animation's frames move it. Recorded, not run.
+  const animated: { name: string; value: number; settings: { duration?: number } }[] = [];
+  Object.assign(list.lng, {
+    animateProp: (name: string, value: number, settings: { duration?: number }) => void animated.push({ name, value, settings }),
+  });
+  Object.defineProperty(node, "rendered", { value: true, configurable: true });
+  node.transitionDown = { y: { duration: 300 } };
+  const animations = Config.animationsEnabled;
+  Config.animationsEnabled = true;
+  try {
+    await pointer.focus(list.children[0] as ElementNode);
+    await pointer.key("ArrowDown", 40);
+    await pointer.key("ArrowDown", 40);
+    await pointer.key("ArrowDown", 40);
+    // The keys asked for an animated move, and the list still sits where it was: mid-animation.
+    expect(animated.some((a) => a.name === "y" && a.settings.duration === 300)).toBe(true);
+    const from = scrollMetrics(list, "vertical").offset;
+
+    // A trackpad swipe now: followed at once from where the list is, past the key transition.
+    animated.length = 0;
+    await pointer.move(600, 300);
+    await wheelAt(600, 300, { deltaY: 30, wheelDeltaY: -90 });
+    expect(scrollMetrics(list, "vertical").offset).toBe(from + 30);
+    // The key animation is replaced by a zero-length one to the same place: nothing pulls back.
+    expect(animated.at(-1)).toEqual({ name: "y", value: -(from + 30), settings: { duration: 0 } });
+
+    // A wheel notch eases on from there, frame by frame, with no 300 ms animation per frame.
+    await wheelAt(600, 300, { deltaY: 3, deltaMode: 1 });
+    await pointer.wait(240);
+    expect(scrollMetrics(list, "vertical").offset).toBe(from + 150);
+    expect(animated.every((a) => a.settings.duration === 0)).toBe(true);
+  } finally {
+    Config.animationsEnabled = animations;
+  }
 });

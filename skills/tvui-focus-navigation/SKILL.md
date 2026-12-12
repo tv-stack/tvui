@@ -127,6 +127,11 @@ focus restores it. When the platform asks for reduced motion, check `useReducedM
   A row's `scrollBar()` draws no bar unless `horizontal: true`, and `ScrollBarProvider enabled={false}`
   hides every bar; in both cases the list still takes the wheel. A hidden bar takes no pointer, so
   hover and clicks reach the cards under it.
+- Pointer scrolling and remote scrolling share one position. The `scroll` extension writes it at
+  once, past the key transition `@solidtv/solid` leaves on a list after a remote move, and stops a
+  key animation still running; the wheel moves only the way its delta points, so a list the remote
+  left past an end is never pulled back (`scrollListTo` in `packages/adapter-solidtv/src/scroll.ts`,
+  `wheelScroll` in core).
 - `onPointerDown` / `onPointerMove` / `onPointerUp` are for drags (a slider's thumb, text
   selection). Return `true` from `onPointerDown` to take the press.
 - A disabled focusable ignores the pointer; a non-focusable never receives it.

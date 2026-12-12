@@ -62,8 +62,23 @@ export function scrollMetrics(node: ElementNode, o: Orientation): HostScrollMetr
   return { content: contentOf(list, o), viewport: viewportOf(list, o), offset: restOf(list, o) - position };
 }
 
+// Settings that place a value at once: one object, so the renderer reuses its controller for it.
+const AT_ONCE = { duration: 0 };
+
 /**
- * Moves a list to `offset`. Before its first move, it records what @solidtv/solid's own scrolling
+ * Puts a list at `position` this frame. Not through the node's setter: once the remote has moved the
+ * list, @solidtv/solid's navigation leaves its key transition (`transitionUp`, `transitionDown`) on
+ * it, and the setter would start that animation again on every frame of a pointer scroll. The
+ * zero-length animation also stops a key move still on its way, so the two never pull at the list.
+ */
+function place(list: ListNode, axis: "x" | "y", position: number): void {
+  const lng = list.lng as { animateProp?: (name: string, value: number, settings: object) => unknown } & Record<string, unknown>;
+  lng.animateProp?.(axis, position, AT_ONCE);
+  lng[axis] = position;
+}
+
+/**
+ * Moves a list to `offset`, at once. Before its first move, it records what @solidtv/solid's own scrolling
  * records on its first scroll (from the list at rest), so the remote scrolls on from here and can
  * still scroll back to the start.
  */
@@ -81,7 +96,7 @@ export function scrollListTo(node: ElementNode, o: Orientation, offset: number):
   }
   const position = rest - offset;
   list._targetPosition = position;
-  list[axis] = position;
+  place(list, axis, position);
 }
 
 // One frame loop, running while a list is watched or moving: it moves the lists first (the last

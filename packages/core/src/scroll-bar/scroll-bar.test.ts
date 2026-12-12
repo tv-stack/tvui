@@ -107,6 +107,14 @@ describe("wheel", () => {
     expect(wheelScroll({ ...page, offset: 2100 }, 500)).toBe(2160);
     expect(wheelScroll(page, 0)).toBeNull();
   });
+
+  test("past an end (where the remote left it), the wheel never pulls the list back the other way", () => {
+    const past = { ...page, offset: 2208 };
+    expect(wheelScroll(past, 15)).toBeNull();
+    expect(wheelScroll(past, -15)).toBe(2193);
+    expect(wheelScroll({ ...page, offset: -20 }, -15)).toBeNull();
+    expect(wheelScroll({ ...page, offset: -20 }, 15)).toBe(-5);
+  });
 });
 
 describe("visibility", () => {
