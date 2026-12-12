@@ -50,6 +50,10 @@
       "types": "./dist/scroll.d.ts",
       "import": "./dist/scroll.js"
     },
+    "./reveal": {
+      "types": "./dist/reveal.d.ts",
+      "import": "./dist/reveal.js"
+    },
     "./drag-scroll": {
       "types": "./dist/drag-scroll.d.ts",
       "import": "./dist/drag-scroll.js"
@@ -57,6 +61,14 @@
     "./touch": {
       "types": "./dist/touch.d.ts",
       "import": "./dist/touch.js"
+    },
+    "./focus-entry": {
+      "types": "./dist/focus-entry.d.ts",
+      "import": "./dist/focus-entry.js"
+    },
+    "./focus-visible": {
+      "types": "./dist/focus-visible.d.ts",
+      "import": "./dist/focus-visible.js"
     }
   },
   "scripts": {

@@ -54,6 +54,31 @@ On a screen that is a top bar and a grid (all the movies, all the series), put t
 </List>;
 ```
 
+### Equal margins
+
+Give the grid the width between the screen's insets, and its columns fill it: the cards grow a little, keeping their shape, so the space left of the first column is the space right of the last, at any stage size. `cardWidth` is then the least width, and without `columns` the grid fits as many of those as it can. On a 1920 stage with the 64 inset on each side, `width={1792} cardWidth={220}` gives seven posters about 235 wide, 64 from each edge.
+
+```tsx
+<CardGrid
+  flat
+  x={64}
+  width={stage.width - 128}
+  cardWidth={220}
+  title="All movies"
+  items={movies}
+/>;
+```
+
+### Rows made near the view
+
+A long grid makes only the rows near the view: those that show, a row's height above and below them, and the rows next to the focused one, so an arrow always lands on a row that exists. Every other row is an empty box of the row's height, so the page is as long as the whole grid: the scroll bar's thumb is sized for every row, and the keys, the wheel, a drag and a swipe stop with the same space after the last row. Rows far behind are let go, and made again when they come back.
+
+- **On a TV**, the remote's scroll makes the rows that show at once, and the rows out of view (the buffer, the focused row's neighbours) once its scroll has ended, so the frames of the scroll stay free. Nothing runs per frame.
+- **With a mouse, a drag or a swipe**, the buffer is made at once as the list moves, so a fast glide never shows an empty row. An arrow from a focused card the pointer scrolled far away goes to the row next to it, which is kept made, and scrolls it into view.
+- **Focus given to a row that is not made** (going back to a screen that remembered a far card) lands on the row's stand-in, which makes the row and hands the focus to it; the page then scrolls the row into view.
+
+There is no prop to set, and a short grid that fits makes all its rows. It needs the adapter's `view` and `onScroll` ([Host components](/base/host)): under `@tvui-kit/adapter-solidtv`, add the `reveal` extension (`createRendererWith([reveal])`, from `@tvui-kit/adapter-solidtv/reveal`), which also brings focus given back to a far card into view; `scroll` applies it too. Under an adapter without them, the grid makes every row.
+
 ## Props
 
 `CardGrid` takes the [List](/components/list) props except `children`, `orientation`, `selected` and `onSelectedChange` (`autofocus`, `scroll`, `width`, `height`…), plus:
@@ -62,9 +87,9 @@ On a screen that is a top bar and a grid (all the movies, all the series), put t
 | --- | --- | --- | --- |
 | `items` | `readonly T[]` (`T extends CardItem`) | required | The cards, row by row. |
 | `title` | `string` | | Heading above the grid. |
-| `columns` | `number` | `6` (poster), `4` (landscape) | Cards per row. |
+| `columns` | `number` | as many as fit in `width`; else `6` (poster), `4` (landscape) | Cards per row. With a `width`, as many cards of `cardWidth` as fit with the theme's `spacing.md` between them. |
 | `variant` | `"poster" \| "landscape"` | `"poster"` | Card shape. |
-| `cardWidth` | `number` | the variant's | Artwork width. |
+| `cardWidth` | `number` | the variant's | Artwork width. With a `width`, the least: the cards grow, keeping their shape, so the columns fill the width exactly (see [Equal margins](#equal-margins)). |
 | `showText` | `boolean` | the variant's | Titles under the cards. |
 | `rowGap` | `number` | `spacing.lg` | Space between rows. |
 | `onSelect` | `(item: T, index: number) => void` | | Enter on a card. |
@@ -73,7 +98,7 @@ On a screen that is a top bar and a grid (all the movies, all the series), put t
 | `fallback` | `Element` | | Shown instead of the grid when `items` is empty. |
 | `height` | `number` | | Height of the grid, heading included; rows scroll inside it. The grid clips them with room to spare outside its `width` and `height` (the theme's `focus.ringWidth` plus `spacing.xs` on every side), so a focused card at an edge keeps its whole ring. |
 | `flat` | `boolean` | `false` | Puts the heading and the rows straight into the parent vertical `List`, so the screen scrolls as one page (see above). `x` places every row, `rowGap` adds space above each row after the first, on top of the parent's gap, and `autofocus` focuses the first card. `height`, `scrollBar` and the list props are not used. Read once. |
-| `scrollBar` | `ScrollBarFeature` | | A scroll bar over the grid's right edge, under the heading; give the grid a `width` and a `height`, for the pointer: `scrollBar()` from [`@tvui-kit/component/scroll-bar`](/components/scroll-bar). |
+| `scrollBar` | `ScrollBarFeature` | the app's default bar, with a `height` | A scroll bar over the grid's right edge, under the heading; give the grid a `width` and a `height`, for the pointer: `scrollBar()` from [`@tvui-kit/component/scroll-bar`](/components/scroll-bar). Without it, a grid with a `height` (which scrolls by itself) draws the default bar of the nearest [`ScrollBarProvider`](/components/scroll-bar); a grid without one scrolls with the page around it. |
 
 ## Focus and remote keys
 
@@ -81,10 +106,11 @@ On a screen that is a top bar and a grid (all the movies, all the series), put t
 - **Up / Down** move between rows and keep the column; a shorter last row takes its last card.
 - **Enter** calls `onSelect`.
 - The rows scroll to keep the focused one in view. With `flat`, the screen's list scrolls instead.
+- Focus given to a far card (focus memory, `useFocus`) brings its row into view, made if it was not; Up and Down go on from it.
 
 ## Mouse and pointer
 
-With [`usePointer`](/base/pointer) running, hovering a card shows its hover look and a click focuses it (and moves the remembered column with it) and calls `onSelect`. The vertical wheel moves a row up or down, which scrolls the grid. With a `scrollBar`, the wheel and the trackpad scroll the rows by pixels instead, and the bar's thumb drags them.
+With [`usePointer`](/base/pointer) running, hovering a card shows its hover look and a click focuses it (and moves the remembered column with it) and calls `onSelect`. The vertical wheel moves a row up or down, which scrolls the grid. With a `scrollBar` (or the app's default bar), the wheel and the trackpad scroll the rows by pixels instead, the bar's thumb drags them, and a drag or a swipe moves them with the adapter's `dragScroll` and `touch`. A `flat` grid scrolls with its page.
 
 ## Accessibility
 

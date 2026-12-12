@@ -12,6 +12,7 @@ import {
   type Color,
   type NumberInputProps as BaseNumberInputProps,
   type OmitProps,
+  useFocusVisible,
 } from "@tvui-kit/base";
 import { useTheme } from "../theme";
 
@@ -73,6 +74,8 @@ export function NumberInput(props: NumberInputProps): Element {
   const steppers = () => props.steppers !== false;
   const fieldWidth = () => Math.max(0, width() - 2 * padX() - (steppers() ? 2 * (button() + theme.spacing.xs) : 0));
   const [focused, setFocused] = createSignal(0);
+  // The focus look shows only while the focus is visible (not while the pointer is in use).
+  const shown = useFocusVisible();
   const [editing, setEditing] = createSignal(false);
   const onFocus = (on: boolean) => setFocused((n) => n + (on ? 1 : -1));
   const invalid = () => !!props.error;
@@ -160,8 +163,8 @@ export function NumberInput(props: NumberInputProps): Element {
         selected={steppers() ? 1 : 0}
         color={editing() ? c.background : c.surface}
         border={{
-          width: focused() > 0 ? theme.focus.ringWidth : 2,
-          color: invalid() ? c.destructive : focused() > 0 ? c.ring : c.border,
+          width: shown() && focused() > 0 ? theme.focus.ringWidth : 2,
+          color: invalid() ? c.destructive : shown() && focused() > 0 ? c.ring : c.border,
         }}
       >
         {steppers() ? stepper(-1) : null}

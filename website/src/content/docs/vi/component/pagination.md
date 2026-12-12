@@ -120,6 +120,8 @@ Các nút điều khiển được vẽ bằng `<`, `>`, `|<` và `>|`, font nà
 | **Page Down** / **Channel Down** | Trang sau. |
 | **Home** / **End** | Trang đầu hoặc trang cuối. |
 
+Khi con trỏ đang được dùng với một adapter ẩn dáng focus (`focusVisible` với `@tvui-kit/adapter-solidtv`), dáng của control có focus cũng không được vẽ. Focus vẫn ở nguyên chỗ, và phím kế tiếp vẽ lại nó (xem [Host components](/base/host#dáng-focus-khi-dùng-con-trỏ)).
+
 ## Chuột và con trỏ
 
 Khi [`usePointer`](/base/pointer) đang chạy: **hover** đánh dấu một nút, **click** chuyển focus tới nút và đi tới trang của nó, **cuộn chuột** di chuyển giữa các nút.

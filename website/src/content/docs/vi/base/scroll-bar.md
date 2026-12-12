@@ -54,7 +54,7 @@ Phần tính toán nằm trong `@tvui-kit/core/scroll-bar`, dưới dạng các 
 
 `scrollBar(options)` trả về một `ScrollBarFeature`: thứ mà prop `scrollBar` của một block nhận. Block gọi nó với một `ScrollBarSlot` (`target`, `orientation`, và `x`, `y`, `width`, `height` của viewport), và `scrollBarRect(slot, breadth, placement)` đặt thanh đè lên cạnh xa của viewport (`inside`, mặc định cho danh sách dọc) hoặc ngay bên ngoài nó (`outside`, mặc định cho một hàng). Một hàng chỉ nhận con lăn, không có thanh, trừ khi tùy chọn yêu cầu bằng `horizontal: true`.
 
-`ScrollBarProvider` (`enabled`) là công tắc chung cho cả ứng dụng: bên dưới nó, các thanh chỉ được vẽ khi `enabled` bật, và con lăn vẫn cuộn trong mọi trường hợp.
+`ScrollBarProvider` (`enabled`) là công tắc chung cho cả ứng dụng: bên dưới nó, các thanh chỉ được vẽ khi `enabled` bật, và con lăn vẫn cuộn trong mọi trường hợp. `bar` của nó là thanh mặc định của ứng dụng: một block không có `scrollBar` sẽ vẽ thanh này cho list của mình, nên mọi màn hình cao hơn cửa sổ cuộn được bằng con lăn, thanh cuộn, kéo và vuốt. Block đọc nó bằng `useScrollBar(() => props.scrollBar)` từ `@tvui-kit/base` (thanh riêng, nếu không thì thanh mặc định, nếu không thì không có), còn màn hình của ứng dụng dùng `useScrollBar()`. Bỏ `bar` trên TV: các block khi đó vẽ đúng như khi không có nó. Xem [Mọi màn hình cuộn được theo mặc định](/components/scroll-bar#mọi-màn-hình-cuộn-được-theo-mặc-định).
 
 ```tsx
 <SettingsList items={items} height={600} scrollBar={scrollBar({ thumb })} />;
@@ -91,7 +91,7 @@ Mọi prop của [Box](/base/host#box) trừ `children` và `direction`, thêm:
 
 ## Focus và phím remote
 
-Thanh không nhận focus và không nhận phím; danh sách vẫn cuộn theo focus như trước. Sau khi con trỏ đã cuộn một danh sách, adapter đưa mục đang có focus trở lại tầm nhìn ở phím mũi tên hoặc **OK** đầu tiên của remote, và phím đó không làm gì khác.
+Thanh không nhận focus và không nhận phím; danh sách vẫn cuộn theo focus như trước. Sau khi con trỏ đã cuộn một danh sách, phím mũi tên kế tiếp đi tiếp từ focus kể cả khi nó đang khuất, và mục nó rơi vào được cuộn vào tầm nhìn; **OK** trên một mục có focus đang khuất đưa nó trở lại tầm nhìn và không làm gì khác.
 
 ## Chuột và con trỏ
 

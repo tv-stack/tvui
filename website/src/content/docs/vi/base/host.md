@@ -172,7 +172,18 @@ Các hoạt ảnh lặp (một [Spinner](/base/spinner), nhịp nhấp nháy c�
 | `pointerActive()` | `true` khi chuột di chuyển hoặc con lăn quay, `false` trở lại sau một phím remote. Có tính phản ứng. |
 | `drag?(node, orientation, onDrag, options?)` | Tùy chọn. Cho chuột, ngón tay hoặc bút kéo danh sách: một lần nhấn trên khung nhìn mà di chuyển quá 6 pixel là một lần kéo, không nhấn gì và không dời focus. Mỗi bước di chuyển, đoạn trôi sau khi thả, và với `options.snap` đoạn trượt về mục gần nhất, đến `onDrag(delta, smooth)` như các delta của con lăn đến `onWheel`. |
 
-`@tvui-kit/adapter-solidtv/scroll` thêm nó: `createRendererWith([scroll])`. `@tvui-kit/adapter-solidtv/drag-scroll` thêm `drag`, sau nó: `createRendererWith([scroll, dragScroll])`.
+`@tvui-kit/adapter-solidtv/scroll` thêm nó: `createRendererWith([scroll])`. `@tvui-kit/adapter-solidtv/drag-scroll` thêm `drag`, sau nó: `createRendererWith([scroll, dragScroll])`. `@tvui-kit/adapter-solidtv/focus-entry` thêm `nearestVisible`, sau nó: một phím đi vào danh sách mà con trỏ đã cuộn sẽ rơi vào thứ đang hiện (xem [Scroll Bar](/components/scroll-bar#remote-đi-tiếp-từ-đâu-sau-con-trỏ)).
+
+### Một node hiện ở đâu
+
+Hai dịch vụ không bắt buộc khác cho phép một component chỉ tạo những gì ở gần vùng nhìn, như một [Card Grid](/blocks/grid#rows-made-near-the-view) dài làm với các hàng của nó:
+
+| Thành phần | Mô tả |
+| --- | --- |
+| `view(node, orientation)` | Phần của `node` mà stage hiện theo `orientation`, khi các danh sách đang cuộn nó đã tới nơi (lần cuộn của một phím remote được tính ở điểm cuối): `{ start, end }`, tính bằng điểm ảnh của chính node từ đầu của nó, bị cắt bởi các cha cắt nội dung và bởi stage. Cả hai không bị cắt theo kích thước node: `end` bằng hoặc dưới 0, hay `start` bằng hoặc quá chiều dài của nó, nghĩa là không phần nào hiện. |
+| `onScroll(callback)` | Gọi `callback` sau khi một danh sách di chuyển tới chỗ mới hoặc được dàn trang: một lần cho lần cuộn của một phím remote, và mỗi khung hình con trỏ cuộn một danh sách. Trả về hàm để dừng. Ngoài ra không có gì chạy mỗi khung hình. |
+
+`@tvui-kit/adapter-solidtv` thêm cả hai bằng extension `reveal` (`createRendererWith([reveal])`, từ `@tvui-kit/adapter-solidtv/reveal`; `scroll` cũng áp dụng nó), nên ứng dụng không import nó thì không mang theo cái nào. Một adapter không có chúng vẫn chạy mọi component: khi đó lưới tạo tất cả các hàng.
 
 ## Props riêng của adapter
 
@@ -181,6 +192,29 @@ Adapter có thể nhận props của chính thư viện nó dùng thông qua dec
 ## Focus và phím remote
 
 `Box` và `Text` không nhận focus. `Focusable` nhận focus; xem [Button](/base/button).
+
+### Dáng focus khi dùng con trỏ
+
+Trên TV, dáng focus (viền, và mọi thứ mà `$focus` của một style sheet thay đổi) luôn hiện: đó là chỗ của remote. Trên máy tính hay điện thoại, ứng dụng có thể ẩn nó khi chuột, ngón tay hoặc remote có con trỏ đang được dùng, như trình duyệt chỉ hiện `:focus-visible` cho bàn phím. Focus không dời đi: mục có focus vẫn giữ nó, mỗi danh sách vẫn giữ mục đã chọn, chỉ dáng của nó mất đi. Phím kế tiếp hiện lại dáng đó trên mục mà phím đi tới (một phím mũi tên đi tiếp như thường lệ, trong cùng một lần nhấn; **OK** nhấn mục có focus, trừ khi con trỏ đã cuộn nó khỏi tầm nhìn, khi đó nó được đưa trở lại trước). Shift, Control, Alt và Meta nhấn riêng không làm hiện lại. Hover vẫn giữ dáng của riêng nó, kể cả trên mục có focus, và một cú click focus thứ nó trúng mà không có dáng focus.
+
+Với `@tvui-kit/adapter-solidtv`, đó là phần mở rộng `focusVisible`, chạy cùng con trỏ (`usePointer`):
+
+```tsx
+import { createRendererWith } from "@tvui-kit/adapter-solidtv";
+import { focusVisible } from "@tvui-kit/adapter-solidtv/focus-visible";
+
+const { render } = createRendererWith([focusVisible]);
+```
+
+Không có `usePointer` thì không phần nào của nó chạy, và ứng dụng không import nó thì không phải mang nó theo. Một dáng mà component tự vẽ từ trạng thái focus của riêng nó thay vì từ style `$focus` (nhãn của một slider, viền của một number input, mục có focus của một menu) cũng ẩn đi: `focusVisible()` không bắt buộc của adapter cho biết dáng focus có hiện hay không, và component như vậy đọc nó bằng `useFocusVisible()`, luôn là `true` với một adapter không có nó. Một component của riêng bạn làm giống vậy:
+
+```tsx
+import { useFocusVisible } from "@tvui-kit/base";
+
+const shown = useFocusVisible();
+const borderColor = () =>
+  shown() && focused() ? theme.colors.ring : theme.colors.border;
+```
 
 ## Trợ năng
 

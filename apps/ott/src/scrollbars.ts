@@ -5,8 +5,11 @@
 // `bars` is undefined there, and the blocks draw no bar. On the desktop, press and drag scrolls them
 // too, rails included, as carousels on a web page do (`drag`, with the adapter's `dragScroll`).
 import { scrollBar } from "@tvui-kit/component/scroll-bar";
-import { isDesktop, isTouch } from "./desktop";
+import { hasTouch, isDesktop } from "./desktop";
 
-// On a phone or a tablet, a swipe scrolls them (with the adapter's `touch`), and a bar shows only
-// while its list scrolls, as a phone's own scroll bars do.
-export const bars = isDesktop() ? scrollBar({ drag: true }) : isTouch() ? scrollBar({ drag: true, show: "scroll" }) : undefined;
+// App gives them to every block as the default bar (ScrollBarProvider's `bar`), so every screen taller
+// than the window scrolls. On anything with a touch screen a swipe scrolls them too (with the
+// adapter's `touch`); on a phone or a tablet, whose main pointer is the finger, a bar shows only while
+// its list scrolls, as a phone's own scroll bars do. A laptop with a mouse and a touch screen keeps the
+// desktop's bars.
+export const bars = isDesktop() ? scrollBar({ drag: true }) : hasTouch() ? scrollBar({ drag: true, show: "scroll" }) : undefined;

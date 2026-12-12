@@ -158,6 +158,8 @@ Logic mã nằm trong `@tvui-kit/core`, không có Solid: `otpInsert`, `otpBacks
 
 Caret không bao giờ đi quá ô trống đầu tiên, nên mã luôn được gõ theo thứ tự. Khi nhận focus, caret tới ô trống đầu tiên; với `clearOnFocus` thì mã bị xóa.
 
+Khi con trỏ đang được dùng với một adapter ẩn dáng focus (`focusVisible` với `@tvui-kit/adapter-solidtv`), viền và con trỏ nhập của ô đang hoạt động (và `active`, `focused` trong `renderCell`) cũng không được vẽ. Focus vẫn ở nguyên chỗ, và phím kế tiếp vẽ lại nó (xem [Host components](/base/host#dáng-focus-khi-dùng-con-trỏ)).
+
 ## Chuột và con trỏ
 
 Khi [`usePointer`](/base/pointer) đang chạy, rê chuột sẽ đánh dấu ô nhập. Bấm sẽ chuyển focus tới nó, đặt caret ở ô dưới con trỏ (hoặc ô trống đầu tiên, nếu ô đó ở trước) và mở bàn phím.

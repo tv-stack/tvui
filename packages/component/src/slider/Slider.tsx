@@ -1,6 +1,6 @@
 import { createSignal, omit, untrack } from "solid-js";
 import { sliderThumbs, withAlpha } from "@tvui-kit/core";
-import { Box, Slider as BaseSlider, Text, useMeasureText, type OmitProps, type SliderProps as BaseSliderProps, type SliderState } from "@tvui-kit/base";
+import { Box, Slider as BaseSlider, Text, useMeasureText, type OmitProps, type SliderProps as BaseSliderProps, type SliderState, useFocusVisible } from "@tvui-kit/base";
 import { useTheme } from "../theme";
 
 export type { SliderValue, SliderState, SliderMark, SliderThumbProps, RangeScale, SliderStateProps } from "@tvui-kit/base";
@@ -47,6 +47,8 @@ export function Slider(props: SliderProps) {
   const theme = useTheme();
   const c = theme.colors;
   const [focused, setFocused] = createSignal(false);
+  // The focus look shows only while the focus is visible (not while the pointer is in use).
+  const shown = useFocusVisible();
   let state: SliderState | undefined;
   const value = () => (state ? sliderThumbs(state.value()) : []);
   const vertical = untrack(() => props.orientation === "vertical");
@@ -81,7 +83,7 @@ export function Slider(props: SliderProps) {
   const labelText = () =>
     caption(
       () => props.label ?? "",
-      () => (focused() ? c.foreground : c.mutedForeground),
+      () => (shown() && focused() ? c.foreground : c.mutedForeground),
     );
   const valueLabel = () =>
     caption(

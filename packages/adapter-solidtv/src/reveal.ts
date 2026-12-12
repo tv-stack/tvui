@@ -1,0 +1,134 @@
+// Focus that lands without a list's own key scroll must still be seen. A key that moves focus inside
+// a list scrolls it (@solidtv/solid's withScrolling); focus that arrives another way does not: a key
+// that enters a rail the pointer scrolled (the rail's remembered card is where it was), focus given
+// back to a far row of a page (focus memory, `useFocus`), a row a grid creates as focus comes to it.
+// After each focus change, every list around the focused node that leaves it fully or partly out of
+// view moves so it rests where the keys would have put it. Event-driven: it runs once per focus
+// change, never per frame, and does nothing when the focus is in view.
+// Opt-in, with the adapter's `view` and `onScroll` (a long grid makes only the rows near the view with
+// them): `createRendererWith([reveal], options, target)`, from `@tvui-kit/adapter-solidtv/reveal`.
+// The `scroll` extension applies it too.
+import { createEffect, createRoot, runWithOwner } from "solid-js";
+import { ElementNode, activeElement } from "@solidtv/solid";
+import type { HostAdapterExtension } from "@tvui-kit/base";
+import { listHooks } from "./list-hooks";
+import { absOf, axisOf, isList, onScroll, orientationOf, restOf, restingMetrics, scrolled, sizeOf, view, type ListNode } from "./view";
+import type { Orientation } from "@tvui-kit/core";
+
+/**
+ * Where `list` would rest, as an offset from its start, for `child` to sit where the keys put it, or
+ * `null` when the child shows in full (or the list does not scroll). A list that keeps the focused
+ * child at its start (`scroll` `auto` or `always`) brings it to the start, as far as its end allows;
+ * `center` centers it; `edge` scrolls as little as it can, the list's gap around the child.
+ */
+export function restingOffset(list: ElementNode, child: ElementNode, o: Orientation = orientationOf(list)): number | null {
+  const mode = list.scroll;
+  if (mode === "none") return null;
+  const metrics = restingMetrics(list, o);
+  const start = (child[axisOf(o)] as number) || 0;
+  const length = (child[sizeOf(o)] as number) || 0;
+  if (start >= metrics.offset - 0.5 && start + length <= metrics.offset + metrics.viewport + 0.5) return null;
+  const max = Math.max(0, metrics.content - metrics.viewport);
+  const clamp = (v: number) => Math.min(max, Math.max(0, v));
+  if (mode === "auto" || mode === "always") return clamp(start);
+  if (mode === "center") return clamp(start + length / 2 - metrics.viewport / 2);
+  // As little as it takes, with the list's gap around the child: to its start from before, to its end from after.
+  const margin = (list.gap as number) || 0;
+  const next = clamp(start < metrics.offset || length + 2 * margin > metrics.viewport ? start - margin : start + length + margin - metrics.viewport);
+  return Math.abs(next - metrics.offset) < 0.5 ? null : next;
+}
+
+/**
+ * Puts a list at `offset` from its start, eased by its own transition as a key's scroll is. Before
+ * its first scroll, it records what @solidtv/solid's own scrolling records then, so the keys go on
+ * from here and can still scroll back to the start.
+ */
+export function restList(node: ElementNode, o: Orientation, offset: number): void {
+  const list = node as ListNode;
+  const axis = axisOf(o);
+  const rest = restOf(list, o);
+  list._initialPosition ??= rest;
+  list.offset ??= rest;
+  list._screenOffset ??= absOf(list, o) - ((list.lng[axis] as number) ?? 0);
+  const position = rest - offset;
+  list._targetPosition = position;
+  list[axis] = position;
+  scrolled();
+}
+
+/**
+ * Moves each list around `node` that leaves it out of view to where the keys would rest it, and
+ * selects in each the child that holds it, so the next arrow goes on from there (a list that held the
+ * focus already hears no focus change when it moves inside it).
+ */
+export function revealNode(node: ElementNode): void {
+  for (let child = node, list = node.parent; list; child = list, list = list.parent) {
+    if (!isList(list)) continue;
+    const index = list.children.indexOf(child);
+    if (index >= 0 && list.selected !== index) list.selected = index;
+    const o = orientationOf(list);
+    const next = restingOffset(list, child, o);
+    if (next !== null) restList(list, o, next);
+  }
+}
+
+// The node a click focused: the pointer leaves what it pressed where it is.
+let pressed: ElementNode | undefined;
+/** Marks the focus the pointer is about to give `node`, which the reveal leaves alone. */
+const focusedByPointer = (node: ElementNode) => void (pressed = node);
+
+// The focus last given, until it settles: a list around it that lays out (rows that come after the
+// focus, a grid that creates the focused row) brings it into view again. It settles after a while, or
+// when the pointer scrolls, so a later layout never pulls a list back from where the pointer left it.
+let fresh: ElementNode | undefined;
+let settle: ReturnType<typeof setTimeout> | undefined;
+/** Forgets the focus last given: the pointer moved a list since. */
+export const settleFocus = () => void (fresh = undefined);
+
+/** A list laid out: if it holds the focus last given, that focus comes into view again. */
+function revealAfterLayout(list: ElementNode): void {
+  for (let n = fresh?.parent; n; n = n.parent) {
+    if (n !== list) continue;
+    revealNode(fresh!);
+    return;
+  }
+}
+
+let watching = false;
+/** Starts the reveal, once for the app: the first List calls it. */
+function watchFocus(): void {
+  if (watching) return;
+  watching = true;
+  // Under no owner: the root outlives the screen whose first List made it.
+  runWithOwner(null, () =>
+    createRoot(() =>
+      createEffect(activeElement, (node) => {
+        let skip = false;
+        for (let n = node as ElementNode | undefined; n && pressed && !skip; n = n.parent) skip = n === pressed;
+        pressed = undefined;
+        fresh = undefined;
+        if (!(node instanceof ElementNode) || skip) return;
+        fresh = node;
+        clearTimeout(settle);
+        settle = setTimeout(settleFocus, 2000);
+        revealNode(node);
+      }),
+    ),
+  );
+}
+
+/**
+ * Brings focus into view however it lands (focus memory, `useFocus`, a key into a list the pointer
+ * scrolled, a row a grid makes as focus comes to it), and adds the adapter's `view` and `onScroll`,
+ * with which a long Card Grid makes only the rows near the view. `scroll` applies it too.
+ */
+export const reveal: HostAdapterExtension = (adapter) => {
+  listHooks.made = watchFocus;
+  listHooks.selected = scrolled;
+  listHooks.laidOut = (list) => {
+    revealAfterLayout(list);
+    scrolled();
+  };
+  listHooks.pointerFocus = focusedByPointer;
+  return { ...adapter, view, onScroll };
+};

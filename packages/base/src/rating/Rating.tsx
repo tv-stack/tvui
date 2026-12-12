@@ -1,7 +1,7 @@
 import { For, createSignal, omit, untrack, type Element } from "solid-js";
 import { pressRating, ratingAt, ratingFill, ratingLabel, snapRating, stepRating, type Color } from "@tvui-kit/core";
 import { star, starHalf } from "@tvui-kit/core/icons";
-import { Box, Focusable, useAnnounce, useHasImages, type FocusableProps, type HostPointerEvent, type OmitProps } from "../host";
+import { Box, Focusable, useAnnounce, useHasImages, type FocusableProps, type HostPointerEvent, type OmitProps, useFocusVisible } from "../host";
 import { Icon } from "../icon";
 
 export interface RatingStateProps {
@@ -108,6 +108,8 @@ export function Rating(props: RatingProps) {
   const value = () => (props.value !== undefined ? snapRating(props.value, range()) : own());
   const [preview, setPreview] = createSignal<number | null>(null);
   const [focused, setFocused] = createSignal(false);
+  // The focus look shows only while the focus is visible (not while the pointer is in use).
+  const shown = useFocusVisible();
   const [dragging, setDragging] = createSignal(false);
   const size = () => props.size ?? 40;
   const spacing = () => props.spacing ?? 8;
@@ -152,7 +154,7 @@ export function Rating(props: RatingProps) {
           fill={ratingFill(preview() ?? value(), i)}
           size={size()}
           preview={preview() !== null}
-          focused={focused()}
+          focused={shown() && focused()}
           color={props.color ?? "#facc15ff"}
           emptyColor={props.emptyColor ?? "#404040ff"}
         />

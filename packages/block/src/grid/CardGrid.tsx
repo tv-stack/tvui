@@ -1,16 +1,24 @@
 import { For, Show, createMemo, createSignal, omit, untrack, type Element } from "solid-js";
-import { Box, List, Text, useTheme, type HostNode, type ListProps, type OmitProps, type ScrollBarFeature } from "@tvui-kit/component";
-import { Card, cardHeight, type CardItem, type CardVariant } from "../card";
+import { Box, Focusable, List, Text, useTheme, type HostNode, type ListProps, type OmitProps, type ScrollBarFeature, useScrollBar } from "@tvui-kit/component";
+import { Card, cardHeight, cardSize, type CardItem, type CardVariant } from "../card";
+import { useRowWindow } from "../shared/row-window";
 import { chunk, lineOf, textOf } from "../shared/style";
 
 export interface CardGridProps<T extends CardItem = CardItem> extends OmitProps<ListProps, "children" | "orientation" | "selected" | "onSelectedChange"> {
   /** Heading above the grid. */
   title?: string;
   items: readonly T[];
-  /** Cards per row. Default 6 for posters, 4 for landscape. */
+  /**
+   * Cards per row. Default: with a `width`, as many as fit at `cardWidth` with the theme's
+   * `spacing.md` between them; without one, 6 for posters and 4 for landscape.
+   */
   columns?: number;
   variant?: CardVariant;
-  /** Artwork width of each card. Default: the variant's. */
+  /**
+   * Artwork width of each card. With a `width`, the least: the cards grow, keeping their shape, so
+   * the columns fill the width exactly, and the space left of the first column equals the space
+   * right of the last one at any stage size. Default: the variant's (240 or 400).
+   */
   cardWidth?: number;
   /** Shows titles under the cards. Default: the variant's (landscape only). */
   showText?: boolean;
@@ -25,7 +33,7 @@ export interface CardGridProps<T extends CardItem = CardItem> extends OmitProps<
   /**
    * A scroll bar along the grid's right edge, for the pointer: `scrollBar()` from
    * `@tvui-kit/component/scroll-bar`. Give the grid a `width` and a `height`: the rows scroll inside
-   * them. Default: none.
+   * them. Default: the app's default bar (`ScrollBarProvider`'s `bar`) when the grid has a `height`, else none.
    */
   scrollBar?: ScrollBarFeature;
   /**
@@ -41,16 +49,27 @@ export interface CardGridProps<T extends CardItem = CardItem> extends OmitProps<
 
 /**
  * Cards in rows of `columns`. The arrows move in two dimensions: Up and Down keep the column (or
- * the last card of a shorter row), and the grid scrolls to keep the focused row in view.
+ * the last card of a shorter row), and the grid scrolls to keep the focused row in view. A long grid
+ * makes only the rows near the view and the focus; the others keep their height, so the scroller and
+ * its bar measure the whole grid, and focus given to a far card makes its row and brings it into view.
  */
 export function CardGrid<T extends CardItem = CardItem>(props: CardGridProps<T>) {
   const theme = useTheme();
+  // Its own scroll bar, else the app's default (ScrollBarProvider's `bar`) when it has a height and so
+  // scrolls by itself; without one, the page around it scrolls it.
+  const fallbackBar = useScrollBar();
+  const bar = () => props.scrollBar ?? (props.height !== undefined ? fallbackBar() : undefined);
   const rest = omit(props, "title", "items", "columns", "variant", "cardWidth", "showText", "rowGap", "onSelect", "onFocusItem", "renderItem", "fallback", "height", "x", "y", "scrollBar", "ref", "flat");
-  const columns = () => props.columns ?? (props.variant === "landscape" ? 4 : 6);
+  const gap = () => theme.spacing.md;
+  const least = () => props.cardWidth ?? cardSize(props.variant).width;
+  const columns = () =>
+    props.columns ?? (props.width !== undefined ? Math.max(1, Math.floor((props.width + gap()) / (least() + gap()))) : props.variant === "landscape" ? 4 : 6);
+  // With a width, the cards fill it: no leftover after the last column.
+  const cardWidth = () => (props.width === undefined ? props.cardWidth : Math.max(least(), (props.width - (columns() - 1) * gap()) / columns()));
   const rows = createMemo(() => chunk(props.items, columns()));
   // The column the focus is in, so moving to another row lands in the same column.
   const [column, setColumn] = createSignal(0);
-  const rowHeight = () => cardHeight(theme, props.variant, props.cardWidth, props.showText);
+  const rowHeight = () => cardHeight(theme, props.variant, cardWidth(), props.showText);
   // The rows, for a scroll bar to follow.
   const [list, setList] = createSignal<HostNode | undefined>(undefined, { ownedWrite: true });
   const ref = (node: HostNode) => {
@@ -63,8 +82,19 @@ export function CardGrid<T extends CardItem = CardItem>(props: CardGridProps<T>)
       <Text {...textOf(theme, "md")}>{props.title}</Text>
     </Show>
   );
-  const rowOf = (row: T[], r: () => number, autofocus?: boolean) => (
-    <List orientation="horizontal" autofocus={autofocus} height={rowHeight()} selected={Math.min(column(), row.length - 1)} onSelectedChange={setColumn}>
+  const rowGap = () => props.rowGap ?? theme.spacing.lg;
+  // Flat, the first row's box holds the title above its cards, and each later one `rowGap` above them.
+  const slotHeight = (r: number) => (untrack(() => props.flat) ? (r === 0 ? top() : rowGap()) : 0) + rowHeight();
+  // The rows near the view, the focused row and the rows next to it are made; the others are empty
+  // boxes of their height, so the grid is as long as all its rows.
+  const rowWindow = useRowWindow({ count: () => rows().length, heightOf: slotHeight, buffer: () => rowHeight() + rowGap() });
+  // `autofocus` focuses the first row when the grid is made, not when the row is made again later.
+  let autofocused = false;
+  const rowOf = (row: T[], r: () => number, autofocus?: boolean) => {
+    const take = (autofocus && !autofocused) || rowWindow.takesFocus(untrack(r));
+    if (autofocus) autofocused = true;
+    return (
+      <List orientation="horizontal" autofocus={take} height={rowHeight()} gap={gap()} selected={Math.min(column(), row.length - 1)} onSelectedChange={setColumn}>
         <For each={row}>
           {(item, c) => {
             const index = () => r() * columns() + c();
@@ -74,20 +104,34 @@ export function CardGrid<T extends CardItem = CardItem>(props: CardGridProps<T>)
               <Card
                 item={item}
                 variant={props.variant}
-                width={props.cardWidth}
+                width={cardWidth()}
                 showText={props.showText}
                 onPress={() => props.onSelect?.(item, index())}
                 onFocusChange={(focused) => {
                   if (!focused) return;
                   setColumn(c());
+                  rowWindow.focus(r());
                   props.onFocusItem?.(item, index());
                 }}
               />
             );
           }}
         </For>
-    </List>
-  );
+      </List>
+    );
+  };
+  // A row that is not made: a stand-in in the row's place that takes focus given to the row (focus
+  // given back to a far row lands on it), makes the row, and hands the focus to it. Draws nothing.
+  const standIn = (r: number) => <Focusable width={0} height={0} alpha={0} onFocusChange={(focused) => focused && rowWindow.enter(r)} />;
+  // Row `r` in its box: made when near the view or the focus, else its stand-in.
+  const rowIn = (row: T[], r: () => number, autofocus?: boolean) =>
+    rowWindow.windowed ? (
+      <Show when={rowWindow.near(r())} fallback={standIn(untrack(r))}>
+        {rowOf(row, r, autofocus)}
+      </Show>
+    ) : (
+      rowOf(row, r, autofocus)
+    );
   // A clipping grid keeps room outside its width and height for the focus ring (and a focus scale),
   // so a focused card at an edge is never cut. Inside a box of the grid's own place and size (which a
   // flex parent can lay out), the clip box reaches `room` past it on every side and holds the title
@@ -108,8 +152,18 @@ export function CardGrid<T extends CardItem = CardItem>(props: CardGridProps<T>)
         )
       }
     >
-      <List scroll="auto" gap={props.rowGap ?? theme.spacing.lg} x={at?.x} y={at?.y} padding={at ? [0, 0, at.end, 0] : undefined} {...rest} ref={ref} orientation="vertical">
-        <For each={rows()}>{(row, r) => rowOf(row, r)}</For>
+      <List scroll="auto" gap={rowGap()} x={at?.x} y={at?.y} padding={at ? [0, 0, at.end, 0] : undefined} {...rest} ref={ref} orientation="vertical">
+        <For each={rows()}>
+          {(row, r) => {
+            if (!rowWindow.windowed) return rowOf(row, r);
+            const place = rowWindow.place(untrack(r));
+            return (
+              <Box ref={place} height={rowHeight()}>
+                {rowIn(row, r)}
+              </Box>
+            );
+          }}
+        </For>
       </List>
     </Show>
   );
@@ -124,11 +178,10 @@ export function CardGrid<T extends CardItem = CardItem>(props: CardGridProps<T>)
       }
     >
       <Box x={x} y={y} width={props.width} height={props.height}>
-        <Box x={-room} y={-room} width={props.width === undefined ? undefined : props.width + 2 * room} height={props.height! + 2 * room} clip>
-          <Box x={room} y={room}>
-            {title()}
-          </Box>
-          {rowsList({ x: room, y: room + top(), end: room })}
+        {/* The title stays above the clip box, so the rows scrolled up go under it, not over it. */}
+        {title()}
+        <Box x={-room} y={top() - room} width={props.width === undefined ? undefined : props.width + 2 * room} height={props.height! - top() + 2 * room} clip>
+          {rowsList({ x: room, y: room, end: room })}
         </Box>
       </Box>
     </Show>
@@ -141,10 +194,18 @@ export function CardGrid<T extends CardItem = CardItem>(props: CardGridProps<T>)
           {(row, r) => {
             // chunk() makes new rows when the items change, so a row's place is fixed for its life.
             const first = untrack(r) === 0;
+            const place = rowWindow.place(untrack(r));
             return (
-              <Box direction="column" gap={theme.spacing.sm} x={props.x} padding={first ? undefined : [props.rowGap ?? theme.spacing.lg, 0, 0, 0]}>
+              <Box
+                ref={place}
+                direction="column"
+                gap={theme.spacing.sm}
+                x={props.x}
+                height={rowWindow.windowed ? slotHeight(untrack(r)) : undefined}
+                padding={first ? undefined : [rowGap(), 0, 0, 0]}
+              >
                 {first ? title() : undefined}
-                {rowOf(row, r, first && props.autofocus)}
+                {rowIn(row, r, first && props.autofocus)}
               </Box>
             );
           }}
@@ -153,7 +214,7 @@ export function CardGrid<T extends CardItem = CardItem>(props: CardGridProps<T>)
     );
   // With a scroll bar, a box holds the grid and the bar, which sits over the grid's right edge.
   return (
-    <Show when={props.scrollBar} fallback={grid(props.x, props.y)}>
+    <Show when={bar()} fallback={grid(props.x, props.y)}>
       {(feature) => (
         <Box x={props.x} y={props.y} width={props.width} height={props.height}>
           {grid(0, 0)}

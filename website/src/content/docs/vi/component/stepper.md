@@ -162,6 +162,8 @@ Không có `interactive` thì stepper không nhận focus. Khi có:
 - **OK** biến bước đang focus thành bước hiện tại.
 - Focus đi vào ở bước hiện tại.
 
+Khi con trỏ đang được dùng với một adapter ẩn dáng focus (`focusVisible` với `@tvui-kit/adapter-solidtv`), dáng của bước có focus cũng không được vẽ. Focus vẫn ở nguyên chỗ, và phím kế tiếp vẽ lại nó (xem [Host components](/base/host#dáng-focus-khi-dùng-con-trỏ)).
+
 ## Chuột và con trỏ
 
 Khi [`usePointer`](/base/pointer) đang chạy và có `interactive`: **hover** đánh dấu một bước chọn được và **click** chuyển focus tới nó và biến nó thành bước hiện tại.

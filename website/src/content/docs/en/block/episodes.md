@@ -50,7 +50,7 @@ It is usually a section of a [TitleDetail](/blocks/title-detail).
 | `onSelect` | `(episode: Episode, season: Season) => void` | | Enter on an episode. |
 | `cardWidth` | `number` | `400` | Thumbnail width. |
 | `width` | `number` | the stage's width less 128 | `useViewport()` less the theme's `spacing.xl` on each side: 1792 on a TV. |
-| `scrollBar` | `ScrollBarFeature` | | Pixel scrolling of the episodes for the pointer, from [`@tvui-kit/component/scroll-bar`](/components/scroll-bar): `scrollBar()` takes the wheel and draws no bar; `scrollBar({ horizontal: true })` also draws one under the episodes. |
+| `scrollBar` | `ScrollBarFeature` | the app's default bar | Pixel scrolling of the episodes for the pointer, from [`@tvui-kit/component/scroll-bar`](/components/scroll-bar): `scrollBar()` takes the wheel and draws no bar; `scrollBar({ horizontal: true })` also draws one under the episodes. Without it, the default bar of the nearest [`ScrollBarProvider`](/components/scroll-bar); without that, none. |
 
 An `Episode` is `{ id, number, title, image?, duration?, description?, progress? }`.
 

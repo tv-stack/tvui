@@ -13,6 +13,7 @@ import {
   type CarouselProps as BaseCarouselProps,
   type Motion,
   type OmitProps,
+  useFocusVisible,
 } from "@tvui-kit/base";
 import type { CarouselAlign } from "@tvui-kit/core";
 import { chevronDown, chevronLeft, chevronRight, chevronUp, pause, play } from "@tvui-kit/core/icons";
@@ -209,7 +210,9 @@ export interface CarouselItemProps extends BaseCarouselItemProps {
 export function CarouselItem(props: CarouselItemProps) {
   const theme = useTheme();
   const c = useCarousel();
-  const ring = () => c.focused() && c.selected() === props.index;
+  // The focus look shows only while the focus is visible (not while the pointer is in use).
+  const shown = useFocusVisible();
+  const ring = () => shown() && c.focused() && c.selected() === props.index;
   const rest = omit(props, "index");
   return (
     <BaseCarouselItem

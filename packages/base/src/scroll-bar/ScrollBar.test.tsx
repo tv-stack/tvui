@@ -1,7 +1,7 @@
 import { afterEach, expect, test, vi } from "vitest";
 import { createSignal, flush } from "solid-js";
 import { createTestHost, mount, type TestNode } from "@tvui-kit/adapter-test";
-import { Box, type HostScroll, type HostScrollBarInput, type HostScrollMetrics } from "@tvui-kit/base";
+import { Box, useScrollBar, type HostScroll, type HostScrollBarInput, type HostScrollMetrics, type ScrollBarFeature } from "@tvui-kit/base";
 import { ScrollBar, ScrollBarProvider, scrollBar, scrollBarRect } from ".";
 
 /** A host whose `scroll` is driven by the test: metrics it sets, and what the bar asked for. */
@@ -268,4 +268,29 @@ test("the feature draws no bar on a row unless horizontal asks for it; the row s
   const drawn = scrollHost();
   const { root: row } = await mount(() => <Box>{scrollBar({ show: "always", horizontal: true })(slot)}</Box>, drawn.host);
   expect(row.children).toHaveLength(1);
+});
+
+test("the app's default bar: useScrollBar gives a block its own bar, else the provider's, else none", async () => {
+  const own: ScrollBarFeature = () => null;
+  const shared: ScrollBarFeature = () => null;
+  const seen: Record<string, ScrollBarFeature | undefined> = {};
+  const Probe = (props: { name: string; scrollBar?: ScrollBarFeature }) => {
+    const bar = useScrollBar(() => props.scrollBar);
+    seen[props.name] = bar();
+    return null;
+  };
+  await mount(() => (
+    <Box>
+      <ScrollBarProvider bar={shared}>
+        <Probe name="default" />
+        <Probe name="own" scrollBar={own} />
+      </ScrollBarProvider>
+      {/* A TV: a provider with no bar (Solid refuses an undefined context value), and none at all. */}
+      <ScrollBarProvider>
+        <Probe name="tv" />
+      </ScrollBarProvider>
+      <Probe name="none" />
+    </Box>
+  ));
+  expect(seen).toEqual({ default: shared, own, tv: undefined, none: undefined });
 });

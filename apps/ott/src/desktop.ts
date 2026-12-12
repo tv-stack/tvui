@@ -35,6 +35,17 @@ export const isDesktop = () =>
  */
 export const isTouch = () => typeof navigator !== "undefined" && !TV.test(navigator.userAgent) && typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches;
 
+/**
+ * Something with a touch screen, whatever its main pointer: a phone, a tablet, and a laptop or a
+ * desktop with a touch screen beside its mouse. Read from what the device can do (its touch points,
+ * or any coarse pointer), never from its user agent or its size. It gets the `touch` extension, so a
+ * finger swipes and glides there too, and the mouse still works beside it.
+ */
+export const hasTouch = () =>
+  typeof navigator !== "undefined" &&
+  !TV.test(navigator.userAgent) &&
+  ((navigator.maxTouchPoints ?? 0) > 0 || (typeof matchMedia === "function" && matchMedia("(any-pointer: coarse)").matches));
+
 /** The least stage a phone or a tablet lays out to: narrower than a TV's, so its text is not tiny. */
 export const TOUCH_MIN = { width: 960, height: 540 };
 /** CSS pixels per stage pixel on a phone or a tablet: the theme's 30px body text reads at 15px. */

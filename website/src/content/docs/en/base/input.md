@@ -497,6 +497,8 @@ When the field has focus but is not editing, the arrow keys move focus, and the 
 
 With a keyboard: Shift+arrows, Shift+Home and Shift+End select; Ctrl or Alt with the arrows, Backspace and Delete works by word; Home and End go to the line's edges, Ctrl+Home and Ctrl+End to the value's; Ctrl+A selects all; Ctrl+Z, Ctrl+Y and Ctrl+Shift+Z undo and redo (typing is undone a run at a time); Ctrl+C, Ctrl+X and Ctrl+V use the clipboard. Cmd stands in for Ctrl on a Mac, where Cmd with the arrows goes to the edges. Tab is left to the app.
 
+While the pointer is in use under an adapter that hides the focus look (`focusVisible` under `@tvui-kit/adapter-solidtv`), the focused item of the edit menu is not drawn either. The focus stays where it is, and the next key draws it again (see [Host components](/base/host#the-focus-look-under-the-pointer)).
+
 ## Mouse and pointer
 
 With [`usePointer`](/base/pointer) running:

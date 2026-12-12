@@ -52,6 +52,7 @@ Without a query, show something useful in `results` (popular titles): the headin
 | `autofocus` | `boolean` | `true` | The keyboard takes focus on mount. |
 | `width` | `number` | the stage's width less 128 | `useViewport()` less the theme's `spacing.xl` on each side: 1792 on a TV. |
 | `height` | `number` | `952` | |
+| `scrollBar` | `ScrollBarFeature` | the app's default bar | A scroll bar along the results' right edge, for the pointer and the finger: `scrollBar()` from [`@tvui-kit/component/scroll-bar`](/components/scroll-bar). Without it, the default bar of the nearest [`ScrollBarProvider`](/components/scroll-bar); without that, none. |
 
 ## States
 
@@ -67,7 +68,7 @@ Without a query, show something useful in `results` (popular titles): the headin
 
 ## Mouse and pointer
 
-With [`usePointer`](/base/pointer) running, the keys and the result cards take the pointer: hover marks one, a click focuses it and types or calls `onSelect`.
+With [`usePointer`](/base/pointer) running, the keys and the result cards take the pointer: hover marks one, a click focuses it and types or calls `onSelect`. With a scroll bar (its own or the app's default), the results scroll by the wheel, the bar, a drag and a swipe without moving the focus. The results fill their width: the space after the last column is the gap the grid keeps before it.
 
 ## Accessibility
 

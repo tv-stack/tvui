@@ -323,6 +323,8 @@ Nhận mọi prop của [Select của base](/base/select) trừ `style` (`items`
 
 Khi menu đóng, focus quay về ô.
 
+Khi con trỏ đang được dùng với một adapter ẩn dáng focus (`focusVisible` với `@tvui-kit/adapter-solidtv`), nền và chữ của lựa chọn có focus cũng không được vẽ. Focus vẫn ở nguyên chỗ, và phím kế tiếp vẽ lại nó (xem [Host components](/base/host#dáng-focus-khi-dùng-con-trỏ)).
+
 ## Chuột và con trỏ
 
 Khi [`usePointer`](/base/pointer) đang chạy:

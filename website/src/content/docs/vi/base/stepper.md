@@ -177,6 +177,8 @@ Không có `interactive` thì stepper không nhận focus.
 
 Focus đi vào ở bước hiện tại. Stepper không cuộn: hãy giữ nó đủ ngắn để vừa màn hình.
 
+Khi con trỏ đang được dùng với một adapter ẩn dáng focus (`focusVisible` với `@tvui-kit/adapter-solidtv`), trạng thái `focused` của mỗi bước cũng không được vẽ. Focus vẫn ở nguyên chỗ, và phím kế tiếp vẽ lại nó (xem [Host components](/base/host#dáng-focus-khi-dùng-con-trỏ)).
+
 ## Chuột và con trỏ
 
 Khi [`usePointer`](/base/pointer) đang chạy và có `interactive`:

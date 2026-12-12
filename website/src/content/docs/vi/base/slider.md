@@ -176,6 +176,8 @@ Núm mà remote di chuyển, và núm đang được kéo, được truyền cho
 | **Home** / **End** | Về `min` / `max`. |
 | **Enter** / OK | Khoảng: đổi núm đang hoạt động. |
 
+Khi con trỏ đang được dùng với một adapter ẩn dáng focus (`focusVisible` với `@tvui-kit/adapter-solidtv`), `thumbFocusColor` của nút kéo đang hoạt động (và `active` trong `thumb`) cũng không được vẽ. Focus vẫn ở nguyên chỗ, và phím kế tiếp vẽ lại nó (xem [Host components](/base/host#dáng-focus-khi-dùng-con-trỏ)).
+
 ## Chuột và con trỏ
 
 Khi [`usePointer`](/base/pointer) đang chạy, rê chuột sẽ đánh dấu thanh trượt. Một lần bấm chuyển focus tới nó, lấy núm gần hơn (giữa hai núm cùng một chỗ, lấy núm có thể đi theo hướng đó), đưa nó tới đó và theo lần kéo ra cả ngoài phạm vi thanh trượt; thả ra gọi `onValueCommit`. Kéo bằng cảm ứng không làm trang cuộn. Một lần bấm bị nền tảng hủy đưa giá trị về như lúc bắt đầu.

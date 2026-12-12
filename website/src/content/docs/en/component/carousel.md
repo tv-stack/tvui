@@ -227,6 +227,8 @@ Every [Box](/base/host#box) prop, plus `index` (`number`, required): the item's 
 
 The buttons and dots are for the pointer: the remote never stops on them, and an arrow on one hands focus back to the viewport.
 
+While the pointer is in use under an adapter that hides the focus look (`focusVisible` under `@tvui-kit/adapter-solidtv`), the selected item's ring is not drawn either. The focus stays where it is, and the next key draws it again (see [Host components](/base/host#the-focus-look-under-the-pointer)).
+
 ## Mouse and pointer
 
 Hover a button or a dot to mark it and click it. Drag or swipe the viewport: on release it settles on the nearest item, and a flick moves at least one. Tap an item to select it, the selected one to press it. The wheel steps through the items.

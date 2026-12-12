@@ -120,6 +120,8 @@ The controls are drawn `<`, `>`, `|<` and `>|`, which every font has; `renderCon
 | **Page Down** / **Channel Down** | The next page. |
 | **Home** / **End** | The first or last page. |
 
+While the pointer is in use under an adapter that hides the focus look (`focusVisible` under `@tvui-kit/adapter-solidtv`), the focused control's look is not drawn either. The focus stays where it is, and the next key draws it again (see [Host components](/base/host#the-focus-look-under-the-pointer)).
+
 ## Mouse and pointer
 
 With [`usePointer`](/base/pointer) running: **hover** marks a button, a **click** focuses it and goes to its page, the **wheel** moves between buttons.

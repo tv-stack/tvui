@@ -237,6 +237,29 @@ export function runConformance(name: string, probe: Probe): void {
       expect(focused()).toBe("One");
     });
 
+    test("focus given deep inside a List that already held it moves its selection there: the next arrow goes on from it", async () => {
+      const { root, key, focus, focused } = await mount(() => (
+        <List orientation="vertical" gap={0} width={300} height={500}>
+          {[0, 1, 2, 3, 4].map((i) => (
+            <List gap={0} width={300} height={100}>
+              <Button label={`Row ${i} A`} width={100} height={100} />
+              <Button label={`Row ${i} B`} width={100} height={100} />
+            </List>
+          ))}
+        </List>
+      ));
+      await focus(root);
+      expect(focused()).toBe("Row 0 A");
+      // Focus memory, a useFocus: straight to a far row, not by the arrows.
+      await focus(root.children()[3]!.children()[1]!);
+      expect(focused()).toBe("Row 3 B");
+      await key("down");
+      expect(focused()).toBe("Row 4 A");
+      await key("up");
+      await key("up");
+      expect(focused()).toBe("Row 2 A");
+    });
+
     test("a change of a List's `selected` is where focus enters it next", async () => {
       const [selected, setSelected] = createSignal(0);
       const { root, key, focus, focused } = await mount(() => (

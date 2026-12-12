@@ -1,6 +1,6 @@
 import { For, Match, Show, Switch, createEffect, createMemo, createSignal, omit, untrack, type Accessor, type Element } from "solid-js";
 import { TREE_WORDS, edgeIndex, edgeKey, flattenTree, treeItemLabel, treePath, type Color, type TreeRow, type TreeWords } from "@tvui-kit/core";
-import { Box, Focusable, HostList, Text, useFocus, type BoxProps, type HostKeyEvent, type HostNode, type OmitProps } from "../host";
+import { Box, Focusable, HostList, Text, useFocus, type BoxProps, type HostKeyEvent, type HostNode, type OmitProps, useFocusVisible } from "../host";
 import { Inert, createFocusWithin, FIT, styleFor, type StyleFor } from "../navigation";
 
 export type { TreeWords } from "@tvui-kit/core";
@@ -142,6 +142,8 @@ export function Sidebar(props: SidebarProps) {
     if (previous !== undefined && props.collapsed === "auto") props.onCollapsedChange?.(c);
   });
   const [focused, setFocused] = createSignal<string | undefined>();
+  // The focus look shows only while the focus is visible (not while the pointer is in use).
+  const shown = useFocusVisible();
   const nodes = new Map<string, HostNode>();
 
   const rows = createMemo<Row[]>(() =>
@@ -270,7 +272,7 @@ export function Sidebar(props: SidebarProps) {
                   const r = () => row() as Extract<Row, { kind: "item" }>;
                   const state = createMemo<SidebarItemState>(() => ({
                     active: r().item.value === value(),
-                    focused: focused() === r().item.value,
+                    focused: shown() && focused() === r().item.value,
                     disabled: !!r().item.disabled,
                     depth: r().depth,
                     hasChildren: r().hasChildren,

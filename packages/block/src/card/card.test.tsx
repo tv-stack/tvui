@@ -1,4 +1,5 @@
 import { expect, test, vi } from "vitest";
+import { flush } from "solid-js";
 import { mount, type TestNode } from "@tvui-kit/adapter-test";
 import { ThemeProvider, darkTheme } from "@tvui-kit/component";
 import { Artwork, Card, cardHeight, cardLabel, cardSize } from ".";
@@ -39,7 +40,18 @@ test("a poster card: focus draws the ring without scaling, Enter presses, progre
   expect(tile.get("scale")).toBe(1);
   tile.focus();
   expect(tile.get("scale")).toBe(1);
-  expect(tile.get("border")).toEqual({ width: darkTheme.focus.ringWidth, color: darkTheme.colors.ring });
+  // The card draws nothing itself (no border, no fill: no quad); the placeholder and the image, given
+  // the card's states, draw the ring.
+  expect(tile.get("border")).toBeUndefined();
+  const frame = root.find((n) => n.props.color === darkTheme.colors.muted)!;
+  const sheet = frame.props.style as { $focus: { border: unknown } };
+  expect(sheet.$focus.border).toEqual({ width: darkTheme.focus.ringWidth, color: darkTheme.colors.ring });
+  const image = root.find((n) => n.props.src === item.image)!;
+  expect(image.props.style).toBe(sheet);
+  // Once the image shows, the placeholder is let go: the card draws the image alone.
+  (image.props.onEvent as { loaded: () => void }).loaded();
+  flush();
+  expect(root.find((n) => n.props.color === darkTheme.colors.muted)).toBeUndefined();
   tile.press();
   expect(onPress).toHaveBeenCalledOnce();
   const fill = root.find((n) => n.props.color === darkTheme.colors.ring);
@@ -54,6 +66,7 @@ test("a landscape card shows its title and subtitle under the artwork", async ()
 
 test("artwork: the image passes through as src over the placeholder; the title shows without an image", async () => {
   const { root } = await mount(() => <Artwork src="a.jpg" title="Night Train" width={300} height={200} />);
+  // The placeholder fill shows until the image does (the test adapter loads no image).
   expect(root.get("color")).toBe(darkTheme.colors.muted);
   expect(root.find((n) => n.props.src === "a.jpg")).toBeTruthy();
   expect(root.find((n) => n.kind === "text")).toBeUndefined();

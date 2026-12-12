@@ -54,6 +54,7 @@ import { TitleDetail } from "@tvui-kit/block/title-detail";
 | `children` | `Element` | | Sections below the header; each is one stop for Up and Down. |
 | `width` | `number` | the stage's width | `useViewport()`: 1920 on a TV, the window's on a desktop app that grows its stage. |
 | `height` | `number` | the stage's height | `useViewport()`: 1080 on a TV. |
+| `scrollBar` | `ScrollBarFeature` | the app's default bar | A scroll bar over the screen's right edge, for the pointer and the finger: `scrollBar()` from [`@tvui-kit/component/scroll-bar`](/components/scroll-bar). Without it, the default bar of the nearest [`ScrollBarProvider`](/components/scroll-bar) (`bar`); without that, none. |
 
 ## Focus and remote keys
 
@@ -64,7 +65,9 @@ import { TitleDetail } from "@tvui-kit/block/title-detail";
 
 ## Mouse and pointer
 
-With [`usePointer`](/base/pointer) running, hovering an action shows its hover look and a click focuses and presses it. The vertical wheel moves between the actions and the rows below them, as Up and Down would.
+With [`usePointer`](/base/pointer) running, hovering an action shows its hover look and a click focuses and presses it.
+
+With a scroll bar (its own `scrollBar`, or the app's default bar from [`ScrollBarProvider`](/components/scroll-bar)), the page scrolls as one when it is taller than the screen: the wheel and the trackpad by pixels, the bar's thumb, a drag (with `drag` and the adapter's `dragScroll`) and a swipe (with the adapter's `touch`). The focus stays where it is, and the backdrop stays put while the header and the sections move. Scrolled to its end, the page keeps the screen's inset (`spacing.xl`, 64) below its last section, by every input alike. A page that fits does not move. Without a scroll bar (a TV), the vertical wheel moves between the actions and the rows below them, as Up and Down would.
 
 ## Accessibility
 

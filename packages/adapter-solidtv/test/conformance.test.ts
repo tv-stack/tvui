@@ -13,9 +13,10 @@ import { hover } from "../src/hover";
 import { clipboard } from "../src/clipboard";
 import { image } from "../src/image";
 import { motion } from "../src/motion";
+import { reveal } from "../src/reveal";
 
 // Every extension: the suite covers the whole contract.
-const adapter = extendAdapter(solidtv, overlay, focusScope, rightClick, hover, clipboard, image, motion);
+const adapter = extendAdapter(solidtv, overlay, focusScope, rightClick, hover, clipboard, image, motion, reveal);
 const OVERLAY_Z = 100000;
 
 const FIELD: Record<ProbeStyleKey, string> = {

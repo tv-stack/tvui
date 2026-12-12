@@ -14,7 +14,7 @@ import {
   type RangeScale,
   type SliderValue,
 } from "@tvui-kit/core";
-import { Box, Focusable, Text, useAnnounce, useMeasureText, type FocusableProps, type HostKeyEvent, type HostPointerEvent, type HostPointerUpEvent, type OmitProps } from "../host";
+import { Box, Focusable, Text, useAnnounce, useMeasureText, type FocusableProps, type HostKeyEvent, type HostPointerEvent, type HostPointerUpEvent, type OmitProps, useFocusVisible } from "../host";
 
 export type { SliderValue, RangeScale } from "@tvui-kit/core";
 
@@ -233,6 +233,8 @@ export function Slider(props: SliderProps) {
   });
   untrack(() => props.sliderRef?.(slider));
   const [focused, setFocused] = createSignal(false);
+  // The focus look shows only while the focus is visible (not while the pointer is in use).
+  const shown = useFocusVisible();
   const vertical = untrack(() => props.orientation === "vertical");
   const thumb = () => props.thumbSize ?? 32;
   const thickness = () => props.trackThickness ?? 8;
@@ -349,7 +351,7 @@ export function Slider(props: SliderProps) {
       </For>
       <For each={slider.thumbs()} keyed={false}>
         {(v, i) => {
-          const isActive = () => focused() && (slider.thumbs().length === 1 || slider.active() === i);
+          const isActive = () => shown() && focused() && (slider.thumbs().length === 1 || slider.active() === i);
           return (
             <Box
               x={vertical ? center() - thumb() / 2 : along(slider.ratios()[i] ?? 0) - thumb() / 2}

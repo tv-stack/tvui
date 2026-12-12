@@ -1,5 +1,5 @@
 import { For, Show, createMemo, createSignal, untrack } from "solid-js";
-import { Box, Focusable, List, Text, useTheme, useViewport, type HostNode, type ScrollBarFeature } from "@tvui-kit/component";
+import { Box, Focusable, List, Text, useTheme, useViewport, type HostNode, type ScrollBarFeature, useScrollBar } from "@tvui-kit/component";
 import { Card, cardHeight } from "../card";
 import { lineOf, rowStyle, textOf } from "../shared/style";
 
@@ -40,7 +40,7 @@ export interface EpisodeListProps {
   width?: number;
   /**
    * A scroll bar under the episodes, for the pointer: `scrollBar()` from
-   * `@tvui-kit/component/scroll-bar`. Default: none.
+   * `@tvui-kit/component/scroll-bar`. Default: the app's default bar (`ScrollBarProvider`'s `bar`), else none.
    */
   scrollBar?: ScrollBarFeature;
 }
@@ -51,6 +51,8 @@ export interface EpisodeListProps {
  */
 export function EpisodeList(props: EpisodeListProps) {
   const theme = useTheme();
+  // Its own scroll bar, else the app's default (ScrollBarProvider's `bar`), else none.
+  const bar = useScrollBar(() => props.scrollBar);
   const viewport = useViewport();
   const width = () => props.width ?? viewport().width - 2 * theme.spacing.xl;
   const [own, setOwn] = createSignal(untrack(() => props.defaultSeason ?? props.seasons[0]?.id));
@@ -110,7 +112,7 @@ export function EpisodeList(props: EpisodeListProps) {
   );
   // With a scroll bar, a box holds the list and the bar, which sits under the episodes.
   return (
-    <Show when={props.scrollBar} fallback={list}>
+    <Show when={bar()} fallback={list}>
       {(feature) => (
         <Box width={width()} height={tabHeight + theme.spacing.md + rowHeight()}>
           {list}

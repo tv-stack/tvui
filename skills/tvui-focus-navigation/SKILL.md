@@ -38,7 +38,20 @@ The host contract is in `packages/base/src/host/types.ts`. Read the JSDoc of `Fo
   solidtv adapter's `List` hands @solidtv/solid `scroll="none"` until they overflow, because its
   first scroll (on layout, with `selected` above 0) would put the selected child at the start
   (`holdWhileFits` in `packages/adapter-solidtv/src/host.tsx`).
-- Long or endless content uses `VirtualList` (`displaySize`, `bufferSize`, `onEndReached`).
+- Long or endless content uses `VirtualList` (`displaySize`, `bufferSize`, `onEndReached`). A long
+  grid of rows (a `CardGrid`) keeps every row as a box of its fixed height and makes only the rows
+  near the view and the focus (`useRowWindow` in `packages/block/src/shared/row-window.ts`, from the
+  adapter's `view` and `onScroll`, which the `reveal` extension adds); a row not made holds a 0x0 stand-in `Focusable` that, given focus,
+  makes the row and hands focus to it. The rows next to the focused one are always made, so an arrow
+  never lands on an empty row.
+- Focus that lands without a list's own arrows (a key into a rail the pointer scrolled, focus memory,
+  `useFocus` to a far item) never stays hidden: the solidtv adapter scrolls every list around the
+  focused node that leaves it hidden to where its arrows would rest it, and selects it there, so the
+  next arrow goes on from it (`revealNode` in `packages/adapter-solidtv/src/reveal.ts`; once per focus
+  change, not for a click's focus). It is the opt-in `reveal` extension
+  (`@tvui-kit/adapter-solidtv/reveal`), which `scroll` applies too; the host's lists call it only
+  through `listHooks` (`src/list-hooks.ts`), so a plain app ships none of it. Do not scroll a list by
+  hand to show focus.
 - Roving focus inside a component (tabs, menu items, sidebar rows, page buttons) uses the helpers in
   `packages/core/src/focus-group.ts`: `edgeIndex` (first or last enabled item), `edgeKey` (Home ->
   first, End -> last) and `typeaheadIndex` (jump by typed letters). Every focus group of the kit
@@ -129,6 +142,14 @@ focus restores it. When the platform asks for reduced motion, check `useReducedM
   A click or a tap focuses the focusable (each list around it selects it) and presses it like OK.
   The wheel moves lists like the arrows. Nothing needs the pointer: never put an action only on
   hover or on a click, and never make hover move focus.
+- Opt-in `focusVisible` (`@tvui-kit/adapter-solidtv/focus-visible`, runs with `usePointer`) hides the
+  focus look while the pointer is in use (mouse move, button, wheel, touch) by taking `$focus` off
+  the focused node, and gives it back at the next real key (not a lone modifier) before the key acts.
+  Focus and `selected` never change for it; hover shows on the focused node meanwhile. The adapter's
+  `focusVisible()` turns `false` meanwhile; a component that draws a focus look from its own focus
+  signal gates it with `useFocusVisible()` from base (always `true` without the extension), so every
+  focus look hides alike. Test it through `node.states.has("$focus")`
+  (`packages/adapter-solidtv/test/focus-visible.test.tsx`).
 - The hover look: under a theme, base `Focusable` adds to a style sheet without its own `$hover`
   a border half `focus.ringWidth` wide (at least 2) in `colors.mutedForeground`, with a base
   border of width 0. It stays distinct from the ring; the focused node shows no hover look (its
@@ -136,11 +157,29 @@ focus restores it. When the platform asks for reduced motion, check `useReducedM
 - With the adapter's `scroll` extension and a Scroll Bar on a list (`scrollBar` prop or
   `<ScrollBar target>`), the wheel and the trackpad scroll that list by pixels instead, and focus
   stays where it was: the innermost list that can still move along the wheel's axis takes the
-  gesture (Shift or a sideways swipe scrolls a rail). The next arrow or OK first scrolls the focused
-  item back into view and is consumed (`revealFocus`). Pointer scrolling must never move focus.
+  gesture (Shift or a sideways swipe scrolls a rail). The next arrow goes on from the focused item
+  as if it showed, in one press (Down to the row below, Right to the neighbour), and the reveal
+  scrolls the item it lands on into view. OK on a focused item out of view, or an arrow that moves
+  nothing, scrolls it back into view first (`revealFocus`; OK is consumed, so it never presses what
+  does not show). A key that enters another list the pointer scrolled lands on its remembered item,
+  which the reveal scrolls into place. With the opt-in `nearestVisible`
+  (`@tvui-kit/adapter-solidtv/focus-entry`, after `scroll`) a key into a scrolled list lands on its
+  item that shows in full nearest the focus it comes from, and that list stays put; with none in full
+  view the default holds. The list that holds the focus is not changed by it: one rule, an arrow moves
+  one step from the focus. Pointer
+  scrolling must never move focus; only a key does, in either mode.
   A row's `scrollBar()` draws no bar unless `horizontal: true`, and `ScrollBarProvider enabled={false}`
   hides every bar; in both cases the list still takes the wheel. A hidden bar takes no pointer, so
   hover and clicks reach the cards under it.
+- Every screen scrolls by default: `ScrollBarProvider bar={...}` gives the app's bar once (none on a
+  TV), and each block that scrolls a list draws `useScrollBar(() => props.scrollBar)` (its own bar,
+  else the default, else none; `packages/base/src/list/default-scroll-bar.ts`). `TitleDetail` draws it
+  over the screen's right edge for its page, `SearchPanel` for its results, `CardGrid` and
+  `SettingsList` only with a `height` (without one the page scrolls them), the rails and the episodes
+  as the wheel and a swipe without a bar. An app's screen draws `useScrollBar()` for its page list. A
+  new block whose list can outgrow the screen takes a `scrollBar` prop and reads the default the same
+  way. Test it with `packages/adapter-solidtv/test/page-scroll.test.tsx` (wheel, swipe and keys stop
+  at the same end; a page that fits never moves; no default draws nothing).
 - Pointer scrolling and remote scrolling share one position. The `scroll` extension writes it at
   once, past the key transition `@solidtv/solid` leaves on a list after a remote move, and stops a
   key animation still running; the wheel moves only the way its delta points, so a list the remote
@@ -154,7 +193,8 @@ focus restores it. When the platform asks for reduced motion, check `useReducedM
   the same end (`trail`) and lives in the opt-in module so plain apps do not pay for it. Change the
   two together. The list's own end `padding` adds to it: a list at the stage's edge or in a
   clipping box that needs space after its last row gets end `padding` (as `TitleDetail` and the OTT
-  app's page list do). Test both ends (`packages/adapter-solidtv/test/scroll.test.tsx`).
+  app's page list do). A screen's page list ends with the screen's side inset (`spacing.xl`, 64),
+  so the space below its last row at the end is the space on its sides, by every input. Test both ends (`packages/adapter-solidtv/test/scroll.test.tsx`).
 - Press and drag scrolling is opt-in: the adapter's `dragScroll` extension (after `scroll`) and a
   bar with `drag` (`scrollBar({ drag: true })`, `{ snap: true }` to settle on an item). A press that
   moves more than 6 stage pixels (`DRAG_THRESHOLD`) is a drag: it stops the mouse moves and the

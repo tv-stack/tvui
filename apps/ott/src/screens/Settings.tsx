@@ -13,7 +13,6 @@ export function Settings() {
         autofocus
         width={1200}
         onBack={back}
-        scrollBar={bars}
         items={[
           { kind: "toggle", id: "autoplay", label: "Autoplay next episode", value: autoplay(), onChange: setAutoplay },
           { kind: "toggle", id: "subtitles", label: "Subtitles", value: subtitles(), onChange: setSubtitles },

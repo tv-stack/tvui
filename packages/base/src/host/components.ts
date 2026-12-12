@@ -148,6 +148,17 @@ export function useActiveNode(): () => HostNode | null {
 }
 
 /**
+ * Returns whether the focus look shows: `false` while the pointer is in use under an adapter that
+ * hides it then (`focusVisible`), else always `true`. A component that draws a focus look from its
+ * own focus state (a border, a text color, a caret) draws it only while this is `true`; focus itself
+ * and what the keys do never depend on it. Call it during setup.
+ */
+export function useFocusVisible(): () => boolean {
+  const host = useHost();
+  return () => host.focusVisible?.() ?? true;
+}
+
+/**
  * Returns `(node) => boolean`: whether giving the node focus lands on something focusable, without
  * moving focus. `true` when the adapter cannot tell. Call it during setup.
  */

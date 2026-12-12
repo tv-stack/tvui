@@ -244,6 +244,8 @@ Nhận `items`, `value`, `defaultValue` và `onValueChange`, trả về `value()
 
 Focus đi vào thanh ở tab đang chọn, từ bất kỳ hướng nào.
 
+Khi con trỏ đang được dùng với một adapter ẩn dáng focus (`focusVisible` với `@tvui-kit/adapter-solidtv`), trạng thái `focused` mà `tabStyle` và `tab` nhận cũng không được vẽ. Focus vẫn ở nguyên chỗ, và phím kế tiếp vẽ lại nó (xem [Host components](/base/host#dáng-focus-khi-dùng-con-trỏ)).
+
 ## Chuột và con trỏ
 
 Khi [`usePointer`](/base/pointer) đang chạy:

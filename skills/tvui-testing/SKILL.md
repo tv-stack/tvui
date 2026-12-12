@@ -117,6 +117,31 @@ Scroll Bar drag, chaining, `revealFocus`). It replaces `requestAnimationFrame` w
 plain core tests (`packages/core/src/scroll-bar/scroll-bar.test.ts`). The `scroll` member of the
 host contract has no conformance spec: the test adapter has no layout to measure.
 
+`page-scroll.test.tsx` checks the rule that every screen scrolls: a screen's page list with the
+app's default bar (`ScrollBarProvider bar`, read with `useScrollBar`) scrolls by the wheel, a swipe
+and the keys to the same end, with the side inset (64) below its last row; a page that fits never
+moves; without a default bar (a TV) nothing is drawn. Block tests check what the block hands the bar
+(`ScrollBarSlot`) and, for `CardGrid`, that the columns fill `width` with equal space on both sides.
+
+`focus-entry.test.tsx` checks focus that lands without the arrows: Down into a rail the wheel
+scrolled focuses its remembered card scrolled to where keys rest it (`auto`: at its start), focus
+given to a far row scrolls the page and selects the row, an arrow from a focused item the wheel
+scrolled away (page or rail) moves one step and shows where it lands, OK brings it back, and with
+`nearestVisible` a key into a scrolled rail focuses what shows in full while the rail stays put; the
+same cases run in both modes. It dispatches each key on the stubbed
+window first (the scroll extension listens there) and on the document only if it was not taken.
+`focus-visible.test.tsx` checks the opt-in `focusVisible`: a mouse move, the wheel or a click takes
+`$focus` off the focused node (focus stays, hover shows on it), a key gives it back and moves on, a
+lone Shift does not, and without the extension nothing hides. Its keys go to the window too, where
+the extension listens.
+`grid-window.test.tsx` mounts a flat `CardGrid` in a page list, writes each row box's `y` (the
+harness does not), calls `scrolled()` from `src/view.ts` and waits out the 350 ms settle: only the
+rows near the view are made, every row box keeps its height (the page's content is the whole grid's,
+which sizes a bar's thumb), focus given to a far row's stand-in makes the row and focuses its card,
+paging down by keys drops the rows left behind, and Down from a focused row the wheel scrolled far
+away focuses the card below it, in view (the harness has a `ScrollBar` so the wheel scrolls the page). The conformance suite checks the portable part:
+focus given deep inside a list that already held it moves the list's selection there.
+
 `drag-scroll.test.tsx` and `touch.test.tsx` drive presses with `mouseDown`/`mouseMove`/`mouseUp`
 and `touchStart`/`touchMove`/`touchEnd`, stub `Date.now` and `requestAnimationFrame` with one fake
 clock for the glide, and set `Config.rendererOptions.deviceLogicalPixelRatio` for a phone's small

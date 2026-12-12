@@ -182,6 +182,8 @@ Nhận mọi prop của [Sidebar của base](/base/sidebar#props) trừ `itemSty
 | **Phải** | Mở một nhánh hoặc đi vào nó; trên mục thường, quay về nội dung. |
 | **Trái** | Đóng một nhánh hoặc về mục cha. |
 
+Khi con trỏ đang được dùng với một adapter ẩn dáng focus (`focusVisible` với `@tvui-kit/adapter-solidtv`), dáng của hàng có focus cũng không được vẽ. Focus vẫn ở nguyên chỗ, và phím kế tiếp vẽ lại nó (xem [Host components](/base/host#dáng-focus-khi-dùng-con-trỏ)).
+
 ## Chuột và con trỏ
 
 Khi [`usePointer`](/base/pointer) đang chạy: **hover** đánh dấu một mục, **click** chuyển focus tới nó (mở sidebar `"auto"`) và đi tới trang hoặc mở/đóng nhánh, và **cuộn chuột** di chuyển giữa các mục.

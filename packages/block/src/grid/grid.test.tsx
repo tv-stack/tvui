@@ -74,3 +74,39 @@ test("flat: the rows join the parent page list, which moves between them", async
   // Down keeps the column.
   expect(host.focused()?.label).toBe("T4");
 });
+
+/** The cards' widths and the gap between them in the first row, from the props the grid gives them. */
+function firstRow(root: Awaited<ReturnType<typeof mount>>["root"]) {
+  const row = root.find((n) => n.kind === "list" && n.props.orientation === "horizontal")!;
+  const widths = row.children.map((card) => card.props.width as number);
+  return { widths, gap: row.props.gap as number };
+}
+
+test("with a width, the columns fill it: the space after the last column is the space before the first", async () => {
+  const many = Array.from({ length: 30 }, (_, i) => ({ id: i, title: `T${i}` }));
+  // At every stage width, the grid sits at the safe area (64 on each side) and its cards end at the other one.
+  for (const stage of [1280, 1533, 1920, 2318, 2560, 960]) {
+    const width = stage - 2 * 64;
+    const { root } = await mount(() => <CardGrid flat x={64} items={many} width={width} cardWidth={220} showText />);
+    await Promise.resolve();
+    const { widths, gap } = firstRow(root);
+    const left = 64;
+    const right = stage - (left + widths.reduce((a, b) => a + b, 0) + gap * (widths.length - 1));
+    expect(Math.abs(right - left)).toBeLessThan(0.01);
+    // Never smaller than asked: the cards only grow.
+    expect(Math.min(...widths)).toBeGreaterThanOrEqual(220);
+  }
+});
+
+test("with a width and no columns, as many cards as fit at cardWidth; a TV stage keeps 7 posters of at least 220", async () => {
+  const many = Array.from({ length: 30 }, (_, i) => ({ id: i, title: `T${i}` }));
+  const { root } = await mount(() => <CardGrid items={many} width={1792} cardWidth={220} />);
+  await Promise.resolve();
+  const { widths, gap } = firstRow(root);
+  expect(widths.length).toBe(7);
+  expect(widths[0]).toBeCloseTo((1792 - 6 * gap) / 7);
+  // Without a width, the cards keep their size and the columns their default.
+  const plain = await mount(() => <CardGrid items={many} cardWidth={220} />);
+  await Promise.resolve();
+  expect(firstRow(plain.root).widths).toEqual([220, 220, 220, 220, 220, 220]);
+});

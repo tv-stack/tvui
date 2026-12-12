@@ -285,6 +285,8 @@ The logic is in `@tvui-kit/core`, with no Solid in it: `keyboardGeometry` (where
 
 Each key is a `Focusable` in a `Box`, not in a `List`: the keyboard moves focus itself with `useFocus`, from its geometry. After a layout switch the key under the center of the one pressed (or else the nearest) takes focus (`autofocus` on the new key); Shift and Caps lock only change the labels.
 
+While the pointer is in use under an adapter that hides the focus look (`focusVisible` under `@tvui-kit/adapter-solidtv`), the focused key's `focusTextColor` (and `focused` in `renderKey`) is not drawn either. The focus stays where it is, and the next key draws it again (see [Host components](/base/host#the-focus-look-under-the-pointer)).
+
 ## Mouse and pointer
 
 With [`usePointer`](/base/pointer) running, hover marks a key and a click focuses and presses it; the arrows go on from the focused key.

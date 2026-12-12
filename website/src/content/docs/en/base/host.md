@@ -172,7 +172,18 @@ Looping animations (a [Spinner](/base/spinner), a [Skeleton](/base/skeleton)'s p
 | `pointerActive()` | `true` once a mouse moves or a wheel turns, `false` again after a remote key. Reactive. |
 | `drag?(node, orientation, onDrag, options?)` | Optional. Lets the mouse, a finger or a pen drag the list: a press over its viewport that moves more than 6 pixels is a drag, which presses nothing and moves no focus. Each move, the glide after the release, and with `options.snap` the ease to the nearest item, reach `onDrag(delta, smooth)` as the wheel's deltas reach `onWheel`. |
 
-`@tvui-kit/adapter-solidtv/scroll` adds it: `createRendererWith([scroll])`. `@tvui-kit/adapter-solidtv/drag-scroll` adds `drag`, after it: `createRendererWith([scroll, dragScroll])`.
+`@tvui-kit/adapter-solidtv/scroll` adds it: `createRendererWith([scroll])`. `@tvui-kit/adapter-solidtv/drag-scroll` adds `drag`, after it: `createRendererWith([scroll, dragScroll])`. `@tvui-kit/adapter-solidtv/focus-entry` adds `nearestVisible`, after it: a key into a list the pointer scrolled lands on what shows (see [Scroll Bar](/components/scroll-bar#where-the-remote-goes-on-after-the-pointer)).
+
+### Where a node shows
+
+Two more optional services let a component make only what is near the view, as a long [Card Grid](/blocks/grid#rows-made-near-the-view) does with its rows:
+
+| Member | Description |
+| --- | --- |
+| `view(node, orientation)` | The part of `node` the stage shows along `orientation`, once the lists scrolling it get where they are going (a remote key's scroll counts at its end): `{ start, end }`, in the node's own pixels from its start, cut by its clipping parents and the stage. Neither is cut to the node's size: `end` at or below 0, or `start` at or past its length, means none of it shows. |
+| `onScroll(callback)` | Calls `callback` after a list moves to a new place or is laid out: once for a remote key's scroll, and each frame the pointer scrolls one. Returns the function that stops it. Nothing runs per frame otherwise. |
+
+`@tvui-kit/adapter-solidtv` adds both with its `reveal` extension (`createRendererWith([reveal])`, from `@tvui-kit/adapter-solidtv/reveal`; `scroll` applies it too), so an app that does not import it ships neither. An adapter without them still runs every component: a grid then makes all its rows.
 
 ## Adapter-only props
 
@@ -181,6 +192,29 @@ An adapter may accept props of its own library through TypeScript declaration me
 ## Focus and remote keys
 
 `Box` and `Text` take no focus. `Focusable` takes focus; see [Button](/base/button).
+
+### The focus look under the pointer
+
+On a TV the focus look (the ring, and anything a style sheet's `$focus` changes) always shows: it is where the remote is. On a desktop or a phone, an app can hide it while the mouse, a finger or a pointer remote is in use, the way a browser shows `:focus-visible` to keys alone. The focus does not move: the focused item keeps it, each list keeps its selection, and only its look goes. The next key shows it again on the item the key goes to (an arrow moves on as usual, in the same press; **OK** presses the focused item, unless the pointer scrolled it out of view, which brings it back first). Shift, Control, Alt and Meta alone keep it hidden. Hover keeps its own look, on the focused item too, and a click focuses what it hits without the focus look.
+
+Under `@tvui-kit/adapter-solidtv` it is the `focusVisible` extension, which runs with the pointer (`usePointer`):
+
+```tsx
+import { createRendererWith } from "@tvui-kit/adapter-solidtv";
+import { focusVisible } from "@tvui-kit/adapter-solidtv/focus-visible";
+
+const { render } = createRendererWith([focusVisible]);
+```
+
+Without `usePointer`, nothing of it runs, and an app that does not import it does not ship it. A look a component draws from its own focus state rather than from a `$focus` style (a slider's label, a number input's border, a menu's focused item) hides too: the adapter's optional `focusVisible()` says whether the focus look shows, and such a component reads it with `useFocusVisible()`, which is always `true` under an adapter without it. A component of your own does the same:
+
+```tsx
+import { useFocusVisible } from "@tvui-kit/base";
+
+const shown = useFocusVisible();
+const borderColor = () =>
+  shown() && focused() ? theme.colors.ring : theme.colors.border;
+```
 
 ## Accessibility
 

@@ -175,6 +175,8 @@ Mọi prop của [OTP Input của base](/base/otp-input#props) trừ `invalid`, 
 
 Caret không bao giờ đi quá ô trống đầu tiên. Focus đặt nó ở đó (hoặc làm trống mã với `clearOnFocus`).
 
+Khi con trỏ đang được dùng với một adapter ẩn dáng focus (`focusVisible` với `@tvui-kit/adapter-solidtv`), viền và con trỏ nhập của ô đang hoạt động cũng không được vẽ. Focus vẫn ở nguyên chỗ, và phím kế tiếp vẽ lại nó (xem [Host components](/base/host#dáng-focus-khi-dùng-con-trỏ)).
+
 ## Chuột và con trỏ
 
 Khi [`usePointer`](/base/pointer) đang chạy, rê chuột sẽ đánh dấu ô nhập, và bấm sẽ chuyển focus tới nó, đặt caret ở ô dưới con trỏ và mở bàn phím.

@@ -177,6 +177,8 @@ Without `interactive`, the stepper takes no focus.
 
 Focus comes in on the current step. The stepper does not scroll: keep it short enough to fit.
 
+While the pointer is in use under an adapter that hides the focus look (`focusVisible` under `@tvui-kit/adapter-solidtv`), the `focused` state of each step is not drawn either. The focus stays where it is, and the next key draws it again (see [Host components](/base/host#the-focus-look-under-the-pointer)).
+
 ## Mouse and pointer
 
 With [`usePointer`](/base/pointer) running and `interactive`:

@@ -1,5 +1,5 @@
 import { Show, type Element } from "solid-js";
-import { Box, List, Text, useTheme, useViewport } from "@tvui-kit/component";
+import { Box, List, Text, useTheme, useViewport, type ScrollBarFeature } from "@tvui-kit/component";
 import type { CardItem, CardVariant } from "../card";
 import { CardGrid } from "../grid";
 import { OnScreenKeyboard } from "../keyboard";
@@ -32,6 +32,12 @@ export interface SearchPanelProps<T extends CardItem = CardItem> {
   height?: number;
   /** The keyboard takes focus when the panel mounts. Default `true`. */
   autofocus?: boolean;
+  /**
+   * A scroll bar along the results' right edge, for the pointer and the finger: `scrollBar()` from
+   * `@tvui-kit/component/scroll-bar`. The results then scroll by the wheel, the bar, a drag and a
+   * swipe. Default: the app's default bar (`ScrollBarProvider`'s `bar`), else none.
+   */
+  scrollBar?: ScrollBarFeature;
 }
 
 /**
@@ -83,6 +89,7 @@ export function SearchPanel<T extends CardItem = CardItem>(props: SearchPanelPro
         width={width() - keyboardWidth - theme.spacing.xl}
         height={height()}
         onSelect={props.onSelect}
+        scrollBar={props.scrollBar}
         fallback={
           <Show when={props.empty} fallback={<Text {...textOf(theme, "md", theme.colors.mutedForeground)}>{`No results for "${props.query}"`}</Text>}>
             {props.empty}

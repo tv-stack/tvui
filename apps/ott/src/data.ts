@@ -58,7 +58,8 @@ const seeds: Seed[] = [
 
 const episodeNames = ["Arrival", "The Signal", "Undertow", "Crossing", "Lanterns", "Fog", "Return", "Ashes", "The Map", "Thaw", "Homeward", "Daybreak"];
 
-function seasonsFor(id: string, n: number, title: string): Season[] {
+/** Seasons of a series. `art` names the series whose stills it shows: a made-up title reuses its base's. */
+function seasonsFor(id: string, n: number, title: string, art = id): Season[] {
   return Array.from({ length: 2 + (n % 2) }, (_, s) => ({
     id: s + 1,
     label: `Season ${s + 1}`,
@@ -68,14 +69,16 @@ function seasonsFor(id: string, n: number, title: string): Season[] {
       title: episodeNames[(e + s * 3 + n) % episodeNames.length]!,
       duration: `${38 + ((n + e) % 5) * 4}m`,
       description: `${title}, season ${s + 1}.`,
-      image: photo(`${id}-s${s}e${e}`, 400, 225),
+      image: photo(`${art}-s${s}e${e}`, 400, 225),
     })),
   }));
 }
 
-export const titles: Title[] = seeds.map(([title, kind, genres, description], i) => {
+function titleOf([title, kind, genres, description]: Seed, i: number, art?: Title): Title {
   const id = title.toLowerCase().replace(/[^a-z0-9]+/g, "-");
   const year = 2016 + (i % 9);
+  // A made-up title shows its base's pictures (`art`): the browser fetches each picture once.
+  const pictures = art ?? { id };
   return {
     id,
     title,
@@ -86,19 +89,40 @@ export const titles: Title[] = seeds.map(([title, kind, genres, description], i)
     genres,
     description,
     credits: cast(i),
-    image: photo(`${id}-poster`, 240, 360),
+    image: art?.image ?? photo(`${id}-poster`, 240, 360),
     // The stage's size: 1920x1080 on a TV, the window's shape on a desktop (cropped to cover, never stretched).
-    backdrop: photo(`${id}-backdrop`, Math.round(stage.width), Math.round(stage.height)),
+    backdrop: art?.backdrop ?? photo(`${id}-backdrop`, Math.round(stage.width), Math.round(stage.height)),
     subtitle: `${year} · ${genres[0]}`,
-    seasons: kind === "series" ? seasonsFor(id, i, title) : undefined,
+    seasons: kind === "series" ? seasonsFor(id, i, title, pictures.id) : undefined,
   };
-});
+}
+
+/** The titles with pictures of their own: Home's hero and rails, and the related titles. */
+export const featured: Title[] = seeds.map((seed, i) => titleOf(seed, i));
+
+// More titles for the grids (Movies, Series, Search), so those pages are several screens tall: made
+// up from two word lists, each showing the pictures of a featured title of the same kind.
+const first = ["Silver", "Hidden", "Winter", "Paper", "Broken", "Golden", "Distant", "Velvet", "Burning", "Hollow", "Crimson", "Quiet", "Wandering", "Midnight", "Northern", "Electric", "Painted", "Sunken", "Falling", "Last"];
+const second = ["Harbor", "Garden", "Signal", "Kingdom", "Letters", "Valley", "Frontier", "Echo", "Tides", "Embers", "Atlas", "Orchard", "Compass", "Lantern", "Meadow", "Circuit", "Island", "Archive", "Summit", "Hours"];
+const more: Title[] = [];
+for (const kind of ["movie", "series"] as const) {
+  const bases = featured.filter((t) => t.kind === kind);
+  for (let n = 0; n < 44; n++) {
+    const base = bases[n % bases.length]!;
+    const name = `${first[(n * 7 + (kind === "series" ? 3 : 0)) % first.length]} ${second[(n * 3 + (kind === "series" ? 11 : 0) + Math.floor(n / first.length)) % second.length]}`;
+    const genres = [featured[(n * 5 + 1) % featured.length]!.genres[0]!, ...base.genres.slice(0, 1)].filter((g, k, all) => all.indexOf(g) === k);
+    more.push(titleOf([name, kind, genres, base.description], seeds.length + more.length, base));
+  }
+}
+
+/** Every title: the featured ones first, then the made-up ones. */
+export const titles: Title[] = [...featured, ...more.filter((t, i, all) => all.findIndex((o) => o.id === t.id) === i && !featured.some((f) => f.id === t.id))];
 
 export const byId = (id: string) => titles.find((t) => t.id === id);
 
 export const movies = titles.filter((t) => t.kind === "movie");
 export const series = titles.filter((t) => t.kind === "series");
-export const genres = [...new Set(titles.flatMap((t) => t.genres))];
+export const genres = [...new Set(featured.flatMap((t) => t.genres))];
 
 /** Facts for a title's header: year, rating, runtime or season count. */
 export function factsOf(t: Title): string[] {
@@ -107,7 +131,7 @@ export function factsOf(t: Title): string[] {
 }
 
 /** Titles sharing a genre with `t`, without it. */
-export const similarTo = (t: Title) => titles.filter((o) => o.id !== t.id && o.genres.some((g) => t.genres.includes(g))).slice(0, 10);
+export const similarTo = (t: Title) => featured.filter((o) => o.id !== t.id && o.genres.some((g) => t.genres.includes(g))).slice(0, 10);
 
 export interface HistoryItem extends CardItem {
   titleId: string;
@@ -117,12 +141,12 @@ export interface HistoryItem extends CardItem {
 
 /** What the signed-in profile started watching: landscape cards with progress. */
 export const history: HistoryItem[] = [
-  { t: titles[1]!, s: 0, e: 2, progress: 0.35 },
-  { t: titles[6]!, progress: 0.62 },
-  { t: titles[0]!, s: 1, e: 0, progress: 0.12 },
-  { t: titles[12]!, progress: 0.8 },
-  { t: titles[11]!, s: 0, e: 4, progress: 0.5 },
-  { t: titles[3]!, progress: 1 },
+  { t: featured[1]!, s: 0, e: 2, progress: 0.35 },
+  { t: featured[6]!, progress: 0.62 },
+  { t: featured[0]!, s: 1, e: 0, progress: 0.12 },
+  { t: featured[12]!, progress: 0.8 },
+  { t: featured[11]!, s: 0, e: 4, progress: 0.5 },
+  { t: featured[3]!, progress: 1 },
 ].map(({ t, s, e, progress }) => {
   const episode = s !== undefined && e !== undefined ? t.seasons?.[s]?.episodes[e] : undefined;
   return {

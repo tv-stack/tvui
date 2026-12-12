@@ -10,6 +10,7 @@ import {
   type HostPointerEvent,
   type OmitProps,
   type TextInputHandle,
+  useFocusVisible,
 } from "../host";
 
 export type { OtpMode, OtpState } from "@tvui-kit/core";
@@ -107,6 +108,8 @@ export function OtpInput(props: OtpInputProps): Element {
   const code = () => clean(props.value ?? own());
   const [at, setAt] = createSignal(0);
   const [focused, setFocused] = createSignal(false);
+  // The focus look shows only while the focus is visible (not while the pointer is in use).
+  const shown = useFocusVisible();
   // The state as last written: writes show after the next flush, and the next key may come first.
   let latest: OtpState = { code: untrack(code), at: 0 };
   let handle: TextInputHandle | null = null;
@@ -226,7 +229,7 @@ export function OtpInput(props: OtpInputProps): Element {
 
   const cell = (i: number) => {
     const char = () => code()[i] ?? "";
-    const active = () => focused() && at() === i;
+    const active = () => shown() && focused() && at() === i;
     const border = () => {
       if (active())
         return {
@@ -245,7 +248,7 @@ export function OtpInput(props: OtpInputProps): Element {
           index: i,
           char: char(),
           active: active(),
-          focused: focused(),
+          focused: shown() && focused(),
         })
       ) : char() ? (
         <Text fontFamily={look().fontFamily} fontSize={fontSize()} color={look().textColor ?? "#fafafaff"}>

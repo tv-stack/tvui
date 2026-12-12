@@ -244,6 +244,8 @@ Takes `items`, `value`, `defaultValue` and `onValueChange`, and returns `value()
 
 Focus comes into the bar on the selected tab, from any direction.
 
+While the pointer is in use under an adapter that hides the focus look (`focusVisible` under `@tvui-kit/adapter-solidtv`), the `focused` state that `tabStyle` and `tab` get is not drawn either. The focus stays where it is, and the next key draws it again (see [Host components](/base/host#the-focus-look-under-the-pointer)).
+
 ## Mouse and pointer
 
 With [`usePointer`](/base/pointer) running:

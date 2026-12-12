@@ -353,6 +353,8 @@ Các bố cục opt-in nằm trong `@tvui-kit/component/keyboard/layouts`: `alph
 
 Sau một phím chuyển bố cục, focus tới phím của bố cục mới nằm dưới tâm phím vừa nhấn (nếu không có thì phím gần nhất), nên `?123` và `ABC` nằm đúng chỗ nhau. Shift chỉ đổi nhãn; focus không di chuyển.
 
+Khi con trỏ đang được dùng với một adapter ẩn dáng focus (`focusVisible` với `@tvui-kit/adapter-solidtv`), dáng của phím có focus cũng không được vẽ. Focus vẫn ở nguyên chỗ, và phím kế tiếp vẽ lại nó (xem [Host components](/base/host#dáng-focus-khi-dùng-con-trỏ)).
+
 ## Chuột và con trỏ
 
 Khi [`usePointer`](/base/pointer) đang chạy, rê chuột lên một phím sẽ đánh dấu nó và click sẽ chuyển focus tới nó và nhấn nó, như OK. Các phím mũi tên đi tiếp từ phím đang có focus, không phải phím dưới con trỏ.

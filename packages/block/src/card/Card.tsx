@@ -1,7 +1,7 @@
 import { Show, omit } from "solid-js";
 import { Box, Focusable, Text, useTheme, type FocusableProps, type OmitProps } from "@tvui-kit/component";
-import { motionOf, textOf, tileStyle } from "../shared/style";
-import { Artwork } from "./Artwork";
+import { motionOf, textOf } from "../shared/style";
+import { CardArtwork } from "./Artwork";
 
 /** What a card shows. Blocks that list cards take items of this shape (or a type extending it). */
 export interface CardItem {
@@ -63,17 +63,38 @@ export function Card(props: CardProps) {
   const showText = () => props.showText ?? variant() === "landscape";
   const progress = () => Math.max(0, Math.min(1, props.item.progress ?? 0));
   const barHeight = () => Math.max(4, theme.spacing.xs / 2);
+  // The card draws nothing itself (no fill, no border, so the renderer makes no quad for it): its
+  // states go to the artwork (its placeholder, then its image), which draws the ring and the hover border.
+  const tile = {
+    scale: 1,
+    alpha: 1,
+    $focus: { scale: theme.focus.scale },
+    $hover: {},
+    $disabled: { alpha: 0.4 },
+  };
+  const frame = {
+    border: { width: 0, color: theme.colors.ring },
+    $focus: { border: { width: theme.focus.ringWidth, color: theme.colors.ring } },
+    $hover: { border: { width: Math.max(2, Math.round(theme.focus.ringWidth / 2)), color: theme.colors.mutedForeground } },
+  };
   return (
     <Box direction="column" gap={theme.spacing.xs} width={size().width}>
       <Focusable
-        style={tileStyle(theme, { radius: theme.radius.md })}
+        style={tile}
+        {...({ forwardStates: true } as object)}
         transition={{ scale: motionOf(theme) }}
         width={size().width}
         height={size().height}
         label={props.label ?? cardLabel(props.item)}
         {...rest}
       >
-        <Artwork src={props.item.image} title={showText() ? undefined : props.item.title} width={size().width} height={size().height} />
+        <CardArtwork
+          src={props.item.image}
+          title={showText() ? undefined : props.item.title}
+          width={size().width}
+          height={size().height}
+          frame={frame}
+        />
         <Show when={progress() > 0}>
           <Box x={0} y={size().height - barHeight()} width={size().width} height={barHeight()} color={theme.colors.secondary}>
             <Box width={Math.round(size().width * progress())} height={barHeight()} color={theme.colors.ring} />

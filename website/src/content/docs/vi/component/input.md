@@ -658,6 +658,8 @@ Bàn phím có thêm các phím chỉnh sửa quen thuộc: Shift với các mũ
 
 Chỉnh sửa sẽ mở phần nhập văn bản của nền tảng, nên bàn phím ảo của TV hay điện thoại hiện lên, và bộ gõ cho các ngôn ngữ như tiếng Việt, tiếng Trung hay tiếng Hàn soạn chữ ngay trong ô nhập.
 
+Khi con trỏ đang được dùng với một adapter ẩn dáng focus (`focusVisible` với `@tvui-kit/adapter-solidtv`), viền focus của ô (đường viền màu `colors.ring`) cũng không được vẽ. Focus vẫn ở nguyên chỗ, và phím kế tiếp vẽ lại nó (xem [Host components](/base/host#dáng-focus-khi-dùng-con-trỏ)).
+
 ## Chuột và con trỏ
 
 Khi [`usePointer`](/base/pointer) đang chạy:

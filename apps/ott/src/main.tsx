@@ -2,13 +2,16 @@
 // for the phone, see ./desktop), the theme's
 // font, the shaders for rounded corners and borders, and the focus manager that turns keys into navigation.
 import { Config, activeElement, loadFonts } from "@solidtv/solid";
-import { isTouch, setupDesktop, stage } from "./desktop";
+import { hasTouch, setupDesktop, stage } from "./desktop";
 import { useFocusManager } from "@solidtv/solid/primitives";
 import { registerDefaultShaders } from "@solidtv/solid/shaders";
 import { createRendererWith } from "@tvui-kit/adapter-solidtv";
 import { hover } from "@tvui-kit/adapter-solidtv/hover";
+import { reveal } from "@tvui-kit/adapter-solidtv/reveal";
 import { scroll } from "@tvui-kit/adapter-solidtv/scroll";
 import { dragScroll } from "@tvui-kit/adapter-solidtv/drag-scroll";
+import { nearestVisible } from "@tvui-kit/adapter-solidtv/focus-entry";
+import { focusVisible } from "@tvui-kit/adapter-solidtv/focus-visible";
 import { touch } from "@tvui-kit/adapter-solidtv/touch";
 import { darkTheme, usePointer } from "@tvui-kit/component";
 import { App } from "./App";
@@ -17,11 +20,17 @@ import { Router, appRoot } from "./router";
 Config.rendererOptions = { appWidth: stage.width, appHeight: stage.height, deviceLogicalPixelRatio: stage.ratio, devicePhysicalPixelRatio: stage.pixelRatio };
 Config.fontSettings.fontFamily = darkTheme.typography.fontFamily;
 
-// `scroll` gives the desktop's scroll bars (see ./scrollbars) the mouse and the wheel; `dragScroll`
+// `reveal` brings the focus into view however it lands (focus given back to a far card) and lets a long
+// grid make only the rows near the view; a TV needs it too. `scroll` gives the desktop's scroll bars (see ./scrollbars) the mouse and the wheel; `dragScroll`
 // lets the mouse or a finger drag the lists whose bar asks for it (the desktop's and the phone's do).
-// On a phone or a tablet, `touch` makes a finger work as in a native app: a tap presses with no hover
-// look, a swipe scrolls and glides, and the page neither pans nor zooms. A TV gets neither.
-const extensions = isTouch() ? [hover, scroll, dragScroll, touch] : [hover, scroll, dragScroll];
+// On anything with a touch screen (a phone, a tablet, a laptop with a touch screen beside its mouse),
+// `touch` makes a finger work as in a native app: a tap presses with no hover look, a swipe scrolls and
+// glides, and the page neither pans nor zooms; the mouse goes on working beside it. A TV gets neither.
+// `nearestVisible`: after the pointer scrolled a rail, a grid or the page, a key into it lands on the
+// card that shows nearest the focus instead of scrolling back to the one the list remembered.
+// `focusVisible`: while the mouse or a finger is in use the focus ring hides (focus stays put), and the
+// next key shows it again. It runs only once the pointer moves: a TV remote's keys never hide it.
+const extensions = [reveal, hover, scroll, dragScroll, nearestVisible, focusVisible, ...(hasTouch() ? [touch] : [])];
 const { render, renderer } = createRendererWith(extensions, undefined, "app");
 registerDefaultShaders(renderer as Parameters<typeof registerDefaultShaders>[0]);
 
