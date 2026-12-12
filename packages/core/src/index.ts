@@ -15,3 +15,6 @@ export * from "./badge";
 export * from "./highlight";
 export * from "./carousel";
 export * from "./grid";
+export * from "./feedback";
+export * from "./progress";
+export * from "./loop";
