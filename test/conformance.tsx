@@ -35,6 +35,11 @@ import {
   type HostPointerUpEvent,
   type StateName,
   type TextField,
+  Radio,
+  RadioGroup,
+  Rating,
+  Slider,
+  type SliderState,
 } from "@tvui-kit/base";
 import { Switch, darkTheme, Button as StyledButton } from "@tvui-kit/component";
 
@@ -707,6 +712,56 @@ export function runConformance(name: string, probe: Probe): void {
       await keyDown("Escape");
       expect(field.editing()).toBe(false);
       expect(focused()).toBe("Name, text field, Ada");
+    });
+    test("a Slider: the arrows along it step it, the ones across it move focus, a drag moves its thumb", async () => {
+      let state!: SliderState;
+      const { root, key, focus, focused, press, drag, release } = await mount(() => (
+        <List orientation="vertical" gap={10} width={300} height={200}>
+          <Slider label="Volume" length={232} thumbSize={32} defaultValue={50} sliderRef={(s) => (state = s)} />
+          <Button label="Done" width={100} height={50} />
+        </List>
+      ));
+      const slider = root.children()[0]!;
+      await focus(slider);
+      expect(focused()).toBe("Volume, slider, 50");
+      await key("right");
+      expect(state.value()).toBe(51);
+      // Track from 16 to 216: x 66 is a quarter along.
+      await press(slider, 66, 16);
+      expect(state.value()).toBe(25);
+      await drag(166, 16);
+      await release(166, 16);
+      expect(state.value()).toBe(75);
+      await focus(slider);
+      await key("down");
+      expect(focused()).toBe("Done");
+    });
+
+    test("a RadioGroup: focus enters on the checked radio, the arrows move, OK checks", async () => {
+      const [value, setValue] = createSignal("b");
+      const { root, key, focus, focused } = await mount(() => (
+        <RadioGroup value={value()} onValueChange={setValue}>
+          <Radio value="a" label="A" width={100} height={40} />
+          <Radio value="b" label="B" width={100} height={40} />
+          <Radio value="c" label="C" width={100} height={40} />
+        </RadioGroup>
+      ));
+      await focus(root);
+      expect(focused()).toBe("B, radio button, selected, 2 of 3");
+      await key("down");
+      await key("enter");
+      expect(value()).toBe("c");
+      expect(focused()).toBe("C, radio button, selected, 3 of 3");
+    });
+
+    test("a Rating: Right raises it, a click sets it", async () => {
+      const [value, setValue] = createSignal(2);
+      const { root, key, focus, click } = await mount(() => <Rating label="Stars" value={value()} onValueChange={setValue} size={40} spacing={10} />);
+      await focus(root);
+      await key("right");
+      expect(value()).toBe(3);
+      await click(root, 220, 20);
+      expect(value()).toBe(5);
     });
   });
 }
