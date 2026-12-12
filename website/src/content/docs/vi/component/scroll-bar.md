@@ -164,6 +164,7 @@ Khi danh sách có thanh cuộn, con lăn và bàn di chuột cuộn danh sách 
 - Delta của bàn di chuột được bám theo ngay khi tới, kể cả quán tính của nền tảng. Danh sách di chuyển một lần mỗi khung hình, tới chỗ mà mọi sự kiện của khung hình đó cộng lại.
 - Danh sách dọc nhận con lăn lên xuống. Một hàng nhận cú vuốt ngang, hoặc con lăn khi giữ Shift.
 - Danh sách trong cùng dưới con trỏ nhận một cử chỉ trước (một hàng trong một trang nhận cú vuốt ngang, trang nhận con lăn lên xuống) và giữ nó tới khi cử chỉ kết thúc. Ở cuối, nó dừng lại, không giật; cử chỉ kế tiếp chuyển sang danh sách bao quanh.
+- Điểm cuối là nơi phím điều khiển tự cuộn tới: mục cuối hiện trọn, sau nó là hai lần khoảng `gap` của danh sách (không có gì khi danh sách nằm trong một hộp `clip`, mép hộp là điểm cuối). Khi đó con trượt chạm cuối rãnh.
 - Khi con trỏ đang cuộn, focus giữ nguyên chỗ. Phím remote đầu tiên sau đó (một phím mũi tên hoặc **OK**) đưa mục đang có focus trở lại tầm nhìn một cách mượt mà, và không làm gì khác; phím kế tiếp đi tiếp từ đó.
 - Khi giảm chuyển động (cài đặt của nền tảng, hoặc `motion.reduced` của theme), các nấc, các trang và lần đưa trở lại đó nhảy thẳng thay vì chuyển động mượt.
 

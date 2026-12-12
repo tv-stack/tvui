@@ -164,6 +164,7 @@ With the bar on a list, the wheel and the trackpad scroll that list by pixels, a
 - A trackpad's deltas are followed as they come, the platform's momentum included. The list moves once per frame, to where all the events of that frame go.
 - A vertical list takes the up-and-down wheel. A row takes a sideways swipe, or the wheel with Shift held.
 - The innermost list under the pointer takes a gesture first (a rail inside a page takes a sideways swipe, the page the up-and-down wheel) and keeps it until the gesture ends. At its end it stops, without jitter; the next gesture goes on to the list around it.
+- The end is where the remote's own scrolling stops: the last item in full, with the list's gap twice after it (nothing after it when the list sits in a `clip` box, whose edge is the end). The thumb then reaches the end of the track.
 - While the pointer scrolls, focus stays where it is. The first remote key after it (an arrow or **OK**) brings the focused item back into view, eased, and does nothing else; the next key moves on from there.
 - With reduced motion (the platform's setting, or the theme's `motion.reduced`), notches, pages and that return jump instead of easing.
 

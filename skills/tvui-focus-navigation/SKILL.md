@@ -134,7 +134,9 @@ focus restores it. When the platform asks for reduced motion, check `useReducedM
   once, past the key transition `@solidtv/solid` leaves on a list after a remote move, and stops a
   key animation still running; the wheel moves only the way its delta points, so a list the remote
   left past an end is never pulled back (`scrollListTo` in `packages/adapter-solidtv/src/scroll.ts`,
-  `wheelScroll` in core).
+  `wheelScroll` in core). The wheel and a bar stop where the remote stops: past the last child the
+  list's gap twice, or nothing in a clipping parent (`scrollMetrics`). A list in a clipping box that
+  needs space after its last row gets bottom `padding` (as `TitleDetail` does).
 - `onPointerDown` / `onPointerMove` / `onPointerUp` are for drags (a slider's thumb, text
   selection). Return `true` from `onPointerDown` to take the press.
 - A disabled focusable ignores the pointer; a non-focusable never receives it.
