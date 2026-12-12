@@ -179,7 +179,7 @@ Nhận mọi prop của [Focusable](/base/host#focusable) trừ `children`, `onP
 
 ## Chuột và con trỏ
 
-Khi [`usePointer`](/base/pointer) đang chạy, click hay chạm vào ô mở menu, rê chuột lên một lựa chọn sẽ focus nó, click hay chạm sẽ chọn nó, con lăn di chuyển qua các lựa chọn, và một cú bấm bên ngoài menu sẽ đóng nó.
+Khi [`usePointer`](/base/pointer) đang chạy, click hay chạm vào ô mở menu, rê chuột lên một lựa chọn sẽ đánh dấu nó, click hay chạm sẽ chọn nó, con lăn di chuyển qua các lựa chọn, và một cú bấm bên ngoài menu sẽ đóng nó.
 
 ## Trợ năng
 

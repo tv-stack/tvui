@@ -287,7 +287,7 @@ Mỗi phím là một `Focusable` trong một `Box`, không nằm trong `List`: 
 
 ## Chuột và con trỏ
 
-Khi [`usePointer`](/base/pointer) đang chạy, rê chuột lên một phím sẽ focus nó và click sẽ nhấn nó.
+Khi [`usePointer`](/base/pointer) đang chạy, rê chuột lên một phím sẽ đánh dấu nó và click sẽ chuyển focus tới nó và nhấn nó; các phím mũi tên đi tiếp từ phím đang có focus.
 
 ## Trợ năng
 

@@ -285,7 +285,7 @@ Mọi prop của [Image base](/base/image), cùng với:
 
 ## Chuột và con trỏ
 
-Ảnh tự nó không nhận hover hay click; focusable bao quanh nó nhận, khi [`usePointer`](/base/pointer) đang chạy: hover chuyển focus tới nó, click hoặc chạm sẽ bấm nó.
+Ảnh tự nó không nhận hover hay click; focusable bao quanh nó nhận, khi [`usePointer`](/base/pointer) đang chạy: hover đánh dấu nó, click hoặc chạm sẽ chuyển focus tới nó và bấm nó.
 
 ## Trợ năng
 

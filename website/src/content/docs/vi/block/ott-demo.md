@@ -41,7 +41,7 @@ pnpm --filter ott build
 
 ## Chuột và máy tính
 
-- **Chuột và phím** luôn khớp nhau: di chuột đưa ứng dụng vào chế độ con trỏ, trong đó trỏ vào là chọn và nhấp là nhấn; một phím mũi tên đưa về chế độ phím và ẩn con trỏ. Chế độ nằm ở `<html data-input="pointer|key">`.
+- **Chuột và phím** luôn khớp nhau: di chuột đưa ứng dụng vào chế độ con trỏ, trong đó trỏ vào một mục hiện một viền hover mảnh trong khi vòng focus ở yên chỗ các phím để lại, và nhấp là chuyển focus và nhấn; một phím mũi tên đưa về chế độ phím, ẩn con trỏ và đi tiếp từ focus. Chế độ nằm ở `<html data-input="pointer|key">`.
 - **Cuộn**: sân khấu co theo chiều rộng cửa sổ, nên cửa sổ thấp sẽ có thanh cuộn bình thường và trang cuộn như mọi trang web. Con lăn cuộn trang trước; khi trang không cuộn thêm được theo hướng đó, nó chuyển qua các hàng phim. Ở chế độ phím, di chuyển tiêu điểm sẽ cuộn trang để giữ nó trong tầm nhìn.
 - **Trình phát**: nhấp hoặc kéo trên thanh thời gian để tua, qua [`pointerSeek`](/blocks/player-controls#mouse-and-pointer) (tùy chọn); di chuột làm hiện các nút điều khiển.
 - Đổi chiều rộng cửa sổ sẽ tải lại trang, để dựng sân khấu theo tỉ lệ mới.

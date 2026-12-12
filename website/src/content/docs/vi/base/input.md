@@ -501,7 +501,7 @@ Với bàn phím: Shift+mũi tên, Shift+Home và Shift+End để chọn; Ctrl h
 
 Khi [`usePointer`](/base/pointer) đang chạy:
 
-- **Rê chuột** chuyển focus tới ô nhập.
+- **Rê chuột** gán `$hover` cho ô nhập; focus vẫn ở chỗ cũ.
 - **Nhấn** focus ô, bắt đầu chỉnh sửa và đặt caret ở ký tự dưới con trỏ, kể cả khi đã cuộn hay ngắt dòng.
 - **Kéo** chọn từ chỗ bắt đầu nhấn tới con trỏ, theo cả hai chiều; vượt ra ngoài mép ô thì chọn tới đầu hoặc cuối, và ô một dòng cuộn theo.
 - **Shift+click** mở rộng vùng chọn từ điểm neo của nó.
@@ -509,7 +509,7 @@ Khi [`usePointer`](/base/pointer) đang chạy:
 - **Nhấp chuột phải**, với `contextMenu()`: mở menu chỉnh sửa tại con trỏ (xem [Menu chuột phải](#menu-chuột-phải)).
 - **Bị vô hiệu hóa:** ô bị vô hiệu hóa bỏ qua hover, nhấn và chạm.
 
-Trong khi đang giữ một lần kéo, rê chuột không chuyển focus sang component khác.
+Trong khi đang giữ một lần kéo, rê chuột không đánh dấu component khác.
 
 ## Cảm ứng và vùng chọn
 

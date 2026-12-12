@@ -70,7 +70,7 @@ An item's `icon` is a short glyph of one or two characters; without one the menu
 
 ## Mouse and pointer
 
-With [`usePointer`](/base/pointer) running, hovering an item focuses it, which opens the nav; a click calls `onSelect`. The nav closes when the focus leaves it, so it stays open while the pointer is over an item.
+With [`usePointer`](/base/pointer) running, hovering an item shows its hover look; a click focuses it, which opens the nav, and calls `onSelect`. The nav closes when the focus leaves it.
 
 ## Accessibility
 

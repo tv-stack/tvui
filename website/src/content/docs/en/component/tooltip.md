@@ -7,7 +7,7 @@ order: 30
 
 `Tooltip` names what a button does when the button alone cannot: an icon in a player's toolbar, a badge, a control whose effect needs a word. It appears next to the button half a second after the button takes focus, and goes when focus moves on. It never takes focus itself, so the remote keeps moving as if it were not there. It is built on the base [Tooltip](/base/tooltip), in inverted colors: the theme's foreground as the fill and its background as the text.
 
-On a TV, focus is what a mouse's hover is on a computer: a tooltip follows the focus, whether it was moved by the D-pad, by the mouse passing over the button, or by a tap.
+On a TV, focus is what a mouse's hover is on a computer: a tooltip follows the focus, whether it was moved by the D-pad, a click or a tap.
 
 ## Import
 
@@ -186,7 +186,7 @@ The tooltip has no keys of its own and never takes focus; the arrows and **OK** 
 
 ## Mouse and pointer
 
-With [`usePointer`](/base/pointer) running and the adapter's `hover` module, hovering a button moves focus to it, so its tooltip shows after the delay and goes when the pointer moves on. The tooltip itself takes no pointer: a click on it reaches whatever is under it.
+With [`usePointer`](/base/pointer) running, hovering a button only marks it: the focus, and so the tooltip, stay where they are. A click focuses the button, so its tooltip shows after the delay. The tooltip itself takes no pointer: a click on it reaches whatever is under it.
 
 ## Touch
 
@@ -198,7 +198,7 @@ When it shows, the text (or `announcement`) is spoken after the button's own lab
 
 ## Adapters
 
-It needs `Overlay`, `FocusScope` and `bounds` from the adapter: the `overlay` and `focusScope` modules of `@tvui-kit/adapter-solidtv`; `hover` for hovering to show it.
+It needs `Overlay`, `FocusScope` and `bounds` from the adapter: the `overlay` and `focusScope` modules of `@tvui-kit/adapter-solidtv`; nothing for the pointer: it follows the focus.
 
 ## Theme tokens
 

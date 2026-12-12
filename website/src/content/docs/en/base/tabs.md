@@ -248,7 +248,7 @@ Focus comes into the bar on the selected tab, from any direction.
 
 With [`usePointer`](/base/pointer) running:
 
-- **Hover** moves focus to a tab; with automatic activation, that selects it after `activationDelay`.
+- **Hover** gives a tab `$hover`; the focus stays where it is. A click focuses and selects it.
 - **Click** selects the tab, the same path as OK.
 - **Wheel** over the bar moves along it, as the arrows do.
 - **Disabled:** a disabled tab ignores hover and click.

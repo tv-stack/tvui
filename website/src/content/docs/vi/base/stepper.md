@@ -181,7 +181,7 @@ Focus đi vào ở bước hiện tại. Stepper không cuộn: hãy giữ nó �
 
 Khi [`usePointer`](/base/pointer) đang chạy và có `interactive`:
 
-- **Hover** chuyển focus tới một bước chọn được.
+- **Hover** gán `$hover` cho một bước chọn được; focus vẫn ở chỗ cũ.
 - **Click** biến nó thành bước hiện tại, giống như OK.
 - **Bị vô hiệu hoá:** các bước không chọn được bỏ qua hover và click.
 

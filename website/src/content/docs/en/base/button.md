@@ -72,9 +72,9 @@ Style a state with a `$`-key in `style`, for example `style={{ border: { width: 
 
 With [`usePointer`](/base/pointer) running (an LG Magic Remote, a mouse, touch):
 
-- **Hover** moves focus to the button: it gets `$focus` and announces its label, as when the remote moves there.
-- **Click** calls `onPress`, the same path as Enter. A button clicked before the hover has reached it takes focus first.
-- **Disabled:** the pointer does not hit a disabled button. Hovering it leaves focus where it was; clicking it does nothing.
+- **Hover** gives the button `$hover` (under a theme, the theme's hover look) and leaves the focus where it is; nothing is announced.
+- **Click** focuses the button (it gets `$focus` and announces its label, as when the remote moves there) and calls `onPress`, the same path as Enter.
+- **Disabled:** the pointer does not hit a disabled button. Hovering it shows nothing; clicking it does nothing.
 - **Turning it off:** the pointer is off until the app calls [`usePointer`](/base/pointer); `usePointer({ enabled: false })` or an `enabled` accessor turns it off app-wide. There is no per-component switch: only a disabled component is out of the pointer's reach.
 
 ## Accessibility

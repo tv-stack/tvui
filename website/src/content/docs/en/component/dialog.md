@@ -358,7 +358,7 @@ The arrows never leave the dialog (`trap`), and nothing behind it takes focus. W
 
 With [`usePointer`](/base/pointer) running:
 
-- **Hover** moves focus to the button under the pointer, inside the dialog only.
+- **Hover** marks the button under the pointer, inside the dialog only; a click focuses and presses it.
 - **Click** presses a button; a field starts editing.
 - **Click outside** the panel closes the dialog (`reason` `"outside"`), unless `closeOnPressOutside` is `false`. The app behind takes no hover and no press while a dialog is open, with or without a scrim.
 - **Wheel** and **drag** scroll a scrolling body.
@@ -383,7 +383,7 @@ import { overlay } from "@tvui-kit/adapter-solidtv/overlay";
 const { render } = createRendererWith([overlay, focusScope]);
 ```
 
-Add `hover` too, for the pointer to move focus as it passes over buttons. The [base Dialog](/base/dialog#adapters) page has the details.
+Add `hover` too, for components that react to the pointer passing over them (`onHover`). The [base Dialog](/base/dialog#adapters) page has the details.
 
 ## Theme tokens
 

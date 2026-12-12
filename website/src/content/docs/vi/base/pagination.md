@@ -186,7 +186,7 @@ Sau khi đổi trang, focus tới trang hiện tại mới; một nút điều k
 
 Khi [`usePointer`](/base/pointer) đang chạy:
 
-- **Hover** chuyển focus tới một nút.
+- **Hover** gán `$hover` cho một nút; focus vẫn ở chỗ cũ.
 - **Click** đi tới trang, giống như OK.
 - **Cuộn chuột** trên các nút di chuyển giữa chúng.
 - **Bị vô hiệu hoá:** nút điều khiển bị vô hiệu hoá và khoảng trống bỏ qua hover và click.

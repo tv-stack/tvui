@@ -232,7 +232,7 @@ Vượt quá `maxHeight` thì menu cuộn để giữ mục đang focus trong kh
 
 ## Chuột và con trỏ
 
-Khi [`usePointer`](/base/pointer) đang chạy: **hover** focus một mục, **click** chọn mục, **click ra ngoài** đóng menu, và **cuộn chuột** cuộn menu dài. **Click chuột phải** mở menu ngữ cảnh tại con trỏ (với module `rightClick`).
+Khi [`usePointer`](/base/pointer) đang chạy: **hover** đánh dấu một mục, **click** chọn mục, **click ra ngoài** đóng menu, và **cuộn chuột** cuộn menu dài. **Click chuột phải** mở menu ngữ cảnh tại con trỏ (với module `rightClick`).
 
 ## Cảm ứng
 

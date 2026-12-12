@@ -238,7 +238,7 @@ A plain tag takes no focus. A control:
 
 ## Mouse and pointer
 
-With [`usePointer`](/base/pointer) running, hover moves focus to a tag that is a control, and a click or a tap does what OK does. A disabled tag ignores both; a plain tag takes no pointer input.
+With [`usePointer`](/base/pointer) running, hover marks a tag that is a control, and a click or a tap focuses it and does what OK does. A disabled tag ignores both; a plain tag takes no pointer input.
 
 ## Accessibility
 

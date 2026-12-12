@@ -232,7 +232,7 @@ Past `maxHeight` the menu scrolls to keep the focused item in view. Typing a let
 
 ## Mouse and pointer
 
-With [`usePointer`](/base/pointer) running: **hover** focuses an item, a **click** chooses it, a **click outside** closes the menu, and the **wheel** scrolls a long one. A **right click** opens a context menu at the pointer (with the `rightClick` module).
+With [`usePointer`](/base/pointer) running: **hover** marks an item, a **click** chooses it, a **click outside** closes the menu, and the **wheel** scrolls a long one. A **right click** opens a context menu at the pointer (with the `rightClick` module).
 
 ## Touch
 

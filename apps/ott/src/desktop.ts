@@ -1,13 +1,13 @@
-// The app in a desktop browser: it fills the window like a native app, and the mouse and the keys
-// share one focus.
+// The app in a desktop browser: it fills the window like a native app. The mouse and the keys stay
+// apart: hover only marks the item under the pointer, the keys move the focus, a click moves it too.
 //
 // - The document never scrolls. The stage is scaled to fit the window (1920x1080 or more stage
 //   pixels: the side the window has to spare grows the stage), and the canvas covers the window
 //   exactly from its top left corner. Everything scrolls inside the canvas: the screen, the rails and
 //   the grids have scroll bars of their own (see ./scrollbars).
 // - Two input modes. Moving the mouse switches to pointer mode: the cursor shows, and hovering a
-//   control focuses it (the kit's usePointer). An arrow key, Enter or Back switches to key mode: the
-//   cursor hides.
+//   control shows its hover look while the focus ring stays put (the kit's usePointer). An arrow key,
+//   Enter or Back switches to key mode: the cursor hides, and the key moves on from the focus.
 // - The wheel and the trackpad never reach the browser: they scroll what has a scroll bar under the
 //   pointer, and step the other lists under the focus (usePointer maps them to the arrow keys).
 //   Ctrl and the wheel, or a pinch, still zoom the page; the stage then starts again at the new size.

@@ -53,13 +53,14 @@ describe("pointer", () => {
     return refs as [ElementNode, ElementNode];
   };
 
-  test("hover gives the button focus and its focus style", async () => {
+  test("hover marks the button; the focused one keeps its focus style", async () => {
     const [back, play] = mount({});
     await pointer.focus(back);
     await pointer.move(400, 20);
-    expect(pointer.active()).toBe(play);
-    expect(play.states.has("$focus")).toBe(true);
-    expect(back.states.has("$focus")).toBe(false);
+    expect(pointer.active()).toBe(back);
+    expect(back.states.has("$focus")).toBe(true);
+    expect(play.states.has("$hover")).toBe(true);
+    expect(play.states.has("$focus")).toBe(false);
   });
 
   test("click presses it", async () => {

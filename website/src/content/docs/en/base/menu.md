@@ -237,7 +237,7 @@ On the trigger: **OK** opens a menu button's menu; **Menu** (`ContextMenu`) or *
 
 With [`usePointer`](/base/pointer) running:
 
-- **Hover** moves focus to an item; on an item of the menu, it closes a submenu that is open from another item.
+- **Hover** gives an item `$hover`; the focus stays where it is. A click focuses and chooses it.
 - **Click** chooses an item, the same path as OK.
 - **Click outside** closes the menu (`onClose("outside")`); focus stays where the pointer put it.
 - **Wheel** over the menu moves through the items.

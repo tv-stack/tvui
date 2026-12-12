@@ -264,7 +264,7 @@ Toasts take no focus unless `focus` is set; the remote keeps moving through the 
 
 ## Mouse and pointer
 
-With [`usePointer`](/base/pointer) running, a toast's action and × take hover and clicks; a toast with `onPress` takes a click anywhere on it. While the pointer is on a toast its countdown waits, and it gives the focus back when it closes. Toasts take only the space they cover: the app around them takes the pointer as usual.
+With [`usePointer`](/base/pointer) running, a toast's action and × take hover and clicks; a toast with `onPress` takes a click anywhere on it. While the focus is on a toast (after a click) its countdown waits, and it gives the focus back when it closes. Toasts take only the space they cover: the app around them takes the pointer as usual.
 
 ## Touch
 

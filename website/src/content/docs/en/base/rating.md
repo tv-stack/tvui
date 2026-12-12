@@ -134,7 +134,7 @@ A pointer's preview is passed to `item` as `preview`.
 
 ## Mouse and pointer
 
-With [`usePointer`](/base/pointer) running, hover focuses the rating and previews the value under the pointer (counting the gap after an item with it). A press takes the pointer: moves preview, and the release sets the value, or clears it when it is the current one and `clearable`. A touch drag does not scroll the page; a canceled press sets nothing.
+With [`usePointer`](/base/pointer) running, hover marks the rating and previews the value under the pointer (with the adapter's `hover`) (counting the gap after an item with it). A press takes the pointer: moves preview, and the release sets the value, or clears it when it is the current one and `clearable`. A touch drag does not scroll the page; a canceled press sets nothing.
 
 ## Accessibility
 

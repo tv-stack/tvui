@@ -78,7 +78,7 @@ Every item has `id`, `label`, and optional `description` (not shown on toggles) 
 
 ## Mouse and pointer
 
-With [`usePointer`](/base/pointer) running, hovering a row focuses it. A click toggles a switch, steps a choice to its next value (as Enter does) and calls a link's `onPress`. The vertical wheel moves between rows. With a `scrollBar` and a `height`, the wheel scrolls the rows by pixels instead, and the bar's thumb drags them.
+With [`usePointer`](/base/pointer) running, hovering a row shows its hover look. A click focuses it, toggles a switch, steps a choice to its next value (as Enter does) and calls a link's `onPress`. The vertical wheel moves between rows. With a `scrollBar` and a `height`, the wheel scrolls the rows by pixels instead, and the bar's thumb drags them.
 
 ## Accessibility
 

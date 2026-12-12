@@ -163,3 +163,30 @@ test("a row whose content fits never drags", async () => {
   await pointer.mouseUp(300, 40);
   expect(row.x).toBe(150);
 });
+
+test("hover, a drag, a click and the arrows: only the click and the keys move focus", async () => {
+  const onPress = vi.fn();
+  const { list } = page(onPress);
+  await pointer.focus(list());
+  const rows = () => list().children as ElementNode[];
+  expect(activeElement()).toBe(rows()[0]);
+  // Hover marks row 1 and leaves the focus on row 0.
+  await pointer.move(600, 500);
+  expect(rows()[1]!.states.has("$hover")).toBe(true);
+  expect(activeElement()).toBe(rows()[0]);
+  // A drag scrolls, presses nothing and moves no focus.
+  pointer.mouseDown(600, 500);
+  pointer.mouseMove(600, 450);
+  await frame();
+  await pointer.mouseUp(600, 450);
+  await pointer.wait(400);
+  expect(onPress).not.toHaveBeenCalled();
+  expect(activeElement()).toBe(rows()[0]);
+  // A click focuses and presses what is under it; the next arrow goes on from there.
+  const under = rows().findIndex((r) => (r.lng.absY as number) <= 500 && 500 < (r.lng.absY as number) + 400);
+  await pointer.click(600, 500);
+  expect(onPress).toHaveBeenCalledTimes(1);
+  expect(activeElement()).toBe(rows()[under]);
+  await pointer.key("ArrowDown", 40);
+  expect(activeElement()).toBe(rows()[under + 1]);
+});

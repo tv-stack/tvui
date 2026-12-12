@@ -49,11 +49,12 @@ describe("pointer", () => {
     return refs as [ElementNode, ElementNode];
   };
 
-  test("hover gives it focus", async () => {
+  test("hover marks it and leaves the focus where it was", async () => {
     const [first, second] = mount({});
     await pointer.focus(first);
     await pointer.move(500, 30);
-    expect(pointer.active()).toBe(second);
+    expect(pointer.active()).toBe(first);
+    expect(second.states.has("$hover")).toBe(true);
   });
 
   test("click flips it, as Enter does", async () => {

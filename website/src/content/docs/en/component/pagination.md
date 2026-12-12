@@ -122,7 +122,7 @@ The controls are drawn `<`, `>`, `|<` and `>|`, which every font has; `renderCon
 
 ## Mouse and pointer
 
-With [`usePointer`](/base/pointer) running: **hover** focuses a button, a **click** goes to its page, the **wheel** moves between buttons.
+With [`usePointer`](/base/pointer) running: **hover** marks a button, a **click** focuses it and goes to its page, the **wheel** moves between buttons.
 
 ## Touch
 

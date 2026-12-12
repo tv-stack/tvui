@@ -501,7 +501,7 @@ With a keyboard: Shift+arrows, Shift+Home and Shift+End select; Ctrl or Alt with
 
 With [`usePointer`](/base/pointer) running:
 
-- **Hover** moves focus to the field.
+- **Hover** gives the field `$hover`; the focus stays where it is.
 - **Press** focuses it, starts editing and places the caret at the character under the pointer, scrolled or wrapped.
 - **Drag** selects from where the press started to the pointer, either way; past the field's edge it selects to the start or the end, and a one-line field scrolls with it.
 - **Shift+click** extends the selection from its anchor.
@@ -509,7 +509,7 @@ With [`usePointer`](/base/pointer) running:
 - **Right click**, with `contextMenu()`: opens the edit menu at the pointer (see [Right-click menu](#right-click-menu)).
 - **Disabled:** a disabled field ignores hover, presses and touches.
 
-While a drag is held, hover does not move focus to other components.
+While a drag is held, hover does not mark other components.
 
 ## Touch and selection
 

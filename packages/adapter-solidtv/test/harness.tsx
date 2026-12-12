@@ -1,5 +1,5 @@
 // Test harness for the adapter. `host` renders kit components with the solidtv adapter and returns
-// the ElementNode they made. `mountWithPointer`, for pointer input, runs the real useMouse (through usePointer) and the focus
+// the ElementNode they made. `mountWithPointer`, for pointer input, runs the real pointer (through usePointer) and the focus
 // manager against a stubbed window and document, on a tree laid out here instead of by a renderer.
 import { vi } from "vitest";
 import { children, createComponent, createRenderEffect, createRoot, flush, type Element } from "solid-js";
@@ -197,7 +197,8 @@ export function mountWithPointer(app: () => Element, options: Omit<PointerOption
     },
     /** Presses and releases a remote key, through the focus manager. */
     key: async (key: string, keyCode: number) => {
-      doc.dispatchEvent(new KeyboardEventStub("keydown", { key, keyCode }));
+      // A key from the remote, as the browser marks it (the wheel's synthetic arrows are not).
+      doc.dispatchEvent(Object.defineProperty(new KeyboardEventStub("keydown", { key, keyCode }), "isTrusted", { value: true }));
       doc.dispatchEvent(new KeyboardEventStub("keyup", { key, keyCode }));
       await settle();
     },

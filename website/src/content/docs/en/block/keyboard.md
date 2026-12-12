@@ -53,7 +53,7 @@ For a search screen with results, use [SearchPanel](/blocks/search), which is bu
 
 ## Mouse and pointer
 
-With [`usePointer`](/base/pointer) running, hovering a key focuses it and a click types it. Typing on a hardware keyboard works whatever has the pointer.
+With [`usePointer`](/base/pointer) running, hovering a key shows its hover look and a click focuses it and types it. Typing on a hardware keyboard works whatever has the pointer.
 
 ## Accessibility
 

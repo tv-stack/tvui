@@ -195,7 +195,7 @@ Cancel có focus khi nó mở (hành động chính nếu có `focusConfirm`); p
 
 ## Chuột và con trỏ
 
-Khi [`usePointer`](/base/pointer) đang chạy, rê chuột chuyển focus giữa các nút và một cú click nhấn nút. Click bên ngoài không làm gì trừ khi đặt `closeOnPressOutside`; ứng dụng phía sau không nhận rê chuột hay lần nhấn nào.
+Khi [`usePointer`](/base/pointer) đang chạy, rê chuột đánh dấu một nút và một cú click chuyển focus tới nút và nhấn nó. Click bên ngoài không làm gì trừ khi đặt `closeOnPressOutside`; ứng dụng phía sau không nhận rê chuột hay lần nhấn nào.
 
 ## Cảm ứng
 

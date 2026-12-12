@@ -134,7 +134,7 @@ Giá trị xem thử của con trỏ được truyền cho `item` dưới dạng
 
 ## Chuột và con trỏ
 
-Khi [`usePointer`](/base/pointer) đang chạy, rê chuột sẽ focus rating và hiện thử giá trị dưới con trỏ (khoảng trống sau một biểu tượng được tính cùng biểu tượng đó). Một lần bấm giữ con trỏ lại: di chuyển sẽ hiện thử, và thả ra sẽ đặt giá trị, hoặc xóa nó khi đó là giá trị hiện tại và `clearable`. Kéo bằng cảm ứng không làm trang cuộn; một lần bấm bị hủy không đặt gì.
+Khi [`usePointer`](/base/pointer) đang chạy, rê chuột sẽ đánh dấu rating và hiện thử giá trị dưới con trỏ (với `hover` của adapter) (khoảng trống sau một biểu tượng được tính cùng biểu tượng đó). Một lần bấm giữ con trỏ lại: di chuyển sẽ hiện thử, và thả ra sẽ đặt giá trị, hoặc xóa nó khi đó là giá trị hiện tại và `clearable`. Kéo bằng cảm ứng không làm trang cuộn; một lần bấm bị hủy không đặt gì.
 
 ## Trợ năng
 

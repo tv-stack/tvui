@@ -115,7 +115,7 @@ Trạng thái trống không có trạng thái riêng; các action của nó có
 
 ## Chuột và con trỏ
 
-Với [`usePointer`](/base/pointer), các action của nó hoạt động như mọi Button: hover sẽ focus, click hoặc chạm sẽ bấm. Phần còn lại bỏ qua con trỏ.
+Với [`usePointer`](/base/pointer), các action của nó hoạt động như mọi Button: hover sẽ đánh dấu, click hoặc chạm sẽ chuyển focus và bấm. Phần còn lại bỏ qua con trỏ.
 
 ## Trợ năng
 

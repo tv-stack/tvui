@@ -167,7 +167,7 @@ A badge is a small pill after the label: `colors.secondary` with `secondaryForeg
 
 ## Mouse and pointer
 
-With [`usePointer`](/base/pointer) running, **hover** moves focus to a tab, a **click** selects it and the **wheel** moves along the bar. A disabled tab ignores them.
+With [`usePointer`](/base/pointer) running, **hover** marks a tab, a **click** focuses and selects it and the **wheel** moves along the bar. A disabled tab ignores them.
 
 ## Touch
 

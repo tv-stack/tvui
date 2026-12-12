@@ -241,9 +241,9 @@ Held, an arrow speeds up: one step at a time for its first repeats, then 2, then
 
 With [`usePointer`](/base/pointer) running:
 
-- **Hover** moves focus to the slider.
+- **Hover** shows the slider's hover look; the focus stays where it is. A press focuses it.
 - **Press** anywhere on the track jumps the nearer thumb there; **drag** moves it, past the ends too (it stops at `min` and `max`). **Release** calls `onValueCommit`.
-- While a drag is held, hover does not move focus to other components.
+- While a drag is held, hover does not mark other components.
 - **Disabled:** a disabled slider ignores hover and presses.
 
 ## Touch

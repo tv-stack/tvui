@@ -179,6 +179,13 @@ The focus model is described in the `tvui-focus-navigation` skill. In short:
   jump to the first or last enabled item in a group (`edgeKey`, `packages/core/src/focus-group.ts`).
 - Overlays hold focus in a `FocusScope` (with `trap` for dialogs), and give it back when they
   close.
+- The key focus and the mouse stay apart. Hover only sets the `$hover` state on the focusable
+  under the pointer (`packages/adapter-solidtv/src/pointer.ts`); it never moves, steals or clears
+  the focus or a list's `selected`, and a real key clears it. A click or a tap focuses what it hits
+  (each list around it selects it, `focusNode` in `packages/adapter-solidtv/src/press.ts`) and
+  presses it. The hover look is shared: under a theme, base `Focusable`
+  (`packages/base/src/host/components.ts`) gives a style sheet without its own `$hover` a border
+  half `focus.ringWidth` wide in `colors.mutedForeground`. Never make hover move focus.
 - The wheel, the trackpad and the Scroll Bar (`@tvui-kit/component/scroll-bar`, with the adapter's
   `scroll` extension) scroll a list by pixels and never move focus. The next remote key brings the
   focused item back into view first (`revealFocus` in `packages/adapter-solidtv/src/scroll.ts`).

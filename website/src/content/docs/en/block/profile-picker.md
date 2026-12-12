@@ -60,7 +60,7 @@ import { ProfilePicker, initials } from "@tvui-kit/block/profile-picker";
 
 ## Mouse and pointer
 
-With [`usePointer`](/base/pointer) running, hovering a profile focuses it and a click calls `onSelect` (or `onAdd` on the add tile).
+With [`usePointer`](/base/pointer) running, hovering a profile shows its hover look and a click focuses it and calls `onSelect` (or `onAdd` on the add tile).
 
 ## Accessibility
 

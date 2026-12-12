@@ -177,7 +177,7 @@ The field takes digits, one decimal mark and, when `min` is below 0 or unset, a 
 
 ## Mouse and pointer
 
-With [`usePointer`](/base/pointer) running, hover focuses a button or the field. A press on a button steps once, and held for 400 ms it repeats every 80 ms until the release. A press on the field edits it like any [Input](/base/input#mouse-and-pointer).
+With [`usePointer`](/base/pointer) running, hover marks a button or the field. A press on a button steps once, and held for 400 ms it repeats every 80 ms until the release. A press on the field edits it like any [Input](/base/input#mouse-and-pointer).
 
 ## Touch
 

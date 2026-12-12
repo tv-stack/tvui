@@ -100,7 +100,7 @@ Nhận `ToggleStateProps` (`pressed`, `defaultPressed`, `onPressedChange`) và t
 
 Khi [`usePointer`](/base/pointer) đang chạy:
 
-- **Rê chuột** chuyển focus tới toggle.
+- **Rê chuột** gán `$hover` cho toggle; focus vẫn ở chỗ cũ. Click chuyển focus tới nó và đổi trạng thái.
 - **Click** đảo trạng thái và gọi `onPressedChange`, cùng con đường với Enter.
 - **Bị vô hiệu hóa:** toggle bị vô hiệu hóa bỏ qua hover và click.
 - **Tắt con trỏ:** con trỏ tắt cho tới khi ứng dụng gọi [`usePointer`](/base/pointer); `usePointer({ enabled: false })` hoặc một accessor `enabled` sẽ tắt nó trên toàn ứng dụng. Không có công tắc riêng cho từng component: chỉ component bị vô hiệu hóa mới nằm ngoài tầm với của con trỏ.

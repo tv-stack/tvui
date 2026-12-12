@@ -64,7 +64,7 @@ import { TitleDetail } from "@tvui-kit/block/title-detail";
 
 ## Mouse and pointer
 
-With [`usePointer`](/base/pointer) running, hovering an action focuses it and a click presses it. The vertical wheel moves between the actions and the rows below them, as Up and Down would.
+With [`usePointer`](/base/pointer) running, hovering an action shows its hover look and a click focuses and presses it. The vertical wheel moves between the actions and the rows below them, as Up and Down would.
 
 ## Accessibility
 

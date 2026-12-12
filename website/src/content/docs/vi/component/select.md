@@ -328,7 +328,7 @@ Khi menu đóng, focus quay về ô.
 Khi [`usePointer`](/base/pointer) đang chạy:
 
 - **Click** vào ô mở menu; **click** vào một lựa chọn sẽ chọn nó.
-- **Rê chuột** lên một lựa chọn sẽ focus nó.
+- **Rê chuột** lên một lựa chọn sẽ đánh dấu nó; click sẽ chọn nó.
 - **Con lăn** di chuyển qua các lựa chọn.
 - Một cú **click** bên ngoài menu sẽ đóng nó.
 

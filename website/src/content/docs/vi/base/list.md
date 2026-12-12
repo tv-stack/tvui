@@ -85,7 +85,8 @@ Với `@tvui-kit/adapter-solidtv`, các props còn lại của `Row` và `Column
 
 Khi [`usePointer`](/base/pointer) đang chạy:
 
-- **Rê chuột** lên một mục sẽ focus vào mục đó và biến nó thành mục `selected` của danh sách, nên `onSelectedChange` và việc cuộn đi theo con trỏ giống như đi theo remote.
+- **Rê chuột** lên một mục gán `$hover` cho nó và không làm gì khác: focus và mục `selected` của danh sách giữ nguyên, nên phím mũi tên tiếp theo đi tiếp từ focus.
+- **Click** lên một mục chuyển focus tới nó và biến nó thành mục `selected` của danh sách, nên `onSelectedChange` và việc cuộn đi theo nó giống như đi theo remote.
 - **Click** bấm vào mục dưới con trỏ (một [Button](/base/button) sẽ gọi `onPress`).
 - **Con lăn** di chuyển danh sách đang có focus từng bước như các phím mũi tên: lăn xuống và lăn lên là Down và Up, lăn ngang hoặc vuốt trên trackpad là Right và Left. Lăn dọc trên một danh sách ngang sẽ di chuyển danh sách bao quanh nó, giống như Up và Down. `VirtualList` di chuyển và tải thêm mục theo cùng cách. Một danh sách có [Scroll Bar](/base/scroll-bar) thì cuộn theo từng điểm ảnh dưới con lăn.
 - Các mục **bị vô hiệu hóa** bỏ qua việc rê chuột và click, và con lăn đi qua chúng giống như các phím.

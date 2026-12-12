@@ -203,7 +203,7 @@ Với `side="right"`, Trái và Phải đổi chỗ cho nhau. Focus đi vào sid
 
 Khi [`usePointer`](/base/pointer) đang chạy:
 
-- **Hover** chuyển focus tới một mục; sidebar `"auto"` mở ra khi con trỏ ở trên nó.
+- **Hover** gán `$hover` cho một mục; focus vẫn ở chỗ cũ. Click chuyển focus tới mục, làm sidebar `"auto"` mở ra.
 - **Click** trên mục thường biến nó thành trang hiện tại; trên nhánh thì mở hoặc đóng nhánh.
 - **Cuộn chuột** trên sidebar di chuyển giữa các mục.
 - **Bị vô hiệu hoá:** mục bị vô hiệu hoá bỏ qua hover và click.

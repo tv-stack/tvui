@@ -61,7 +61,7 @@ import { HeroBanner, metaLine } from "@tvui-kit/block/hero";
 
 ## Mouse and pointer
 
-With [`usePointer`](/base/pointer) running, hovering an action focuses it and a click presses it. The banner itself takes no pointer input.
+With [`usePointer`](/base/pointer) running, hovering an action shows its hover look and a click focuses and presses it. The banner itself takes no pointer input.
 
 ## Accessibility
 

@@ -49,7 +49,7 @@ The package root re-exports everything (`import { ContentRail } from "@tvui-kit/
 
 ## Mouse and pointer
 
-The blocks are made of Focusables, so the kit's [`usePointer`](/base/pointer) drives them with no block code: hovering focuses, a click presses like Enter, the vertical wheel steps like Up and Down and a sideways wheel like Left and Right. Pointer behaviour that needs code of its own, such as seeking on the player's timeline, is a separate subpath that an app imports only if it wants it.
+The blocks are made of Focusables, so the kit's [`usePointer`](/base/pointer) drives them with no block code: hovering shows a hover look and leaves the focus alone, a click focuses and presses like Enter, the vertical wheel steps like Up and Down and a sideways wheel like Left and Right. Pointer behaviour that needs code of its own, such as seeking on the player's timeline, is a separate subpath that an app imports only if it wants it.
 
 ## Sizes
 

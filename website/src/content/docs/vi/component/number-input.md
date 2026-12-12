@@ -216,7 +216,7 @@ Chỉ gõ được một số: chữ số, một dấu thập phân và một d�
 
 ## Chuột và con trỏ
 
-Khi [`usePointer`](/base/pointer) đang chạy, rê chuột sẽ focus một nút hoặc ô. Bấm một nút sẽ bước một lần, và giữ thì lặp lại (sau 400 ms, cứ 80 ms một lần). Bấm vào ô sẽ sửa nó và đặt caret.
+Khi [`usePointer`](/base/pointer) đang chạy, rê chuột sẽ đánh dấu một nút hoặc ô. Bấm một nút sẽ bước một lần, và giữ thì lặp lại (sau 400 ms, cứ 80 ms một lần). Bấm vào ô sẽ sửa nó và đặt caret.
 
 ## Cảm ứng
 

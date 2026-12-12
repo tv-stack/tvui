@@ -64,7 +64,7 @@ With `fallback`, an empty grid shows something else:
 
 ## Mouse and pointer
 
-With [`usePointer`](/base/pointer) running, hovering a card focuses it (and moves the remembered column with it) and a click calls `onSelect`. The vertical wheel moves a row up or down, which scrolls the grid. With a `scrollBar`, the wheel and the trackpad scroll the rows by pixels instead, and the bar's thumb drags them.
+With [`usePointer`](/base/pointer) running, hovering a card shows its hover look and a click focuses it (and moves the remembered column with it) and calls `onSelect`. The vertical wheel moves a row up or down, which scrolls the grid. With a `scrollBar`, the wheel and the trackpad scroll the rows by pixels instead, and the bar's thumb drags them.
 
 ## Accessibility
 

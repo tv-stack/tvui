@@ -24,8 +24,11 @@ export type HostRef = HostNode | ((node: HostNode) => void);
  */
 export type OmitProps<T, K extends PropertyKey> = { [P in keyof T as Exclude<P, K>]: T[P] };
 
-/** The states a component's style can react to. `$focus` is set by the adapter's focus engine. */
-export type StateName = "$focus" | "$pressed" | "$disabled";
+/**
+ * The states a component's style can react to. `$focus` is set by the adapter's focus engine;
+ * `$hover` by its pointer, on the focusable under the mouse while it does not hold the focus.
+ */
+export type StateName = "$focus" | "$hover" | "$pressed" | "$disabled";
 
 /** Space inside a box: all sides, `[vertical, horizontal]`, or `[top, right, bottom, left]`. */
 export type Padding = number | readonly [vertical: number, horizontal: number] | readonly [top: number, right: number, bottom: number, left: number];
@@ -102,7 +105,7 @@ export interface BoxPropsExtra {}
 
 /** A rectangle: layout, fill, border, opacity, scale, state styles and transitions. */
 export interface BoxProps extends BoxStyle, BoxPropsExtra {
-  /** Base look plus `$focus`, `$pressed` and `$disabled` overrides. Props set directly win over it. */
+  /** Base look plus `$focus`, `$hover`, `$pressed` and `$disabled` overrides. Props set directly win over it. */
   style?: BoxStyleSheet;
   /** States set from outside; `$focus` is the focus engine's. */
   states?: { $pressed?: boolean; $disabled?: boolean };
@@ -503,8 +506,9 @@ export interface HostAdapter {
   List: Component<ListProps>;
   VirtualList: <T>(props: VirtualListProps<T>) => Element;
   /**
-   * Turns on pointer input (hover focuses, click presses, the wheel steps lists, a focusable's
-   * `onPointerDown` takes presses and drags, by mouse and by touch). Called under an owner.
+   * Turns on pointer input (hover shows `$hover` and never moves focus, a click focuses and presses,
+   * the wheel steps lists, a focusable's `onPointerDown` takes presses and drags, by mouse and by
+   * touch). Called under an owner.
    */
   usePointer(options: PointerOptions): void;
   /** Speaks `message` through the platform's screen reader, when one is on. */

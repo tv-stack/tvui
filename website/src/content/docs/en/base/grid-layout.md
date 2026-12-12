@@ -183,7 +183,7 @@ Every [Focusable](/base/host#focusable) prop except `x`, `y`, `width` and `heigh
 
 ## Mouse and pointer
 
-A click presses an item; hover moves focus to it. While editing, drag an item to move it (it follows the pointer, and the others make room) and drag its bottom-right corner to resize it. A drop saves the layout; a canceled drag puts it back.
+A click focuses and presses an item; hover marks it. While editing, drag an item to move it (it follows the pointer, and the others make room) and drag its bottom-right corner to resize it. A drop saves the layout; a canceled drag puts it back.
 
 ## Accessibility
 
