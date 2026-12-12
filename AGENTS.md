@@ -201,6 +201,17 @@ Commit `Number Input and OTP Input` on `main` is a complete example.
 - Say in the body when the plain apps' sizes changed and why; otherwise say that they did not.
 - Review a PR with the `tvui-review` skill.
 
+## Keep this guidance current
+
+AGENTS.md and the skills describe the repo as it is, so they change in the same PR as the code:
+
+- A change that adds or alters a command, script, package, folder, convention, component
+  pattern, test setup or docs rule updates `AGENTS.md` and every affected
+  `skills/<name>/SKILL.md` in that PR. A rule that no longer matches the code is a bug.
+- A new recurring workflow (something agents will be asked to do again) gets a new skill:
+  `skills/<name>/SKILL.md` with `name` and `description` frontmatter, listed under Skills below.
+- A command written here or in a skill must be one that was run and seen working.
+
 ## Skills
 
 Skills for coding agents are in `skills/`, one folder each with a `SKILL.md`:

@@ -95,6 +95,9 @@ files, not only the hunks.
 - [ ] Title and commits are plain sentences with no `feat:`/`fix:` prefix.
 - [ ] The body says what was added by package, what was found while testing, and what the size
       check reported.
+- [ ] If the change adds or alters a command, script, package, folder, convention, component
+      pattern, test setup or docs rule, `AGENTS.md` and every affected `skills/<name>/SKILL.md`
+      are updated in the same PR, and a new recurring workflow has a new skill.
 
 ## Commands
 

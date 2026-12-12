@@ -122,4 +122,11 @@ pnpm build
 pnpm size
 ```
 
-All four must pass. Then open the PR as `AGENTS.md` describes.
+All four must pass.
+
+## 10. Update the agent guidance
+
+If the component brought something new (a new host capability, a new subpath or adapter
+extension, a new size-check pattern, a new prop naming or docs section, a new test helper),
+update `AGENTS.md` and every affected `skills/<name>/SKILL.md` in the same PR. If it introduced a
+workflow that will be repeated, add a skill for it. Then open the PR as `AGENTS.md` describes.
