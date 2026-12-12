@@ -44,7 +44,7 @@ import { TitleDetail } from "@tvui-kit/block/title-detail";
 | --- | --- | --- | --- |
 | `title` | `string` | required | Up to two lines. |
 | `backdrop` | `string` | | Backdrop URL, drawn dimmed behind the page. |
-| `poster` | `string` | | Poster URL (2:3), beside the text. Without it the text takes the full width. |
+| `poster` | `string` | | Poster URL (2:3), beside the text: 320 wide, or a quarter of the width on a narrower stage (a phone's). Without it the text takes the full width. |
 | `meta` | `readonly string[]` | | Facts, joined by " · ". |
 | `tags` | `readonly string[]` | | Genres or moods, joined by commas. |
 | `description` | `string` | | Up to four lines. |

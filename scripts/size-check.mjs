@@ -28,12 +28,12 @@ const write = process.argv.includes("--write");
 // Paths of the opt-in feature modules, in the packages' dist: the Input's features, the Select's
 // search, the Keyboard's opt-in layouts, the components a plain Input app does not import, their
 // core helpers (grid editing too), the icon set, the loop clock, the scroll bar (its folder in core, base
-// and component, and the adapter's scroll and drag-scroll modules) and the adapter's image and motion modules. The overlay components
+// and component, and the adapter's scroll, drag-scroll and touch modules) and the adapter's image and motion modules. The overlay components
 // (dialogs, sheets, popovers, tooltips, notifications) and what they share count as features too: an
 // app that does not use one must not ship any of them. So do the navigation components (a folder in
 // base and component, a file in core).
 const FEATURE =
-  /\/(input\/(context-menu|touch-menu|edit-menu|tokens)|select\/search|scroll-bar|keyboard\/layouts|keyboard-layouts|edit-commands|text-tokens|image|icon|icons|avatar|badge|tag|label|carousel|grid-layout|grid-edit|progress|spinner|skeleton|shimmer|motion|alert|empty|overlay|dialog|alert-dialog|sheet|popover|tooltip|notification|toast)\/|\/dist\/(icon|avatar|badge|highlight|image|carousel|grid)\.js$|\/(progress|loop|motion|feedback|scroll|drag-scroll)\.js$|\/dist\/(tabs|pagination|stepper|menu|sidebar|navigation)\/|\/core\/dist\/(tabs|pagination|stepper|menu|popup|tree|focus-group)\.js/;
+  /\/(input\/(context-menu|touch-menu|edit-menu|tokens)|select\/search|scroll-bar|keyboard\/layouts|keyboard-layouts|edit-commands|text-tokens|image|icon|icons|avatar|badge|tag|label|carousel|grid-layout|grid-edit|progress|spinner|skeleton|shimmer|motion|alert|empty|overlay|dialog|alert-dialog|sheet|popover|tooltip|notification|toast)\/|\/dist\/(icon|avatar|badge|highlight|image|carousel|grid)\.js$|\/(progress|loop|motion|feedback|scroll|drag-scroll|touch)\.js$|\/dist\/(tabs|pagination|stepper|menu|sidebar|navigation)\/|\/core\/dist\/(tabs|pagination|stepper|menu|popup|tree|focus-group)\.js/;
 // Paths of components a plain app does not use: their modules must be shaken out.
 const UNUSED = /\/(radio|slider|rating|select|number-input|otp-input|keyboard)\/|\/core\/dist\/(range|slider|choice|select|number|otp|keyboard)\.js$/;
 // The opt-in keyboard layouts: only an app named keyboard-<something> may hold them (keyboard.tsx,
@@ -45,6 +45,8 @@ const ICON_CODE = /\/base\/dist\/icon\/|\/core\/dist\/icons\/|\/keyboard\/icons\
 // The adapter's drag scrolling: only an app named after it (drag-scroll) may hold it; a scroll bar
 // without `drag` must not.
 const DRAG_SCROLL = /\/adapter-solidtv\/dist\/drag-scroll\.js$/;
+// The adapter's touch extension: only an app named for it (ending in -touch) may hold it.
+const TOUCH = /\/adapter-solidtv\/dist\/touch\.js$/;
 // Growth of a plain app that still counts as noise: 1% of its baseline. The plain Input carries the
 // extension point itself (the `extensions` loop, the props an extension adds to the focusable, the
 // paste data argument, a caret blink that follows its prop); every feature lives in its own module.
@@ -130,6 +132,10 @@ for (const file of apps) {
   if (!name.startsWith("drag-scroll")) {
     const drag = r.modules.filter((m) => DRAG_SCROLL.test(m.replaceAll("\\", "/")));
     if (drag.length) errors.push(`${name} contains drag scrolling it does not import:\n    ${drag.join("\n    ")}`);
+  }
+  if (!name.endsWith("-touch")) {
+    const held = r.modules.filter((m) => TOUCH.test(m.replaceAll("\\", "/")));
+    if (held.length) errors.push(`${name} contains the touch extension it does not import:\n    ${held.join("\n    ")}`);
   }
   if (!name.startsWith("keyboard-")) {
     const layouts = r.modules.filter((m) => KEYBOARD_LAYOUTS.test(m.replaceAll("\\", "/")));

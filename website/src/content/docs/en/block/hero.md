@@ -51,7 +51,7 @@ import { HeroBanner, metaLine } from "@tvui-kit/block/hero";
 | `autofocus` | `boolean` | `false` | The actions take focus when the banner mounts. |
 | `width` | `number` | the stage's width | `useViewport()`: 1920 on a TV, the window's on a desktop app that grows its stage. |
 | `height` | `number` | `640` | |
-| `contentWidth` | `number` | `960` | Width of the text column. |
+| `contentWidth` | `number` | `960`, or the banner's width less its insets when narrower | Width of the text column. On a narrow stage (a phone's), it shrinks to fit. |
 
 ## Focus and remote keys
 

@@ -6,6 +6,12 @@ import { maxScroll, type ScrollMetrics } from "./index";
 /** How far, in stage pixels, a press moves before it is a drag (and no longer a click). */
 export const DRAG_THRESHOLD = 6;
 
+/**
+ * How far, in CSS pixels, a finger moves before its press is a drag (and no longer a tap). A finger
+ * jitters more than a mouse, and a phone's stage pixels are small, so it is counted on the screen.
+ */
+export const TOUCH_SLOP = 10;
+
 /** Whether a press that moved by (`dx`, `dy`) is a drag. */
 export function isDrag(dx: number, dy: number, threshold = DRAG_THRESHOLD): boolean {
   return Math.hypot(dx, dy) > threshold;
@@ -53,6 +59,12 @@ export function releaseVelocity(samples: readonly DragSample[], window = VELOCIT
 
 /** The time constant of inertia, in milliseconds: the speed falls to 37% after it. */
 export const INERTIA_TIME = 325;
+
+/**
+ * The time constant of a finger's fling, in milliseconds: a phone's own scrolling slows by about 0.2%
+ * a millisecond (0.998 per ms), so a flick glides on further than a mouse's drag does.
+ */
+export const TOUCH_INERTIA_TIME = 500;
 
 /** Under this speed (pixels per millisecond) inertia stops. */
 export const INERTIA_STOP = 0.02;

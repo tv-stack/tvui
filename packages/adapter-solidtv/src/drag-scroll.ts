@@ -16,6 +16,9 @@ import {
   isDrag,
   releaseVelocity,
   snapScroll,
+  INERTIA_TIME,
+  TOUCH_INERTIA_TIME,
+  TOUCH_SLOP,
   type DragSample,
   type ScrollMetrics,
 } from "@tvui-kit/core/scroll-bar";
@@ -55,7 +58,7 @@ function listen(): () => void {
   // A press not yet a drag: where it began (client pixels), and whether it caught a glide.
   let press: { x: number; y: number; touch?: number; caught: boolean; el: unknown } | undefined;
   // The drag: its area, the metrics at its start, the offset it last asked for, its samples.
-  let drag: { area: Area; start: ScrollMetrics; sent: number; samples: DragSample[] } | undefined;
+  let drag: { area: Area; start: ScrollMetrics; sent: number; samples: DragSample[]; tau: number } | undefined;
   let stopGlide: (() => void) | undefined;
   let suppressClick = 0;
   let lastTouch = -Infinity;
@@ -78,7 +81,9 @@ function listen(): () => void {
     const dx = (x - press.x) / ratio();
     const dy = (y - press.y) / ratio();
     if (!drag) {
-      if (!isDrag(dx, dy)) return press.caught;
+      // A finger's slop is counted in CSS pixels: a tap that jitters still presses.
+      const moved = press.touch === undefined ? isDrag(dx, dy) : isDrag(x - press.x, y - press.y, TOUCH_SLOP);
+      if (!moved) return press.caught;
       const axis = dragAxis(dx, dy);
       const area = areasAt(press.x / ratio(), press.y / ratio()).find((a) => a.o === axis && canScroll(scrollMetrics(a.node, a.o)));
       if (!area) {
@@ -86,8 +91,10 @@ function listen(): () => void {
         return false;
       }
       const start = scrollMetrics(area.node, area.o);
-      drag = { area, start, sent: start.offset, samples: [] };
-      holdCursor(press.el, "grabbing");
+      // A finger's fling glides on as a phone's own scrolling does; a mouse's stops sooner.
+      drag = { area, start, sent: start.offset, samples: [], tau: press.touch === undefined ? INERTIA_TIME : TOUCH_INERTIA_TIME };
+      // A finger has no cursor: only a mouse or a pen shows `grabbing`.
+      if (press.touch === undefined) holdCursor(press.el, "grabbing");
     }
     const along = drag.area.o === "vertical" ? dy : dx;
     drag.samples.push({ time: Date.now(), at: along });
@@ -106,15 +113,15 @@ function listen(): () => void {
     press = undefined;
     drag = undefined;
     if (!d) return p?.caught ?? false;
-    holdCursor(p?.el);
+    if (p?.touch === undefined) holdCursor(p?.el);
     // The release is a sample too: a pointer that rested before it let go flings nothing.
     const lastAt = d.samples[d.samples.length - 1]?.at ?? 0;
     d.samples.push({ time: Date.now(), at: lastAt });
     // The pointer moved one way, the content the other.
     const velocity = -releaseVelocity(d.samples);
-    const { area } = d;
+    const { area, tau } = d;
     if (area.snap) {
-      const target = snapScroll({ ...d.start, offset: d.sent }, startsOf(area.node, area.o), velocity);
+      const target = snapScroll({ ...d.start, offset: d.sent }, startsOf(area.node, area.o), velocity, tau);
       if (Math.abs(target - d.sent) >= 0.5) call(() => area.onDrag(target - d.sent, true));
     } else if (velocity !== 0 && !prefersReducedMotion()) {
       let start: number | undefined;
@@ -122,11 +129,11 @@ function listen(): () => void {
       stopGlide = animationFrames((time) => {
         start ??= time - 16;
         const elapsed = time - start;
-        const at = inertiaDistance(velocity, elapsed);
+        const at = inertiaDistance(velocity, elapsed, tau);
         const delta = at - travelled;
         travelled = at;
         // At an end, or slow enough: it stops there.
-        if (call(() => area.onDrag(delta, false)) !== true || inertiaDone(velocity, elapsed)) glide();
+        if (call(() => area.onDrag(delta, false)) !== true || inertiaDone(velocity, elapsed, tau)) glide();
       });
     }
     return true;

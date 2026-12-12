@@ -117,6 +117,13 @@ Scroll Bar drag, chaining, `revealFocus`). It replaces `requestAnimationFrame` w
 plain core tests (`packages/core/src/scroll-bar/scroll-bar.test.ts`). The `scroll` member of the
 host contract has no conformance spec: the test adapter has no layout to measure.
 
+`drag-scroll.test.tsx` and `touch.test.tsx` drive presses with `mouseDown`/`mouseMove`/`mouseUp`
+and `touchStart`/`touchMove`/`touchEnd`, stub `Date.now` and `requestAnimationFrame` with one fake
+clock for the glide, and set `Config.rendererOptions.deviceLogicalPixelRatio` for a phone's small
+stage. `tapEnd(x, y)` lifts a finger and then sends the mouse events and the click a browser makes
+up after a tap, unless the touchend was prevented: use it to check that a tap presses, that a swipe
+does not, and that a touch shows no hover.
+
 ## Conformance suite
 
 `test/conformance.tsx` holds `runConformance(name, probe)`: kit-level specs that every adapter

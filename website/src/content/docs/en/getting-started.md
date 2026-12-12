@@ -125,6 +125,8 @@ render(() => {
 });
 ```
 
+On a phone or a tablet, a tap is a click. For swipes that scroll lists and taps that show no hover look, add the adapter's `touch` extension: see [Touch: phones and tablets](/components/scroll-bar#touch-phones-and-tablets).
+
 ## Upgrading
 
 If you used tvui-kit before adapters existed, see [Upgrading](/docs/upgrading).

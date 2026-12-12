@@ -163,7 +163,9 @@ focus restores it. When the platform asks for reduced motion, check `useReducedM
   wheel handler, so drag, wheel and keys share one offset and one end; never move the list from the
   drag code itself. Its listeners are in the bubble phase, so a field's or a bar's press (taken in
   the capture phase) never becomes a drag. It works for mouse, touch and pen; a wheel or a key
-  stops a glide (`packages/adapter-solidtv/src/drag-scroll.ts`).
+  stops a glide (`packages/adapter-solidtv/src/drag-scroll.ts`). A finger's slop is 10 CSS pixels
+  (`TOUCH_SLOP`, counted on the screen, not the stage) and its glide uses `TOUCH_INERTIA_TIME`; a
+  finger's drag holds no cursor (only a mouse or a pen shows `grabbing`).
 - The mouse cursor follows the pointer as on a web page (`packages/adapter-solidtv/src/cursor.ts`):
   `pointer` over the node hover marks (whatever a click presses) and over a scroll bar, `grab` over
   the rest of a list that drags, `grabbing` while it drags, the page's own elsewhere and over a
@@ -171,6 +173,12 @@ focus restores it. When the platform asks for reduced motion, check `useReducedM
   over it with `holdCursor` and lets go after; a real key and leaving the page call `clearCursor`.
   It writes the canvas's `style.cursor` only when it changes. An extension gives the cursor of empty
   space through `cursorArea.at` (drag-scroll's `grab`). Never set `style.cursor` anywhere else.
+- Touch is opt-in: the adapter's `touch` extension (after `scroll` and `dragScroll`) drops the
+  mouse events a browser sends after a tap, in the capture phase before every other pointer
+  listener, so a touch never sets `$hover`, a cursor (`pointer`, `grab`) or shows a bar; the click still comes and presses. It
+  sets `touch-action: none` on the canvas. A swipe's axis is the one it moved most along when it
+  became a drag, and it keeps it: a vertical swipe on a rail scrolls the page
+  (`packages/adapter-solidtv/src/touch.ts`).
 - `onPointerDown` / `onPointerMove` / `onPointerUp` are for drags (a slider's thumb, text
   selection). Return `true` from `onPointerDown` to take the press.
 - A disabled focusable ignores the pointer; a non-focusable never receives it.

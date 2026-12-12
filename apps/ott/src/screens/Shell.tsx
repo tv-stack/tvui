@@ -29,12 +29,13 @@ export function Shell(props: { section: Section; children: Element; focusNav?: b
       {/* The page rests at the top, so its end has no inset of its own: its padding keeps, below the
           last row, the bar's own space above its tabs (spacing.sm), for keys, the wheel and the bar alike. */}
       <List ref={setPage} orientation="vertical" width={stage.width} gap={theme.spacing.sm} padding={[0, 0, theme.spacing.sm, 0]} scroll="edge">
+        {/* A phone held upright (a stage under 1200 wide) leaves the wordmark out, so the tabs fit. */}
         <TopNav
           autofocus={props.focusNav}
           items={sections}
           active={props.section}
           onActivate={(id) => id !== props.section && showSection(id as Section)}
-          start={<Text fontFamily={theme.typography.fontFamily} fontSize={theme.typography.lg.fontSize} color={theme.colors.foreground}>OTT</Text>}
+          start={stage.width >= 1200 && <Text fontFamily={theme.typography.fontFamily} fontSize={theme.typography.lg.fontSize} color={theme.colors.foreground}>OTT</Text>}
           end={
             <Button variant="ghost" size="sm" label={`Profile: ${profile().name}. Switch profile`} onPress={() => push(appRoot)}>
               {profile().name}

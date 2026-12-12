@@ -193,6 +193,18 @@ export function mountWithPointer(app: () => Element, options: Omit<PointerOption
       flush();
       return e;
     },
+    /**
+     * A finger lifts at (x, y), and the browser follows a tap with the mouse events it makes up
+     * (move, down, up, click) unless the touchend was prevented. Returns the touchend.
+     */
+    tapEnd: async (x: number, y: number) => {
+      const e = touchAt("touchend", x, y);
+      win.dispatchEvent(e);
+      flush();
+      if (!e.defaultPrevented) for (const type of ["mousemove", "mousedown", "mouseup", "click"]) win.dispatchEvent(at(type, x, y));
+      await settle();
+      return e;
+    },
     /** Lets `ms` pass on the fake clock (a long press). */
     wait: async (ms: number) => void (await vi.advanceTimersByTimeAsync(ms)),
     wheel: async (deltaX: number, deltaY: number) => {

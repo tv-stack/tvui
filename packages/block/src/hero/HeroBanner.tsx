@@ -23,7 +23,7 @@ export interface HeroBannerProps {
   width?: number;
   /** Default 640. */
   height?: number;
-  /** Text column width. Default 960. */
+  /** Text column width. Default 960, or the banner's width less its insets when that is narrower (a phone's stage). */
   contentWidth?: number;
   /** The actions take focus when the banner mounts. */
   autofocus?: boolean;
@@ -39,7 +39,7 @@ export function HeroBanner(props: HeroBannerProps) {
   const width = () => props.width ?? viewport().width;
   const height = () => props.height ?? 640;
   const inset = theme.spacing.xl;
-  const contentWidth = () => props.contentWidth ?? 960;
+  const contentWidth = () => props.contentWidth ?? Math.min(960, width() - 2 * inset);
   return (
     <Box width={width()} height={height()}>
       <Artwork src={props.image} width={width()} height={height()} radius={0} color={theme.colors.surface} />
