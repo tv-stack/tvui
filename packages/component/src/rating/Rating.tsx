@@ -2,7 +2,7 @@ import { omit } from "solid-js";
 import { Rating as BaseRating, type Color, type OmitProps, type RatingProps as BaseRatingProps } from "@tvui-kit/base";
 import { useTheme } from "../theme";
 
-export { RatingPip, type RatingItemProps, type RatingStateProps } from "@tvui-kit/base";
+export { RatingPip, RatingStar, type RatingItemProps, type RatingStateProps } from "@tvui-kit/base";
 
 export type RatingSize = "sm" | "md" | "lg";
 

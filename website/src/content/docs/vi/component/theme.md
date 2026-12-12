@@ -97,7 +97,7 @@ Hai theme dùng chung mọi thứ trừ màu sắc.
 | `primaryForeground` | `#171717ff` | `#fafafaff` |
 | `secondary` | `#262626ff` | `#e5e5e5ff` |
 | `secondaryForeground` | `#fafafaff` | `#171717ff` |
-| `muted` | `#262626ff` | `#f5f5f5ff` |
+| `muted` | `#262626ff` | `#e5e5e5ff` |
 | `mutedForeground` | `#a3a3a3ff` | `#737373ff` |
 | `destructive` | `#dc2626ff` | `#dc2626ff` |
 | `destructiveForeground` | `#fafafaff` | `#fafafaff` |
