@@ -1,6 +1,6 @@
 // The notification queue: which toasts show, in what order, and how long each has left. Plain
 // functions over arrays and numbers, no Solid, no timers of their own: the caller passes the time.
-// Opt-in: `@tvui-kit/core/toast`.
+// Opt-in: `@tv-ui/core/toast`.
 
 /** What kind of message it is: its color and icon, and how urgently it is announced. */
 export type ToastType = "neutral" | "info" | "success" | "warning" | "error";

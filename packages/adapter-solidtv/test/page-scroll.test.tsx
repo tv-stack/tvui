@@ -5,8 +5,8 @@
 import { afterEach, expect, test, vi } from "vitest";
 import type { Element } from "solid-js";
 import { activeElement, type ElementNode } from "@solidtv/solid";
-import { Box, Button, List, extendAdapter, useScrollBar, type HostNode } from "@tvui-kit/base";
-import { ScrollBarProvider, scrollBar } from "@tvui-kit/base/scroll-bar";
+import { Box, Button, List, extendAdapter, useScrollBar, type HostNode } from "@tv-ui/base";
+import { ScrollBarProvider, scrollBar } from "@tv-ui/base/scroll-bar";
 import { mountWithPointer } from "./harness";
 import { solidtv } from "../src";
 import { scroll } from "../src/scroll";

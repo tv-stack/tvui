@@ -3,10 +3,10 @@
 // of the overlay: a box that hears the keys its focused nodes leave (Back closes a layer) and keeps
 // the arrows in, the stage's size, and the focused node (to give focus back). Opt-in:
 // `createRendererWith([overlay, focusScope], options, target)`, from
-// `@tvui-kit/adapter-solidtv/focus-scope`.
+// `@tv-ui/adapter-solidtv/focus-scope`.
 import { omit, runWithOwner, type Element } from "solid-js";
 import { ElementNode, activeElement } from "@solidtv/solid";
-import type { FocusScopeProps, HostAdapterExtension } from "@tvui-kit/base";
+import type { FocusScopeProps, HostAdapterExtension } from "@tv-ui/base";
 import { Box, boxForwardFocus, firstFocusable } from "./host";
 import { toHostKey, type KeyLike } from "./text";
 import { viewport } from "./viewport";

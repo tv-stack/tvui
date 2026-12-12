@@ -10,7 +10,7 @@ order: 41
 ## Import
 
 ```tsx
-import { ContentRail } from "@tvui-kit/block/rail";
+import { ContentRail } from "@tv-ui/block/rail";
 ```
 
 ## Usage
@@ -55,7 +55,7 @@ Use `onFocusItem` to follow the focus, for example to show the focused title in 
 | `renderItem` | `(item: T, index: Accessor<number>) => Element` | | Draws each item instead of a `Card`; set `height` with it. |
 | `height` | `number` | the card's height | Height of the row of cards. |
 | `width` | `number` | | Width of the block. The row itself has no width: it scrolls against the screen's edge, or a clipping parent's. |
-| `scrollBar` | `ScrollBarFeature` | the app's default bar | Pixel scrolling for the pointer, from [`@tvui-kit/component/scroll-bar`](/components/scroll-bar): `scrollBar()` takes the wheel and draws no bar; `scrollBar({ horizontal: true })` also draws one under the cards, as wide as `width`. Without it, the default bar of the nearest [`ScrollBarProvider`](/components/scroll-bar); without that, none. |
+| `scrollBar` | `ScrollBarFeature` | the app's default bar | Pixel scrolling for the pointer, from [`@tv-ui/component/scroll-bar`](/components/scroll-bar): `scrollBar()` takes the wheel and draws no bar; `scrollBar({ horizontal: true })` also draws one under the cards, as wide as `width`. Without it, the default bar of the nearest [`ScrollBarProvider`](/components/scroll-bar); without that, none. |
 
 ## Variants
 
@@ -75,7 +75,7 @@ With [`usePointer`](/base/pointer) running, hovering a card shows its hover look
 With a `scrollBar`, a sideways swipe (or Shift with the wheel) scrolls the row by pixels instead of card by card. A row draws no bar by default; with `scrollBar({ horizontal: true })`, a bar under the cards shows while the pointer is in use: drag its thumb or click its track to scroll the row. An arrow after that moves on from the focused card even when the row scrolled it away, and the card it lands on scrolls into view; **OK** on a card out of view brings it back into view first.
 
 ```tsx
-import { scrollBar } from "@tvui-kit/component/scroll-bar";
+import { scrollBar } from "@tv-ui/component/scroll-bar";
 
 <ContentRail
   title="Trending now"

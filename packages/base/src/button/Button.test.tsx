@@ -1,6 +1,6 @@
 import { expect, test, vi } from "vitest";
 import { createSignal, flush } from "solid-js";
-import { mount } from "@tvui-kit/adapter-test";
+import { mount } from "@tv-ui/adapter-test";
 import { Button } from "./Button";
 
 test("Enter calls onPress; label is what is announced", async () => {

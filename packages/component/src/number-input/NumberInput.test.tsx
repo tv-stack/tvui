@@ -1,5 +1,5 @@
 import { expect, test, vi } from "vitest";
-import { mount, type TestNode } from "@tvui-kit/adapter-test";
+import { mount, type TestNode } from "@tv-ui/adapter-test";
 import { darkTheme } from "../theme";
 import { NumberInput } from "./NumberInput";
 

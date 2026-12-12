@@ -1,10 +1,10 @@
 // The styled Input and a List with the themed scroll bar, and the adapter's scroll extension: what a
 // scroll bar adds.
 import { createSignal } from "solid-js";
-import { createRendererWith } from "@tvui-kit/adapter-solidtv";
-import { scroll } from "@tvui-kit/adapter-solidtv/scroll";
-import { Box, Button, Input, List, type HostNode } from "@tvui-kit/component";
-import { ScrollBar } from "@tvui-kit/component/scroll-bar";
+import { createRendererWith } from "@tv-ui/adapter-solidtv";
+import { scroll } from "@tv-ui/adapter-solidtv/scroll";
+import { Box, Button, Input, List, type HostNode } from "@tv-ui/component";
+import { ScrollBar } from "@tv-ui/component/scroll-bar";
 
 createRendererWith([scroll]).render(() => {
   const [list, setList] = createSignal<HostNode | undefined>(undefined, { ownedWrite: true });

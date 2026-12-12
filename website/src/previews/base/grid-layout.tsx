@@ -1,7 +1,7 @@
 // Live versions of the examples on docs/base/grid-layout.
 import { createSignal } from "solid-js";
-import { Box, GridItem, GridLayout, List, Button, Text, type GridArea } from "@tvui-kit/base";
-import { gridEditor } from "@tvui-kit/base/grid-layout/edit";
+import { Box, GridItem, GridLayout, List, Button, Text, type GridArea } from "@tv-ui/base";
+import { gridEditor } from "@tv-ui/base/grid-layout/edit";
 import { useLook, usePalette } from "./look";
 
 const areas: GridArea[] = [

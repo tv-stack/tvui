@@ -1,6 +1,6 @@
 // Live versions of the examples on docs/base/icon.
-import { Box, Icon } from "@tvui-kit/base";
-import { heart, loaderCircle, play, star } from "@tvui-kit/base/icons";
+import { Box, Icon } from "@tv-ui/base";
+import { heart, loaderCircle, play, star } from "@tv-ui/base/icons";
 import { usePalette } from "./look";
 
 export const usage = () => {

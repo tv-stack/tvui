@@ -5,7 +5,7 @@
     "rootDir": "src",
     "outDir": "dist",
     // This package's own JSX types come from its sources.
-    "paths": { "@tvui-kit/base/jsx-runtime": ["./src/jsx-runtime.ts"] }
+    "paths": { "@tv-ui/base/jsx-runtime": ["./src/jsx-runtime.ts"] }
   },
   "include": ["src"],
   "exclude": ["src/**/*.test.ts", "src/**/*.test.tsx"]

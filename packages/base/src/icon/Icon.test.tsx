@@ -1,7 +1,7 @@
 import { afterEach, expect, test, vi } from "vitest";
 import { flush } from "solid-js";
-import { createTestHost, mount } from "@tvui-kit/adapter-test";
-import { star } from "@tvui-kit/core/icons";
+import { createTestHost, mount } from "@tv-ui/adapter-test";
+import { star } from "@tv-ui/core/icons";
 import { Icon } from "./Icon";
 
 afterEach(() => void vi.useRealTimers());

@@ -10,7 +10,7 @@ order: 27
 ## Import
 
 ```tsx
-import { Spinner } from "@tvui-kit/component";
+import { Spinner } from "@tv-ui/component";
 ```
 
 ## Usage
@@ -117,7 +117,7 @@ No pointer handling: hover and clicks pass through.
 
 ## Adapters
 
-Works on every adapter: boxes and opacity only. The loop runs on the adapter's frame clock when it has one (`motion` from `@tvui-kit/adapter-solidtv/motion`).
+Works on every adapter: boxes and opacity only. The loop runs on the adapter's frame clock when it has one (`motion` from `@tv-ui/adapter-solidtv/motion`).
 
 ## Theme tokens
 

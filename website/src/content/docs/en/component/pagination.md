@@ -10,7 +10,7 @@ order: 53
 ## Import
 
 ```tsx
-import { Pagination } from "@tvui-kit/component";
+import { Pagination } from "@tv-ui/component";
 ```
 
 ## Usage
@@ -120,7 +120,7 @@ The controls are drawn `<`, `>`, `|<` and `>|`, which every font has; `renderCon
 | **Page Down** / **Channel Down** | The next page. |
 | **Home** / **End** | The first or last page. |
 
-While the pointer is in use under an adapter that hides the focus look (`focusVisible` under `@tvui-kit/adapter-solidtv`), the focused control's look is not drawn either. The focus stays where it is, and the next key draws it again (see [Host components](/base/host#the-focus-look-under-the-pointer)).
+While the pointer is in use under an adapter that hides the focus look (`focusVisible` under `@tv-ui/adapter-solidtv`), the focused control's look is not drawn either. The focus stays where it is, and the next key draws it again (see [Host components](/base/host#the-focus-look-under-the-pointer)).
 
 ## Mouse and pointer
 
@@ -136,7 +136,7 @@ Page buttons announce `"Page 3 of 10"` and `"Page 3 of 10, current"`; the contro
 
 ## Adapters
 
-Works on every adapter: it is built only from [host components](/base/host) and theme tokens, and sizes the page buttons with `measureText`. Under `@tvui-kit/adapter-solidtv`, rounded buttons draw through @solidtv/solid's default shaders (`registerDefaultShaders`).
+Works on every adapter: it is built only from [host components](/base/host) and theme tokens, and sizes the page buttons with `measureText`. Under `@tv-ui/adapter-solidtv`, rounded buttons draw through @solidtv/solid's default shaders (`registerDefaultShaders`).
 
 ## Theme tokens
 

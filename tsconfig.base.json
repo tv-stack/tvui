@@ -6,13 +6,13 @@
     "strict": true,
     "jsx": "preserve",
     // Kit packages compile JSX for the renderer-agnostic runtime; an adapter package overrides this
-    // with its own renderer (@tvui-kit/adapter-solidtv: "@solidtv/solid").
-    "jsxImportSource": "@tvui-kit/base",
+    // with its own renderer (@tv-ui/adapter-solidtv: "@solidtv/solid").
+    "jsxImportSource": "@tv-ui/base",
     "paths": {
-      // Before @tvui-kit/base is built, its own sources stand in for its JSX types.
-      "@tvui-kit/base/jsx-runtime": ["./packages/base/dist/jsx-runtime.d.ts", "./packages/base/src/jsx-runtime.ts"],
+      // Before @tv-ui/base is built, its own sources stand in for its JSX types.
+      "@tv-ui/base/jsx-runtime": ["./packages/base/dist/jsx-runtime.d.ts", "./packages/base/src/jsx-runtime.ts"],
       // The private test adapter is never built: tests take it from source.
-      "@tvui-kit/adapter-test": ["./packages/adapter-test/src/index.ts"]
+      "@tv-ui/adapter-test": ["./packages/adapter-test/src/index.ts"]
     },
     "declaration": true,
     "skipLibCheck": true,

@@ -1,6 +1,6 @@
 // Live versions of the examples on docs/block/hero.
-import { Button } from "@tvui-kit/component";
-import { HeroBanner } from "@tvui-kit/block/hero";
+import { Button } from "@tv-ui/component";
+import { HeroBanner } from "@tv-ui/block/hero";
 import { photo } from "./data";
 
 export const usage = () => (

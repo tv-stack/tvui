@@ -16,14 +16,14 @@ import {
   ScrollBar,
   ScrollBarProvider,
   scrollBar,
-} from "@tvui-kit/component/scroll-bar";
+} from "@tv-ui/component/scroll-bar";
 ```
 
-Nó cần extension `scroll` của adapter. Với `@tvui-kit/adapter-solidtv`:
+Nó cần extension `scroll` của adapter. Với `@tv-ui/adapter-solidtv`:
 
 ```tsx
-import { createRendererWith } from "@tvui-kit/adapter-solidtv";
-import { scroll } from "@tvui-kit/adapter-solidtv/scroll";
+import { createRendererWith } from "@tv-ui/adapter-solidtv";
+import { scroll } from "@tv-ui/adapter-solidtv/scroll";
 
 const { render } = createRendererWith([scroll]);
 ```
@@ -131,7 +131,7 @@ const [list, setList] = createSignal<HostNode>();
 `ScrollBarProvider` là công tắc chung cho cả ứng dụng (và giữ [thanh mặc định](#mọi-màn-hình-cuộn-được-theo-mặc-định)): mọi thanh bên dưới nó chỉ được vẽ khi `enabled` bật, và nó theo thay đổi ngay lập tức, nên một tùy chọn "Hiện thanh cuộn" có thể bật tắt nó. Khi tắt, không thanh nào được vẽ và không thanh nào nhận con trỏ; con lăn và bàn di chuột vẫn cuộn.
 
 ```tsx
-import { ScrollBarProvider } from "@tvui-kit/component/scroll-bar";
+import { ScrollBarProvider } from "@tv-ui/component/scroll-bar";
 
 const [showBars, setShowBars] = createSignal(true);
 
@@ -144,7 +144,7 @@ Không có provider thì các thanh đều bật.
 
 ### Mọi màn hình cuộn được theo mặc định
 
-Đưa thanh cuộn của ứng dụng một lần, qua `bar` của provider, và mọi block bên dưới sẽ vẽ nó cho list của mình khi không có `scrollBar` riêng: trang của một tựa phim ([Title Detail](/blocks/title-detail)), một lưới hoặc một danh sách cài đặt có `height`, kết quả tìm kiếm, và các hàng phim, danh sách tập (nhận con lăn và thao tác vuốt, không vẽ thanh). Khi đó mỗi màn hình cao hơn cửa sổ cuộn như một trang bằng con lăn, thanh cuộn, kéo và vuốt; các phím vẫn di chuyển focus và trang đi theo nó; một trang vừa khung thì không xê dịch. Màn hình của riêng bạn đọc cùng thanh đó bằng `useScrollBar()` từ `@tvui-kit/component` và vẽ nó cho list trang của mình:
+Đưa thanh cuộn của ứng dụng một lần, qua `bar` của provider, và mọi block bên dưới sẽ vẽ nó cho list của mình khi không có `scrollBar` riêng: trang của một tựa phim ([Title Detail](/blocks/title-detail)), một lưới hoặc một danh sách cài đặt có `height`, kết quả tìm kiếm, và các hàng phim, danh sách tập (nhận con lăn và thao tác vuốt, không vẽ thanh). Khi đó mỗi màn hình cao hơn cửa sổ cuộn như một trang bằng con lăn, thanh cuộn, kéo và vuốt; các phím vẫn di chuyển focus và trang đi theo nó; một trang vừa khung thì không xê dịch. Màn hình của riêng bạn đọc cùng thanh đó bằng `useScrollBar()` từ `@tv-ui/component` và vẽ nó cho list trang của mình:
 
 ```tsx
 const touchScreen =
@@ -207,9 +207,9 @@ Sau khi chuột, một lần kéo hay một lần vuốt đã cuộn một danh 
 Ứng dụng có thể chọn để remote đi vào một danh sách đã cuộn ở chỗ nó đang hiện, bằng phần mở rộng `nearestVisible` của adapter, đặt sau `scroll`: một phím đi vào danh sách mà con trỏ đã cuộn sẽ rơi vào mục hiện trọn vẹn gần focus nó đi ra nhất (cùng cột, nếu không thì mục gần vùng nhìn nhất), và danh sách đó không cuộn. Khi không có mục nào hiện trọn vẹn, cách mặc định được giữ. Bên trong danh sách đang giữ focus, các phím mũi tên đi tới mục kế bên như trên: một quy tắc cho mọi hướng, để phím bạn nhấn luôn đi một bước từ focus. Khi focus đã vào, các phím mũi tên cuộn danh sách đó như mọi khi.
 
 ```tsx
-import { createRendererWith } from "@tvui-kit/adapter-solidtv";
-import { scroll } from "@tvui-kit/adapter-solidtv/scroll";
-import { nearestVisible } from "@tvui-kit/adapter-solidtv/focus-entry";
+import { createRendererWith } from "@tv-ui/adapter-solidtv";
+import { scroll } from "@tv-ui/adapter-solidtv/scroll";
+import { nearestVisible } from "@tv-ui/adapter-solidtv/focus-entry";
 
 const { render } = createRendererWith([scroll, nearestVisible]);
 ```
@@ -235,9 +235,9 @@ Khi danh sách có thanh cuộn, con lăn và bàn di chuột cuộn danh sách 
 `drag` cho con trỏ nắm lấy danh sách và kéo nó, như một carousel trên trang web. Mặc định nó tắt. Bật nó cho một app desktop, cùng extension `dragScroll` của adapter đặt sau `scroll`:
 
 ```tsx
-import { createRendererWith } from "@tvui-kit/adapter-solidtv";
-import { scroll } from "@tvui-kit/adapter-solidtv/scroll";
-import { dragScroll } from "@tvui-kit/adapter-solidtv/drag-scroll";
+import { createRendererWith } from "@tv-ui/adapter-solidtv";
+import { scroll } from "@tv-ui/adapter-solidtv/scroll";
+import { dragScroll } from "@tv-ui/adapter-solidtv/drag-scroll";
 
 const { render } = createRendererWith([scroll, dragScroll]);
 const bars = scrollBar({ drag: true });
@@ -260,10 +260,10 @@ Không phần nào của nó chạy trên một TV dùng remote: nó chỉ nghe 
 Trên điện thoại hoặc máy tính bảng, thêm extension `touch` của adapter sau `scroll` và `dragScroll`, và bật `drag` cho các thanh cuộn. Khi đó ngón tay điều khiển app như điều khiển một app native:
 
 ```tsx
-import { createRendererWith } from "@tvui-kit/adapter-solidtv";
-import { scroll } from "@tvui-kit/adapter-solidtv/scroll";
-import { dragScroll } from "@tvui-kit/adapter-solidtv/drag-scroll";
-import { touch } from "@tvui-kit/adapter-solidtv/touch";
+import { createRendererWith } from "@tv-ui/adapter-solidtv";
+import { scroll } from "@tv-ui/adapter-solidtv/scroll";
+import { dragScroll } from "@tv-ui/adapter-solidtv/drag-scroll";
+import { touch } from "@tv-ui/adapter-solidtv/touch";
 
 const { render } = createRendererWith([scroll, dragScroll, touch]);
 // A phone's bars show only while their list scrolls.
@@ -275,7 +275,7 @@ const bars = scrollBar({ drag: true, show: "scroll" });
 - **Chạm để nhấn** vào thứ nằm dưới ngón tay và đưa focus tới nó, như một cú click, mà không hiện kiểu hover: các sự kiện chuột mà trình duyệt gửi sau một cú chạm bị bỏ trước khi tới hover, nên chỉ chuột thật mới hiện `$hover` và đổi hình con trỏ (kéo bằng ngón tay cũng không hiện `grabbing`). Một lần nhấn đi quá 10 pixel CSS là một cú vuốt, không nhấn gì và không dời focus.
 - **Canvas nhận mọi cử chỉ** (`touch-action: none`): trang không bị kéo, không phóng to bằng hai ngón hay chạm đúp, không kéo để tải lại. Nhấn giữ không mở menu của trình duyệt và không bôi chọn chữ.
 
-Không phần nào của nó chạy cho tới khi một ngón tay chạm màn hình, và một app không import `touch` không mang theo chút code nào của nó. Với `@tvui-kit/adapter-solidtv`, app cũng giữ cho trang không cuộn (một `body` cố định) và chọn kích thước stage hợp với điện thoại; [app OTT](/apps/ott) có cả hai.
+Không phần nào của nó chạy cho tới khi một ngón tay chạm màn hình, và một app không import `touch` không mang theo chút code nào của nó. Với `@tv-ui/adapter-solidtv`, app cũng giữ cho trang không cuộn (một `body` cố định) và chọn kích thước stage hợp với điện thoại; [app OTT](/apps/ott) có cả hai.
 
 ## Props
 
@@ -341,7 +341,7 @@ Thanh không nói gì và không bao giờ có focus: trình đọc màn hình �
 
 ## Adapter
 
-Nó cần `scroll` không bắt buộc của adapter (xem [Host components](/base/host#cuộn)). Với `@tvui-kit/adapter-solidtv`, nó đến từ `@tvui-kit/adapter-solidtv/scroll`, cài bằng `createRendererWith([scroll])`. Không có nó, thanh không vẽ gì và các danh sách hoạt động như trước. `drag` còn cần khả năng kéo để cuộn của adapter: với `@tvui-kit/adapter-solidtv`, đó là `dragScroll` từ `@tvui-kit/adapter-solidtv/drag-scroll`, đặt sau `scroll`. Không có nó, `drag` không làm gì. `nearestVisible`, từ `@tvui-kit/adapter-solidtv/focus-entry`, đặt sau `scroll`, cho một phím đi vào danh sách mà con trỏ đã cuộn rơi vào thứ đang hiện ở đó.
+Nó cần `scroll` không bắt buộc của adapter (xem [Host components](/base/host#cuộn)). Với `@tv-ui/adapter-solidtv`, nó đến từ `@tv-ui/adapter-solidtv/scroll`, cài bằng `createRendererWith([scroll])`. Không có nó, thanh không vẽ gì và các danh sách hoạt động như trước. `drag` còn cần khả năng kéo để cuộn của adapter: với `@tv-ui/adapter-solidtv`, đó là `dragScroll` từ `@tv-ui/adapter-solidtv/drag-scroll`, đặt sau `scroll`. Không có nó, `drag` không làm gì. `nearestVisible`, từ `@tv-ui/adapter-solidtv/focus-entry`, đặt sau `scroll`, cho một phím đi vào danh sách mà con trỏ đã cuộn rơi vào thứ đang hiện ở đó.
 
 ## Theme token
 

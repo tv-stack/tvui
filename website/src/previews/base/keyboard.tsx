@@ -1,7 +1,7 @@
 // Live versions of the examples on docs/base/keyboard.
 import { createSignal } from "solid-js";
-import { Box, HostList, Input, Keyboard, Text, actionKey, chars, createKeyboardTarget, symbolsLayout, symbolsMoreLayout, type KeyboardLayout, type KeyboardLook } from "@tvui-kit/base";
-import { alphanumericGridLayout } from "@tvui-kit/base/keyboard/layouts";
+import { Box, HostList, Input, Keyboard, Text, actionKey, chars, createKeyboardTarget, symbolsLayout, symbolsMoreLayout, type KeyboardLayout, type KeyboardLook } from "@tv-ui/base";
+import { alphanumericGridLayout } from "@tv-ui/base/keyboard/layouts";
 import { usePalette, type Palette } from "./look";
 
 // The keys in the frame theme's colors.

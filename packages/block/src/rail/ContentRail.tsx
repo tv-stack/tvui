@@ -1,5 +1,5 @@
 import { For, Show, createSignal, omit, type Accessor, type Element } from "solid-js";
-import { Box, List, Text, useTheme, type HostNode, type ListProps, type OmitProps, type ScrollBarFeature, useScrollBar } from "@tvui-kit/component";
+import { Box, List, Text, useTheme, type HostNode, type ListProps, type OmitProps, type ScrollBarFeature, useScrollBar } from "@tv-ui/component";
 import { Card, cardHeight, type CardItem, type CardVariant } from "../card";
 import { lineOf, textOf } from "../shared/style";
 
@@ -22,7 +22,7 @@ export interface ContentRailProps<T extends CardItem = CardItem> extends OmitPro
   /** Height of the row of cards, with `renderItem`. Default: the card's full height. */
   height?: number;
   /**
-   * A scroll bar under the cards, for the pointer: `scrollBar()` from `@tvui-kit/component/scroll-bar`.
+   * A scroll bar under the cards, for the pointer: `scrollBar()` from `@tv-ui/component/scroll-bar`.
    * Give the rail a `width`: the bar spans it. Default: the app's default bar (`ScrollBarProvider`'s `bar`), else none.
    */
   scrollBar?: ScrollBarFeature;

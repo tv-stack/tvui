@@ -1,9 +1,9 @@
 ---
-name: tvui-app
-description: Build or change an app made with tvui-kit under apps/<name> (the OTT app is the example) - project layout, the Vite setup and the base path for GitHub Pages, routes with @solidjs/router for a TV (screen stack, remote Back, deep links, the 404 restore, focus given back on Back), screens made of @tvui-kit/block, and adding the app to the gallery and the deploy. Use when asked to start a new app, add or change a screen or a route in apps/ott, or fix navigation, Back or deep links in an app.
+name: tv-ui-app
+description: Build or change an app made with tv-ui under apps/<name> (the OTT app is the example) - project layout, the Vite setup and the base path for GitHub Pages, routes with @solidjs/router for a TV (screen stack, remote Back, deep links, the 404 restore, focus given back on Back), screens made of @tv-ui/block, and adding the app to the gallery and the deploy. Use when asked to start a new app, add or change a screen or a route in apps/ott, or fix navigation, Back or deep links in an app.
 ---
 
-# Build an app with tvui-kit
+# Build an app with tv-ui
 
 Read `AGENTS.md` first. `apps/ott` is the working example of everything here: copy from it.
 Commands run from the repo root.
@@ -26,7 +26,7 @@ apps/<name>/
     screens/<Screen>.tsx
 ```
 
-- The app depends on `@tvui-kit/*` as `workspace:*`, `solid-js`, `@solidtv/solid`,
+- The app depends on `@tv-ui/*` as `workspace:*`, `solid-js`, `@solidtv/solid`,
   `@solidtv/renderer`, `@solidjs/router` and `@solidjs/web` (a peer of the router). The kit
   packages never import the router or a renderer: routing is the app's own business.
 - `tsconfig.json` sets `"declaration": false`: an app emits no types, and the router's inferred
@@ -124,7 +124,7 @@ Rules the OTT app follows:
   content loads late; a key pressed meanwhile cancels it). Where a long grid has not made the far
   row yet, the way stops at the row's stand-in (a focusable with nothing under it): it focuses that
   once, the grid makes the row, and the next try finds the card. The adapter's focus reveal (the
-  `reveal` extension, `@tvui-kit/adapter-solidtv/reveal`, first in the app's list) scrolls
+  `reveal` extension, `@tv-ui/adapter-solidtv/reveal`, first in the app's list) scrolls
   every list around the focus to show it and selects it there, so the page scrolls to a far row and
   the next arrow goes on from it. `push` and the replaces forget the target entry's focus, so a screen
   opened anew starts at its `autofocus`.
@@ -146,8 +146,8 @@ Rules the OTT app follows:
 
 ## Screens and blocks
 
-A screen is a few blocks from `@tvui-kit/block` (one subpath each, such as
-`@tvui-kit/block/rail`) and components from `@tvui-kit/component` in a `Box` of the stage's size (`stage.width` x
+A screen is a few blocks from `@tv-ui/block` (one subpath each, such as
+`@tv-ui/block/rail`) and components from `@tv-ui/component` in a `Box` of the stage's size (`stage.width` x
 `stage.height`, at least 1920x1080 on a TV or a desktop and 960x540 on a phone; see
 `apps/ott/src/desktop.ts`). Give one
 control `autofocus`. Put a top bar and the content in one vertical `List` (`screens/Shell.tsx`)
@@ -201,11 +201,11 @@ pointer on something that is not a TV). What it does there, and what a new app s
 - **Turning the phone starts the app again** at the new size (`setupDesktop`): the renderer fixes
   its size when it starts. Only a new width counts: the browser's bars and the on-screen keyboard
   change the height alone, and the stage stays as it is under them.
-- **Back to the remote**: the app adds `nearestVisible` (`@tvui-kit/adapter-solidtv/focus-entry`,
+- **Back to the remote**: the app adds `nearestVisible` (`@tv-ui/adapter-solidtv/focus-entry`,
   after `scroll`): after the mouse or a finger scrolled a rail, a key that enters that rail lands on
   the card that shows nearest the focus instead of scrolling back to the remembered one (an arrow
   always moves one step from the focus, even when it was scrolled away). It also adds `focusVisible`
-  (`@tvui-kit/adapter-solidtv/focus-visible`): the focus ring hides while the mouse or a finger is in
+  (`@tv-ui/adapter-solidtv/focus-visible`): the focus ring hides while the mouse or a finger is in
   use and comes back at the next key; on a TV, with no pointer, it never runs. Leave
   it out to keep the default (the remembered card, scrolled into place).
 - **Touch** comes from the adapter's `touch` extension, after `scroll` and `dragScroll`
@@ -233,12 +233,12 @@ nothing per frame, no extra nodes or larger textures. The only resize handling i
 ```bash
 pnpm --filter <name> typecheck
 pnpm --filter <name> dev          # http://localhost:5174 for ott
-BASE_PATH=/tvui pnpm --filter "website..." build
+BASE_PATH=/tv-ui pnpm --filter "website..." build
 ```
 
-Then serve `website/dist` under `/tvui` with a server that answers a missing file with
+Then serve `website/dist` under `/tv-ui` with a server that answers a missing file with
 `404.html`, as Pages does (`astro preview` does not), and in a browser at
-`/tvui/apps/<name>/preview/`: open every screen; use the browser's Back and Forward; reload on a
+`/tv-ui/apps/<name>/preview/`: open every screen; use the browser's Back and Forward; reload on a
 deep link (`.../preview/watch/<id>/<episode>`) and press Escape until Home; go back from a title
 to the rail and see the same card focused. `globalThis.__active()` (set in `main.tsx`) returns
 the focused node, whose `announce` is its label.
@@ -250,7 +250,7 @@ decoder).
 
 ## Gallery and deploy
 
-Follow the `tvui-deploy` skill: an entry in `website/src/apps.ts`, the intro pages, the website's
+Follow the `tv-ui-deploy` skill: an entry in `website/src/apps.ts`, the intro pages, the website's
 `devDependencies` and the copy hook in `website/astro.config.mjs`, the 404 redirect for the
 app's preview path, and the entry in the org's gallery. Give the app a docs page like
 `website/src/content/docs/en/block/ott-demo.md` (and its `vi` twin).

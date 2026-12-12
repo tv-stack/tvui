@@ -1,6 +1,6 @@
 // Live version of the example on docs/base/alert-dialog.
 import { createSignal } from "solid-js";
-import { AlertDialog, Box, Button, List, Text, useOverlay } from "@tvui-kit/base";
+import { AlertDialog, Box, Button, List, Text, useOverlay } from "@tv-ui/base";
 import { useLook, usePalette } from "./look";
 import { useOverlayKit } from "./overlay-kit";
 

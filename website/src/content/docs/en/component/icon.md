@@ -12,8 +12,8 @@ An icon is drawn once, in white, and tinted: changing its color (on focus, when 
 ## Import
 
 ```tsx
-import { Icon } from "@tvui-kit/component";
-import { play, search, star } from "@tvui-kit/component/icons";
+import { Icon } from "@tv-ui/component";
+import { play, search, star } from "@tv-ui/component/icons";
 ```
 
 Each icon of the set is its own export: an app ships only the icons it imports. Icons are drawn as images, with the adapter's opt-in image module (see [Adapters](#adapters)).
@@ -146,7 +146,7 @@ An [Input](/components/input)'s `prefix` and `suffix` take icons too: `<Input pr
 
 ### The icon set
 
-`@tvui-kit/component/icons` (the same as `@tvui-kit/base/icons` and `@tvui-kit/core/icons`) holds 105 stroke icons for TV apps, adapted from [Lucide](https://lucide.dev) (ISC license):
+`@tv-ui/component/icons` (the same as `@tv-ui/base/icons` and `@tv-ui/core/icons`) holds 105 stroke icons for TV apps, adapted from [Lucide](https://lucide.dev) (ISC license):
 
 <tv-preview name="component/icon/set"></tv-preview>
 
@@ -192,7 +192,7 @@ An icon is not announced. An icon-only button must have a `label` (`"Search"`, `
 
 ## Adapters
 
-`Icon` draws its SVG as an image through the adapter's optional `Image` host component, tinted with the node's color; under `@tvui-kit/adapter-solidtv` add the `image` module (`createRendererWith([image])`). The renderer rasterizes an SVG at the size it is drawn, so an icon is sharp at any size. Without the module, an icon is an empty box of its size. Spinning uses the adapter's rotation transition.
+`Icon` draws its SVG as an image through the adapter's optional `Image` host component, tinted with the node's color; under `@tv-ui/adapter-solidtv` add the `image` module (`createRendererWith([image])`). The renderer rasterizes an SVG at the size it is drawn, so an icon is sharp at any size. Without the module, an icon is an empty box of its size. Spinning uses the adapter's rotation transition.
 
 ## Theme tokens
 

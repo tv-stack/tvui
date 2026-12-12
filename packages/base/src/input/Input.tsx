@@ -1,5 +1,5 @@
 import { For, createSignal, omit, untrack, type Element } from "solid-js";
-import { inputLabel, type Color } from "@tvui-kit/core";
+import { inputLabel, type Color } from "@tv-ui/core";
 import { Box, Focusable, Text, useMeasureText, type FocusableProps, type HostLayout, type OmitProps, type Padding } from "../host";
 import { createTextField, type TextField, type TextFieldProps } from "./createTextField";
 

@@ -5,9 +5,9 @@ group: Base
 order: 34
 ---
 
-`Stepper` cho biết người dùng đang ở đâu trong một quy trình nhiều bước (đăng ký, cài đặt TV, thanh toán): mỗi bước có một chỉ báo và một nhãn, các bước trước bước hiện tại là đã xong, nối bằng các đường kẻ được tô dần khi người dùng đi tiếp. Mặc định nó chỉ hiện tiến độ và không nhận focus. Với `interactive`, các bước thành điểm focus và OK hoặc click quay lại một bước đã làm (hoặc bất kỳ bước nào, với `linear={false}`). Một bước có thể được đánh dấu là cần chú ý. Bạn tự cho nó giao diện; [Stepper](/components/stepper) trong `@tvui-kit/component` là cùng các bước đó với giao diện của theme.
+`Stepper` cho biết người dùng đang ở đâu trong một quy trình nhiều bước (đăng ký, cài đặt TV, thanh toán): mỗi bước có một chỉ báo và một nhãn, các bước trước bước hiện tại là đã xong, nối bằng các đường kẻ được tô dần khi người dùng đi tiếp. Mặc định nó chỉ hiện tiến độ và không nhận focus. Với `interactive`, các bước thành điểm focus và OK hoặc click quay lại một bước đã làm (hoặc bất kỳ bước nào, với `linear={false}`). Một bước có thể được đánh dấu là cần chú ý. Bạn tự cho nó giao diện; [Stepper](/components/stepper) trong `@tv-ui/component` là cùng các bước đó với giao diện của theme.
 
-`createStepper` chỉ là trạng thái bước. Các trạng thái (`stepStatus`), quy tắc bước nào được chọn (`canSelectStep`) và câu đọc lên (`stepLabel`) là hàm thuần trong `@tvui-kit/core`.
+`createStepper` chỉ là trạng thái bước. Các trạng thái (`stepStatus`), quy tắc bước nào được chọn (`canSelectStep`) và câu đọc lên (`stepLabel`) là hàm thuần trong `@tv-ui/core`.
 
 ## Import
 
@@ -18,7 +18,7 @@ import {
   type StepItem,
   type StepState,
   type StepperProps,
-} from "@tvui-kit/base";
+} from "@tv-ui/base";
 ```
 
 ## Cách dùng
@@ -177,7 +177,7 @@ Không có `interactive` thì stepper không nhận focus.
 
 Focus đi vào ở bước hiện tại. Stepper không cuộn: hãy giữ nó đủ ngắn để vừa màn hình.
 
-Khi con trỏ đang được dùng với một adapter ẩn dáng focus (`focusVisible` với `@tvui-kit/adapter-solidtv`), trạng thái `focused` của mỗi bước cũng không được vẽ. Focus vẫn ở nguyên chỗ, và phím kế tiếp vẽ lại nó (xem [Host components](/base/host#dáng-focus-khi-dùng-con-trỏ)).
+Khi con trỏ đang được dùng với một adapter ẩn dáng focus (`focusVisible` với `@tv-ui/adapter-solidtv`), trạng thái `focused` của mỗi bước cũng không được vẽ. Focus vẫn ở nguyên chỗ, và phím kế tiếp vẽ lại nó (xem [Host components](/base/host#dáng-focus-khi-dùng-con-trỏ)).
 
 ## Chuột và con trỏ
 

@@ -1,5 +1,5 @@
 // Live versions of the examples on docs/component/button.
-import { Button, List } from "@tvui-kit/component";
+import { Button, List } from "@tv-ui/component";
 
 export const usage = () => <Button autofocus onPress={() => console.log("play")}>Play</Button>;
 

@@ -1,5 +1,5 @@
 import { For, createMemo, createSignal } from "solid-js";
-import { Focusable, List, Text, useTheme, type HostKeyEvent } from "@tvui-kit/component";
+import { Focusable, List, Text, useTheme, type HostKeyEvent } from "@tv-ui/component";
 import { chunk, isBack, rowStyle, textOf } from "../shared/style";
 
 export interface OnScreenKeyboardProps {

@@ -7,11 +7,11 @@ order: 29
 
 `Select` shows the chosen option in a framed field, with a label above it and help or an error below. **OK**, a click or a tap opens a menu of options over the screen; the viewer moves through it with the D-pad and chooses with **OK**. It suits a list too long to lay out as [radios](/components/radio): a country, an audio track, a sleep timer. It is built on the base [Select](/base/select).
 
-The menu is drawn in the adapter's overlay. With `@tvui-kit/adapter-solidtv`, create the renderer with the `overlay` extension:
+The menu is drawn in the adapter's overlay. With `@tv-ui/adapter-solidtv`, create the renderer with the `overlay` extension:
 
 ```tsx
-import { createRendererWith } from "@tvui-kit/adapter-solidtv";
-import { overlay } from "@tvui-kit/adapter-solidtv/overlay";
+import { createRendererWith } from "@tv-ui/adapter-solidtv";
+import { overlay } from "@tv-ui/adapter-solidtv/overlay";
 
 const { render } = createRendererWith([overlay]);
 ```
@@ -19,7 +19,7 @@ const { render } = createRendererWith([overlay]);
 ## Import
 
 ```tsx
-import { Select } from "@tvui-kit/component";
+import { Select } from "@tv-ui/component";
 ```
 
 ## Usage
@@ -146,7 +146,7 @@ For a long list, `search` adds a search field at the top of the menu. It is opt-
 <tv-preview name="component/select/search"></tv-preview>
 
 ```tsx
-import { selectSearch } from "@tvui-kit/component/select/search";
+import { selectSearch } from "@tv-ui/component/select/search";
 
 <Select
   label="Country"
@@ -323,7 +323,7 @@ Every [base Select](/base/select) prop except `style` is accepted (`items`, `val
 
 When the menu closes, focus goes back to the field.
 
-While the pointer is in use under an adapter that hides the focus look (`focusVisible` under `@tvui-kit/adapter-solidtv`), the focused option's fill and text is not drawn either. The focus stays where it is, and the next key draws it again (see [Host components](/base/host#the-focus-look-under-the-pointer)).
+While the pointer is in use under an adapter that hides the focus look (`focusVisible` under `@tv-ui/adapter-solidtv`), the focused option's fill and text is not drawn either. The focus stays where it is, and the next key draws it again (see [Host components](/base/host#the-focus-look-under-the-pointer)).
 
 ## Mouse and pointer
 
@@ -345,7 +345,7 @@ The field reads its label, its role and its value: `"Country, pop-up button, Jap
 
 ## Adapters
 
-Needs an adapter with an overlay (`Overlay` and `bounds`): under `@tvui-kit/adapter-solidtv`, its `overlay` extension. Without one the field shows its value but the menu does not open, and a warning is logged. Everything else is built from [host components](/base/host) and theme tokens.
+Needs an adapter with an overlay (`Overlay` and `bounds`): under `@tv-ui/adapter-solidtv`, its `overlay` extension. Without one the field shows its value but the menu does not open, and a warning is logged. Everything else is built from [host components](/base/host) and theme tokens.
 
 ## Theme tokens
 

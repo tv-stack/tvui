@@ -1,6 +1,6 @@
 // Live versions of the examples on docs/base/stepper.
 import { createSignal } from "solid-js";
-import { Button, List, Stepper, Text, type StepItem } from "@tvui-kit/base";
+import { Button, List, Stepper, Text, type StepItem } from "@tv-ui/base";
 import { useLook, usePalette } from "./look";
 
 const steps: StepItem[] = [{ label: "Account" }, { label: "Plan" }, { label: "Payment" }, { label: "Done" }];

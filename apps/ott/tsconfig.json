@@ -5,17 +5,17 @@
     "declaration": false,
     "types": ["vite/client"],
     "paths": {
-      "@tvui-kit/core": ["../../packages/core/src/index.ts"],
-      "@tvui-kit/base": ["../../packages/base/src/index.ts"],
-      "@tvui-kit/base/jsx-runtime": ["../../packages/base/src/jsx-runtime.ts"],
-      "@tvui-kit/component": ["../../packages/component/src/index.ts"],
-      "@tvui-kit/block": ["../../packages/block/src/index.ts"],
-      "@tvui-kit/adapter-solidtv": ["../../packages/adapter-solidtv/src/index.ts"],
-      "@tvui-kit/core/*": ["../../packages/core/src/*/index"],
-      "@tvui-kit/base/*": ["../../packages/base/src/*/index"],
-      "@tvui-kit/component/*": ["../../packages/component/src/*/index"],
-      "@tvui-kit/block/*": ["../../packages/block/src/*/index"],
-      "@tvui-kit/adapter-solidtv/*": ["../../packages/adapter-solidtv/src/*"]
+      "@tv-ui/core": ["../../packages/core/src/index.ts"],
+      "@tv-ui/base": ["../../packages/base/src/index.ts"],
+      "@tv-ui/base/jsx-runtime": ["../../packages/base/src/jsx-runtime.ts"],
+      "@tv-ui/component": ["../../packages/component/src/index.ts"],
+      "@tv-ui/block": ["../../packages/block/src/index.ts"],
+      "@tv-ui/adapter-solidtv": ["../../packages/adapter-solidtv/src/index.ts"],
+      "@tv-ui/core/*": ["../../packages/core/src/*/index"],
+      "@tv-ui/base/*": ["../../packages/base/src/*/index"],
+      "@tv-ui/component/*": ["../../packages/component/src/*/index"],
+      "@tv-ui/block/*": ["../../packages/block/src/*/index"],
+      "@tv-ui/adapter-solidtv/*": ["../../packages/adapter-solidtv/src/*"]
     }
   },
   "include": ["src"]

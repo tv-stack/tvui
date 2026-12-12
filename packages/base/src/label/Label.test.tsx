@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { mount, type TestNode } from "@tvui-kit/adapter-test";
+import { mount, type TestNode } from "@tv-ui/adapter-test";
 import { Label } from "./Label";
 
 // Each line is a row; each piece a text, or a box around one when highlighted with a background.

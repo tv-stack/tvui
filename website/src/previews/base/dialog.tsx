@@ -1,6 +1,6 @@
 // Live versions of the examples on docs/base/dialog.
 import { createSignal } from "solid-js";
-import { Box, Button, Dialog, List, ScrollBody, Text, useOverlay } from "@tvui-kit/base";
+import { Box, Button, Dialog, List, ScrollBody, Text, useOverlay } from "@tv-ui/base";
 import { useLook, usePalette } from "./look";
 import { useOverlayKit } from "./overlay-kit";
 

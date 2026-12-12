@@ -1,6 +1,6 @@
 // Live versions of the examples on docs/base/menu.
 import { createSignal, onSettled } from "solid-js";
-import { Button, Focusable, List, Menu, Text, createMenuTrigger, type MenuEntry } from "@tvui-kit/base";
+import { Button, Focusable, List, Menu, Text, createMenuTrigger, type MenuEntry } from "@tv-ui/base";
 import { menuLook, useLook, usePalette } from "./look";
 
 /** A button that opens `items`; `open` shows the menu as the page loads, so the example shows it. */

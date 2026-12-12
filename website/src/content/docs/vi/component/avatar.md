@@ -12,7 +12,7 @@ Avatar không phải điểm dừng focus: với màn hình chọn hồ sơ, hã
 ## Import
 
 ```tsx
-import { Avatar, AvatarGroup } from "@tvui-kit/component";
+import { Avatar, AvatarGroup } from "@tv-ui/component";
 ```
 
 Ảnh được vẽ bằng module image tuỳ chọn của adapter (xem [Adapter](#adapter)); chữ viết tắt không cần gì.
@@ -164,7 +164,7 @@ function Profile(props: { name: string; src?: string; onPress: () => void }) {
 
 ### Nhóm trong một control
 
-Một nhóm không nói gì với trình đọc màn hình. `avatarGroupLabel(names, limit)` từ `@tvui-kit/core` tạo câu cho control chứa nó: `"Ada Lovelace, Grace Hopper, Alan Turing and 2 more"`. Ở đây vòng viền lấy màu của nút để các avatar nổi lên trên nó:
+Một nhóm không nói gì với trình đọc màn hình. `avatarGroupLabel(names, limit)` từ `@tv-ui/core` tạo câu cho control chứa nó: `"Ada Lovelace, Grace Hopper, Alan Turing and 2 more"`. Ở đây vòng viền lấy màu của nút để các avatar nổi lên trên nó:
 
 <tv-preview name="component/avatar/groupLabel"></tv-preview>
 
@@ -236,7 +236,7 @@ Avatar không được đọc. Hãy nêu tên người trong label của control
 
 ## Adapter
 
-Chữ viết tắt và placeholder là box và text nên chạy trên mọi adapter. Ảnh cần host component `Image` của adapter: với `@tvui-kit/adapter-solidtv`, đó là module `image` (`createRendererWith([image])`). Không có nó, mọi avatar hiện chữ viết tắt.
+Chữ viết tắt và placeholder là box và text nên chạy trên mọi adapter. Ảnh cần host component `Image` của adapter: với `@tv-ui/adapter-solidtv`, đó là module `image` (`createRendererWith([image])`). Không có nó, mọi avatar hiện chữ viết tắt.
 
 ## Theme token
 

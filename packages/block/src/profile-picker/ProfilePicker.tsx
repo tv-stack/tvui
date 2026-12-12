@@ -1,5 +1,5 @@
 import { For, Show } from "solid-js";
-import { Box, Focusable, List, Text, useTheme, useViewport, type Color } from "@tvui-kit/component";
+import { Box, Focusable, List, Text, useTheme, useViewport, type Color } from "@tv-ui/component";
 import { imageProps, motionOf, textOf, tileStyle } from "../shared/style";
 
 export interface Profile {

@@ -1,5 +1,5 @@
 // Live versions of the examples on docs/base/shimmer.
-import { Box, Shimmer } from "@tvui-kit/base";
+import { Box, Shimmer } from "@tv-ui/base";
 import { usePalette } from "./look";
 
 export const usage = () => {

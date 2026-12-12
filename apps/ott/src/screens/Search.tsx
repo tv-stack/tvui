@@ -1,6 +1,6 @@
 import { createMemo, createSignal } from "solid-js";
-import { Box } from "@tvui-kit/component";
-import { SearchPanel } from "@tvui-kit/block/search";
+import { Box } from "@tv-ui/component";
+import { SearchPanel } from "@tv-ui/block/search";
 import { titles } from "../data";
 import { back, paths, push } from "../router";
 import { Shell } from "./Shell";

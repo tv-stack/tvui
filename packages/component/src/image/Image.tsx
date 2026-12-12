@@ -1,10 +1,10 @@
 import { Show, merge, omit } from "solid-js";
-import { Box, Image as BaseImage, Text, useMeasureText, type ImageProps as BaseImageProps } from "@tvui-kit/base";
-import { image as imageIcon } from "@tvui-kit/core/icons";
+import { Box, Image as BaseImage, Text, useMeasureText, type ImageProps as BaseImageProps } from "@tv-ui/base";
+import { image as imageIcon } from "@tv-ui/core/icons";
 import { Icon } from "../icon";
 import { useTheme } from "../theme";
 
-export type { ImageFit, ImageSize, ImageStatus } from "@tvui-kit/base";
+export type { ImageFit, ImageSize, ImageStatus } from "@tv-ui/base";
 
 export interface ImageProps extends BaseImageProps {
   /** Draws the default fallback (an image icon, and `alt`) when there is no picture. Default `true`. */

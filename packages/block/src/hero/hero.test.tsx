@@ -1,6 +1,6 @@
 import { expect, test, vi } from "vitest";
-import { mount } from "@tvui-kit/adapter-test";
-import { Button } from "@tvui-kit/component";
+import { mount } from "@tv-ui/adapter-test";
+import { Button } from "@tv-ui/component";
 import { HeroBanner, metaLine } from ".";
 
 test("metaLine joins the facts it is given", () => {

@@ -13,8 +13,8 @@ import {
   type Accessor,
   type Element,
 } from "solid-js";
-import { disclosureState, type CloseReason, type Disclosure, type DisclosureProps } from "@tvui-kit/core/overlay";
-import type { Color } from "@tvui-kit/core";
+import { disclosureState, type CloseReason, type Disclosure, type DisclosureProps } from "@tv-ui/core/overlay";
+import type { Color } from "@tv-ui/core";
 import { type OmitProps,
   Box,
   FocusScope,
@@ -29,7 +29,7 @@ import { type OmitProps,
   type Motion,
 } from "../host";
 
-export type { CloseReason, DisclosureProps, Side, Align, SheetSide, Rect, Size, Placement } from "@tvui-kit/core/overlay";
+export type { CloseReason, DisclosureProps, Side, Align, SheetSide, Rect, Size, Placement } from "@tv-ui/core/overlay";
 
 /** Open state from `open`, `defaultOpen` and `onOpenChange` (see {@link DisclosureProps}). */
 export function createDisclosure(props: DisclosureProps): Disclosure {

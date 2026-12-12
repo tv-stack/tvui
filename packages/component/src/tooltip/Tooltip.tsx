@@ -1,5 +1,5 @@
 import { omit, type Element } from "solid-js";
-import { type OmitProps, Box, Text, Tooltip as BaseTooltip, useMeasureText, type TooltipProps as BaseTooltipProps } from "@tvui-kit/base";
+import { type OmitProps, Box, Text, Tooltip as BaseTooltip, useMeasureText, type TooltipProps as BaseTooltipProps } from "@tv-ui/base";
 import { useTheme } from "../theme";
 
 export interface TooltipProps extends OmitProps<BaseTooltipProps, "bubble" | "width"> {

@@ -1,7 +1,7 @@
 // Live versions of the examples on docs/base/slider.
 import { createSignal } from "solid-js";
-import type { BoxStyleSheet } from "@tvui-kit/base";
-import { Box, List, Slider, Text, type SliderValue } from "@tvui-kit/base";
+import type { BoxStyleSheet } from "@tv-ui/base";
+import { Box, List, Slider, Text, type SliderValue } from "@tv-ui/base";
 import { sliderLook, usePalette, type Palette } from "./look";
 
 const ring = (p: Palette): BoxStyleSheet => ({

@@ -1,5 +1,5 @@
-import { Box, useTheme } from "@tvui-kit/component";
-import { ProfilePicker } from "@tvui-kit/block/profile-picker";
+import { Box, useTheme } from "@tv-ui/component";
+import { ProfilePicker } from "@tv-ui/block/profile-picker";
 import { profiles } from "../data";
 import { paths, reset } from "../router";
 import { profileId, setProfileId } from "../state";

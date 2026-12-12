@@ -1,5 +1,5 @@
 import { createContext, createSignal, omit, onCleanup, untrack, useContext, type Accessor } from "solid-js";
-import { radioLabel } from "@tvui-kit/core";
+import { radioLabel } from "@tv-ui/core";
 import { Focusable, HostList, type FocusableProps, type ListProps, type OmitProps } from "../host";
 
 /** What a group shares with its radios. */

@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { createRoot } from "solid-js";
-import { isEasing } from "@tvui-kit/core";
+import { isEasing } from "@tv-ui/core";
 import { ThemeProvider, darkTheme, lightTheme, useTheme } from "./Theme";
 import { toneColors } from "./tone";
 

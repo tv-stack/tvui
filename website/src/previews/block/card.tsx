@@ -1,6 +1,6 @@
 // Live versions of the examples on docs/block/card.
-import { List } from "@tvui-kit/component";
-import { Card } from "@tvui-kit/block/card";
+import { List } from "@tv-ui/component";
+import { Card } from "@tv-ui/block/card";
 import { posters, thumbs } from "./data";
 
 export const usage = () => (

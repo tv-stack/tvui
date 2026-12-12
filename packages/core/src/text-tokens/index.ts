@@ -2,7 +2,7 @@
 // unit. Each token is one character of the value from Unicode's private use area (U+E000 to U+F8FF),
 // and a TokenTable says which token each character stands for. Being one character, a token is
 // atomic to everything that edits text: the caret steps over it, a selection takes all of it or
-// none, and Backspace deletes it whole. Pure: an opt-in module, `@tvui-kit/core/text-tokens`.
+// none, and Backspace deletes it whole. Pure: an opt-in module, `@tv-ui/core/text-tokens`.
 
 /** A token: what it stands for, and the label it shows. */
 export interface TextToken {
@@ -43,7 +43,7 @@ export function createTokenTable(): TokenTable {
       const key = keyOf(token);
       let ch = byKey.get(key);
       if (ch === undefined) {
-        if (next > TOKEN_LAST) throw new Error("tvui-kit: a token table holds at most 6400 tokens");
+        if (next > TOKEN_LAST) throw new Error("tv-ui: a token table holds at most 6400 tokens");
         ch = String.fromCharCode(next++);
         byKey.set(key, ch);
       }

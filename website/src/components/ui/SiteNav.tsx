@@ -86,7 +86,7 @@ export default function SiteNav(props: Props) {
       <div class={cx(styles.inner)}>
         <a class={cx(styles.brand)} href={props.home} aria-label={t("nav.home")}>
           <span class={cx(styles.logo)} aria-hidden="true" innerHTML={icon(props.logo, 22)} />
-          <span class={cx(styles.brandText)}>tvui-kit</span>
+          <span class={cx(styles.brandText)}>tv-ui</span>
         </a>
         <Separator class={cx(styles.divider)} orientation="vertical" decorative />
         <NavigationMenu class={cx(styles.sections)} aria-label={t("nav.main")}>

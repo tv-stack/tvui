@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { createSignal, flush } from "solid-js";
-import { mount, type TestNode } from "@tvui-kit/adapter-test";
+import { mount, type TestNode } from "@tv-ui/adapter-test";
 import { Progress, ProgressCircle } from "./Progress";
 
 const track = (root: TestNode, i = 0) => root.children[i]!;

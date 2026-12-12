@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { View, type ElementNode } from "@solidtv/solid";
-import { Focusable, Input, type TextField } from "@tvui-kit/base";
-import { Input as StyledInput } from "@tvui-kit/component";
+import { Focusable, Input, type TextField } from "@tv-ui/base";
+import { Input as StyledInput } from "@tv-ui/component";
 import { measureText, openTextInput, toHostKey } from "../src";
 import { mountWithPointer } from "./harness";
 

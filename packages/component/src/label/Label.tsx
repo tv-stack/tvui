@@ -1,9 +1,9 @@
 import { omit } from "solid-js";
-import { withAlpha } from "@tvui-kit/core";
-import { Label as BaseLabel, type LabelProps as BaseLabelProps } from "@tvui-kit/base";
+import { withAlpha } from "@tv-ui/core";
+import { Label as BaseLabel, type LabelProps as BaseLabelProps } from "@tv-ui/base";
 import { useTheme } from "../theme";
 
-export type { LabelPiece } from "@tvui-kit/base";
+export type { LabelPiece } from "@tv-ui/base";
 
 export interface LabelProps extends BaseLabelProps {
   /** The type size: `"sm"`, `"md"` (default) or `"lg"`. */

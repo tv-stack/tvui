@@ -9,11 +9,11 @@ import {
   type PaginationButtonState,
   type PaginationControl,
   type PaginationProps as BasePaginationProps,
-} from "@tvui-kit/base";
-import type { Color } from "@tvui-kit/core";
+} from "@tv-ui/base";
+import type { Color } from "@tv-ui/core";
 import { useTheme } from "../theme";
 
-export type { PaginationButtonState, PaginationControl, PaginationWords } from "@tvui-kit/base";
+export type { PaginationButtonState, PaginationControl, PaginationWords } from "@tv-ui/base";
 
 export type PaginationVariant = "pages" | "compact" | "dots";
 export type PaginationSize = "sm" | "md" | "lg";

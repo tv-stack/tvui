@@ -1,5 +1,5 @@
 // Live versions of the examples on docs/component/tooltip.
-import { Box, Button, List, Text, Tooltip, useTheme } from "@tvui-kit/component";
+import { Box, Button, List, Text, Tooltip, useTheme } from "@tv-ui/component";
 import { IconButton } from "../shared/overlays";
 
 export const usage = () => (

@@ -7,11 +7,11 @@ order: 29
 
 `Select` hiện lựa chọn đang chọn trong một ô có khung, với nhãn ở trên và dòng gợi ý hoặc lỗi ở dưới. **OK**, một cú click hay một cú chạm mở ra một menu các lựa chọn phía trên màn hình; người xem di chuyển trong đó bằng D-pad và chọn bằng **OK**. Nó hợp với danh sách quá dài để bày ra thành [radio](/components/radio): quốc gia, track âm thanh, hẹn giờ tắt. Nó được xây dựng trên [Select](/base/select) của base.
 
-Menu được vẽ trong overlay của adapter. Với `@tvui-kit/adapter-solidtv`, tạo renderer với extension `overlay`:
+Menu được vẽ trong overlay của adapter. Với `@tv-ui/adapter-solidtv`, tạo renderer với extension `overlay`:
 
 ```tsx
-import { createRendererWith } from "@tvui-kit/adapter-solidtv";
-import { overlay } from "@tvui-kit/adapter-solidtv/overlay";
+import { createRendererWith } from "@tv-ui/adapter-solidtv";
+import { overlay } from "@tv-ui/adapter-solidtv/overlay";
 
 const { render } = createRendererWith([overlay]);
 ```
@@ -19,7 +19,7 @@ const { render } = createRendererWith([overlay]);
 ## Import
 
 ```tsx
-import { Select } from "@tvui-kit/component";
+import { Select } from "@tv-ui/component";
 ```
 
 ## Cách dùng
@@ -146,7 +146,7 @@ Với danh sách dài, `search` thêm một ô tìm kiếm ở đầu menu. Nó 
 <tv-preview name="component/select/search"></tv-preview>
 
 ```tsx
-import { selectSearch } from "@tvui-kit/component/select/search";
+import { selectSearch } from "@tv-ui/component/select/search";
 
 <Select
   label="Country"
@@ -323,7 +323,7 @@ Nhận mọi prop của [Select của base](/base/select) trừ `style` (`items`
 
 Khi menu đóng, focus quay về ô.
 
-Khi con trỏ đang được dùng với một adapter ẩn dáng focus (`focusVisible` với `@tvui-kit/adapter-solidtv`), nền và chữ của lựa chọn có focus cũng không được vẽ. Focus vẫn ở nguyên chỗ, và phím kế tiếp vẽ lại nó (xem [Host components](/base/host#dáng-focus-khi-dùng-con-trỏ)).
+Khi con trỏ đang được dùng với một adapter ẩn dáng focus (`focusVisible` với `@tv-ui/adapter-solidtv`), nền và chữ của lựa chọn có focus cũng không được vẽ. Focus vẫn ở nguyên chỗ, và phím kế tiếp vẽ lại nó (xem [Host components](/base/host#dáng-focus-khi-dùng-con-trỏ)).
 
 ## Chuột và con trỏ
 
@@ -345,7 +345,7 @@ Khi [`usePointer`](/base/pointer) đang chạy:
 
 ## Adapter
 
-Cần một adapter có overlay (`Overlay` và `bounds`): với `@tvui-kit/adapter-solidtv`, đó là extension `overlay` của nó. Thiếu nó, ô vẫn hiện giá trị nhưng menu không mở ra, và một cảnh báo được ghi lại. Mọi thứ khác được dựng từ các [host component](/base/host) và theme token.
+Cần một adapter có overlay (`Overlay` và `bounds`): với `@tv-ui/adapter-solidtv`, đó là extension `overlay` của nó. Thiếu nó, ô vẫn hiện giá trị nhưng menu không mở ra, và một cảnh báo được ghi lại. Mọi thứ khác được dựng từ các [host component](/base/host) và theme token.
 
 ## Theme token
 

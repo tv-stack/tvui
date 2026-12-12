@@ -2,7 +2,7 @@
 // screen, so they run in step and the platform draws them in one frame. Running only while some loop
 // needs it; the adapter's `frames` drives it, or a timer when the adapter has none.
 import { createEffect, createSignal, type Accessor } from "solid-js";
-import { loopPhase } from "@tvui-kit/core";
+import { loopPhase } from "@tv-ui/core";
 import { useHost, type HostAdapter } from "../host";
 import { useProvidedTheme } from "../theme";
 

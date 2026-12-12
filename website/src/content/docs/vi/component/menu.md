@@ -18,7 +18,7 @@ import {
   createMenuTrigger,
   menuLook,
   type MenuEntry,
-} from "@tvui-kit/component";
+} from "@tv-ui/component";
 ```
 
 Menu vẽ trong overlay của adapter: thêm `overlay` ở nơi tạo ứng dụng (xem [Adapter](#adapter)).
@@ -230,7 +230,7 @@ Vượt quá `maxHeight` thì menu cuộn để giữ mục đang focus trong kh
 | **Back** / **Escape** | Đóng một tầng; focus quay về nút. |
 | Một chữ cái | Nhảy tới mục kế tiếp bắt đầu bằng chữ đó. |
 
-Khi con trỏ đang được dùng với một adapter ẩn dáng focus (`focusVisible` với `@tvui-kit/adapter-solidtv`), nền và chữ của mục có focus cũng không được vẽ. Focus vẫn ở nguyên chỗ, và phím kế tiếp vẽ lại nó (xem [Host components](/base/host#dáng-focus-khi-dùng-con-trỏ)).
+Khi con trỏ đang được dùng với một adapter ẩn dáng focus (`focusVisible` với `@tv-ui/adapter-solidtv`), nền và chữ của mục có focus cũng không được vẽ. Focus vẫn ở nguyên chỗ, và phím kế tiếp vẽ lại nó (xem [Host components](/base/host#dáng-focus-khi-dùng-con-trỏ)).
 
 ## Chuột và con trỏ
 
@@ -246,17 +246,17 @@ Khi mở, menu đọc `"More, menu"`. Các mục đọc nhãn và loại: `"Subt
 
 ## Adapter
 
-Menu cần `Overlay`, `bounds` và `viewport` của adapter, và click chuột phải của menu ngữ cảnh cần `onContextMenu`. Trong `@tvui-kit/adapter-solidtv` chúng là các module tuỳ chọn:
+Menu cần `Overlay`, `bounds` và `viewport` của adapter, và click chuột phải của menu ngữ cảnh cần `onContextMenu`. Trong `@tv-ui/adapter-solidtv` chúng là các module tuỳ chọn:
 
 ```tsx
-import { createRendererWith } from "@tvui-kit/adapter-solidtv";
-import { overlay } from "@tvui-kit/adapter-solidtv/overlay";
-import { rightClick } from "@tvui-kit/adapter-solidtv/right-click";
+import { createRendererWith } from "@tv-ui/adapter-solidtv";
+import { overlay } from "@tv-ui/adapter-solidtv/overlay";
+import { rightClick } from "@tv-ui/adapter-solidtv/right-click";
 
 const { render } = createRendererWith([overlay, rightClick]);
 ```
 
-Không có `overlay` thì menu không được vẽ. Với `@tvui-kit/adapter-solidtv`, góc bo được vẽ qua các shader mặc định của @solidtv/solid (`registerDefaultShaders`).
+Không có `overlay` thì menu không được vẽ. Với `@tv-ui/adapter-solidtv`, góc bo được vẽ qua các shader mặc định của @solidtv/solid (`registerDefaultShaders`).
 
 ## Theme token
 

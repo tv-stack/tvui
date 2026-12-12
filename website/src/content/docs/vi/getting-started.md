@@ -7,37 +7,37 @@ order: 1
 
 ## Yêu cầu
 
-Các package chỉ hỗ trợ ESM. Bộ kit (`@tvui-kit/component`, `@tvui-kit/base`, `@tvui-kit/block`) khai báo một peer dependency là `solid-js` ^2.0.5, và không phụ thuộc vào thư viện giao diện TV nào. Để vẽ được cần một [adapter](/docs/adapters), adapter mang theo thư viện của riêng nó.
+Các package chỉ hỗ trợ ESM. Bộ kit (`@tv-ui/component`, `@tv-ui/base`, `@tv-ui/block`) khai báo một peer dependency là `solid-js` ^2.0.5, và không phụ thuộc vào thư viện giao diện TV nào. Để vẽ được cần một [adapter](/docs/adapters), adapter mang theo thư viện của riêng nó.
 
 ## Cài bộ kit có sẵn style
 
 ```sh
-pnpm add @tvui-kit/component solid-js
+pnpm add @tv-ui/component solid-js
 ```
 
-`@tvui-kit/component` tự kéo theo `@tvui-kit/base` và `@tvui-kit/core`.
+`@tv-ui/component` tự kéo theo `@tv-ui/base` và `@tv-ui/core`.
 
 ## Chỉ cài phần nền tảng
 
 Nếu ứng dụng của bạn tự quản lý component và giao diện của mình, hãy chỉ cài package base:
 
 ```sh
-pnpm add @tvui-kit/base solid-js
+pnpm add @tv-ui/base solid-js
 ```
 
 ## Thêm adapter
 
-Adapter hiện có là `@tvui-kit/adapter-solidtv`. Nó vẽ bằng @solidtv/solid và @solidtv/renderer, được khai báo là peer dependency (`@solidtv/solid` ^2.0.0-1, `@solidtv/renderer` ^2.1.0), nên hãy cài chúng cùng adapter:
+Adapter hiện có là `@tv-ui/adapter-solidtv`. Nó vẽ bằng @solidtv/solid và @solidtv/renderer, được khai báo là peer dependency (`@solidtv/solid` ^2.0.0-1, `@solidtv/renderer` ^2.1.0), nên hãy cài chúng cùng adapter:
 
 ```sh
-pnpm add @tvui-kit/adapter-solidtv @solidtv/solid@^2.0.0-1 @solidtv/renderer
+pnpm add @tv-ui/adapter-solidtv @solidtv/solid@^2.0.0-1 @solidtv/renderer
 ```
 
 Phiên bản của `@solidtv/solid` được ghi rõ vì tag `latest` của nó vẫn là dòng 1.x, viết cho Solid 1; dòng 2.x mà adapter cần là bản prerelease, và `pnpm add @solidtv/solid` không tự chọn nó.
 
 ## Biên dịch JSX cho renderer của TV
 
-JSX của ứng dụng được biên dịch cho renderer của adapter. Với `@tvui-kit/adapter-solidtv`, đó là @solidtv/solid, một renderer Solid tùy biến (universal): hãy biên dịch JSX ở chế độ universal với tên module là `@solidtv/solid`, và trỏ kiểu JSX về nó:
+JSX của ứng dụng được biên dịch cho renderer của adapter. Với `@tv-ui/adapter-solidtv`, đó là @solidtv/solid, một renderer Solid tùy biến (universal): hãy biên dịch JSX ở chế độ universal với tên module là `@solidtv/solid`, và trỏ kiểu JSX về nó:
 
 ```json
 {
@@ -48,16 +48,16 @@ JSX của ứng dụng được biên dịch cho renderer của adapter. Với `
 }
 ```
 
-Các package tvui-kit được phát hành ở dạng đã biên dịch cho mọi adapter, nên chúng không cần cấu hình riêng.
+Các package tv-ui được phát hành ở dạng đã biên dịch cho mọi adapter, nên chúng không cần cấu hình riêng.
 
 ## Thiết lập adapter
 
-`createRenderer` của `@tvui-kit/adapter-solidtv` chính là `createRenderer` của @solidtv/solid, cùng tham số và kết quả, chỉ khác là `render` bọc adapter solidtv quanh ứng dụng. Mọi component tvui-kit bên trong sẽ vẽ bằng @solidtv/solid:
+`createRenderer` của `@tv-ui/adapter-solidtv` chính là `createRenderer` của @solidtv/solid, cùng tham số và kết quả, chỉ khác là `render` bọc adapter solidtv quanh ứng dụng. Mọi component tv-ui bên trong sẽ vẽ bằng @solidtv/solid:
 
 ```tsx
 import { useFocusManager } from "@solidtv/solid/primitives";
-import { createRenderer } from "@tvui-kit/adapter-solidtv";
-import { Button, List, Switch } from "@tvui-kit/component";
+import { createRenderer } from "@tv-ui/adapter-solidtv";
+import { Button, List, Switch } from "@tv-ui/component";
 
 const { render } = createRenderer();
 
@@ -81,8 +81,8 @@ Nếu muốn giữ `createRenderer` gốc của @solidtv/solid, hãy bọc ứng
 
 ```tsx
 import { createRenderer } from "@solidtv/solid";
-import { HostProvider } from "@tvui-kit/component";
-import { solidtv } from "@tvui-kit/adapter-solidtv";
+import { HostProvider } from "@tv-ui/component";
+import { solidtv } from "@tv-ui/adapter-solidtv";
 
 const { render } = createRenderer();
 
@@ -93,7 +93,7 @@ render(() => (
 ));
 ```
 
-Nếu không có adapter, component đầu tiên của kit sẽ ném lỗi `tvui-kit: no adapter`.
+Nếu không có adapter, component đầu tiên của kit sẽ ném lỗi `tv-ui: no adapter`.
 
 Các component dùng `darkTheme` cho tới khi bạn bọc ứng dụng trong một `ThemeProvider`; xem [Theme](/components/theme).
 
@@ -102,7 +102,7 @@ Các component dùng `darkTheme` cho tới khi bạn bọc ứng dụng trong m�
 Với bố cục của riêng bạn, hãy dùng các [host component](/base/host) của kit (`Box`, `Text`) thay vì các phần tử của renderer: chúng chạy được trên mọi adapter.
 
 ```tsx
-import { Box, Text } from "@tvui-kit/component";
+import { Box, Text } from "@tv-ui/component";
 
 <Box direction="column" gap={16}>
   <Text fontSize={40}>Continue watching</Text>
@@ -116,7 +116,7 @@ Trên TV có con trỏ (LG Magic Remote) hoặc trong trình duyệt trên máy 
 
 ```tsx
 import { useFocusManager } from "@solidtv/solid/primitives";
-import { usePointer } from "@tvui-kit/component";
+import { usePointer } from "@tv-ui/component";
 
 render(() => {
   useFocusManager();
@@ -129,4 +129,4 @@ Trên điện thoại hoặc máy tính bảng, một cú chạm là một cú c
 
 ## Nâng cấp
 
-Nếu bạn đã dùng tvui-kit từ trước khi có adapter, hãy xem [Nâng cấp](/docs/upgrading).
+Nếu bạn đã dùng tv-ui từ trước khi có adapter, hãy xem [Nâng cấp](/docs/upgrading).

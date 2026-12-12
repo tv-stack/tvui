@@ -10,7 +10,7 @@ order: 11
 ## Import
 
 ```tsx
-import { Button } from "@tvui-kit/base";
+import { Button } from "@tv-ui/base";
 ```
 
 ## Usage
@@ -51,7 +51,7 @@ import { Button } from "@tvui-kit/base";
 | `autofocus` | `boolean` | `false` | Takes focus when it mounts. |
 | `onFocusChange` | `(focused: boolean) => void` | | Called with `true` when the button receives focus and `false` when it loses it. |
 
-With `@tvui-kit/adapter-solidtv`, @solidtv/solid's own handlers also pass through (not portable): an `onEnter` you pass runs first and consumes Enter when it returns `true`; an `onMouseClick` runs before the press.
+With `@tv-ui/adapter-solidtv`, @solidtv/solid's own handlers also pass through (not portable): an `onEnter` you pass runs first and consumes Enter when it returns `true`; an `onMouseClick` runs before the press.
 
 ## States
 
@@ -83,8 +83,8 @@ When the button receives focus the announcer speaks `label`. Without a `label` n
 
 ## Adapters
 
-Works on every adapter. Under `@tvui-kit/adapter-solidtv` the button is a `<view>`: `disabled` sets @solidtv/solid's `skipFocus`, `label` its `announce`, and `onPress` runs from `onEnter` and `onMouseClick`.
+Works on every adapter. Under `@tv-ui/adapter-solidtv` the button is a `<view>`: `disabled` sets @solidtv/solid's `skipFocus`, `label` its `announce`, and `onPress` runs from `onEnter` and `onMouseClick`.
 
 ## Theme tokens
 
-None. `Button` reads no theme; the styled [Button](/components/button) in `@tvui-kit/component` does.
+None. `Button` reads no theme; the styled [Button](/components/button) in `@tv-ui/component` does.

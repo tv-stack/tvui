@@ -1,6 +1,6 @@
 // Live versions of the examples on docs/base/badge.
 import { createSignal } from "solid-js";
-import { Badge, Box, Button, List, Text } from "@tvui-kit/base";
+import { Badge, Box, Button, List, Text } from "@tv-ui/base";
 import { useLook, usePalette } from "./look";
 
 export const usage = () => {

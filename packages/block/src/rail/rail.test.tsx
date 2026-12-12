@@ -1,6 +1,6 @@
 import { expect, test, vi } from "vitest";
-import { mount } from "@tvui-kit/adapter-test";
-import { Box, List, type ScrollBarFeature, type ScrollBarSlot } from "@tvui-kit/component";
+import { mount } from "@tv-ui/adapter-test";
+import { Box, List, type ScrollBarFeature, type ScrollBarSlot } from "@tv-ui/component";
 import { ContentRail } from ".";
 import { ContinueWatchingRail } from "../continue-watching";
 

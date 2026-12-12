@@ -12,7 +12,7 @@ On a TV, focus is what a mouse's hover is on a computer: a tooltip follows the f
 ## Import
 
 ```tsx
-import { Tooltip } from "@tvui-kit/component";
+import { Tooltip } from "@tv-ui/component";
 ```
 
 ## Usage
@@ -198,7 +198,7 @@ When it shows, the text (or `announcement`) is spoken after the button's own lab
 
 ## Adapters
 
-It needs `Overlay`, `FocusScope` and `bounds` from the adapter: the `overlay` and `focusScope` modules of `@tvui-kit/adapter-solidtv`; nothing for the pointer: it follows the focus.
+It needs `Overlay`, `FocusScope` and `bounds` from the adapter: the `overlay` and `focusScope` modules of `@tv-ui/adapter-solidtv`; nothing for the pointer: it follows the focus.
 
 ## Theme tokens
 

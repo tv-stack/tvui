@@ -1,8 +1,8 @@
 // Live versions of the examples on docs/block/player-controls.
 import { createSignal, onCleanup } from "solid-js";
-import { Box } from "@tvui-kit/component";
-import { PlayerControls } from "@tvui-kit/block/player-controls";
-import { Artwork } from "@tvui-kit/block/card";
+import { Box } from "@tv-ui/component";
+import { PlayerControls } from "@tv-ui/block/player-controls";
+import { Artwork } from "@tv-ui/block/card";
 import { photo } from "./data";
 
 export const usage = () => {

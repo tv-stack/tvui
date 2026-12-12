@@ -1,7 +1,7 @@
 // The styled Input and an Image: the Image module, and the adapter's image extension.
-import { createRendererWith } from "@tvui-kit/adapter-solidtv";
-import { image } from "@tvui-kit/adapter-solidtv/image";
-import { Box, Image, Input } from "@tvui-kit/component";
+import { createRendererWith } from "@tv-ui/adapter-solidtv";
+import { image } from "@tv-ui/adapter-solidtv/image";
+import { Box, Image, Input } from "@tv-ui/component";
 
 createRendererWith([image]).render(() => (
   <Box direction="column">

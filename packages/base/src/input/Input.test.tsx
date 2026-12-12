@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { createSignal, flush } from "solid-js";
-import { mount, type TestNode } from "@tvui-kit/adapter-test";
+import { mount, type TestNode } from "@tv-ui/adapter-test";
 import { Input, type InputProps } from "./Input";
 import { LONG_PRESS, type TextField } from "./createTextField";
 

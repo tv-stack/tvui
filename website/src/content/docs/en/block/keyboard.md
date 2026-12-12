@@ -10,7 +10,7 @@ order: 50
 ## Import
 
 ```tsx
-import { OnScreenKeyboard } from "@tvui-kit/block/keyboard";
+import { OnScreenKeyboard } from "@tv-ui/block/keyboard";
 ```
 
 ## Usage

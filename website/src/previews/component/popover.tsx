@@ -1,6 +1,6 @@
 // Live versions of the examples on docs/component/popover.
 import { createSignal } from "solid-js";
-import { Box, Button, Focusable, List, Popover, Switch, Text, useOverlay, useTheme } from "@tvui-kit/component";
+import { Box, Button, Focusable, List, Popover, Switch, Text, useOverlay, useTheme } from "@tv-ui/component";
 import { Caption } from "../shared/overlays";
 
 function Choice(props: { children: string; onPick: (v: string) => void }) {

@@ -1,11 +1,12 @@
 // The demo's catalog. Every title, synopsis and name is made up. Pictures are placeholder photos
 // from Lorem Picsum (https://picsum.photos), free to use under the Unsplash License, picked by a
 // seed so a title always gets the same one.
-import type { CardItem } from "@tvui-kit/block/card";
-import type { Season } from "@tvui-kit/block/episodes";
-import type { Profile } from "@tvui-kit/block/profile-picker";
+import type { CardItem } from "@tv-ui/block/card";
+import type { Season } from "@tv-ui/block/episodes";
+import type { Profile } from "@tv-ui/block/profile-picker";
 import { stage } from "./desktop";
 
+// The seed prefix keeps the project's former name: changing it would change every picture.
 export const photo = (seed: string, width: number, height: number) => `https://picsum.photos/seed/tvui-${seed}/${width}/${height}`;
 
 export type Kind = "movie" | "series";

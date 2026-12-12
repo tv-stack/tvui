@@ -5,14 +5,14 @@ group: Base
 order: 10
 ---
 
-Module theme của base định nghĩa **theme là gì**, chứ không phải nó trông như thế nào. Module này cho bạn kiểu `ThemeTokens`, một `ThemeProvider` để đưa theme vào context và `useTheme` để đọc nó. Các component base không đi kèm theme mặc định: hãy tự mang theme của bạn, hoặc dùng các theme có sẵn trong [`@tvui-kit/component`](/components/theme).
+Module theme của base định nghĩa **theme là gì**, chứ không phải nó trông như thế nào. Module này cho bạn kiểu `ThemeTokens`, một `ThemeProvider` để đưa theme vào context và `useTheme` để đọc nó. Các component base không đi kèm theme mặc định: hãy tự mang theme của bạn, hoặc dùng các theme có sẵn trong [`@tv-ui/component`](/components/theme).
 
 ## Import
 
 ```tsx
-import { ThemeProvider, useTheme, type ThemeTokens } from "@tvui-kit/base";
+import { ThemeProvider, useTheme, type ThemeTokens } from "@tv-ui/base";
 // The token types and helpers, without Solid, for adapters and tools:
-import { type Easing, easingToCss, colorToNumber } from "@tvui-kit/core";
+import { type Easing, easingToCss, colorToNumber } from "@tv-ui/core";
 ```
 
 ## Cách dùng
@@ -103,13 +103,13 @@ Token mang tính ngữ nghĩa: component hỏi một ý nghĩa như `primary` ha
 
 ### Easing
 
-`Easing` là một đường cong có tên, `"linear"`, `"ease"`, `"ease-in"`, `"ease-out"` hoặc `"ease-in-out"`, hoặc các điểm điều khiển của một đường cong Bézier bậc ba, `[x1, y1, x2, y2]` như trong `cubic-bezier()` của CSS. Mọi adapter đều hỗ trợ tất cả các dạng này: `@tvui-kit/adapter-solidtv` truyền dạng CSS (`easingToCss`), còn renderer tự tính tween bằng JavaScript thì dùng `easingToFunction`. Cả hai đều nằm trong `@tvui-kit/core`.
+`Easing` là một đường cong có tên, `"linear"`, `"ease"`, `"ease-in"`, `"ease-out"` hoặc `"ease-in-out"`, hoặc các điểm điều khiển của một đường cong Bézier bậc ba, `[x1, y1, x2, y2]` như trong `cubic-bezier()` của CSS. Mọi adapter đều hỗ trợ tất cả các dạng này: `@tv-ui/adapter-solidtv` truyền dạng CSS (`easingToCss`), còn renderer tự tính tween bằng JavaScript thì dùng `easingToFunction`. Cả hai đều nằm trong `@tv-ui/core`.
 
 ```ts
 const motion = { duration: 250, easing: [0.2, 0, 0, 1] } as const;
 ```
 
-Các kiểu token, hàm trợ giúp cho `Color` (`isColor`, `colorToNumber`, `numberToColor`, `colorToRgba`) và hàm trợ giúp cho easing nằm trong `@tvui-kit/core`, package không có dependency nào; `@tvui-kit/base` export lại các kiểu này.
+Các kiểu token, hàm trợ giúp cho `Color` (`isColor`, `colorToNumber`, `numberToColor`, `colorToRgba`) và hàm trợ giúp cho easing nằm trong `@tv-ui/core`, package không có dependency nào; `@tv-ui/base` export lại các kiểu này.
 
 ## Focus và phím remote
 

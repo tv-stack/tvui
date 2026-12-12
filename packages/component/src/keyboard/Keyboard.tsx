@@ -1,6 +1,6 @@
 import { omit, type Element } from "solid-js";
-import type { ThemeTokens } from "@tvui-kit/core";
-import { Box, Keyboard as BaseKeyboard, type KeyboardLook, type KeyboardProps as BaseKeyboardProps, type OmitProps } from "@tvui-kit/base";
+import type { ThemeTokens } from "@tv-ui/core";
+import { Box, Keyboard as BaseKeyboard, type KeyboardLook, type KeyboardProps as BaseKeyboardProps, type OmitProps } from "@tv-ui/base";
 import { useTheme } from "../theme";
 
 export {
@@ -21,7 +21,7 @@ export {
   type KeyboardLook,
   type KeyboardTarget,
   type KeyPosition,
-} from "@tvui-kit/base";
+} from "@tv-ui/base";
 
 /** `sm`, `md` (the default) or `lg`: the key size and type size from the theme's scale. */
 export type KeyboardSize = "sm" | "md" | "lg";

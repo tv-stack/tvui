@@ -15,7 +15,7 @@ import {
   createSlider,
   type SliderState,
   type SliderValue,
-} from "@tvui-kit/base";
+} from "@tv-ui/base";
 ```
 
 ## Cách dùng
@@ -155,7 +155,7 @@ Nhận các prop trạng thái (`value`, `defaultValue`, `onValueChange`, `onVal
 | `press(ratio)`, `drag(ratio)`, `release(canceled?)` | Con trỏ tại một vị trí dọc rãnh (0 tới 1). |
 | `switchThumb()` | OK của khoảng. |
 
-`announce` được gọi với giá trị mới sau mỗi bước phím. Logic giá trị (làm tròn theo bước, các bước, khoảng không bao giờ vượt qua nhau, thang logarit, lặp phím) nằm trong `@tvui-kit/core`: `snapToStep`, `stepBy`, `valueToRatio`, `ratioToValue`, `rangeKeySteps`, `repeatSteps`, `moveThumb`, `nearestThumb`, `sliderLabel`. Nó không dùng Solid.
+`announce` được gọi với giá trị mới sau mỗi bước phím. Logic giá trị (làm tròn theo bước, các bước, khoảng không bao giờ vượt qua nhau, thang logarit, lặp phím) nằm trong `@tv-ui/core`: `snapToStep`, `stepBy`, `valueToRatio`, `ratioToValue`, `rangeKeySteps`, `repeatSteps`, `moveThumb`, `nearestThumb`, `sliderLabel`. Nó không dùng Solid.
 
 ## Trạng thái
 
@@ -176,7 +176,7 @@ Núm mà remote di chuyển, và núm đang được kéo, được truyền cho
 | **Home** / **End** | Về `min` / `max`. |
 | **Enter** / OK | Khoảng: đổi núm đang hoạt động. |
 
-Khi con trỏ đang được dùng với một adapter ẩn dáng focus (`focusVisible` với `@tvui-kit/adapter-solidtv`), `thumbFocusColor` của nút kéo đang hoạt động (và `active` trong `thumb`) cũng không được vẽ. Focus vẫn ở nguyên chỗ, và phím kế tiếp vẽ lại nó (xem [Host components](/base/host#dáng-focus-khi-dùng-con-trỏ)).
+Khi con trỏ đang được dùng với một adapter ẩn dáng focus (`focusVisible` với `@tv-ui/adapter-solidtv`), `thumbFocusColor` của nút kéo đang hoạt động (và `active` trong `thumb`) cũng không được vẽ. Focus vẫn ở nguyên chỗ, và phím kế tiếp vẽ lại nó (xem [Host components](/base/host#dáng-focus-khi-dùng-con-trỏ)).
 
 ## Chuột và con trỏ
 

@@ -7,7 +7,7 @@ import {
   progressSegments,
   pulse,
   spinnerAlpha,
-} from "@tvui-kit/core";
+} from "@tv-ui/core";
 import { Box, useAnnounce, type BoxProps, type BoxStyle, type HostLayout, type Motion, type OmitProps } from "../host";
 import { createLoop, useReducedMotion } from "../motion";
 import { DotRing } from "../spinner/DotRing";

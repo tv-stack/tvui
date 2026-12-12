@@ -1,4 +1,4 @@
-// Public API of @tvui-kit/component: the styled UI system, built on @tvui-kit/base.
+// Public API of @tv-ui/component: the styled UI system, built on @tv-ui/base.
 export * from "./theme";
 export * from "./host";
 export * from "./button";

@@ -1,6 +1,6 @@
 // Live versions of the examples on docs/block/settings-list.
 import { createSignal } from "solid-js";
-import { SettingsList } from "@tvui-kit/block/settings-list";
+import { SettingsList } from "@tv-ui/block/settings-list";
 
 export const usage = () => {
   const [autoplay, setAutoplay] = createSignal(true);

@@ -13,7 +13,7 @@ const org = new URL(locale === "en" ? "/" : `/${locale}/`, Astro.site).href;
 ---
 <footer {...sx(chrome.footer)}>
   <div {...sx(chrome.footerInner)}>
-    <span>tvui-kit · <a {...sx(chrome.footerLink)} href={org}>{t("footer.org")}</a></span>
+    <span>tv-ui · <a {...sx(chrome.footerLink)} href={org}>{t("footer.org")}</a></span>
     <span {...sx(text.kicker)}>{t("footer.built")}</span>
   </div>
 </footer>

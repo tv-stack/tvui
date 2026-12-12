@@ -1,8 +1,8 @@
 // The styled Input and a styled Select with a search field: what the opt-in search adds.
-import { createRendererWith } from "@tvui-kit/adapter-solidtv";
-import { overlay } from "@tvui-kit/adapter-solidtv/overlay";
-import { Input, Select } from "@tvui-kit/component";
-import { selectSearch } from "@tvui-kit/component/select/search";
+import { createRendererWith } from "@tv-ui/adapter-solidtv";
+import { overlay } from "@tv-ui/adapter-solidtv/overlay";
+import { Input, Select } from "@tv-ui/component";
+import { selectSearch } from "@tv-ui/component/select/search";
 
 createRendererWith([overlay]).render(() => (
   <>

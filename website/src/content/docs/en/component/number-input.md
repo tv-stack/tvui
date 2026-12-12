@@ -12,7 +12,7 @@ On a TV the buttons are the quick way: Left and Right reach them and OK steps. O
 ## Import
 
 ```tsx
-import { NumberInput } from "@tvui-kit/component";
+import { NumberInput } from "@tv-ui/component";
 ```
 
 ## Usage
@@ -214,7 +214,7 @@ Every [base Number Input](/base/number-input#props) prop except its look props (
 
 Only a number can be typed: digits, one decimal mark and a leading minus when `min` is unset or below 0.
 
-While the pointer is in use under an adapter that hides the focus look (`focusVisible` under `@tvui-kit/adapter-solidtv`), the field's ring (its border in `colors.ring`) is not drawn either. The focus stays where it is, and the next key draws it again (see [Host components](/base/host#the-focus-look-under-the-pointer)).
+While the pointer is in use under an adapter that hides the focus look (`focusVisible` under `@tv-ui/adapter-solidtv`), the field's ring (its border in `colors.ring`) is not drawn either. The focus stays where it is, and the next key draws it again (see [Host components](/base/host#the-focus-look-under-the-pointer)).
 
 ## Mouse and pointer
 
@@ -230,7 +230,7 @@ The field is announced with its label, value and description. The buttons are an
 
 ## Adapters
 
-Works on every adapter that runs [Input](/base/input#adapters). Under `@tvui-kit/adapter-solidtv` the on-screen keyboard opens with the `numeric` or `decimal` input mode.
+Works on every adapter that runs [Input](/base/input#adapters). Under `@tv-ui/adapter-solidtv` the on-screen keyboard opens with the `numeric` or `decimal` input mode.
 
 ## Theme tokens
 

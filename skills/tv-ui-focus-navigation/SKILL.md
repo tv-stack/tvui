@@ -1,6 +1,6 @@
 ---
-name: tvui-focus-navigation
-description: The focus and remote-key conventions of tvui - Focusable, List and VirtualList focus groups, OK/Back/arrow/Home/End handling through onKeyDown, overlays that trap and restore focus, disabled items, announcements, and pointer/touch as a second input. Use when writing or reviewing any component that takes focus or handles keys, or when debugging focus that gets lost, stuck or skips items.
+name: tv-ui-focus-navigation
+description: The focus and remote-key conventions of tv-ui - Focusable, List and VirtualList focus groups, OK/Back/arrow/Home/End handling through onKeyDown, overlays that trap and restore focus, disabled items, announcements, and pointer/touch as a second input. Use when writing or reviewing any component that takes focus or handles keys, or when debugging focus that gets lost, stuck or skips items.
 ---
 
 # Focus and remote keys
@@ -49,7 +49,7 @@ The host contract is in `packages/base/src/host/types.ts`. Read the JSDoc of `Fo
   focused node that leaves it hidden to where its arrows would rest it, and selects it there, so the
   next arrow goes on from it (`revealNode` in `packages/adapter-solidtv/src/reveal.ts`; once per focus
   change, not for a click's focus). It is the opt-in `reveal` extension
-  (`@tvui-kit/adapter-solidtv/reveal`), which `scroll` applies too; the host's lists call it only
+  (`@tv-ui/adapter-solidtv/reveal`), which `scroll` applies too; the host's lists call it only
   through `listHooks` (`src/list-hooks.ts`), so a plain app ships none of it. Do not scroll a list by
   hand to show focus.
 - Roving focus inside a component (tabs, menu items, sidebar rows, page buttons) uses the helpers in
@@ -109,7 +109,7 @@ The host contract is in `packages/base/src/host/types.ts`. Read the JSDoc of `Fo
 - An overlay's close reason says why it closed: Back, a press outside, a timer, or its × button (see
   `packages/core/src/overlay/index.ts`).
 - Overlay components need the adapter's `overlay` and `focus-scope` extensions. See the
-  `tvui-opt-in-features` skill.
+  `tv-ui-opt-in-features` skill.
 
 ## What is announced
 
@@ -142,7 +142,7 @@ focus restores it. When the platform asks for reduced motion, check `useReducedM
   A click or a tap focuses the focusable (each list around it selects it) and presses it like OK.
   The wheel moves lists like the arrows. Nothing needs the pointer: never put an action only on
   hover or on a click, and never make hover move focus.
-- Opt-in `focusVisible` (`@tvui-kit/adapter-solidtv/focus-visible`, runs with `usePointer`) hides the
+- Opt-in `focusVisible` (`@tv-ui/adapter-solidtv/focus-visible`, runs with `usePointer`) hides the
   focus look while the pointer is in use (mouse move, button, wheel, touch) by taking `$focus` off
   the focused node, and gives it back at the next real key (not a lone modifier) before the key acts.
   Focus and `selected` never change for it; hover shows on the focused node meanwhile. The adapter's
@@ -163,7 +163,7 @@ focus restores it. When the platform asks for reduced motion, check `useReducedM
   nothing, scrolls it back into view first (`revealFocus`; OK is consumed, so it never presses what
   does not show). A key that enters another list the pointer scrolled lands on its remembered item,
   which the reveal scrolls into place. With the opt-in `nearestVisible`
-  (`@tvui-kit/adapter-solidtv/focus-entry`, after `scroll`) a key into a scrolled list lands on its
+  (`@tv-ui/adapter-solidtv/focus-entry`, after `scroll`) a key into a scrolled list lands on its
   item that shows in full nearest the focus it comes from, and that list stays put; with none in full
   view the default holds. The list that holds the focus is not changed by it: one rule, an arrow moves
   one step from the focus. Pointer
@@ -225,7 +225,7 @@ focus restores it. When the platform asks for reduced motion, check `useReducedM
 
 ## Testing focus
 
-Use `@tvui-kit/adapter-test` (see the `tvui-testing` skill): `node.focus()`,
+Use `@tv-ui/adapter-test` (see the `tv-ui-testing` skill): `node.focus()`,
 `host.key("enter" | "left" | "right" | "up" | "down")` for the focus engine, `host.keyDown("Delete")`
 for any other key, and `expect(root.label).toBe(...)` for what is announced. Specs that every
 adapter must pass go in `test/conformance.tsx`.

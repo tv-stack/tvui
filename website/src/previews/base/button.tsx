@@ -1,5 +1,5 @@
 // Live version of the example on docs/base/button.
-import { Button, Text } from "@tvui-kit/base";
+import { Button, Text } from "@tv-ui/base";
 import { usePalette } from "./look";
 
 export const usage = () => {

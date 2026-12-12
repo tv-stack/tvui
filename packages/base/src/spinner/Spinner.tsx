@@ -1,5 +1,5 @@
 import { For, createEffect, omit, type Element } from "solid-js";
-import { pulse, spinnerAlpha } from "@tvui-kit/core";
+import { pulse, spinnerAlpha } from "@tv-ui/core";
 import { Box, useAnnounce, type BoxProps, type BoxStyle, type OmitProps } from "../host";
 import { createLoop, useReducedMotion } from "../motion";
 import { DotRing } from "./DotRing";

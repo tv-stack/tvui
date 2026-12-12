@@ -1,9 +1,9 @@
 import { omit } from "solid-js";
-import { Sidebar as BaseSidebar, type BoxStyleSheet, type OmitProps, type SidebarItemState, type SidebarProps as BaseSidebarProps } from "@tvui-kit/base";
-import type { Color } from "@tvui-kit/core";
+import { Sidebar as BaseSidebar, type BoxStyleSheet, type OmitProps, type SidebarItemState, type SidebarProps as BaseSidebarProps } from "@tv-ui/base";
+import type { Color } from "@tv-ui/core";
 import { useTheme } from "../theme";
 
-export type { SidebarGroup, SidebarItem, SidebarItemState, SidebarSlotContext, TreeWords } from "@tvui-kit/base";
+export type { SidebarGroup, SidebarItem, SidebarItemState, SidebarSlotContext, TreeWords } from "@tv-ui/base";
 
 export interface SidebarProps
   extends OmitProps<

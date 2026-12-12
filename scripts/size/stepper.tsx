@@ -1,6 +1,6 @@
 // The styled Input with a styled Stepper.
-import { createRenderer } from "@tvui-kit/adapter-solidtv";
-import { Input, List, Stepper } from "@tvui-kit/component";
+import { createRenderer } from "@tv-ui/adapter-solidtv";
+import { Input, List, Stepper } from "@tv-ui/component";
 
 createRenderer().render(() => (
   <List orientation="vertical">

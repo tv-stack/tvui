@@ -5,7 +5,7 @@ import { vi } from "vitest";
 import { children, createComponent, createRenderEffect, createRoot, flush, type Element } from "solid-js";
 import { Config, ElementNode, activeElement, getRenderer, setActiveElement, type KeyEventTarget } from "@solidtv/solid";
 import { useFocusManager } from "@solidtv/solid/primitives";
-import { HostProvider, type HostAdapter, type PointerOptions } from "@tvui-kit/base";
+import { HostProvider, type HostAdapter, type PointerOptions } from "@tv-ui/base";
 import { solidtv } from "../src";
 
 class KeyboardEventStub extends Event {

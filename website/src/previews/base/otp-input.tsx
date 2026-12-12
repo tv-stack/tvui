@@ -1,5 +1,5 @@
 // Live versions of the examples on docs/base/otp-input.
-import { Box, OtpInput, Text } from "@tvui-kit/base";
+import { Box, OtpInput, Text } from "@tv-ui/base";
 import { usePalette, type Palette } from "./look";
 
 // The cells in the frame theme's colors.

@@ -1,6 +1,6 @@
 import { Show, createSignal, type Element } from "solid-js";
-import { withAlpha } from "@tvui-kit/core";
-import { Box, List, Text, useScrollBar, useTheme, useViewport, type HostNode, type ScrollBarFeature } from "@tvui-kit/component";
+import { withAlpha } from "@tv-ui/core";
+import { Box, List, Text, useScrollBar, useTheme, useViewport, type HostNode, type ScrollBarFeature } from "@tv-ui/component";
 import { Artwork } from "../card";
 import { lineOf, textOf } from "../shared/style";
 
@@ -32,7 +32,7 @@ export interface TitleDetailProps {
   height?: number;
   /**
    * A scroll bar along the screen's right edge, for the pointer and the finger: `scrollBar()` from
-   * `@tvui-kit/component/scroll-bar`. With it, the page (the header and the sections) scrolls by the
+   * `@tv-ui/component/scroll-bar`. With it, the page (the header and the sections) scrolls by the
    * wheel, the bar, a drag and a swipe when it is taller than the screen, and stops where the keys
    * stop; the backdrop stays. Default: the app's default bar (`ScrollBarProvider`'s `bar`), else none:
    * the page then scrolls only as the focus moves.

@@ -3,8 +3,8 @@
 // view (`view` and `onScroll` on the adapter). Nothing here runs per frame: a list says it moved
 // (`scrolled`) when a key, a reveal or the pointer moves it, and the listeners hear it once, after.
 import { ElementNode } from "@solidtv/solid";
-import type { HostView } from "@tvui-kit/base";
-import type { Orientation } from "@tvui-kit/core";
+import type { HostView } from "@tv-ui/base";
+import type { Orientation } from "@tv-ui/core";
 
 /** What @solidtv/solid's list scrolling (withScrolling) keeps on a Row or a Column. */
 export interface ListNode extends ElementNode {

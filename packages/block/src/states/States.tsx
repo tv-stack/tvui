@@ -1,5 +1,5 @@
 import { For, Show, createSignal, onCleanup, untrack, type Element } from "solid-js";
-import { Box, Button, List, Text, useAnnounce, useTheme, useViewport } from "@tvui-kit/component";
+import { Box, Button, List, Text, useAnnounce, useTheme, useViewport } from "@tv-ui/component";
 import { cardSize, type CardVariant } from "../card";
 import { lineOf, textOf } from "../shared/style";
 

@@ -1,6 +1,6 @@
 import { expect, test, vi } from "vitest";
 import { createSignal, flush } from "solid-js";
-import { mount } from "@tvui-kit/adapter-test";
+import { mount } from "@tv-ui/adapter-test";
 import { Radio, RadioGroup } from "./Radio";
 
 const options = ["Wi-Fi", "Ethernet", "Mobile"];

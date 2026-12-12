@@ -5,16 +5,16 @@
 import { Config, loadFonts } from "@solidtv/solid";
 import { useFocusManager } from "@solidtv/solid/primitives";
 import { registerDefaultShaders } from "@solidtv/solid/shaders";
-import { createRendererWith } from "@tvui-kit/adapter-solidtv";
-import { clipboard } from "@tvui-kit/adapter-solidtv/clipboard";
-import { hover } from "@tvui-kit/adapter-solidtv/hover";
-import { image } from "@tvui-kit/adapter-solidtv/image";
-import { overlay } from "@tvui-kit/adapter-solidtv/overlay";
-import { focusScope } from "@tvui-kit/adapter-solidtv/focus-scope";
-import { pasteFiles } from "@tvui-kit/adapter-solidtv/paste-files";
-import { rightClick } from "@tvui-kit/adapter-solidtv/right-click";
-import { scroll } from "@tvui-kit/adapter-solidtv/scroll";
-import { usePointer } from "@tvui-kit/component";
+import { createRendererWith } from "@tv-ui/adapter-solidtv";
+import { clipboard } from "@tv-ui/adapter-solidtv/clipboard";
+import { hover } from "@tv-ui/adapter-solidtv/hover";
+import { image } from "@tv-ui/adapter-solidtv/image";
+import { overlay } from "@tv-ui/adapter-solidtv/overlay";
+import { focusScope } from "@tv-ui/adapter-solidtv/focus-scope";
+import { pasteFiles } from "@tv-ui/adapter-solidtv/paste-files";
+import { rightClick } from "@tv-ui/adapter-solidtv/right-click";
+import { scroll } from "@tv-ui/adapter-solidtv/scroll";
+import { usePointer } from "@tv-ui/component";
 import { Frame, type StageFactory } from "../frame";
 
 export const start: StageFactory = async ({ Preview, theme, target }) => {

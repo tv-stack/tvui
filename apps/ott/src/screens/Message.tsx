@@ -1,5 +1,5 @@
-import { Box, useTheme } from "@tvui-kit/component";
-import { EmptyState, ErrorState } from "@tvui-kit/block/states";
+import { Box, useTheme } from "@tv-ui/component";
+import { EmptyState, ErrorState } from "@tv-ui/block/states";
 import { back, showSection } from "../router";
 import { stage } from "../desktop";
 

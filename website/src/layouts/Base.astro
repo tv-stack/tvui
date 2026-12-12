@@ -32,7 +32,7 @@ interface Props {
   /** A doc page's sidebar and table of contents, for the header's menu drawer. */
   menu?: PageMenu;
 }
-const SITE = "tvui-kit";
+const SITE = "tv-ui";
 const { title, locale, path, translated = LOCALES, detect = true, chrome = true, menu } = Astro.props;
 const t = useT(locale);
 const description = Astro.props.description ?? t("site.description");

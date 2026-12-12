@@ -10,7 +10,7 @@ order: 51
 ## Import
 
 ```tsx
-import { SearchPanel } from "@tvui-kit/block/search";
+import { SearchPanel } from "@tv-ui/block/search";
 ```
 
 ## Usage
@@ -52,7 +52,7 @@ Without a query, show something useful in `results` (popular titles): the headin
 | `autofocus` | `boolean` | `true` | The keyboard takes focus on mount. |
 | `width` | `number` | the stage's width less 128 | `useViewport()` less the theme's `spacing.xl` on each side: 1792 on a TV. |
 | `height` | `number` | `952` | |
-| `scrollBar` | `ScrollBarFeature` | the app's default bar | A scroll bar along the results' right edge, for the pointer and the finger: `scrollBar()` from [`@tvui-kit/component/scroll-bar`](/components/scroll-bar). Without it, the default bar of the nearest [`ScrollBarProvider`](/components/scroll-bar); without that, none. |
+| `scrollBar` | `ScrollBarFeature` | the app's default bar | A scroll bar along the results' right edge, for the pointer and the finger: `scrollBar()` from [`@tv-ui/component/scroll-bar`](/components/scroll-bar). Without it, the default bar of the nearest [`ScrollBarProvider`](/components/scroll-bar); without that, none. |
 
 ## States
 

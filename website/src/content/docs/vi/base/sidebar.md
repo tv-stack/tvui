@@ -5,9 +5,9 @@ group: Base
 order: 32
 ---
 
-`Sidebar` là thanh điều hướng bên không style: các mục của ứng dụng chia nhóm dưới tiêu đề, trang hiện tại được đánh dấu, và các nhánh mở ngay tại chỗ để hiện các mục con. Trên TV nó thường nằm ở mép trái, thu hẹp chỉ còn icon khi người dùng xem nội dung, và mở ra khi focus đi vào (`collapsed="auto"`). Lên và Xuống di chuyển giữa các mục xuyên qua các nhóm, Phải mở một nhánh hoặc rời sidebar về nội dung, và focus đi vào ở trang hiện tại. Bạn tự cho nó giao diện; [Sidebar](/components/sidebar) trong `@tvui-kit/component` là cùng thanh đó với giao diện của theme.
+`Sidebar` là thanh điều hướng bên không style: các mục của ứng dụng chia nhóm dưới tiêu đề, trang hiện tại được đánh dấu, và các nhánh mở ngay tại chỗ để hiện các mục con. Trên TV nó thường nằm ở mép trái, thu hẹp chỉ còn icon khi người dùng xem nội dung, và mở ra khi focus đi vào (`collapsed="auto"`). Lên và Xuống di chuyển giữa các mục xuyên qua các nhóm, Phải mở một nhánh hoặc rời sidebar về nội dung, và focus đi vào ở trang hiện tại. Bạn tự cho nó giao diện; [Sidebar](/components/sidebar) trong `@tv-ui/component` là cùng thanh đó với giao diện của theme.
 
-Việc trải phẳng cây các nhánh đang mở (`flattenTree`, `treePath`) và câu đọc lên (`treeItemLabel`) là hàm thuần trong `@tvui-kit/core`.
+Việc trải phẳng cây các nhánh đang mở (`flattenTree`, `treePath`) và câu đọc lên (`treeItemLabel`) là hàm thuần trong `@tv-ui/core`.
 
 ## Import
 
@@ -18,7 +18,7 @@ import {
   type SidebarItem,
   type SidebarItemState,
   type SidebarProps,
-} from "@tvui-kit/base";
+} from "@tv-ui/base";
 ```
 
 ## Cách dùng
@@ -199,7 +199,7 @@ Khi thu lại, các nhãn mờ dần và các nhánh hiện như đang đóng; t
 
 Với `side="right"`, Trái và Phải đổi chỗ cho nhau. Focus đi vào sidebar ở trang hiện tại.
 
-Khi con trỏ đang được dùng với một adapter ẩn dáng focus (`focusVisible` với `@tvui-kit/adapter-solidtv`), trạng thái `focused` của mỗi hàng cũng không được vẽ. Focus vẫn ở nguyên chỗ, và phím kế tiếp vẽ lại nó (xem [Host components](/base/host#dáng-focus-khi-dùng-con-trỏ)).
+Khi con trỏ đang được dùng với một adapter ẩn dáng focus (`focusVisible` với `@tv-ui/adapter-solidtv`), trạng thái `focused` của mỗi hàng cũng không được vẽ. Focus vẫn ở nguyên chỗ, và phím kế tiếp vẽ lại nó (xem [Host components](/base/host#dáng-focus-khi-dùng-con-trỏ)).
 
 ## Chuột và con trỏ
 

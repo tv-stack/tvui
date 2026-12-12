@@ -1,5 +1,5 @@
 import { omit, type Element } from "solid-js";
-import { Box, Text, Spinner as BaseSpinner, useMeasureText, type Color, type OmitProps, type SpinnerProps as BaseSpinnerProps } from "@tvui-kit/base";
+import { Box, Text, Spinner as BaseSpinner, useMeasureText, type Color, type OmitProps, type SpinnerProps as BaseSpinnerProps } from "@tv-ui/base";
 import { useTheme } from "../theme";
 
 export type SpinnerSize = "sm" | "md" | "lg";

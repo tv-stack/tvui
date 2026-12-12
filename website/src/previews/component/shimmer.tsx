@@ -1,6 +1,6 @@
 // Live versions of the examples on docs/component/shimmer.
 import { Show, createSignal, onCleanup } from "solid-js";
-import { Box, Button, List, Shimmer, Text } from "@tvui-kit/component";
+import { Box, Button, List, Shimmer, Text } from "@tv-ui/component";
 
 export const usage = () => <Shimmer>Thinking…</Shimmer>;
 

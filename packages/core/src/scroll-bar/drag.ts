@@ -1,6 +1,6 @@
 // The arithmetic of drag scrolling: when a press becomes a drag, where the content goes while it
 // follows the pointer, how fast it was going on release, how far inertia carries it, and the item a
-// snapping list settles on. Pure; part of `@tvui-kit/core/scroll-bar`.
+// snapping list settles on. Pure; part of `@tv-ui/core/scroll-bar`.
 import { maxScroll, type ScrollMetrics } from "./index";
 
 /** How far, in stage pixels, a press moves before it is a drag (and no longer a click). */

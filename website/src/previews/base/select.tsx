@@ -1,6 +1,6 @@
 // Live versions of the examples on docs/base/select.
-import { Box, Select, Text } from "@tvui-kit/base";
-import { selectSearch } from "@tvui-kit/base/select/search";
+import { Box, Select, Text } from "@tv-ui/base";
+import { selectSearch } from "@tv-ui/base/select/search";
 import { selectLook, useLook, usePalette, type Palette } from "./look";
 
 // The field: the preview look, its value at the start and the chevron at the end.

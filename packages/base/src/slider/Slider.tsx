@@ -13,10 +13,10 @@ import {
   type Color,
   type RangeScale,
   type SliderValue,
-} from "@tvui-kit/core";
+} from "@tv-ui/core";
 import { Box, Focusable, Text, useAnnounce, useMeasureText, type FocusableProps, type HostKeyEvent, type HostPointerEvent, type HostPointerUpEvent, type OmitProps, useFocusVisible } from "../host";
 
-export type { SliderValue, RangeScale } from "@tvui-kit/core";
+export type { SliderValue, RangeScale } from "@tv-ui/core";
 
 export interface SliderStateProps {
   /** Controlled value: a number, or `[from, to]` for a range with two thumbs. */

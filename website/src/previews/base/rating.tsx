@@ -1,7 +1,7 @@
 // Live versions of the examples on docs/base/rating.
 import { createSignal } from "solid-js";
-import type { BoxStyleSheet } from "@tvui-kit/base";
-import { Box, Rating, RatingPip, Text } from "@tvui-kit/base";
+import type { BoxStyleSheet } from "@tv-ui/base";
+import { Box, Rating, RatingPip, Text } from "@tv-ui/base";
 import { usePalette, type Palette } from "./look";
 
 const ring = (p: Palette): BoxStyleSheet => ({

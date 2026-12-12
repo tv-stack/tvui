@@ -10,11 +10,11 @@ order: 41
 ## Import
 
 ```tsx
-import { Icon } from "@tvui-kit/base";
-import { heart, play } from "@tvui-kit/base/icons";
+import { Icon } from "@tv-ui/base";
+import { heart, play } from "@tv-ui/base/icons";
 ```
 
-`@tvui-kit/base/icons` chứa 105 icon của kit, mỗi icon một export riêng, nên app chỉ mang theo những icon nó import; xem [Icon](/components/icon#bộ-icon) có style để biết danh sách. Icon vẽ qua module image của adapter (xem [Adapter](#adapter)).
+`@tv-ui/base/icons` chứa 105 icon của kit, mỗi icon một export riêng, nên app chỉ mang theo những icon nó import; xem [Icon](/components/icon#bộ-icon) có style để biết danh sách. Icon vẽ qua module image của adapter (xem [Adapter](#adapter)).
 
 ## Cách dùng
 
@@ -31,7 +31,7 @@ import { heart, play } from "@tvui-kit/base/icons";
 
 ### Icon của riêng bạn
 
-Một icon là `IconData`: `{ body, viewBox? }`, các phần tử SVG của một icon nét trên hình vuông 24 đơn vị (hoặc `viewBox`). `iconSvg(icon, options)` từ `@tvui-kit/core` biến nó thành một tài liệu SVG hoàn chỉnh, và `svgDataUrl(svg)` thành một địa chỉ, cho renderer của riêng bạn.
+Một icon là `IconData`: `{ body, viewBox? }`, các phần tử SVG của một icon nét trên hình vuông 24 đơn vị (hoặc `viewBox`). `iconSvg(icon, options)` từ `@tv-ui/core` biến nó thành một tài liệu SVG hoàn chỉnh, và `svgDataUrl(svg)` thành một địa chỉ, cho renderer của riêng bạn.
 
 ```tsx
 const subtitles: IconData = {
@@ -74,7 +74,7 @@ Icon không được đọc. Một nút chỉ có icon cần `label` của riên
 
 ## Adapter
 
-`Icon` vẽ qua component `Image` tuỳ chọn của host contract với `svg` được bật và màu làm tint, và quay bằng transition `rotation` (thuộc [Box](/base/host#box) từ bản này). Với `@tvui-kit/adapter-solidtv`, hãy thêm module `image`; renderer raster hoá SVG ở kích thước được vẽ, nên nó luôn sắc nét. Không hỗ trợ ảnh, icon là một box rỗng bằng kích thước của nó.
+`Icon` vẽ qua component `Image` tuỳ chọn của host contract với `svg` được bật và màu làm tint, và quay bằng transition `rotation` (thuộc [Box](/base/host#box) từ bản này). Với `@tv-ui/adapter-solidtv`, hãy thêm module `image`; renderer raster hoá SVG ở kích thước được vẽ, nên nó luôn sắc nét. Không hỗ trợ ảnh, icon là một box rỗng bằng kích thước của nó.
 
 ## Theme token
 

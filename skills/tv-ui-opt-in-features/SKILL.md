@@ -1,11 +1,11 @@
 ---
-name: tvui-opt-in-features
-description: Keep optional features of tvui opt-in so an app that does not use them pays no bundle size - separate modules, subpath exports in package.json, sideEffects false, adapter extensions through createRendererWith, and the size check in scripts/size-check.mjs. Use when adding a feature that not every app needs (a menu, search, an icon set, an editing mode, an adapter capability), when adding a package export, or when pnpm size fails.
+name: tv-ui-opt-in-features
+description: Keep optional features of tv-ui opt-in so an app that does not use them pays no bundle size - separate modules, subpath exports in package.json, sideEffects false, adapter extensions through createRendererWith, and the size check in scripts/size-check.mjs. Use when adding a feature that not every app needs (a menu, search, an icon set, an editing mode, an adapter capability), when adding a package export, or when pnpm size fails.
 ---
 
 # Opt-in features cost nothing until imported
 
-A TV app ships to low-power devices, so every byte counts. The rule in tvui: **an app that does not
+A TV app ships to low-power devices, so every byte counts. The rule in tv-ui: **an app that does not
 import a feature ships none of its code.** The size check in `scripts/size-check.mjs` enforces this.
 
 ## How the build makes it possible
@@ -18,9 +18,9 @@ import a feature ships none of its code.** The size check in `scripts/size-check
   `./dist/<path>.js` is built from `src/<path>.ts` or `.tsx`. **Adding a subpath = adding one entry
   to `exports`.** Nothing else in the build changes.
 - Vitest resolves subpaths from source through the aliases in `vitest.config.js`: a folder with an
-  `index` in core, base and component (`@tvui-kit/base/select/search` ->
+  `index` in core, base and component (`@tv-ui/base/select/search` ->
   `packages/base/src/select/search/index`), a file in the adapter
-  (`@tvui-kit/adapter-solidtv/image` -> `packages/adapter-solidtv/src/image`). `pnpm typecheck`
+  (`@tv-ui/adapter-solidtv/image` -> `packages/adapter-solidtv/src/image`). `pnpm typecheck`
   resolves them the same way through the `paths` in `tsconfig.source.json`. Follow that shape and
   tests and the type check find the new subpath with no config change.
 
@@ -29,17 +29,17 @@ import a feature ships none of its code.** The size check in `scripts/size-check
 | What is optional                                  | Shape                                                                                                                                 | Example                                                                                                         |
 | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
 | A whole component                                 | Its own folder, exported from the package index. Tree shaking drops it when unused; list it in the size check.                        | `packages/component/src/tag/`                                                                                   |
-| A feature of a component (a menu, a search field) | A subpath module that exports a factory; the component takes the factory's result as a prop.                                          | `@tvui-kit/component/select/search`: `<Select search={selectSearch()} />`                                       |
-| A feature of the Input                            | A `TextFieldExtension` factory, passed in `extensions`.                                                                               | `@tvui-kit/component/input/context-menu`: `<Input extensions={[contextMenu()]} />`                              |
+| A feature of a component (a menu, a search field) | A subpath module that exports a factory; the component takes the factory's result as a prop.                                          | `@tv-ui/component/select/search`: `<Select search={selectSearch()} />`                                       |
+| A feature of the Input                            | A `TextFieldExtension` factory, passed in `extensions`.                                                                               | `@tv-ui/component/input/context-menu`: `<Input extensions={[contextMenu()]} />`                              |
 | Large data (icons)                                | A subpath with one named export per item, re-exported by base and component.                                                          | `packages/core/src/icons/index.ts`, `packages/base/src/icons/index.ts`, `packages/component/src/icons/index.ts` |
-| Data a component takes as a prop (keyboard layouts) | A core subpath folder with one module per item, re-exported by base and component subpaths; the component's default data stays in its core module. | `@tvui-kit/core/keyboard-layouts`, `@tvui-kit/base/keyboard/layouts`, `@tvui-kit/component/keyboard/layouts` |
-| Drawing a component needs only for some data (key icons) | A subpath plug-in passed as a prop, or carried by the data itself (a base-level wrapper of the core data adds it); the core data stays plain. | `@tvui-kit/base/keyboard/icons`: `keyIcon`, `withKeyIcons(layout)`; `alphanumericGridLayout` of `@tvui-kit/base/keyboard/layouts` |
-| Core logic only an opt-in feature uses            | A core subpath folder.                                                                                                                | `@tvui-kit/core/edit-commands`, `@tvui-kit/core/text-tokens`, `@tvui-kit/core/grid-edit`                        |
-| A feature many components take (a scroll bar)    | Core, base and component subpaths; the components take a factory's result through a type-only prop (`ScrollBarFeature` in `packages/base/src/list/List.tsx`) and render the plain structure without it. It needs an adapter extension too. | `@tvui-kit/component/scroll-bar`: `<CardGrid scrollBar={scrollBar()} />` (a row draws a bar only with `horizontal: true`), `<ScrollBarProvider enabled bar={scrollBar()}>` as the runtime switch and the default bar every block's list draws (read with `useScrollBar`, from its own module `packages/base/src/list/default-scroll-bar.ts`, so an app with no block pays nothing), with `createRendererWith([scroll])`; press-and-drag with `scrollBar({ drag: true })` and `createRendererWith([scroll, dragScroll])`; a finger on a phone with `createRendererWith([scroll, dragScroll, touch])` |
+| Data a component takes as a prop (keyboard layouts) | A core subpath folder with one module per item, re-exported by base and component subpaths; the component's default data stays in its core module. | `@tv-ui/core/keyboard-layouts`, `@tv-ui/base/keyboard/layouts`, `@tv-ui/component/keyboard/layouts` |
+| Drawing a component needs only for some data (key icons) | A subpath plug-in passed as a prop, or carried by the data itself (a base-level wrapper of the core data adds it); the core data stays plain. | `@tv-ui/base/keyboard/icons`: `keyIcon`, `withKeyIcons(layout)`; `alphanumericGridLayout` of `@tv-ui/base/keyboard/layouts` |
+| Core logic only an opt-in feature uses            | A core subpath folder.                                                                                                                | `@tv-ui/core/edit-commands`, `@tv-ui/core/text-tokens`, `@tv-ui/core/grid-edit`                        |
+| A feature many components take (a scroll bar)    | Core, base and component subpaths; the components take a factory's result through a type-only prop (`ScrollBarFeature` in `packages/base/src/list/List.tsx`) and render the plain structure without it. It needs an adapter extension too. | `@tv-ui/component/scroll-bar`: `<CardGrid scrollBar={scrollBar()} />` (a row draws a bar only with `horizontal: true`), `<ScrollBarProvider enabled bar={scrollBar()}>` as the runtime switch and the default bar every block's list draws (read with `useScrollBar`, from its own module `packages/base/src/list/default-scroll-bar.ts`, so an app with no block pays nothing), with `createRendererWith([scroll])`; press-and-drag with `scrollBar({ drag: true })` and `createRendererWith([scroll, dragScroll])`; a finger on a phone with `createRendererWith([scroll, dragScroll, touch])` |
 | An adapter capability (overlays, images, hover)   | An optional member of `HostAdapter` (`packages/base/src/host/types.ts`), added by a `HostAdapterExtension` in its own adapter module. | `packages/adapter-solidtv/src/image.tsx`, installed with `createRendererWith([image])`                          |
-| A look that follows the input in use (the focus ring hidden under the pointer) | A pointer extension (`pointerExtension` in `packages/adapter-solidtv/src/pointer-extension.ts`) in its own module: it runs only with `usePointer`. | `@tvui-kit/adapter-solidtv/focus-visible` (`focusVisible`); the size check allows `focus-visible.js` only in `scripts/size/focus-visible.tsx` |
-| Work the host's own components would run for every app (focus brought into view, what part of a node shows) | A `HostAdapterExtension` in its own module that fills `listHooks` (`packages/adapter-solidtv/src/list-hooks.ts`); the host calls each hook only if it is set. An extension that needs it applies it itself. | `@tvui-kit/adapter-solidtv/reveal` (`reveal`, with `view` and `onScroll`), which `scroll` applies; the size check keeps `reveal.js` and `view.js` out of the plain apps (`scripts/size/reveal.tsx` measures it) |
-| A behaviour of another extension (where the remote goes after a pointer scroll) | A `HostAdapterExtension` in its own module that sets a hook of the extension it follows; put it after that one. | `@tvui-kit/adapter-solidtv/focus-entry`: `createRendererWith([scroll, nearestVisible])` sets the key entry of `scroll` (`setKeyEntry`); the size check allows `focus-entry.js` only in `scripts/size/focus-entry.tsx` |
+| A look that follows the input in use (the focus ring hidden under the pointer) | A pointer extension (`pointerExtension` in `packages/adapter-solidtv/src/pointer-extension.ts`) in its own module: it runs only with `usePointer`. | `@tv-ui/adapter-solidtv/focus-visible` (`focusVisible`); the size check allows `focus-visible.js` only in `scripts/size/focus-visible.tsx` |
+| Work the host's own components would run for every app (focus brought into view, what part of a node shows) | A `HostAdapterExtension` in its own module that fills `listHooks` (`packages/adapter-solidtv/src/list-hooks.ts`); the host calls each hook only if it is set. An extension that needs it applies it itself. | `@tv-ui/adapter-solidtv/reveal` (`reveal`, with `view` and `onScroll`), which `scroll` applies; the size check keeps `reveal.js` and `view.js` out of the plain apps (`scripts/size/reveal.tsx` measures it) |
+| A behaviour of another extension (where the remote goes after a pointer scroll) | A `HostAdapterExtension` in its own module that sets a hook of the extension it follows; put it after that one. | `@tv-ui/adapter-solidtv/focus-entry`: `createRendererWith([scroll, nearestVisible])` sets the key entry of `scroll` (`setKeyEntry`); the size check allows `focus-entry.js` only in `scripts/size/focus-entry.tsx` |
 
 Rules for each shape:
 
@@ -48,7 +48,7 @@ Rules for each shape:
 - Base and component each have their own subpath when both have a version: the base one holds
   behavior, the component one wraps it with the theme (`packages/base/src/select/search/index.tsx`
   and `packages/component/src/select/search/index.tsx`). Inside base or component, import a
-  sibling subpath through the package name (`import { menuKeys } from "@tvui-kit/base/select/search"`)
+  sibling subpath through the package name (`import { menuKeys } from "@tv-ui/base/select/search"`)
   so it stays external and is not bundled twice.
 - An optional host capability is optional in `HostAdapter` (`Overlay?`, `Image?`, `FocusScope?`,
   `clipboard?`). Kit code checks it (`useHasImages()`) and falls back (Avatar shows initials,
@@ -56,7 +56,7 @@ Rules for each shape:
   `(adapter: HostAdapter) => HostAdapter`, in its own file and its own `package.json` export.
   Document it in its header comment: `// Opt-in: createRendererWith([image], options, target)`.
 - Comment the subpath's `index` with how to use it, as the existing ones do:
-  `// The icon set: import { play, search } from "@tvui-kit/base/icons". Each icon is its own export, ...`.
+  `// The icon set: import { play, search } from "@tv-ui/base/icons". Each icon is its own export, ...`.
 
 ## Add the subpath to package.json
 
@@ -117,8 +117,8 @@ When you add an optional feature:
 
 ## Blocks
 
-`@tvui-kit/block` has one subpath per block (`@tvui-kit/block/rail`), each listed in `exports`, and
-optional block behavior is a subpath of its block (`@tvui-kit/block/player-controls/pointer-seek`,
+`@tv-ui/block` has one subpath per block (`@tv-ui/block/rail`), each listed in `exports`, and
+optional block behavior is a subpath of its block (`@tv-ui/block/player-controls/pointer-seek`,
 passed in through a prop such as `timelineExtensions`). The size check bundles one app per block,
 `scripts/size/block-<name>.tsx`:
 

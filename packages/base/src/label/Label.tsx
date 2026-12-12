@@ -1,5 +1,5 @@
 import { For, Show, createMemo, omit } from "solid-js";
-import { highlightRuns, maskText, wrapLines, type Color } from "@tvui-kit/core";
+import { highlightRuns, maskText, wrapLines, type Color } from "@tv-ui/core";
 import { Box, Text, useMeasureText, type BoxProps, type OmitProps } from "../host";
 
 /** A piece of a drawn line: which part of the label it comes from, and whether it matched the highlight. */

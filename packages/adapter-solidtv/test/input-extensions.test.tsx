@@ -3,10 +3,10 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { flush } from "solid-js";
 import { ElementNode, activeElement } from "@solidtv/solid";
-import { Box, Input, extendAdapter, type HostPasteData, type TextField } from "@tvui-kit/base";
-import { contextMenu } from "@tvui-kit/base/input/context-menu";
-import { touchMenu } from "@tvui-kit/base/input/touch-menu";
-import { createTokenTable, tokens } from "@tvui-kit/base/input/tokens";
+import { Box, Input, extendAdapter, type HostPasteData, type TextField } from "@tv-ui/base";
+import { contextMenu } from "@tv-ui/base/input/context-menu";
+import { touchMenu } from "@tv-ui/base/input/touch-menu";
+import { createTokenTable, tokens } from "@tv-ui/base/input/tokens";
 import { solidtv } from "../src";
 import { overlay } from "../src/overlay";
 import { rightClick } from "../src/right-click";

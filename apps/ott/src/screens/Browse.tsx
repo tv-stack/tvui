@@ -1,7 +1,7 @@
 import { Show, createSignal, onCleanup } from "solid-js";
-import { Box } from "@tvui-kit/component";
-import { CardGrid } from "@tvui-kit/block/grid";
-import { LoadingState } from "@tvui-kit/block/states";
+import { Box } from "@tv-ui/component";
+import { CardGrid } from "@tv-ui/block/grid";
+import { LoadingState } from "@tv-ui/block/states";
 import { movies, series, type Title } from "../data";
 import { paths, push } from "../router";
 import { Shell } from "./Shell";

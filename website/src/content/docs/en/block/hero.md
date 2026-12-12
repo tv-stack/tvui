@@ -10,7 +10,7 @@ order: 43
 ## Import
 
 ```tsx
-import { HeroBanner, metaLine } from "@tvui-kit/block/hero";
+import { HeroBanner, metaLine } from "@tv-ui/block/hero";
 ```
 
 ## Usage

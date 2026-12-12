@@ -1,7 +1,7 @@
 // Live versions of the examples on docs/block/keyboard.
 import { createSignal } from "solid-js";
-import { Box, Text, useTheme } from "@tvui-kit/component";
-import { OnScreenKeyboard } from "@tvui-kit/block/keyboard";
+import { Box, Text, useTheme } from "@tv-ui/component";
+import { OnScreenKeyboard } from "@tv-ui/block/keyboard";
 
 export const usage = () => {
   const theme = useTheme();

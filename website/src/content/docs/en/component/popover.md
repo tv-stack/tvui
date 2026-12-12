@@ -12,7 +12,7 @@ On a TV the remote moves into the popover when it opens and stays there; **Back*
 ## Import
 
 ```tsx
-import { Popover, useOverlay } from "@tvui-kit/component";
+import { Popover, useOverlay } from "@tv-ui/component";
 ```
 
 ## Usage
@@ -269,7 +269,7 @@ Focus moves into the popover when it opens: its `title` is announced (or `announ
 
 ## Adapters
 
-It needs `Overlay`, `FocusScope` and `bounds` (where the button is on the stage) from the adapter: the `overlay` and `focusScope` modules of `@tvui-kit/adapter-solidtv` (bounds are built in). `rightClick` adds right clicks for `openAt`, `hover` reports the pointer passing over a focusable (`onHover`).
+It needs `Overlay`, `FocusScope` and `bounds` (where the button is on the stage) from the adapter: the `overlay` and `focusScope` modules of `@tv-ui/adapter-solidtv` (bounds are built in). `rightClick` adds right clicks for `openAt`, `hover` reports the pointer passing over a focusable (`onHover`).
 
 ## Theme tokens
 

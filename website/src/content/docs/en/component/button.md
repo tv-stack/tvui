@@ -10,7 +10,7 @@ The styled `Button` is the base [Button](/base/button) with a complete look: the
 ## Import
 
 ```tsx
-import { Button } from "@tvui-kit/component";
+import { Button } from "@tv-ui/component";
 ```
 
 ## Usage
@@ -113,7 +113,7 @@ On focus the announcer reads `label`, or the button text when there is no `label
 
 ## Adapters
 
-Works on every adapter: it is built only from [host components](/base/host) and theme tokens. Under `@tvui-kit/adapter-solidtv`, the rounded corners and border draw through @solidtv/solid's default shaders, which the app registers at startup (`registerDefaultShaders`).
+Works on every adapter: it is built only from [host components](/base/host) and theme tokens. Under `@tv-ui/adapter-solidtv`, the rounded corners and border draw through @solidtv/solid's default shaders, which the app registers at startup (`registerDefaultShaders`).
 
 ## Theme tokens
 

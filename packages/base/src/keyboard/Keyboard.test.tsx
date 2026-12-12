@@ -1,11 +1,11 @@
 import { flush } from "solid-js";
 import { expect, test, vi } from "vitest";
-import { mount, type TestHost } from "@tvui-kit/adapter-test";
-import { actionKey, chars, qwertyLayout, symbolsLayout, symbolsMoreLayout, type KeyboardLayout } from "@tvui-kit/core";
-import { alphanumericGridLayout as coreGrid } from "@tvui-kit/core/keyboard-layouts";
-import { space } from "@tvui-kit/core/icons";
-import { alphanumericGridLayout, vietnameseLayout } from "@tvui-kit/base/keyboard/layouts";
-import { keyIcon, withKeyIcons } from "@tvui-kit/base/keyboard/icons";
+import { mount, type TestHost } from "@tv-ui/adapter-test";
+import { actionKey, chars, qwertyLayout, symbolsLayout, symbolsMoreLayout, type KeyboardLayout } from "@tv-ui/core";
+import { alphanumericGridLayout as coreGrid } from "@tv-ui/core/keyboard-layouts";
+import { space } from "@tv-ui/core/icons";
+import { alphanumericGridLayout, vietnameseLayout } from "@tv-ui/base/keyboard/layouts";
+import { keyIcon, withKeyIcons } from "@tv-ui/base/keyboard/icons";
 import { HostList } from "../host";
 import { Input } from "../input";
 import { Keyboard, createKeyboardTarget, type KeyboardProps } from "./Keyboard";
@@ -327,7 +327,7 @@ test("icons are opt-in: keyIcon, or a layout made with withKeyIcons, draws them;
   expect(image.props.width).toBe(30);
   expect(image.props.color).toBe("#123456ff");
   expect(spaceKey(prop.root).find((n) => n.kind === "text")).toBeUndefined();
-  // A layout that brings its own: withKeyIcons, and the grid of @tvui-kit/base/keyboard/layouts.
+  // A layout that brings its own: withKeyIcons, and the grid of @tv-ui/base/keyboard/layouts.
   const own = await mount(() => <Keyboard layouts={[withKeyIcons(withIcon)]} />);
   expect(spaceKey(own.root).find((n) => n.kind === "image")).toBeDefined();
   for (const layout of [alphanumericGridLayout, coreGrid]) {

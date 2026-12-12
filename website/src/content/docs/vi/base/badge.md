@@ -10,7 +10,7 @@ order: 43
 ## Import
 
 ```tsx
-import { Badge } from "@tvui-kit/base";
+import { Badge } from "@tv-ui/base";
 ```
 
 ## Cách dùng
@@ -77,7 +77,7 @@ Mọi prop của [Box](/base/host#box) trừ `children`, `width` và `height`, c
 | `paddingX` | `number` | 25% của `size` | Khoảng trống mỗi bên chữ. |
 | `motion` | `Motion` | tức thì | Cách nó hiện ra và thu lại. |
 
-`badgeText(count, max?)` từ `@tvui-kit/core` cho chữ mà một con số hiện ra (`""`, `"7"`, `"99+"`).
+`badgeText(count, max?)` từ `@tv-ui/core` cho chữ mà một con số hiện ra (`""`, `"7"`, `"99+"`).
 
 ## Focus và phím remote
 
@@ -89,7 +89,7 @@ Không có: lượt bấm tới thứ nó nằm trên.
 
 ## Trợ năng
 
-Badge chỉ được vẽ, không được đọc. Thêm điều nó nói vào label của control mà nó thuộc về: `badgeLabel(count, max?, noun?)` từ `@tvui-kit/core` cho `"3 new"` hoặc `"more than 99 new"`, và `""` khi không có.
+Badge chỉ được vẽ, không được đọc. Thêm điều nó nói vào label của control mà nó thuộc về: `badgeLabel(count, max?, noun?)` từ `@tv-ui/core` cho `"3 new"` hoặc `"more than 99 new"`, và `""` khi không có.
 
 ## Adapter
 

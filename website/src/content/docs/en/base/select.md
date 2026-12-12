@@ -5,19 +5,19 @@ group: Base
 order: 19
 ---
 
-`Select` is an unstyled select: a focusable field that shows the chosen option, and a menu of options that **OK**, a click or a tap opens in the adapter's overlay. In the menu the D-pad moves, **OK** chooses, and **Back** closes it; focus goes back to the field. The field's look comes from `style`, the menu's from `look`, and `renderValue` and `renderItem` draw their content your own way. The options, search, type-ahead and the announcements come from `@tvui-kit/core` (`flattenSelect`, `filterSelect`, `typeahead`, `selectLabel`), which has no Solid in it.
+`Select` is an unstyled select: a focusable field that shows the chosen option, and a menu of options that **OK**, a click or a tap opens in the adapter's overlay. In the menu the D-pad moves, **OK** chooses, and **Back** closes it; focus goes back to the field. The field's look comes from `style`, the menu's from `look`, and `renderValue` and `renderItem` draw their content your own way. The options, search, type-ahead and the announcements come from `@tv-ui/core` (`flattenSelect`, `filterSelect`, `typeahead`, `selectLabel`), which has no Solid in it.
 
 ## Import
 
 ```tsx
-import { Select } from "@tvui-kit/base";
+import { Select } from "@tv-ui/base";
 ```
 
-The menu needs the adapter's overlay. With `@tvui-kit/adapter-solidtv`:
+The menu needs the adapter's overlay. With `@tv-ui/adapter-solidtv`:
 
 ```tsx
-import { createRendererWith } from "@tvui-kit/adapter-solidtv";
-import { overlay } from "@tvui-kit/adapter-solidtv/overlay";
+import { createRendererWith } from "@tv-ui/adapter-solidtv";
+import { overlay } from "@tv-ui/adapter-solidtv/overlay";
 
 const { render } = createRendererWith([overlay]);
 ```
@@ -41,12 +41,12 @@ const { render } = createRendererWith([overlay]);
 
 ### Search
 
-`search` takes a function that draws the menu's search field. `selectSearch()` from `@tvui-kit/base/select/search` draws a base [Input](/base/input); the module is opt-in, so a select without search carries no text field:
+`search` takes a function that draws the menu's search field. `selectSearch()` from `@tv-ui/base/select/search` draws a base [Input](/base/input); the module is opt-in, so a select without search carries no text field:
 
 <tv-preview name="base/select/search"></tv-preview>
 
 ```tsx
-import { selectSearch } from "@tvui-kit/base/select/search";
+import { selectSearch } from "@tv-ui/base/select/search";
 
 <Select
   label="Country"
@@ -177,7 +177,7 @@ Every [Focusable](/base/host#focusable) prop except `children`, `onPress`, `onKe
 - **Enter** / OK chooses the focused option. Letters jump the same way as on the field, or with `search`, type into the search.
 - **Back** / **Escape** closes the menu without a change. Focus goes back to the field when the menu closes.
 
-While the pointer is in use under an adapter that hides the focus look (`focusVisible` under `@tvui-kit/adapter-solidtv`), the focused option's `focusColor` and `focusTextColor` (and `focused` in `renderItem`) is not drawn either. The focus stays where it is, and the next key draws it again (see [Host components](/base/host#the-focus-look-under-the-pointer)).
+While the pointer is in use under an adapter that hides the focus look (`focusVisible` under `@tv-ui/adapter-solidtv`), the focused option's `focusColor` and `focusTextColor` (and `focused` in `renderItem`) is not drawn either. The focus stays where it is, and the next key draws it again (see [Host components](/base/host#the-focus-look-under-the-pointer)).
 
 ## Mouse and pointer
 

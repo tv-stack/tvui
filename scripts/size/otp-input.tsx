@@ -1,6 +1,6 @@
 // The styled Input and a styled OtpInput: what the one-time-code modules cost.
-import { createRenderer } from "@tvui-kit/adapter-solidtv";
-import { Input, OtpInput } from "@tvui-kit/component";
+import { createRenderer } from "@tv-ui/adapter-solidtv";
+import { Input, OtpInput } from "@tv-ui/component";
 
 createRenderer().render(() => (
   <>

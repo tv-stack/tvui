@@ -2,7 +2,7 @@
 import { createRenderEffect, omit, runWithOwner, untrack, type Element } from "solid-js";
 import { Config, ElementNode, isFocused } from "@solidtv/solid";
 import { Column, Row, VirtualColumn, VirtualRow } from "@solidtv/solid/primitives";
-import type { BoxProps, FocusableProps, ListProps, TextProps, VirtualListProps } from "@tvui-kit/base";
+import type { BoxProps, FocusableProps, ListProps, TextProps, VirtualListProps } from "@tv-ui/base";
 import { toNodeProps } from "./translate";
 import { toHostKey, type KeyLike } from "./text";
 import { setPressTarget, takeOffered, type PressTarget } from "./press";

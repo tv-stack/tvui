@@ -1,5 +1,5 @@
 import { createSignal, omit, type Accessor, type Element, type Setter } from "solid-js";
-import { type OmitProps, AlertDialog as BaseAlertDialog, useOverlay, type AlertDialogProps as BaseAlertDialogProps, type CloseReason, type HostNode } from "@tvui-kit/base";
+import { type OmitProps, AlertDialog as BaseAlertDialog, useOverlay, type AlertDialogProps as BaseAlertDialogProps, type CloseReason, type HostNode } from "@tv-ui/base";
 import { useTheme } from "../theme";
 import { Button } from "../button";
 import { Panel, scrimColor } from "../overlay";

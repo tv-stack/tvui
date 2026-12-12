@@ -1,8 +1,8 @@
 // The hover extension: a mouse (or a TV remote's pointer) that moves over a kit Focusable without
 // pressing reaches its `onHover`, and `onHover(null)` when it leaves. Opt-in:
-// `createRendererWith([hover], options, target)`, from `@tvui-kit/adapter-solidtv/hover`.
+// `createRendererWith([hover], options, target)`, from `@tv-ui/adapter-solidtv/hover`.
 import { runWithOwner } from "solid-js";
-import type { FocusableProps } from "@tvui-kit/base";
+import type { FocusableProps } from "@tv-ui/base";
 import { focusableAt, pointerExtension } from "./pointer-extension";
 
 export const hover = pointerExtension((root, options) => {

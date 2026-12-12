@@ -15,7 +15,7 @@ import {
   createSlider,
   type SliderState,
   type SliderValue,
-} from "@tvui-kit/base";
+} from "@tv-ui/base";
 ```
 
 ## Usage
@@ -155,7 +155,7 @@ Takes the state props (`value`, `defaultValue`, `onValueChange`, `onValueCommit`
 | `press(ratio)`, `drag(ratio)`, `release(canceled?)` | A pointer at a place along the track (0 to 1). |
 | `switchThumb()` | A range's OK. |
 
-`announce` is called with the new value after each key step. The value logic (snapping, steps, ranges that never cross, the log scale, key repeat) is in `@tvui-kit/core`: `snapToStep`, `stepBy`, `valueToRatio`, `ratioToValue`, `rangeKeySteps`, `repeatSteps`, `moveThumb`, `nearestThumb`, `sliderLabel`. It has no Solid in it.
+`announce` is called with the new value after each key step. The value logic (snapping, steps, ranges that never cross, the log scale, key repeat) is in `@tv-ui/core`: `snapToStep`, `stepBy`, `valueToRatio`, `ratioToValue`, `rangeKeySteps`, `repeatSteps`, `moveThumb`, `nearestThumb`, `sliderLabel`. It has no Solid in it.
 
 ## States
 
@@ -176,7 +176,7 @@ The thumb the remote moves, and a thumb being dragged, are passed to `thumb` as 
 | **Home** / **End** | To `min` / `max`. |
 | **Enter** / OK | A range: switches the active thumb. |
 
-While the pointer is in use under an adapter that hides the focus look (`focusVisible` under `@tvui-kit/adapter-solidtv`), the active thumb's `thumbFocusColor` (and `active` in `thumb`) is not drawn either. The focus stays where it is, and the next key draws it again (see [Host components](/base/host#the-focus-look-under-the-pointer)).
+While the pointer is in use under an adapter that hides the focus look (`focusVisible` under `@tv-ui/adapter-solidtv`), the active thumb's `thumbFocusColor` (and `active` in `thumb`) is not drawn either. The focus stays where it is, and the next key draws it again (see [Host components](/base/host#the-focus-look-under-the-pointer)).
 
 ## Mouse and pointer
 

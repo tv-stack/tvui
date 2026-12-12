@@ -1,6 +1,6 @@
 // The styled Input and a styled NumberInput: what the number-input modules cost.
-import { createRenderer } from "@tvui-kit/adapter-solidtv";
-import { Input, NumberInput } from "@tvui-kit/component";
+import { createRenderer } from "@tv-ui/adapter-solidtv";
+import { Input, NumberInput } from "@tv-ui/component";
 
 createRenderer().render(() => (
   <>

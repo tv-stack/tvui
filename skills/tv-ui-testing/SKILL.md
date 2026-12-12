@@ -1,9 +1,9 @@
 ---
-name: tvui-testing
-description: How to test tvui - Vitest from source, unit tests for core logic, base and styled components with the headless @tvui-kit/adapter-test (mount, focus, keys, labels, tokens), the solidtv adapter harness, the adapter conformance suite in test/conformance.tsx, and the docs preview tests. Use when writing or fixing tests, when adding a component or a host capability, or when deciding what a change needs tested.
+name: tv-ui-testing
+description: How to test tv-ui - Vitest from source, unit tests for core logic, base and styled components with the headless @tv-ui/adapter-test (mount, focus, keys, labels, tokens), the solidtv adapter harness, the adapter conformance suite in test/conformance.tsx, and the docs preview tests. Use when writing or fixing tests, when adding a component or a host capability, or when deciding what a change needs tested.
 ---
 
-# Testing tvui
+# Testing tv-ui
 
 ```bash
 pnpm test                                      # every test (Vitest, from source: no build needed)
@@ -18,7 +18,7 @@ Solid's dev warnings (a prop read outside a tracking scope, a style set twice) a
 
 `vitest.config.js` compiles Solid JSX with the same transform as the build (`solidJsx` from
 `rolldown.shared.js`), uses Solid's client build (`browser` condition), and maps every
-`@tvui-kit/*` import and subpath to its `src`. Tests are found in
+`@tv-ui/*` import and subpath to its `src`. Tests are found in
 `packages/*/{src,test}/**/*.test.{ts,tsx}` and `website/src/**/*.test.{ts,tsx}`.
 
 ## What to test
@@ -48,7 +48,7 @@ too when it does nothing else"`.
   `packages/component/src/navigation.test.tsx`.
 - Adapter tests are in `packages/adapter-solidtv/test/`, named `base-<name>.test.tsx` or
   `component-<name>.test.tsx`.
-- Imports: `vitest`, `mount` from `@tvui-kit/adapter-test`, and the component from its relative
+- Imports: `vitest`, `mount` from `@tv-ui/adapter-test`, and the component from its relative
   file (`./Tag`). Base tests import host pieces from `../host`.
 
 ## The test adapter
@@ -58,7 +58,7 @@ too when it does nothing else"`.
 
 ```tsx
 import { expect, test, vi } from "vitest";
-import { mount } from "@tvui-kit/adapter-test";
+import { mount } from "@tv-ui/adapter-test";
 import { Tag } from "./Tag";
 
 test("a filter tag toggles with Enter and announces its state", async () => {

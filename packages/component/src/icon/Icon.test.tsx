@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
-import { mount } from "@tvui-kit/adapter-test";
-import { heart } from "@tvui-kit/core/icons";
+import { mount } from "@tv-ui/adapter-test";
+import { heart } from "@tv-ui/core/icons";
 import { darkTheme, lightTheme, ThemeProvider } from "../theme";
 import { Icon } from "./Icon";
 

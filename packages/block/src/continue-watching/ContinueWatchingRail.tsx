@@ -1,5 +1,5 @@
 import { Show, createMemo, omit } from "solid-js";
-import type { OmitProps } from "@tvui-kit/component";
+import type { OmitProps } from "@tv-ui/component";
 import type { CardItem } from "../card";
 import { ContentRail, type ContentRailProps } from "../rail";
 

@@ -7,14 +7,14 @@ order: 47
 
 `GridLayout` đặt các mục trên một lưới gồm các cột bằng nhau và các hàng cao cố định: một màn hình chính với các ô, một dashboard widget. Mỗi `GridItem` lấp một vùng (một cột, một hàng và số cột, số hàng nó chiếm). Các phím mũi tên đưa focus tới mục ở phía đó, và rời lưới ở mép.
 
-Với một editor từ `@tvui-kit/base/grid-layout/edit`, người dùng sắp xếp lại lưới: OK nhấc một mục lên, các phím mũi tên di chuyển và đổi cỡ nó, các mục khác nhường chỗ. Con trỏ kéo các mục và góc của chúng. Editor là một module riêng: một lưới chỉ để hiển thị không mang nó theo.
+Với một editor từ `@tv-ui/base/grid-layout/edit`, người dùng sắp xếp lại lưới: OK nhấc một mục lên, các phím mũi tên di chuyển và đổi cỡ nó, các mục khác nhường chỗ. Con trỏ kéo các mục và góc của chúng. Editor là một module riêng: một lưới chỉ để hiển thị không mang nó theo.
 
 ## Import
 
 ```tsx
-import { GridItem, GridLayout, type GridArea } from "@tvui-kit/base";
+import { GridItem, GridLayout, type GridArea } from "@tv-ui/base";
 // Only for editing:
-import { gridEditor } from "@tvui-kit/base/grid-layout/edit";
+import { gridEditor } from "@tv-ui/base/grid-layout/edit";
 ```
 
 ## Cách dùng
@@ -115,10 +115,10 @@ Một vùng có `locked: true` không bị di chuyển cũng không bị đẩy 
 
 ### Phép tính bố cục
 
-Phép tính của lưới nằm trong `@tvui-kit/core`: `gridRect` (vị trí một vùng tính bằng pixel), `gridCellAt` (ô dưới một điểm), `gridNeighbor` (mục một phím mũi tên đi tới) và `gridReadingOrder`. Phần chỉnh sửa nằm trong `@tvui-kit/core/grid-edit`: `moveArea`, `resizeArea`, `compactAreas`, và `reflowAreas`, sắp lại một bố cục trên ít cột hơn (một màn hình hẹp hơn):
+Phép tính của lưới nằm trong `@tv-ui/core`: `gridRect` (vị trí một vùng tính bằng pixel), `gridCellAt` (ô dưới một điểm), `gridNeighbor` (mục một phím mũi tên đi tới) và `gridReadingOrder`. Phần chỉnh sửa nằm trong `@tv-ui/core/grid-edit`: `moveArea`, `resizeArea`, `compactAreas`, và `reflowAreas`, sắp lại một bố cục trên ít cột hơn (một màn hình hẹp hơn):
 
 ```tsx
-import { reflowAreas } from "@tvui-kit/core/grid-edit";
+import { reflowAreas } from "@tv-ui/core/grid-edit";
 
 const narrow = reflowAreas(areas, 2);
 ```

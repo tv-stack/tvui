@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { flush } from "solid-js";
-import { mount } from "@tvui-kit/adapter-test";
+import { mount } from "@tv-ui/adapter-test";
 import { Box, Button, Text } from "../index";
 import { Toaster, createToaster, type Toast, type ToastControl } from "./index";
 

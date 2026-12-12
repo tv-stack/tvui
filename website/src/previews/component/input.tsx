@@ -1,9 +1,9 @@
 // Live versions of the examples on docs/component/input.
 import { For, createSignal } from "solid-js";
-import { Box, Button, Input, List, Text, ThemeProvider, useFocus, useTheme, type HostNode } from "@tvui-kit/component";
-import { contextMenu } from "@tvui-kit/component/input/context-menu";
-import { touchMenu } from "@tvui-kit/component/input/touch-menu";
-import { TokenText, createTokenTable, fromMarkup, toMarkup, tokens, type TextToken } from "@tvui-kit/component/input/tokens";
+import { Box, Button, Input, List, Text, ThemeProvider, useFocus, useTheme, type HostNode } from "@tv-ui/component";
+import { contextMenu } from "@tv-ui/component/input/context-menu";
+import { touchMenu } from "@tv-ui/component/input/touch-menu";
+import { TokenText, createTokenTable, fromMarkup, toMarkup, tokens, type TextToken } from "@tv-ui/component/input/tokens";
 
 /** A magnifier drawn from boxes: a ring and a handle. */
 function SearchIcon() {

@@ -1,11 +1,11 @@
 import { createSignal, omit, onCleanup, untrack } from "solid-js";
-import { iconSvg, svgDataUrl, type Color, type IconData } from "@tvui-kit/core";
+import { iconSvg, svgDataUrl, type Color, type IconData } from "@tv-ui/core";
 import { Box, HostImage, useHasImages, type BoxProps, type OmitProps } from "../host";
 
-export type { IconData } from "@tvui-kit/core";
+export type { IconData } from "@tv-ui/core";
 
 export interface IconProps extends OmitProps<BoxProps, "children" | "color"> {
-  /** A vector icon, such as one from `@tvui-kit/core/icons`. */
+  /** A vector icon, such as one from `@tv-ui/core/icons`. */
   icon?: IconData;
   /** A complete SVG document of your own, drawn as it is (its colors kept unless `color` tints it). */
   svg?: string;

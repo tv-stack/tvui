@@ -1,7 +1,7 @@
 {
-  "name": "@tvui-kit/block",
+  "name": "@tv-ui/block",
   "version": "0.0.0",
-  "description": "Ready-made screen sections for TV and OTT apps (hero, content rails, card grids, navigation, title detail, player controls, search, profiles, settings, empty and loading states), composed from @tvui-kit/component. Each block is its own subpath export, so an app pays only for the blocks it imports.",
+  "description": "Ready-made screen sections for TV and OTT apps (hero, content rails, card grids, navigation, title detail, player controls, search, profiles, settings, empty and loading states), composed from @tv-ui/component. Each block is its own subpath export, so an app pays only for the blocks it imports.",
   "type": "module",
   "sideEffects": false,
   "files": [
@@ -84,9 +84,9 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@tvui-kit/base": "workspace:*",
-    "@tvui-kit/component": "workspace:*",
-    "@tvui-kit/core": "workspace:*"
+    "@tv-ui/base": "workspace:*",
+    "@tv-ui/component": "workspace:*",
+    "@tv-ui/core": "workspace:*"
   },
   "peerDependencies": {
     "solid-js": "^2.0.5"

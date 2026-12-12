@@ -10,7 +10,7 @@ order: 19
 ## Import
 
 ```tsx
-import { Shimmer } from "@tvui-kit/base";
+import { Shimmer } from "@tv-ui/base";
 ```
 
 ## Usage

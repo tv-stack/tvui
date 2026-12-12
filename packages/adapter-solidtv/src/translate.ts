@@ -1,6 +1,6 @@
 import { merge, omit, runWithOwner, untrack } from "solid-js";
-import { easingToCss } from "@tvui-kit/core";
-import type { BoxProps, BoxStyle, BoxStyleSheet, HostLayout, Motion, TransitionProp } from "@tvui-kit/base";
+import { easingToCss } from "@tv-ui/core";
+import type { BoxProps, BoxStyle, BoxStyleSheet, HostLayout, Motion, TransitionProp } from "@tv-ui/base";
 import type { ElementNode, NodeProps, NodeStyles } from "@solidtv/solid";
 
 const JUSTIFY = { start: "flexStart", center: "center", end: "flexEnd", "space-between": "spaceBetween" } as const;

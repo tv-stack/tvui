@@ -16,7 +16,7 @@ import {
   createRadioGroup,
   useRadioGroup,
   type RadioProps,
-} from "@tvui-kit/base";
+} from "@tv-ui/base";
 ```
 
 ## Usage
@@ -160,7 +160,7 @@ Every [Focusable](/base/host#focusable) prop except `onPress`, plus:
 
 ### `createRadioGroup(props)` and `useRadioGroup()`
 
-`createRadioGroup` takes the group's state props and returns the context a `RadioGroup` provides: `value()`, `select(value)`, `disabled()`, `followFocus()`, `count()`, `checkedIndex()` and `register(value)`, which a radio calls to count itself in (it returns its index accessor and a function that takes it out). `useRadioGroup()` returns the nearest group's context, or `null` outside one. The announcement is `radioLabel(label, state)` from `@tvui-kit/core`, which has no Solid in it.
+`createRadioGroup` takes the group's state props and returns the context a `RadioGroup` provides: `value()`, `select(value)`, `disabled()`, `followFocus()`, `count()`, `checkedIndex()` and `register(value)`, which a radio calls to count itself in (it returns its index accessor and a function that takes it out). `useRadioGroup()` returns the nearest group's context, or `null` outside one. The announcement is `radioLabel(label, state)` from `@tv-ui/core`, which has no Solid in it.
 
 ## States
 

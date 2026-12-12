@@ -1,8 +1,8 @@
 // Live versions of the examples on docs/block/side-nav.
 import { createSignal } from "solid-js";
-import { Box, List, Text, useTheme } from "@tvui-kit/component";
-import { SideNav } from "@tvui-kit/block/side-nav";
-import { ContentRail } from "@tvui-kit/block/rail";
+import { Box, List, Text, useTheme } from "@tv-ui/component";
+import { SideNav } from "@tv-ui/block/side-nav";
+import { ContentRail } from "@tv-ui/block/rail";
 import { posters } from "./data";
 
 const sections = [

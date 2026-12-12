@@ -1,6 +1,6 @@
 import { expect, test, vi } from "vitest";
-import { mount } from "@tvui-kit/adapter-test";
-import { Box, Button, List, Text, type ScrollBarFeature, type ScrollBarSlot } from "@tvui-kit/component";
+import { mount } from "@tv-ui/adapter-test";
+import { Box, Button, List, Text, type ScrollBarFeature, type ScrollBarSlot } from "@tv-ui/component";
 import { CardGrid } from ".";
 
 const items = Array.from({ length: 7 }, (_, i) => ({ id: i, title: `T${i}` }));

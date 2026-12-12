@@ -1,6 +1,6 @@
 // The arithmetic of a scroll bar: how long its thumb is and where it sits for a container's content,
 // viewport and offset, and the offset a drag, a press on the track or a wheel asks for. Pure: an
-// opt-in module, `@tvui-kit/core/scroll-bar`.
+// opt-in module, `@tv-ui/core/scroll-bar`.
 
 /** How far a scroll container has scrolled along one axis, in stage pixels. */
 export interface ScrollMetrics {

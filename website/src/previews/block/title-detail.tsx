@@ -1,7 +1,7 @@
 // Live versions of the examples on docs/block/title-detail.
-import { Button } from "@tvui-kit/component";
-import { TitleDetail } from "@tvui-kit/block/title-detail";
-import { EpisodeList } from "@tvui-kit/block/episodes";
+import { Button } from "@tv-ui/component";
+import { TitleDetail } from "@tv-ui/block/title-detail";
+import { EpisodeList } from "@tv-ui/block/episodes";
 import { photo, seasons } from "./data";
 
 export const usage = () => (

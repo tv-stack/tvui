@@ -1,9 +1,9 @@
 import { createSignal, omit, untrack } from "solid-js";
-import { sliderThumbs, withAlpha } from "@tvui-kit/core";
-import { Box, Slider as BaseSlider, Text, useMeasureText, type OmitProps, type SliderProps as BaseSliderProps, type SliderState, useFocusVisible } from "@tvui-kit/base";
+import { sliderThumbs, withAlpha } from "@tv-ui/core";
+import { Box, Slider as BaseSlider, Text, useMeasureText, type OmitProps, type SliderProps as BaseSliderProps, type SliderState, useFocusVisible } from "@tv-ui/base";
 import { useTheme } from "../theme";
 
-export type { SliderValue, SliderState, SliderMark, SliderThumbProps, RangeScale, SliderStateProps } from "@tvui-kit/base";
+export type { SliderValue, SliderState, SliderMark, SliderThumbProps, RangeScale, SliderStateProps } from "@tv-ui/base";
 
 export type SliderSize = "sm" | "md" | "lg";
 

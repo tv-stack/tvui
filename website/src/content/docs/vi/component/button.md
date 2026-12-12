@@ -10,7 +10,7 @@ order: 21
 ## Import
 
 ```tsx
-import { Button } from "@tvui-kit/component";
+import { Button } from "@tv-ui/component";
 ```
 
 ## Cách dùng
@@ -113,7 +113,7 @@ Khi nhận focus, trình đọc màn hình đọc `label`, hoặc chữ trên n�
 
 ## Adapter
 
-Chạy được trên mọi adapter: nó chỉ được dựng từ các [host component](/base/host) và theme token. Với `@tvui-kit/adapter-solidtv`, góc bo tròn và viền được vẽ qua các shader mặc định của @solidtv/solid, do ứng dụng đăng ký khi khởi động (`registerDefaultShaders`).
+Chạy được trên mọi adapter: nó chỉ được dựng từ các [host component](/base/host) và theme token. Với `@tv-ui/adapter-solidtv`, góc bo tròn và viền được vẽ qua các shader mặc định của @solidtv/solid, do ứng dụng đăng ký khi khởi động (`registerDefaultShaders`).
 
 ## Theme token
 

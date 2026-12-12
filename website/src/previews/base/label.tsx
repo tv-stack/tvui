@@ -1,5 +1,5 @@
 // Live versions of the examples on docs/base/label.
-import { Box, Label } from "@tvui-kit/base";
+import { Box, Label } from "@tv-ui/base";
 import { usePalette } from "./look";
 
 export const usage = () => {

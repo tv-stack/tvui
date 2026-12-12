@@ -2,7 +2,7 @@
 // finding the kit Focusable under a point that has a given handler.
 import { createEffect, getOwner, onCleanup, runWithOwner } from "solid-js";
 import { Config, rootNode, type ElementNode } from "@solidtv/solid";
-import type { FocusableProps, HostAdapter, HostAdapterExtension, HostPointerEvent, PointerOptions } from "@tvui-kit/base";
+import type { FocusableProps, HostAdapter, HostAdapterExtension, HostPointerEvent, PointerOptions } from "@tv-ui/base";
 import { hitPath, pressTarget } from "./press";
 
 const ratio = () => Config.rendererOptions?.deviceLogicalPixelRatio || 1;

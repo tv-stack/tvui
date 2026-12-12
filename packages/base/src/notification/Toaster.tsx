@@ -13,11 +13,11 @@ import {
   visibleToasts,
   type ToastPlacement,
   type ToastType,
-} from "@tvui-kit/core/toast";
+} from "@tv-ui/core/toast";
 import { Box, FocusScope, Overlay, useActiveNode, useAnnounce, useFocus, useViewport, type HostLayout, type HostNode, type Motion } from "../host";
 import { isBackKey } from "../overlay";
 
-export type { ToastPlacement, ToastType } from "@tvui-kit/core/toast";
+export type { ToastPlacement, ToastType } from "@tv-ui/core/toast";
 
 /** Why a toast went: its time ran out, the user closed it (Back, its × button), or the app did. */
 export type ToastDismissReason = "timeout" | "user" | "app";

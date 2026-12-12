@@ -7,7 +7,7 @@ order: 21
 
 Một thông báo, hay toast, là một thông điệp ngắn hiện ở một vị trí trên stage và tự biến mất. Base cho bạn trạng thái và hành vi: `createToaster()` tạo một store mà bạn gọi từ bất kỳ đâu, và `Toaster` vẽ các toast của nó thành các chồng phía trên ứng dụng bằng một hàm `render` do bạn viết. Nó lo các bộ hẹn giờ (tạm dừng khi focus hoặc con trỏ ở trên một toast), tối đa `max` toast mỗi vị trí với số còn lại chờ, Back trên một toast có focus, việc trả focus lại, và đọc lên mỗi toast.
 
-Các quy tắc danh sách (thêm, thay thế theo id, cái gì hiện ở đâu, đồng hồ) là các hàm thuần trong `@tvui-kit/core/toast`: `upsertToast`, `removeToast`, `visibleToasts`, `toastPlacements`, `startClock`, `pauseClock`, `resumeClock`, `clockLeft`, `toastAnnouncement`.
+Các quy tắc danh sách (thêm, thay thế theo id, cái gì hiện ở đâu, đồng hồ) là các hàm thuần trong `@tv-ui/core/toast`: `upsertToast`, `removeToast`, `visibleToasts`, `toastPlacements`, `startClock`, `pauseClock`, `resumeClock`, `clockLeft`, `toastAnnouncement`.
 
 ## Import
 
@@ -19,7 +19,7 @@ import {
   type ToastControl,
   type ToastOptions,
   type ToasterStore,
-} from "@tvui-kit/base";
+} from "@tv-ui/base";
 ```
 
 ## Cách dùng
@@ -98,7 +98,7 @@ Mỗi toast mới được đọc lên một lần bằng `toastAnnouncement`: `
 
 ## Adapter
 
-`Overlay` (một cái cho mỗi vị trí, ở `layer`), `FocusScope` (cho focus bên trong một toast và Back), `viewport()` và `activeNode()`: các module `overlay` và `focusScope` của `@tvui-kit/adapter-solidtv`.
+`Overlay` (một cái cho mỗi vị trí, ở `layer`), `FocusScope` (cho focus bên trong một toast và Back), `viewport()` và `activeNode()`: các module `overlay` và `focusScope` của `@tv-ui/adapter-solidtv`.
 
 ## Theme token
 

@@ -7,12 +7,12 @@ order: 18
 
 `Sheet` is a [Dialog](/base/dialog) placed along one edge of the stage, the whole length of that edge: a drawer for settings, filters or a menu beside the screen it belongs to. With a `motion`, it slides in from that edge and back out. Everything else (focus in and back, the arrows kept inside, Back and a press outside closing it) works as in a dialog.
 
-The rectangle comes from `sheetRect(side, size, stage, hidden)` in `@tvui-kit/core/overlay`.
+The rectangle comes from `sheetRect(side, size, stage, hidden)` in `@tv-ui/core/overlay`.
 
 ## Import
 
 ```tsx
-import { Sheet, useOverlay, type SheetProps } from "@tvui-kit/base";
+import { Sheet, useOverlay, type SheetProps } from "@tv-ui/base";
 ```
 
 ## Usage

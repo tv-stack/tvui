@@ -15,7 +15,7 @@ import {
   RatingPip,
   RatingStar,
   type RatingItemProps,
-} from "@tvui-kit/base";
+} from "@tv-ui/base";
 ```
 
 ## Cách dùng
@@ -114,7 +114,7 @@ Mọi prop của [Focusable](/base/host#focusable) trừ `children`, `onPress`, 
 | `color`, `emptyColor` | `Color` | `#facc15ff`, `#404040ff` | Biểu tượng đầy, biểu tượng rỗng. |
 | `item` | `(props: RatingItemProps) => Element` | `RatingStar` | Vẽ một biểu tượng: nhận `index`, `fill` (0, 0.5 hoặc 1), `size`, `preview`, `focused`, `color`, `emptyColor`. |
 
-Logic giá trị nằm trong `@tvui-kit/core`: `snapRating`, `stepRating`, `ratingAt` (giá trị tại một điểm trên hàng), `pressRating` (bấm vào giá trị hiện tại sẽ xóa nó), `ratingFill` và `ratingLabel`. Nó không dùng Solid.
+Logic giá trị nằm trong `@tv-ui/core`: `snapRating`, `stepRating`, `ratingAt` (giá trị tại một điểm trên hàng), `pressRating` (bấm vào giá trị hiện tại sẽ xóa nó), `ratingFill` và `ratingLabel`. Nó không dùng Solid.
 
 ## Trạng thái
 
@@ -132,7 +132,7 @@ Giá trị xem thử của con trỏ được truyền cho `item` dưới dạng
 - **Home** / **End**: 0 / `count`.
 - **Up**, **Down**, **Enter** và **Back** không bị giữ lại.
 
-Khi con trỏ đang được dùng với một adapter ẩn dáng focus (`focusVisible` với `@tvui-kit/adapter-solidtv`), `focused` mà mỗi mục nhận cũng không được vẽ. Focus vẫn ở nguyên chỗ, và phím kế tiếp vẽ lại nó (xem [Host components](/base/host#dáng-focus-khi-dùng-con-trỏ)).
+Khi con trỏ đang được dùng với một adapter ẩn dáng focus (`focusVisible` với `@tv-ui/adapter-solidtv`), `focused` mà mỗi mục nhận cũng không được vẽ. Focus vẫn ở nguyên chỗ, và phím kế tiếp vẽ lại nó (xem [Host components](/base/host#dáng-focus-khi-dùng-con-trỏ)).
 
 ## Chuột và con trỏ
 
@@ -144,13 +144,13 @@ Khi nhận focus, trình đọc màn hình đọc `"<label>, 3 of 5 stars"` ho�
 
 ## Adapter
 
-Cần `onKeyDown` và các handler con trỏ của `Focusable`; xem thử dưới con trỏ đang rê cần thêm `onHover`, là tùy chọn trong một adapter (`@tvui-kit/adapter-solidtv` thêm nó bằng module `hover`).
+Cần `onKeyDown` và các handler con trỏ của `Focusable`; xem thử dưới con trỏ đang rê cần thêm `onHover`, là tùy chọn trong một adapter (`@tv-ui/adapter-solidtv` thêm nó bằng module `hover`).
 
-Ngôi sao mặc định là các [Icon](/base/icon), và Icon là một ảnh: nó cần `Image` của adapter. Trên `@tvui-kit/adapter-solidtv` đó là module tùy chọn `image`:
+Ngôi sao mặc định là các [Icon](/base/icon), và Icon là một ảnh: nó cần `Image` của adapter. Trên `@tv-ui/adapter-solidtv` đó là module tùy chọn `image`:
 
 ```tsx
-import { createRendererWith } from "@tvui-kit/adapter-solidtv";
-import { image } from "@tvui-kit/adapter-solidtv/image";
+import { createRendererWith } from "@tv-ui/adapter-solidtv";
+import { image } from "@tv-ui/adapter-solidtv/image";
 
 createRendererWith([image]).render(() => <App />);
 ```

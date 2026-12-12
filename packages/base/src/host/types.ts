@@ -1,16 +1,16 @@
 import type { Accessor, Component, Element } from "solid-js";
-import type { Color, Easing, Orientation } from "@tvui-kit/core";
+import type { Color, Easing, Orientation } from "@tv-ui/core";
 
 /**
  * Where an adapter names its node type, through declaration merging:
- * `interface HostNodeType { node: ElementNode }` in @tvui-kit/adapter-solidtv.
+ * `interface HostNodeType { node: ElementNode }` in @tv-ui/adapter-solidtv.
  */
 // eslint-disable-next-line @typescript-eslint/no-empty-interface
 export interface HostNodeType {}
 
 /**
  * A node an adapter's renderer draws, as `ref` hands it over: an `ElementNode` under
- * @tvui-kit/adapter-solidtv, `object` when no adapter names one. Kit code treats it as opaque
+ * @tv-ui/adapter-solidtv, `object` when no adapter names one. Kit code treats it as opaque
  * and passes it back to the adapter.
  */
 export type HostNode = HostNodeType extends { node: infer N } ? N : object;
@@ -98,7 +98,7 @@ export interface HostLayout {
 
 /**
  * Props an adapter adds to every box through declaration merging. Empty here; for example
- * @tvui-kit/adapter-solidtv merges in @solidtv/solid's own node props. They are not portable.
+ * @tv-ui/adapter-solidtv merges in @solidtv/solid's own node props. They are not portable.
  */
 // eslint-disable-next-line @typescript-eslint/no-empty-interface
 export interface BoxPropsExtra {}
@@ -277,7 +277,7 @@ export interface TextFont {
 
 /**
  * A file the platform pasted (an image, a document), where it hands files over. `data` is the
- * platform's own object: a DOM `File` (a `Blob`) under @tvui-kit/adapter-solidtv.
+ * platform's own object: a DOM `File` (a `Blob`) under @tv-ui/adapter-solidtv.
  */
 export interface HostFile {
   name: string;
@@ -478,7 +478,7 @@ export interface HostScroll {
    * the content follows it 1:1, and on release it glides on and slows down (or eases to the nearest
    * item's start with `snap`). Each move reaches `onDrag` as the wheel's do: a delta in stage pixels
    * and whether to ease there. Returns the function that stops. Only adapters with drag scrolling
-   * have it (under @tvui-kit/adapter-solidtv, its `dragScroll` extension); works while `usePointer` is on.
+   * have it (under @tv-ui/adapter-solidtv, its `dragScroll` extension); works while `usePointer` is on.
    */
   drag?(node: HostNode, orientation: Orientation, onDrag: (delta: number, smooth: boolean) => boolean, options?: { snap?: boolean }): () => void;
   /**
@@ -505,7 +505,7 @@ export interface AnnounceOptions {
 }
 
 /**
- * The contract between tvui-kit and a TV UI library. An adapter supplies these host components
+ * The contract between tv-ui and a TV UI library. An adapter supplies these host components
  * and services; every kit component is built from them and from nothing else.
  */
 export interface HostAdapter {

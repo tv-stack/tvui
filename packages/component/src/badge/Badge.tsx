@@ -1,8 +1,8 @@
 import { omit } from "solid-js";
-import { Badge as BaseBadge, type BadgeProps as BaseBadgeProps, type OmitProps } from "@tvui-kit/base";
+import { Badge as BaseBadge, type BadgeProps as BaseBadgeProps, type OmitProps } from "@tv-ui/base";
 import { toneColors, useTheme, type Tone } from "../theme";
 
-export type { BadgePlacement } from "@tvui-kit/base";
+export type { BadgePlacement } from "@tv-ui/base";
 
 /** `sm` 24, `md` 32 (default), `lg` 40 pixels high. */
 export type BadgeSize = "sm" | "md" | "lg";

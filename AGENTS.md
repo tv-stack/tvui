@@ -5,34 +5,34 @@ Keep project rules here; `CLAUDE.md` imports this file.
 
 ## Project overview
 
-tvui is a UI kit for TV apps: components driven by a remote control (arrow keys, OK, Back),
+tv-ui is a UI kit for TV apps: components driven by a remote control (arrow keys, OK, Back),
 drawn on a 1920x1080 stage, with an optional pointer and touch. The kit is written for
 Solid 2 (`solid-js` ^2.0.5). It does not depend on any one TV renderer: it draws through an
 **adapter**. The adapter available today runs it on `@solidtv/solid` and `@solidtv/renderer`.
 The kit packages (core, base, component, block) list only `solid-js` as a peer and never import
-`@solidtv/*`; only `@tvui-kit/adapter-solidtv` depends on it.
+`@solidtv/*`; only `@tv-ui/adapter-solidtv` depends on it.
 
-The packages are published under the `@tvui-kit` scope. Each layer depends only on the layers
+The packages are published under the `@tv-ui` scope. Each layer depends only on the layers
 below it:
 
 | Package                     | Folder                     | What it holds                                                                                                                                                                                                                                                                     |
 | --------------------------- | -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@tvui-kit/core`            | `packages/core`            | Pure logic with no dependencies: theme token types (`src/tokens.ts`), easing, color, toggle, list, range, select, number, OTP, on-screen keyboard (`src/keyboard.ts`: layouts as data, key geometry, focus by position, accents; opt-in layouts in `src/keyboard-layouts`), focus-group and overlay state, accessibility labels (`src/a11y.ts`), the icon set (`src/icons`). Plain functions. |
-| `@tvui-kit/base`            | `packages/base`            | Unstyled behavior: focus, keys, state, accessibility and the host contract (`src/host`). Its components draw only through host components (`Box`, `Text`, `Focusable`, `HostList`, …). Their look comes from the props you pass.                                                  |
-| `@tvui-kit/component`       | `packages/component`       | The styled kit: each base component with the theme's look (`darkTheme`, `lightTheme`, `useTheme` in `src/theme/Theme.tsx`).                                                                                                                                                       |
-| `@tvui-kit/block`           | `packages/block`           | OTT screen blocks built from the styled components: `Card`, `ContentRail`, `HeroBanner`, `CardGrid`, `TopNav`, `SideNav`, `TitleDetail`, `EpisodeList`, `PlayerControls`, `SearchPanel`, `ProfilePicker`, `SettingsList`, states. One subpath per block (`@tvui-kit/block/rail`). |
-| `@tvui-kit/adapter-solidtv` | `packages/adapter-solidtv` | The adapter for `@solidtv/solid`: host components, focus, pointer, announcer, and opt-in extensions (`overlay`, `image`, `focus-scope`, `hover`, `clipboard`, `right-click`, `paste-files`, `motion`, `scroll`, `reveal`, `drag-scroll`, `focus-entry`, `focus-visible`, `touch`), one module each. `reveal` (`src/reveal.ts`, with `view`/`onScroll` from `src/view.ts`) reaches the host's lists only through the hooks in `src/list-hooks.ts`, so a plain app ships none of it.                                         |
-| `@tvui-kit/adapter-test`    | `packages/adapter-test`    | A private, headless adapter for unit tests. Host nodes become plain records and a small focus engine drives Enter and the arrows. Not published.                                                                                                                                  |
+| `@tv-ui/core`               | `packages/core`            | Pure logic with no dependencies: theme token types (`src/tokens.ts`), easing, color, toggle, list, range, select, number, OTP, on-screen keyboard (`src/keyboard.ts`: layouts as data, key geometry, focus by position, accents; opt-in layouts in `src/keyboard-layouts`), focus-group and overlay state, accessibility labels (`src/a11y.ts`), the icon set (`src/icons`). Plain functions. |
+| `@tv-ui/base`               | `packages/base`            | Unstyled behavior: focus, keys, state, accessibility and the host contract (`src/host`). Its components draw only through host components (`Box`, `Text`, `Focusable`, `HostList`, …). Their look comes from the props you pass.                                                  |
+| `@tv-ui/component`          | `packages/component`       | The styled kit: each base component with the theme's look (`darkTheme`, `lightTheme`, `useTheme` in `src/theme/Theme.tsx`).                                                                                                                                                       |
+| `@tv-ui/block`              | `packages/block`           | OTT screen blocks built from the styled components: `Card`, `ContentRail`, `HeroBanner`, `CardGrid`, `TopNav`, `SideNav`, `TitleDetail`, `EpisodeList`, `PlayerControls`, `SearchPanel`, `ProfilePicker`, `SettingsList`, states. One subpath per block (`@tv-ui/block/rail`). |
+| `@tv-ui/adapter-solidtv`    | `packages/adapter-solidtv` | The adapter for `@solidtv/solid`: host components, focus, pointer, announcer, and opt-in extensions (`overlay`, `image`, `focus-scope`, `hover`, `clipboard`, `right-click`, `paste-files`, `motion`, `scroll`, `reveal`, `drag-scroll`, `focus-entry`, `focus-visible`, `touch`), one module each. `reveal` (`src/reveal.ts`, with `view`/`onScroll` from `src/view.ts`) reaches the host's lists only through the hooks in `src/list-hooks.ts`, so a plain app ships none of it.                                         |
+| `@tv-ui/adapter-test`       | `packages/adapter-test`    | A private, headless adapter for unit tests. Host nodes become plain records and a small focus engine drives Enter and the arrows. Not published.                                                                                                                                  |
 
 Other folders:
 
 - `website/`: the docs site (Astro). Pages are in `website/src/content/docs/{en,vi}/{base,component,block}/*.md`, plus guide pages in `en/` and `vi/`. Live previews are in `website/src/previews/{base,component,block}/<page>.tsx`. The site also has the apps gallery (`/apps`, from `website/src/apps.ts`) and each app's intro page (`website/src/pages/apps/<slug>.astro` and its `vi/` twin); the built app itself is copied in at `/apps/<slug>/preview/`.
 - `apps/ott/`: the OTT app (Vite), built from the blocks. It routes with `@solidjs/router` 2 (`apps/ott/src/router.tsx`: one route per screen, `push`/`showSection`/`back` over the router's `navigate`, focus given back on Back by `apps/ott/src/focus-memory.ts`, which follows the kept child-index path and, where a grid has not made the far row yet, focuses its stand-in first; `vite.config.js` maps `@solidjs/web/server-functions` to the no-op `src/no-server-functions.ts`, which the router would otherwise bundle), and `apps/ott/vite.config.js` builds it for `<BASE_PATH>/apps/ott/preview/` when `BASE_PATH` is set (or `OTT_BASE`), relative otherwise. In a browser the stage covers the window and the document never scrolls (`apps/ott/src/desktop.ts`, `apps/ott/index.html`): every scroll happens inside the canvas. The stage is 1920x1080 or larger on a TV or a desktop (a wide or tall window grows it); on a phone or a tablet (`isTouch`, a coarse pointer) it is drawn at 0.5 CSS pixels per stage pixel and is at least 960x540 (`stageFor`), so a phone held upright lays out to a stage about 960 wide, and the canvas draws at most 2 device pixels per CSS pixel and 2560x1440 device pixels (`pixelRatioFor`). Screens lay out to `stage.width` and `stage.height`, never a fixed 1920x1080 or a TV-only width; it is read once at start (a resize reloads the page on a desktop, a new width does on a phone: the browser bars and the on-screen keyboard change only the height), so a TV does no resize work. On a phone `apps/ott/index.html` fixes the body (no pan, bounce or pull to refresh), turns off page zoom and keeps `viewport-fit` at `auto`, so the browser keeps the page out of the notch.
-- `.github/workflows/ci.yml` runs build, typecheck, tests and the size check on every pull request. `.github/workflows/pages.yml` deploys the site, built with `BASE_PATH=/tvui`, to this repository's own Pages on every push to `main`: https://tv-stack.github.io/tvui/. The org's homepage (https://tv-stack.github.io/) and its apps gallery (`/apps`) live in the `tv-stack/tv-stack.github.io` repository, which this repository does not write to. See the `tvui-deploy` skill.
+- `.github/workflows/ci.yml` runs build, typecheck, tests and the size check on every pull request. `.github/workflows/pages.yml` deploys the site, built with `BASE_PATH=/tv-ui`, to this repository's own Pages on every push to `main`: https://tv-stack.github.io/tv-ui/. The org's homepage (https://tv-stack.github.io/) and its apps gallery (`/apps`) live in the `tv-stack/tv-stack.github.io` repository, which this repository does not write to. See the `tv-ui-deploy` skill.
 - `scripts/size-check.mjs`, `scripts/size/*.tsx` and `scripts/size-baseline.json`: the bundle-size check.
 - `test/conformance.tsx`: the adapter conformance suite. Every adapter runs it (`packages/adapter-test/src/conformance.test.ts`, `packages/adapter-solidtv/test/conformance.test.ts`).
 - `tsconfig.base.json` (compiler options), `tsconfig.source.json` (adds `paths` from every
-  `@tvui-kit/*` import and subpath to its `src`). Each package's `tsconfig.json`, used by
+  `@tv-ui/*` import and subpath to its `src`). Each package's `tsconfig.json`, used by
   `pnpm typecheck`, extends `tsconfig.source.json`, so typecheck reads sources and needs no build.
   Its `tsconfig.build.json`, used to emit `dist` types, extends `tsconfig.base.json` and resolves
   the other packages through their built `dist`. A new package gets `paths` entries there; a new
@@ -84,10 +84,10 @@ pnpm --filter website format:docs
 # Fail on any missing Vietnamese page
 pnpm --filter website check:translations
 
-# Build the site for https://tv-stack.github.io/tvui/, as the Pages workflow does (/tvui is also the default)
-BASE_PATH=/tvui pnpm --filter "website..." build
+# Build the site for https://tv-stack.github.io/tv-ui/, as the Pages workflow does (/tv-ui is also the default)
+BASE_PATH=/tv-ui pnpm --filter "website..." build
 
-# Dev server at http://localhost:4321/tvui (Astro starts it in the background; pages have no trailing slash, e.g. /tvui/components/tag)
+# Dev server at http://localhost:4321/tv-ui (Astro starts it in the background; pages have no trailing slash, e.g. /tv-ui/components/tag)
 pnpm --filter website dev
 pnpm --filter website exec astro dev stop
 ```
@@ -120,14 +120,14 @@ does not cover it.
   `theme`, the base and component lists follow the same order.
 - Core logic is one plain file per topic at `packages/core/src/<topic>.ts`, with
   `<topic>.test.ts` beside it, exported from `packages/core/src/index.ts`.
-- Optional features are subpath exports (`@tvui-kit/component/select/search`,
-  `@tvui-kit/base/input/context-menu`, `@tvui-kit/core/icons`, `@tvui-kit/component/keyboard/layouts`,
-  `@tvui-kit/component/scroll-bar`, `@tvui-kit/adapter-solidtv/image`). Each one
+- Optional features are subpath exports (`@tv-ui/component/select/search`,
+  `@tv-ui/base/input/context-menu`, `@tv-ui/core/icons`, `@tv-ui/component/keyboard/layouts`,
+  `@tv-ui/component/scroll-bar`, `@tv-ui/adapter-solidtv/image`). Each one
   is listed in `exports` of its `package.json`, and the build reads its entry points from there (see
   `packageConfig` in `rolldown.shared.js`). Every package is `"sideEffects": false`. See the
-  `tvui-opt-in-features` skill.
+  `tv-ui-opt-in-features` skill.
 - Kit code (core, base, component) never imports an adapter or a renderer. Base and component
-  JSX compiles against `@tvui-kit/base/jsx-runtime`. Only adapter files use a renderer's JSX:
+  JSX compiles against `@tv-ui/base/jsx-runtime`. Only adapter files use a renderer's JSX:
   `/** @jsxImportSource @solidtv/solid */` (see `jsxModuleFor` in `rolldown.shared.js`).
 
 ### Base and component
@@ -136,11 +136,11 @@ does not cover it.
   `HostList`, `Overlay`, `FocusScope`). It holds behavior, state and accessibility, and no colors or
   sizes of its own. Example: `packages/base/src/tag/Tag.tsx`.
 - The styled component wraps the base one and adds only the look. It imports the base component
-  under an alias (`import { Tag as BaseTag, type TagProps as BaseTagProps } from "@tvui-kit/base"`)
+  under an alias (`import { Tag as BaseTag, type TagProps as BaseTagProps } from "@tv-ui/base"`)
   and extends its props with `OmitProps<BaseTagProps, "children">`. Example:
   `packages/component/src/tag/Tag.tsx`.
 - A block (or a component) that fills the screen defaults its `width` and `height` to the stage's size from `useViewport()` (1920x1080 on a TV), never a fixed 1920 or 1080, so a larger stage is filled. Read it in the component; add no listener.
-- Use `OmitProps` from `@tvui-kit/base`, not TypeScript's `Omit`: `Omit` collapses props an adapter
+- Use `OmitProps` from `@tv-ui/base`, not TypeScript's `Omit`: `Omit` collapses props an adapter
   merges in through an index signature (`packages/base/src/host/types.ts`).
 - Strip the props you handle yourself with Solid's `omit(props, ...)` and spread the rest. Never
   destructure props, or they stop being reactive.
@@ -166,7 +166,7 @@ does not cover it.
 
 ### Focus and remote keys
 
-The focus model is described in the `tvui-focus-navigation` skill. In short:
+The focus model is described in the `tv-ui-focus-navigation` skill. In short:
 
 - Only a `Focusable` takes focus. OK (Enter) calls `onPress`. The arrows move focus within a
   `List` (`orientation` horizontal by default), never by hand. The one exception is a grid whose
@@ -188,7 +188,7 @@ The focus model is described in the `tvui-focus-navigation` skill. In short:
   (`packages/base/src/host/components.ts`) gives a style sheet without its own `$hover` a border
   half `focus.ringWidth` wide in `colors.mutedForeground`. Never make hover move focus.
 - The focus look under the pointer is opt-in: the adapter's `focusVisible`
-  (`@tvui-kit/adapter-solidtv/focus-visible`, a pointer extension, so it runs only with `usePointer`)
+  (`@tv-ui/adapter-solidtv/focus-visible`, a pointer extension, so it runs only with `usePointer`)
   takes the `$focus` state off the focused node while the mouse moves, a button goes down, the wheel
   turns or a finger touches, and puts it back at the next real key other than Shift, Control, Alt or
   Meta, before the key acts (an arrow moves on in the same press). The focus itself and every list's
@@ -206,7 +206,7 @@ The focus model is described in the `tvui-focus-navigation` skill. In short:
   hover tick and the bar and drag handlers only, and written only when it changes; a real key or
   the mouse leaving the page gives the page's own back, so an app's key-mode CSS (`cursor: none
   !important` in `apps/ott/index.html`) hides it. No new listener: a TV without a mouse runs none of it.
-- The wheel, the trackpad and the Scroll Bar (`@tvui-kit/component/scroll-bar`, with the adapter's
+- The wheel, the trackpad and the Scroll Bar (`@tv-ui/component/scroll-bar`, with the adapter's
   `scroll` extension) scroll a list by pixels and never move focus. The next arrow goes on from the
   focused item as if it showed (Down to the row below, Right to its neighbour; nothing scrolls back
   first), and the reveal below brings the item it lands on into view; OK on a focused item out of view,
@@ -219,9 +219,9 @@ The focus model is described in the `tvui-focus-navigation` skill. In short:
   as it takes) and selects it, so the next arrow goes on from there (`revealNode` in
   `packages/adapter-solidtv/src/reveal.ts`, run once per focus change and again when a list around a
   just-given focus lays out, never per frame; a click's focus is left where it is). It is the opt-in
-  `reveal` extension (`@tvui-kit/adapter-solidtv/reveal`), which `scroll` applies too; a TV-only app
+  `reveal` extension (`@tv-ui/adapter-solidtv/reveal`), which `scroll` applies too; a TV-only app
   that gives focus back to far items or shows a long grid adds it. The OTT app lists it first. With the
-  opt-in `nearestVisible` (`@tvui-kit/adapter-solidtv/focus-entry`, after `scroll`), a key into a
+  opt-in `nearestVisible` (`@tv-ui/adapter-solidtv/focus-entry`, after `scroll`), a key into a
   list the pointer scrolled lands on its item that shows in full nearest the focus it comes from (the
   one nearest the view when the focus is off it) and that list does not scroll; with none in full
   view, the default holds. Inside the list that holds the focus, an arrow still goes to the neighbour. The OTT app turns it on (`apps/ott/src/main.tsx`).
@@ -266,14 +266,14 @@ The focus model is described in the `tvui-focus-navigation` skill. In short:
   least width, and without `columns` it fits as many as it can. Give a grid on a screen the width
   between the insets (`stage.width - 2 * inset`).
 - Press and drag scrolling is opt-in: a bar with `drag` (`scrollBar({ drag: true })`) and the
-  adapter's `dragScroll` extension after `scroll` (`@tvui-kit/adapter-solidtv/drag-scroll`). A press
+  adapter's `dragScroll` extension after `scroll` (`@tv-ui/adapter-solidtv/drag-scroll`). A press
   that moves more than 6 pixels is a drag that presses nothing and moves no focus; its moves and the
   glide after it go through the bar's wheel handler, so drag, wheel and keys share one offset. A
   finger's press becomes a drag past 10 CSS pixels (`TOUCH_SLOP`, whatever the stage's scale) and
   glides with a phone's time constant (`TOUCH_INERTIA_TIME`). The OTT app turns it on on the
   desktop and on every touch screen (`apps/ott/src/scrollbars.ts`).
 - Touch is opt-in: the adapter's `touch` extension after `scroll` and `dragScroll`
-  (`@tvui-kit/adapter-solidtv/touch`). It drops the mouse events a browser sends after a tap (all
+  (`@tv-ui/adapter-solidtv/touch`). It drops the mouse events a browser sends after a tap (all
   but the click, which presses), so a touch never sets `$hover` or a cursor (`pointer`, `grab`; a
   finger's drag holds no `grabbing` either), and sets `touch-action: none` on the
   canvas (no page pan, pinch or double-tap zoom). The OTT app adds it on anything with a touch screen
@@ -320,7 +320,7 @@ The focus model is described in the `tvui-focus-navigation` skill. In short:
 
 ## Adding a component
 
-Follow the `tvui-new-component` skill. A component is usually one PR that touches:
+Follow the `tv-ui-new-component` skill. A component is usually one PR that touches:
 core logic (if any), `packages/base/src/<name>/`, `packages/component/src/<name>/`, both
 `src/index.ts`, a size app in `scripts/size/<name>.tsx` (and the patterns in
 `scripts/size-check.mjs` when it is opt-in), conformance specs in `test/conformance.tsx` when the host
@@ -330,14 +330,14 @@ Commit `Number Input and OTP Input` on `main` is a complete example.
 ## Docs
 
 - Every component ships with its full docs page in the same PR, for both `base` and `component`,
-  in `en` and `vi`. See the `tvui-component-docs` skill.
+  in `en` and `vi`. See the `tv-ui-component-docs` skill.
 - A page whose frontmatter has `status: coming-soon` shows a "Soon" badge in the sidebar and a
   "Coming soon" label on the page. Remove that line from both languages once the page is real.
-- Each block of `@tvui-kit/block` has a page in `website/src/content/docs/en/block/` with previews in
+- Each block of `@tv-ui/block` has a page in `website/src/content/docs/en/block/` with previews in
   `website/src/previews/block/` (English; a missing Vietnamese page shows the English one), with a
   `## Mouse and pointer` section.
 - An app gets a card in the apps gallery (one entry in `website/src/apps.ts`) and an intro page;
-  see the `tvui-deploy` skill. Pages, the apps and their screenshots call them apps, never demos:
+  see the `tv-ui-deploy` skill. Pages, the apps and their screenshots call them apps, never demos:
   the gallery is "Apps" and the OTT app's name is "OTT" (code and folder names such as
   `DEMO_APPS` and `ott-demo` stay).
 - The previews draw text with the font in `website/public/fonts`, an MSDF atlas of the characters
@@ -346,12 +346,12 @@ Commit `Number Input and OTP Input` on `main` is a complete example.
   as FONTS.md says.
 - Base previews read their colors from the frame's theme through `usePalette()` / `useLook()` in
   `website/src/previews/base/look.ts`, so they read in dark and light. See the
-  `tvui-component-docs` skill.
-- Pages describe tvui only. Do not compare it with, or name, other UI libraries.
+  `tv-ui-component-docs` skill.
+- Pages describe tv-ui only. Do not compare it with, or name, other UI libraries.
 - Install commands list exactly what each package needs: the kit with `solid-js` only
-  (`pnpm add @tvui-kit/component solid-js`), and the adapter as its own step
-  (`pnpm add @tvui-kit/adapter-solidtv @solidtv/solid@^2.0.0-1 @solidtv/renderer`). Never say or imply that
-  the kit needs `@solidtv/solid`; say "Under `@tvui-kit/adapter-solidtv`, …" for what that adapter does.
+  (`pnpm add @tv-ui/component solid-js`), and the adapter as its own step
+  (`pnpm add @tv-ui/adapter-solidtv @solidtv/solid@^2.0.0-1 @solidtv/renderer`). Never say or imply that
+  the kit needs `@solidtv/solid`; say "Under `@tv-ui/adapter-solidtv`, …" for what that adapter does.
 
 ## Commits and pull requests
 
@@ -363,7 +363,7 @@ Commit `Number Input and OTP Input` on `main` is a complete example.
   `## Host contract`, `## What's added` (by package: core, base, component, docs) and what was found
   while testing, and finally the commands that were run.
 - Say in the body when the plain apps' sizes changed and why; otherwise say that they did not.
-- Review a PR with the `tvui-review` skill.
+- Review a PR with the `tv-ui-review` skill.
 
 ## Keep this guidance current
 
@@ -380,13 +380,13 @@ AGENTS.md and the skills describe the repo as it is, so they change in the same 
 
 Skills for coding agents are in `skills/`, one folder each with a `SKILL.md`:
 
-- **tvui-new-component** (`skills/tvui-new-component/SKILL.md`): add a component across core, base, component, size check, tests and docs.
-- **tvui-component-docs** (`skills/tvui-component-docs/SKILL.md`): write or finish a component's docs page and its live previews, in English and Vietnamese.
-- **tvui-focus-navigation** (`skills/tvui-focus-navigation/SKILL.md`): focus, remote keys, lists, overlays and the pointer.
-- **tvui-opt-in-features** (`skills/tvui-opt-in-features/SKILL.md`): keep optional features out of apps that do not use them (subpath exports, extensions, size check).
-- **tvui-testing** (`skills/tvui-testing/SKILL.md`): unit tests with the test adapter, conformance specs and preview tests.
-- **tvui-review** (`skills/tvui-review/SKILL.md`): review a PR against these rules.
-- **tvui-app** (`skills/tvui-app/SKILL.md`): build an app with the kit under `apps/<name>`: Vite and the Pages base path, routes with `@solidjs/router` for a TV (remote Back, deep links, focus given back), the blocks, the gallery and the deploy.
-- **tvui-deploy** (`skills/tvui-deploy/SKILL.md`): how the site and the apps are published at `/tvui`, how the org homepage and gallery in `tv-stack/tv-stack.github.io` relate to it, and how to add an app to the galleries.
+- **tv-ui-new-component** (`skills/tv-ui-new-component/SKILL.md`): add a component across core, base, component, size check, tests and docs.
+- **tv-ui-component-docs** (`skills/tv-ui-component-docs/SKILL.md`): write or finish a component's docs page and its live previews, in English and Vietnamese.
+- **tv-ui-focus-navigation** (`skills/tv-ui-focus-navigation/SKILL.md`): focus, remote keys, lists, overlays and the pointer.
+- **tv-ui-opt-in-features** (`skills/tv-ui-opt-in-features/SKILL.md`): keep optional features out of apps that do not use them (subpath exports, extensions, size check).
+- **tv-ui-testing** (`skills/tv-ui-testing/SKILL.md`): unit tests with the test adapter, conformance specs and preview tests.
+- **tv-ui-review** (`skills/tv-ui-review/SKILL.md`): review a PR against these rules.
+- **tv-ui-app** (`skills/tv-ui-app/SKILL.md`): build an app with the kit under `apps/<name>`: Vite and the Pages base path, routes with `@solidjs/router` for a TV (remote Back, deep links, focus given back), the blocks, the gallery and the deploy.
+- **tv-ui-deploy** (`skills/tv-ui-deploy/SKILL.md`): how the site and the apps are published at `/tv-ui`, how the org homepage and gallery in `tv-stack/tv-stack.github.io` relate to it, and how to add an app to the galleries.
 
 When a task matches one of them, read its `SKILL.md` first.

@@ -1,12 +1,12 @@
 import type { ElementNode } from "@solidtv/solid";
 import { Announcer } from "@solidtv/solid/primitives";
-import type { HostAdapter } from "@tvui-kit/base";
+import type { HostAdapter } from "@tv-ui/base";
 import { Box, Focusable, List, Text, VirtualList } from "./host";
 import { usePointer } from "./pointer";
 import { measureText, openTextInput } from "./text";
 import { viewport } from "./viewport";
 
-/** tvui-kit on @solidtv/solid. Hand it to `<HostProvider adapter={solidtv}>`, or use this package's `createRenderer`. */
+/** tv-ui on @solidtv/solid. Hand it to `<HostProvider adapter={solidtv}>`, or use this package's `createRenderer`. */
 export const solidtv: HostAdapter = {
   name: "solidtv",
   Box,

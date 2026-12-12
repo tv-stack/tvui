@@ -1,5 +1,5 @@
 // Live versions of the examples on docs/component/list.
-import { Button, List, Switch } from "@tvui-kit/component";
+import { Button, List, Switch } from "@tv-ui/component";
 
 export const usage = () => (
   <List autofocus>

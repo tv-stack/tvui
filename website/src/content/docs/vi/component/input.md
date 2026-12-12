@@ -12,17 +12,17 @@ Trên TV, ô nhập trước hết là một điểm dừng focus như mọi đi
 ## Import
 
 ```tsx
-import { Input } from "@tvui-kit/component";
+import { Input } from "@tv-ui/component";
 ```
 
 Các menu chỉnh sửa là module tùy chọn, theo giao diện của theme; ứng dụng không import chúng thì không phải mang chúng theo:
 
 ```tsx
-import { contextMenu } from "@tvui-kit/component/input/context-menu";
-import { touchMenu } from "@tvui-kit/component/input/touch-menu";
-import { tokens, TokenText } from "@tvui-kit/component/input/tokens";
+import { contextMenu } from "@tv-ui/component/input/context-menu";
+import { touchMenu } from "@tv-ui/component/input/touch-menu";
+import { tokens, TokenText } from "@tv-ui/component/input/tokens";
 // The theme's look for a menu of your own built on the base EditMenu:
-import { editMenuLook } from "@tvui-kit/component/input/edit-menu";
+import { editMenuLook } from "@tv-ui/component/input/edit-menu";
 ```
 
 ## Cách dùng
@@ -250,12 +250,12 @@ const [vnd, setVnd] = createSignal("");
 
 ### Menu chuột phải
 
-`contextMenu()` từ `@tvui-kit/component/input/context-menu` cho ô nhập một menu khi nhấp chuột phải, vẽ theo theme: Cut, Copy, Paste và Select all, chỉ những mục áp dụng được (ô chỉ đọc có Copy và Select all, ô bị che không bao giờ có Cut hay Copy). Nhấp phải bên ngoài vùng chọn thì caret chuyển tới đó; bên trong thì vùng chọn được giữ nguyên. Remote di chuyển trong menu và OK để chọn; Back, Escape hoặc một cú nhấp chỗ khác sẽ đóng nó. Phím ContextMenu và Shift+F10 mở menu tại caret:
+`contextMenu()` từ `@tv-ui/component/input/context-menu` cho ô nhập một menu khi nhấp chuột phải, vẽ theo theme: Cut, Copy, Paste và Select all, chỉ những mục áp dụng được (ô chỉ đọc có Copy và Select all, ô bị che không bao giờ có Cut hay Copy). Nhấp phải bên ngoài vùng chọn thì caret chuyển tới đó; bên trong thì vùng chọn được giữ nguyên. Remote di chuyển trong menu và OK để chọn; Back, Escape hoặc một cú nhấp chỗ khác sẽ đóng nó. Phím ContextMenu và Shift+F10 mở menu tại caret:
 
 <tv-preview name="component/input/contextMenuUsage"></tv-preview>
 
 ```tsx
-import { contextMenu } from "@tvui-kit/component/input/context-menu";
+import { contextMenu } from "@tv-ui/component/input/context-menu";
 
 <List orientation="vertical" gap={24}>
   <Input
@@ -306,13 +306,13 @@ const [found, setFound] = createSignal("");
 
 ### Menu chỉnh sửa khi chạm
 
-`touchMenu()` từ `@tvui-kit/component/input/touch-menu` hiện cùng menu đó dưới dạng một thanh phía trên vùng chọn bằng cảm ứng khi nhấc ngón tay sau lần nhấn giữ: Cut, Copy, Paste và Select all trên một từ, Paste và Select all trên khoảng trắng hoặc ô trống. Thanh tạm lánh đi khi kéo tay nắm hoặc cuộn trang, rồi quay lại phía trên vùng chọn, và chạm vào vùng chọn sẽ gọi nó lại. Thanh biến mất cùng các tay nắm khi một phím, việc gõ hoặc một lần chạm chỗ khác thay đổi vùng chọn. Dùng cả hai menu cùng lúc:
+`touchMenu()` từ `@tv-ui/component/input/touch-menu` hiện cùng menu đó dưới dạng một thanh phía trên vùng chọn bằng cảm ứng khi nhấc ngón tay sau lần nhấn giữ: Cut, Copy, Paste và Select all trên một từ, Paste và Select all trên khoảng trắng hoặc ô trống. Thanh tạm lánh đi khi kéo tay nắm hoặc cuộn trang, rồi quay lại phía trên vùng chọn, và chạm vào vùng chọn sẽ gọi nó lại. Thanh biến mất cùng các tay nắm khi một phím, việc gõ hoặc một lần chạm chỗ khác thay đổi vùng chọn. Dùng cả hai menu cùng lúc:
 
 <tv-preview name="component/input/menus"></tv-preview>
 
 ```tsx
-import { contextMenu } from "@tvui-kit/component/input/context-menu";
-import { touchMenu } from "@tvui-kit/component/input/touch-menu";
+import { contextMenu } from "@tv-ui/component/input/context-menu";
+import { touchMenu } from "@tv-ui/component/input/touch-menu";
 
 <Input
   label="Title"
@@ -375,7 +375,7 @@ const theme = useTheme();
 
 ### Token nội dòng
 
-`tokens()` từ `@tvui-kit/component/input/tokens` đặt các token nguyên khối vào văn bản, vẽ thành chip theo theme: một người sau `@`, một tài liệu sau `#`. Với caret, vùng chọn và Backspace, mỗi token là một khối. Gợi ý mở ra khi truy vấn được gõ (Lên, Xuống, Enter; nhấp hoặc chạm). Các phím mũi tên chọn một chip trước khi bước qua nó: OK khi đó kích hoạt nó (`onActivate`), và nhấp vào chip cũng vậy. `preview` của nó hiện phía trên khi nó đang được chọn hoặc nằm dưới con trỏ. Xem [Input base](/base/input#token-nội-dòng) để biết mọi tùy chọn, `derive` (tạo token từ văn bản được gõ) và những ô nào chứa được token (không phải ô bị che, có định dạng hoặc có pattern):
+`tokens()` từ `@tv-ui/component/input/tokens` đặt các token nguyên khối vào văn bản, vẽ thành chip theo theme: một người sau `@`, một tài liệu sau `#`. Với caret, vùng chọn và Backspace, mỗi token là một khối. Gợi ý mở ra khi truy vấn được gõ (Lên, Xuống, Enter; nhấp hoặc chạm). Các phím mũi tên chọn một chip trước khi bước qua nó: OK khi đó kích hoạt nó (`onActivate`), và nhấp vào chip cũng vậy. `preview` của nó hiện phía trên khi nó đang được chọn hoặc nằm dưới con trỏ. Xem [Input base](/base/input#token-nội-dòng) để biết mọi tùy chọn, `derive` (tạo token từ văn bản được gõ) và những ô nào chứa được token (không phải ô bị che, có định dạng hoặc có pattern):
 
 <tv-preview name="component/input/tokensUsage"></tv-preview>
 
@@ -384,7 +384,7 @@ import {
   createTokenTable,
   tokens,
   type TextToken,
-} from "@tvui-kit/component/input/tokens";
+} from "@tv-ui/component/input/tokens";
 
 const find = (list: TextToken[]) => (q: string) =>
   list.filter((t) => t.label.toLowerCase().includes(q.toLowerCase()));
@@ -431,7 +431,7 @@ import {
   fromMarkup,
   toMarkup,
   tokens,
-} from "@tvui-kit/component/input/tokens";
+} from "@tv-ui/component/input/tokens";
 
 const table = createTokenTable();
 const [draft, setDraft] = createSignal(
@@ -658,7 +658,7 @@ Bàn phím có thêm các phím chỉnh sửa quen thuộc: Shift với các mũ
 
 Chỉnh sửa sẽ mở phần nhập văn bản của nền tảng, nên bàn phím ảo của TV hay điện thoại hiện lên, và bộ gõ cho các ngôn ngữ như tiếng Việt, tiếng Trung hay tiếng Hàn soạn chữ ngay trong ô nhập.
 
-Khi con trỏ đang được dùng với một adapter ẩn dáng focus (`focusVisible` với `@tvui-kit/adapter-solidtv`), viền focus của ô (đường viền màu `colors.ring`) cũng không được vẽ. Focus vẫn ở nguyên chỗ, và phím kế tiếp vẽ lại nó (xem [Host components](/base/host#dáng-focus-khi-dùng-con-trỏ)).
+Khi con trỏ đang được dùng với một adapter ẩn dáng focus (`focusVisible` với `@tv-ui/adapter-solidtv`), viền focus của ô (đường viền màu `colors.ring`) cũng không được vẽ. Focus vẫn ở nguyên chỗ, và phím kế tiếp vẽ lại nó (xem [Host components](/base/host#dáng-focus-khi-dùng-con-trỏ)).
 
 ## Chuột và con trỏ
 
@@ -696,16 +696,16 @@ Các mục của menu chỉnh sửa đọc nhãn của chúng; menu chuột ph�
 
 ## Adapter
 
-Chạy được trên mọi adapter có đo văn bản và phần nhập văn bản của nền tảng (xem [Adapter](/docs/adapters)); adapter không có phần nhập văn bản vẫn chỉnh sửa được bằng phím. Với `@tvui-kit/adapter-solidtv`, văn bản được đo bằng số đo font của renderer và việc chỉnh sửa mở một DOM input ẩn, giúp hiện bàn phím ảo trên webOS, Tizen, Android TV và điện thoại. Các phím Back của remote (webOS `GoBack`, Tizen `XF86Back`) hoạt động như Escape.
+Chạy được trên mọi adapter có đo văn bản và phần nhập văn bản của nền tảng (xem [Adapter](/docs/adapters)); adapter không có phần nhập văn bản vẫn chỉnh sửa được bằng phím. Với `@tv-ui/adapter-solidtv`, văn bản được đo bằng số đo font của renderer và việc chỉnh sửa mở một DOM input ẩn, giúp hiện bàn phím ảo trên webOS, Tizen, Android TV và điện thoại. Các phím Back của remote (webOS `GoBack`, Tizen `XF86Back`) hoạt động như Escape.
 
 Các menu và việc dán tệp cần các module adapter tùy chọn, thêm vào nơi ứng dụng được tạo:
 
 ```tsx
-import { createRendererWith } from "@tvui-kit/adapter-solidtv";
-import { clipboard } from "@tvui-kit/adapter-solidtv/clipboard";
-import { overlay } from "@tvui-kit/adapter-solidtv/overlay";
-import { pasteFiles } from "@tvui-kit/adapter-solidtv/paste-files";
-import { rightClick } from "@tvui-kit/adapter-solidtv/right-click";
+import { createRendererWith } from "@tv-ui/adapter-solidtv";
+import { clipboard } from "@tv-ui/adapter-solidtv/clipboard";
+import { overlay } from "@tv-ui/adapter-solidtv/overlay";
+import { pasteFiles } from "@tv-ui/adapter-solidtv/paste-files";
+import { rightClick } from "@tv-ui/adapter-solidtv/right-click";
 
 const { render } = createRendererWith([
   overlay,

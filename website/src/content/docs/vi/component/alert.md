@@ -10,7 +10,7 @@ order: 30
 ## Import
 
 ```tsx
-import { Alert, alertColor, type AlertVariant } from "@tvui-kit/component";
+import { Alert, alertColor, type AlertVariant } from "@tv-ui/component";
 ```
 
 ## Cách dùng

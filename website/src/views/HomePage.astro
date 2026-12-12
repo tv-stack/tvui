@@ -18,7 +18,7 @@ const href = (path: string) => localeHref(locale, path);
 
 // The install command's code block is the docs' code panel without its frame or margin.
 const windowCode = { pre: cx(prose.pre, home.windowPre), preCode: cx(prose.preCode) };
-const install = `pnpm add @tvui-kit/component solid-js`;
+const install = `pnpm add @tv-ui/component solid-js`;
 const packages = await Promise.all(
   (["Component", "Base", "Block"] as const).map(async (group) => ({
     group,
@@ -55,15 +55,15 @@ const packages = await Promise.all(
         <h2 {...sx(home.sectionTitle)}>{t("home.packagesTitle")}</h2>
         <div {...sx(home.cards)}>
           <a {...sx(home.card, home.cardLink)} href={href("/components")}>
-            <code {...sx(home.cardCode)}>@tvui-kit/component</code>
+            <code {...sx(home.cardCode)}>@tv-ui/component</code>
             <p {...sx(home.cardText)}>{t("home.componentCard")}</p>
           </a>
           <a {...sx(home.card, home.cardLink)} href={href("/base")}>
-            <code {...sx(home.cardCode)}>@tvui-kit/base</code>
+            <code {...sx(home.cardCode)}>@tv-ui/base</code>
             <p {...sx(home.cardText)}>{t("home.baseCard")}</p>
           </a>
           <a {...sx(home.card, home.cardLink)} href={href("/blocks")}>
-            <code {...sx(home.cardCode)}>@tvui-kit/block</code>
+            <code {...sx(home.cardCode)}>@tv-ui/block</code>
             <p {...sx(home.cardText)}>{t("home.blockCard")}</p>
           </a>
         </div>
@@ -78,7 +78,7 @@ const packages = await Promise.all(
         <div {...sx(home.cards)}>
           {packages.map(({ group, landing, items }) => (
             <div {...sx(home.card)}>
-              <a href={landing}><code {...sx(home.cardCode)}>@tvui-kit/{group.toLowerCase()}</code></a>
+              <a href={landing}><code {...sx(home.cardCode)}>@tv-ui/{group.toLowerCase()}</code></a>
               <ul {...sx(home.cardList)}>
                 {items.map((doc) => (
                   <li {...sx(home.cardItem)}><a {...sx(home.cardItemLink)} href={docHref(doc, locale)}>{doc.data.title}</a> {doc.data.status === "coming-soon" && <span {...sx(text.badge)}>{t("sidebar.soon")}</span>}</li>

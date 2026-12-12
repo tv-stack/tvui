@@ -5,9 +5,9 @@ group: Base
 order: 30
 ---
 
-`Tabs` là một thanh tab không style: một hàng (hoặc một cột) tab, trong đó một tab được chọn, dùng cho thanh điều hướng trên cùng của một trang hoặc cho các phần của một màn hình chi tiết. Phím mũi tên di chuyển dọc thanh và bỏ qua các tab bị vô hiệu hoá, OK hoặc một cú click chọn tab đang focus, và focus đi vào thanh ở đúng tab đang chọn, nên bấm Lên từ nội dung luôn quay về chỗ người dùng vừa rời đi. Bạn tự cho nó giao diện; [Tabs](/components/tabs) trong `@tvui-kit/component` là cùng thanh đó với giao diện của theme.
+`Tabs` là một thanh tab không style: một hàng (hoặc một cột) tab, trong đó một tab được chọn, dùng cho thanh điều hướng trên cùng của một trang hoặc cho các phần của một màn hình chi tiết. Phím mũi tên di chuyển dọc thanh và bỏ qua các tab bị vô hiệu hoá, OK hoặc một cú click chọn tab đang focus, và focus đi vào thanh ở đúng tab đang chọn, nên bấm Lên từ nội dung luôn quay về chỗ người dùng vừa rời đi. Bạn tự cho nó giao diện; [Tabs](/components/tabs) trong `@tv-ui/component` là cùng thanh đó với giao diện của theme.
 
-`createTabs` chỉ là phần lựa chọn, cho một thanh tab bạn tự vẽ. Câu đọc lên (`tabLabel`) và quy tắc của Home và End (`edgeIndex`, `edgeKey`) là các hàm thuần trong `@tvui-kit/core`.
+`createTabs` chỉ là phần lựa chọn, cho một thanh tab bạn tự vẽ. Câu đọc lên (`tabLabel`) và quy tắc của Home và End (`edgeIndex`, `edgeKey`) là các hàm thuần trong `@tv-ui/core`.
 
 ## Import
 
@@ -18,7 +18,7 @@ import {
   type TabItem,
   type TabState,
   type TabsProps,
-} from "@tvui-kit/base";
+} from "@tv-ui/base";
 ```
 
 ## Cách dùng
@@ -244,7 +244,7 @@ Nhận `items`, `value`, `defaultValue` và `onValueChange`, trả về `value()
 
 Focus đi vào thanh ở tab đang chọn, từ bất kỳ hướng nào.
 
-Khi con trỏ đang được dùng với một adapter ẩn dáng focus (`focusVisible` với `@tvui-kit/adapter-solidtv`), trạng thái `focused` mà `tabStyle` và `tab` nhận cũng không được vẽ. Focus vẫn ở nguyên chỗ, và phím kế tiếp vẽ lại nó (xem [Host components](/base/host#dáng-focus-khi-dùng-con-trỏ)).
+Khi con trỏ đang được dùng với một adapter ẩn dáng focus (`focusVisible` với `@tv-ui/adapter-solidtv`), trạng thái `focused` mà `tabStyle` và `tab` nhận cũng không được vẽ. Focus vẫn ở nguyên chỗ, và phím kế tiếp vẽ lại nó (xem [Host components](/base/host#dáng-focus-khi-dùng-con-trỏ)).
 
 ## Chuột và con trỏ
 

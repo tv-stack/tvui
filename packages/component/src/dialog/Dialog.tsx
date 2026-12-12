@@ -1,5 +1,5 @@
 import { omit, type Element } from "solid-js";
-import { type OmitProps, Dialog as BaseDialog, type DialogProps as BaseDialogProps, type HostNode } from "@tvui-kit/base";
+import { type OmitProps, Dialog as BaseDialog, type DialogProps as BaseDialogProps, type HostNode } from "@tv-ui/base";
 import { useTheme } from "../theme";
 import { Panel, scrimColor } from "../overlay";
 

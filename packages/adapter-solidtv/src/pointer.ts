@@ -1,6 +1,6 @@
 import { createEffect, createRoot, getOwner, onCleanup, runWithOwner } from "solid-js";
 import { Config, isFocused, rootNode, type ElementNode } from "@solidtv/solid";
-import type { PointerOptions } from "@tvui-kit/base";
+import type { PointerOptions } from "@tv-ui/base";
 import { clearCursor, cursorArea, setCursor } from "./cursor";
 import { focusNode, hitPath, usePresses } from "./press";
 

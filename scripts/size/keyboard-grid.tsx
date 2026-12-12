@@ -1,7 +1,7 @@
 // The keyboard app with the opt-in alphanumeric grid layout (and its three icons) in the outline look.
-import { createRenderer } from "@tvui-kit/adapter-solidtv";
-import { Input, Keyboard, createKeyboardTarget, symbolsLayout, symbolsMoreLayout } from "@tvui-kit/component";
-import { alphanumericGridLayout } from "@tvui-kit/component/keyboard/layouts";
+import { createRenderer } from "@tv-ui/adapter-solidtv";
+import { Input, Keyboard, createKeyboardTarget, symbolsLayout, symbolsMoreLayout } from "@tv-ui/component";
+import { alphanumericGridLayout } from "@tv-ui/component/keyboard/layouts";
 
 createRenderer().render(() => {
   const target = createKeyboardTarget();

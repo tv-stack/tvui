@@ -1,5 +1,5 @@
 // Live versions of the examples on docs/block/profile-picker.
-import { ProfilePicker } from "@tvui-kit/block/profile-picker";
+import { ProfilePicker } from "@tv-ui/block/profile-picker";
 
 export const usage = () => (
   <ProfilePicker

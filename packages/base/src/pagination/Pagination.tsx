@@ -8,11 +8,11 @@ import {
   type Color,
   type PaginationItem,
   type PaginationWords,
-} from "@tvui-kit/core";
+} from "@tv-ui/core";
 import { Focusable, HostList, Text, useFocus, type HostKeyEvent, type HostNode, type ListProps, type BoxProps, type OmitProps, useFocusVisible } from "../host";
 import { Inert, FIT, styleFor, type StyleFor } from "../navigation";
 
-export type { PaginationItem, PaginationWords } from "@tvui-kit/core";
+export type { PaginationItem, PaginationWords } from "@tv-ui/core";
 
 /** The controls around the pages. */
 export type PaginationControl = "first" | "previous" | "next" | "last";

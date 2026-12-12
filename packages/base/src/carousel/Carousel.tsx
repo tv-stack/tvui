@@ -9,7 +9,7 @@ import {
   type CarouselAlign,
   type CarouselGeometry,
   type Orientation,
-} from "@tvui-kit/core";
+} from "@tv-ui/core";
 import { Box, Focusable, useAnnounce, useFocus, type BoxProps, type FocusableProps, type HostNode, type HostPointerEvent, type Motion, type OmitProps } from "../host";
 
 /** What the parts of a carousel share. Read it with {@link useCarousel}. */

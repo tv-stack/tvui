@@ -71,4 +71,4 @@ export {
   type LoopOptions,
   type ProgressState,
   type ProgressStateProps,
-} from "@tvui-kit/base";
+} from "@tv-ui/base";

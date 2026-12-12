@@ -4,7 +4,7 @@
 // the "Show scroll bars" setting turns them all off (ScrollBarProvider in ./App). A TV gets none:
 // `bars` is undefined there, and the blocks draw no bar. On the desktop, press and drag scrolls them
 // too, rails included, as carousels on a web page do (`drag`, with the adapter's `dragScroll`).
-import { scrollBar } from "@tvui-kit/component/scroll-bar";
+import { scrollBar } from "@tv-ui/component/scroll-bar";
 import { hasTouch, isDesktop } from "./desktop";
 
 // App gives them to every block as the default bar (ScrollBarProvider's `bar`), so every screen taller

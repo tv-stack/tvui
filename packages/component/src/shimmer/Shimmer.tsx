@@ -1,5 +1,5 @@
 import { omit, type Element } from "solid-js";
-import { Shimmer as BaseShimmer, type Color, type OmitProps, type ShimmerProps as BaseShimmerProps } from "@tvui-kit/base";
+import { Shimmer as BaseShimmer, type Color, type OmitProps, type ShimmerProps as BaseShimmerProps } from "@tv-ui/base";
 import { useTheme } from "../theme";
 
 export type ShimmerSize = "sm" | "md" | "lg";

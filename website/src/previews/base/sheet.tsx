@@ -1,5 +1,5 @@
 // Live versions of the examples on docs/base/sheet.
-import { Button, List, Sheet, Text, useOverlay, type SheetProps } from "@tvui-kit/base";
+import { Button, List, Sheet, Text, useOverlay, type SheetProps } from "@tv-ui/base";
 import { useLook, usePalette, type Palette } from "./look";
 import { useOverlayKit } from "./overlay-kit";
 

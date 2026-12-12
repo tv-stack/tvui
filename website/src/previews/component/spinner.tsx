@@ -1,6 +1,6 @@
 // Live versions of the examples on docs/component/spinner.
 import { Show, createSignal, onCleanup } from "solid-js";
-import { Box, Button, List, Spinner, Text } from "@tvui-kit/component";
+import { Box, Button, List, Spinner, Text } from "@tv-ui/component";
 
 export const usage = () => <Spinner label="Loading channels" speak />;
 

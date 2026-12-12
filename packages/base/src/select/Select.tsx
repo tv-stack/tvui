@@ -9,7 +9,7 @@ import {
   type SelectEntry,
   type SelectItem,
   type SelectOption,
-} from "@tvui-kit/core";
+} from "@tv-ui/core";
 import {
   Box,
   Focusable,
@@ -28,7 +28,7 @@ import {
   useFocusVisible,
 } from "../host";
 
-export type { SelectEntry, SelectGroup, SelectItem, SelectOption } from "@tvui-kit/core";
+export type { SelectEntry, SelectGroup, SelectItem, SelectOption } from "@tv-ui/core";
 
 /** How the unstyled select draws its value and its menu. The styled kit passes its theme's. */
 export interface SelectLook {
@@ -75,7 +75,7 @@ export interface SelectSearchProps {
   onKey(event: HostKeyEvent, editing: boolean): boolean;
 }
 
-/** Draws a menu's search field. `selectSearch()` from `@tvui-kit/base/select/search` makes one. */
+/** Draws a menu's search field. `selectSearch()` from `@tv-ui/base/select/search` makes one. */
 export type SelectSearch = (props: SelectSearchProps) => Element;
 
 /** What `renderItem` gets for each option. */
@@ -328,7 +328,7 @@ export function Select<V = string>(props: SelectProps<V>) {
 
   // The menu, made outside the field's view: the overlay puts itself on top of the app.
   if (!host.Overlay) {
-    if (typeof console !== "undefined") console.warn("tvui-kit Select: the adapter has no Overlay, so the menu cannot open.");
+    if (typeof console !== "undefined") console.warn("tv-ui Select: the adapter has no Overlay, so the menu cannot open.");
   } else {
     const menu = createMemo(() => {
       if (!open() || props.disabled) return null;

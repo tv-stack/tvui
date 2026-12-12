@@ -1,6 +1,6 @@
 // The right-click extension: a secondary press (a right click) reaches the kit Focusable under the
 // pointer as `onContextMenu`; when it takes it, the browser's own menu is not shown. Opt-in:
-// `createRendererWith([rightClick], options, target)`, from `@tvui-kit/adapter-solidtv/right-click`.
+// `createRendererWith([rightClick], options, target)`, from `@tv-ui/adapter-solidtv/right-click`.
 import { runWithOwner } from "solid-js";
 import { isFocused } from "@solidtv/solid";
 import { focusableAt, pointerExtension } from "./pointer-extension";

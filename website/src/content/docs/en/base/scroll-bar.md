@@ -7,12 +7,12 @@ order: 13
 
 `ScrollBar` is an unstyled scroll bar for a [List](/base/list), drawn inside the app: a track along the list's viewport and a thumb as long as the share of the content that shows, as far along as the list has scrolled. The pointer drags the thumb, a press on the track pages, and the wheel or a trackpad scrolls the list by pixels; hovering the bar thickens it. It takes no focus. The look comes from your props; the styled [Scroll Bar](/components/scroll-bar) gives it the theme's.
 
-It is opt-in: an app that never imports `@tvui-kit/base/scroll-bar` ships none of its code.
+It is opt-in: an app that never imports `@tv-ui/base/scroll-bar` ships none of its code.
 
 ## Import
 
 ```tsx
-import { ScrollBar, scrollBar } from "@tvui-kit/base/scroll-bar";
+import { ScrollBar, scrollBar } from "@tv-ui/base/scroll-bar";
 ```
 
 ## Usage
@@ -48,13 +48,13 @@ const [list, setList] = createSignal<HostNode>();
 
 A vertical bar's `height` is its track's length (default: the viewport's) and its `width` the room the pointer has (default `hoverThickness`); a row's bar the other way round. The drawn track and thumb are `thickness` thick against the far edge (the right of a vertical bar, the bottom of a row's) and grow to `hoverThickness` while the pointer is over the bar or drags it, so the bar takes the same room either way.
 
-The arithmetic is in `@tvui-kit/core/scroll-bar`, as plain functions: `thumbGeometry(metrics, track, minThumb)` (the thumb's start and length), `dragScroll` (the offset a drag asks for), `pageScroll` and `trackPressDirection` (a press on the track), `wheelScroll`, `wheelPixels`, `wheelAlong` and `wheelKind` (the wheel), `revealScroll` (bringing an item into view) and `scrollBarVisible`.
+The arithmetic is in `@tv-ui/core/scroll-bar`, as plain functions: `thumbGeometry(metrics, track, minThumb)` (the thumb's start and length), `dragScroll` (the offset a drag asks for), `pageScroll` and `trackPressDirection` (a press on the track), `wheelScroll`, `wheelPixels`, `wheelAlong` and `wheelKind` (the wheel), `revealScroll` (bringing an item into view) and `scrollBarVisible`.
 
 ### For a block
 
 `scrollBar(options)` returns a `ScrollBarFeature`: what a block's `scrollBar` prop takes. The block calls it with a `ScrollBarSlot` (`target`, `orientation`, and its viewport's `x`, `y`, `width` and `height`), and `scrollBarRect(slot, breadth, placement)` puts the bar over the viewport's far edge (`inside`, the default for a vertical list) or just past it (`outside`, the default for a row). A row gets the wheel and no bar unless the options ask for one with `horizontal: true`.
 
-`ScrollBarProvider` (`enabled`) is the app-wide switch: below it, the bars are drawn only while `enabled` is on, and the wheel scrolls either way. Its `bar` is the app's default bar: a block given no `scrollBar` draws it for its list, so every screen taller than the window scrolls by the wheel, the bar, a drag and a swipe. A block reads it with `useScrollBar(() => props.scrollBar)` from `@tvui-kit/base` (its own bar, else the default, else none), and a screen of the app with `useScrollBar()`. Leave `bar` out on a TV: the blocks then draw what they drew without it. See [Every screen scrolls by default](/components/scroll-bar#every-screen-scrolls-by-default).
+`ScrollBarProvider` (`enabled`) is the app-wide switch: below it, the bars are drawn only while `enabled` is on, and the wheel scrolls either way. Its `bar` is the app's default bar: a block given no `scrollBar` draws it for its list, so every screen taller than the window scrolls by the wheel, the bar, a drag and a swipe. A block reads it with `useScrollBar(() => props.scrollBar)` from `@tv-ui/base` (its own bar, else the default, else none), and a screen of the app with `useScrollBar()`. Leave `bar` out on a TV: the blocks then draw what they drew without it. See [Every screen scrolls by default](/components/scroll-bar#every-screen-scrolls-by-default).
 
 ```tsx
 <SettingsList items={items} height={600} scrollBar={scrollBar({ thumb })} />;
@@ -109,7 +109,7 @@ The bar is never focused and announces nothing: a screen reader follows the focu
 
 ## Adapters
 
-It needs the adapter's optional `scroll` (see [Host components](/base/host#scrolling)): it reads the list's metrics each frame it moves, moves it, and gives the bar the pointer and the wheel. Under `@tvui-kit/adapter-solidtv` it comes from `@tvui-kit/adapter-solidtv/scroll`: `createRendererWith([scroll])`. Without it, `ScrollBar` draws nothing. `drag` uses the adapter's optional `scroll.drag`: under `@tvui-kit/adapter-solidtv`, the `dragScroll` extension from `@tvui-kit/adapter-solidtv/drag-scroll`, after `scroll`. Without it, `drag` does nothing.
+It needs the adapter's optional `scroll` (see [Host components](/base/host#scrolling)): it reads the list's metrics each frame it moves, moves it, and gives the bar the pointer and the wheel. Under `@tv-ui/adapter-solidtv` it comes from `@tv-ui/adapter-solidtv/scroll`: `createRendererWith([scroll])`. Without it, `ScrollBar` draws nothing. `drag` uses the adapter's optional `scroll.drag`: under `@tv-ui/adapter-solidtv`, the `dragScroll` extension from `@tv-ui/adapter-solidtv/drag-scroll`, after `scroll`. Without it, `drag` does nothing.
 
 ## Theme tokens
 

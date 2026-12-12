@@ -1,4 +1,4 @@
-// Public API of @tvui-kit/adapter-solidtv: tvui-kit on @solidtv/solid and @solidtv/renderer.
+// Public API of @tv-ui/adapter-solidtv: tv-ui on @solidtv/solid and @solidtv/renderer.
 import "./augment";
 
 export { solidtv } from "./adapter";

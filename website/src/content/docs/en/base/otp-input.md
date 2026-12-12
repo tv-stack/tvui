@@ -12,7 +12,7 @@ The cells are drawn from `look`; `renderCell` draws your own.
 ## Import
 
 ```tsx
-import { OtpInput, type OtpInputLook, type OtpCellState } from "@tvui-kit/base";
+import { OtpInput, type OtpInputLook, type OtpCellState } from "@tv-ui/base";
 ```
 
 ## Usage
@@ -133,7 +133,7 @@ Every [Focusable](/base/host#focusable) prop except `children`, `onKeyDown` and 
 | `separator` | | Drawn between groups. |
 | `maskChar` | `"•"` | A masked character. |
 
-The code logic is in `@tvui-kit/core`, with no Solid in it: `otpInsert`, `otpBackspace`, `otpDelete`, `otpMove`, `otpChars`, `otpAccepts`, `otpGroups` and `otpLabel`.
+The code logic is in `@tv-ui/core`, with no Solid in it: `otpInsert`, `otpBackspace`, `otpDelete`, `otpMove`, `otpChars`, `otpAccepts`, `otpGroups` and `otpLabel`.
 
 ## States
 
@@ -158,7 +158,7 @@ The code logic is in `@tvui-kit/core`, with no Solid in it: `otpInsert`, `otpBac
 
 The caret never goes past the first empty cell, so a code is always typed in order. On focus the caret goes to the first empty cell; with `clearOnFocus` the code is cleared.
 
-While the pointer is in use under an adapter that hides the focus look (`focusVisible` under `@tvui-kit/adapter-solidtv`), the active cell's border and caret (and `active` and `focused` in `renderCell`) is not drawn either. The focus stays where it is, and the next key draws it again (see [Host components](/base/host#the-focus-look-under-the-pointer)).
+While the pointer is in use under an adapter that hides the focus look (`focusVisible` under `@tv-ui/adapter-solidtv`), the active cell's border and caret (and `active` and `focused` in `renderCell`) is not drawn either. The focus stays where it is, and the next key draws it again (see [Host components](/base/host#the-focus-look-under-the-pointer)).
 
 ## Mouse and pointer
 
@@ -174,7 +174,7 @@ On focus the announcer reads `"<label>, one-time code, 4 of 6 entered, 1 2 3 4"`
 
 ## Adapters
 
-Needs `Focusable`'s `onKeyDown` and `onPointerDown`, and the text entry from `useTextInput` for the on-screen keyboard and paste. Under `@tvui-kit/adapter-solidtv` the platform keyboard is a hidden input, so phones and the browser's paste work.
+Needs `Focusable`'s `onKeyDown` and `onPointerDown`, and the text entry from `useTextInput` for the on-screen keyboard and paste. Under `@tv-ui/adapter-solidtv` the platform keyboard is a hidden input, so phones and the browser's paste work.
 
 ## Theme tokens
 

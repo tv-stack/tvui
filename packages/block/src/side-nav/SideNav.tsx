@@ -1,5 +1,5 @@
 import { For, Show, createSignal, omit, type Element } from "solid-js";
-import { Box, Focusable, List, Text, useTheme, useViewport, type ListProps, type OmitProps } from "@tvui-kit/component";
+import { Box, Focusable, List, Text, useTheme, useViewport, type ListProps, type OmitProps } from "@tv-ui/component";
 import type { NavItem } from "../top-nav";
 import { lineOf, motionOf, rowStyle, textOf } from "../shared/style";
 

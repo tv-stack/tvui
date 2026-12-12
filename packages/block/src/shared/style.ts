@@ -1,5 +1,5 @@
 // Looks every block shares, from theme tokens only. Internal: not a subpath of the package.
-import type { BoxProps, BoxStyleSheet, Color, Motion, TextProps, ThemeTokens } from "@tvui-kit/component";
+import type { BoxProps, BoxStyleSheet, Color, Motion, TextProps, ThemeTokens } from "@tv-ui/component";
 
 /** The theme's default transition. */
 export const motionOf = (theme: ThemeTokens): Motion => ({ duration: theme.motion.duration, easing: theme.motion.easing });
@@ -52,7 +52,7 @@ export const lineOf = (theme: ThemeTokens, size: TextSize): number => textOf(the
 
 /**
  * Box props that show an image where the adapter draws one: `src` passes through to the renderer
- * (@tvui-kit/adapter-solidtv draws it; an adapter without images ignores it). The host contract has
+ * (@tv-ui/adapter-solidtv draws it; an adapter without images ignores it). The host contract has
  * no image yet, so this stays the one place that relies on it. The image covers the box: a backdrop
  * on a wider or taller stage is cropped, never stretched. `onLoaded` hears which `src` shows (through
  * the renderer's `loaded`, `failed` and `freed` events), so a placeholder under it can stop drawing.

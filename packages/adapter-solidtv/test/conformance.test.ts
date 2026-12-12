@@ -1,8 +1,8 @@
 import { vi } from "vitest";
 import { flush } from "solid-js";
 import { activeElement, ElementNode } from "@solidtv/solid";
-import { extendAdapter } from "@tvui-kit/base";
-import { numberToColor, type Color } from "@tvui-kit/core";
+import { extendAdapter } from "@tv-ui/base";
+import { numberToColor, type Color } from "@tv-ui/core";
 import { runConformance, type ProbeNode, type ProbeStyleKey } from "../../../test/conformance";
 import { mountWithPointer } from "./harness";
 import { solidtv } from "../src";

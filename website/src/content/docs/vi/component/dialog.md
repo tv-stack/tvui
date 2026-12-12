@@ -12,7 +12,7 @@ Trên TV, dialog nắm remote khi đang mở. Focus đi vào trong nó, các ph�
 ## Import
 
 ```tsx
-import { Dialog, useOverlay } from "@tvui-kit/component";
+import { Dialog, useOverlay } from "@tv-ui/component";
 ```
 
 Dialog được vẽ trên một lớp phía trên ứng dụng và giữ remote bên trong, hai thứ mà adapter cung cấp thành hai module tùy chọn (xem [Adapter](#adapter)). Ứng dụng không dùng overlay nào thì không phải mang chúng theo.
@@ -373,12 +373,12 @@ Khi mở, tiêu đề và mô tả được đọc lên, sau những gì đang �
 
 ## Adapter
 
-Dialog cần `Overlay` (một lớp phía trên ứng dụng) và `FocusScope` (một phần của cây giữ các phím mũi tên và bắt Back) của adapter. Cả hai đều tùy chọn trong `HostAdapter`: thiếu `Overlay` thì dialog không vẽ gì, thiếu `FocusScope` thì nó vẫn vẽ nhưng phím mũi tên có thể ra ngoài và Back đi tới ứng dụng; `@tvui-kit/adapter-solidtv` cung cấp chúng thành các module tùy chọn:
+Dialog cần `Overlay` (một lớp phía trên ứng dụng) và `FocusScope` (một phần của cây giữ các phím mũi tên và bắt Back) của adapter. Cả hai đều tùy chọn trong `HostAdapter`: thiếu `Overlay` thì dialog không vẽ gì, thiếu `FocusScope` thì nó vẫn vẽ nhưng phím mũi tên có thể ra ngoài và Back đi tới ứng dụng; `@tv-ui/adapter-solidtv` cung cấp chúng thành các module tùy chọn:
 
 ```tsx
-import { createRendererWith } from "@tvui-kit/adapter-solidtv";
-import { focusScope } from "@tvui-kit/adapter-solidtv/focus-scope";
-import { overlay } from "@tvui-kit/adapter-solidtv/overlay";
+import { createRendererWith } from "@tv-ui/adapter-solidtv";
+import { focusScope } from "@tv-ui/adapter-solidtv/focus-scope";
+import { overlay } from "@tv-ui/adapter-solidtv/overlay";
 
 const { render } = createRendererWith([overlay, focusScope]);
 ```

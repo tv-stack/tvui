@@ -1,7 +1,7 @@
 // Live versions of the examples on docs/base/carousel.
 import { For } from "solid-js";
-import { Box, Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPagination, CarouselPrevious, Icon, Image, useCarousel } from "@tvui-kit/base";
-import { chevronLeft, chevronRight } from "@tvui-kit/base/icons";
+import { Box, Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPagination, CarouselPrevious, Icon, Image, useCarousel } from "@tv-ui/base";
+import { chevronLeft, chevronRight } from "@tv-ui/base/icons";
 import { img, titles } from "../assets";
 import { usePalette } from "./look";
 

@@ -1,5 +1,5 @@
 // Live versions of the examples on docs/base/empty.
-import { Box, Button, Empty, Text } from "@tvui-kit/base";
+import { Box, Button, Empty, Text } from "@tv-ui/base";
 import { useLook, usePalette, type Palette } from "./look";
 
 const button = (p: Palette, text: string) => (

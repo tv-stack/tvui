@@ -12,7 +12,7 @@ Unlike a dialog, a press outside does not close it, and it is announced at once,
 ## Import
 
 ```tsx
-import { AlertDialog } from "@tvui-kit/component";
+import { AlertDialog } from "@tv-ui/component";
 ```
 
 ## Usage
@@ -207,7 +207,7 @@ Opening announces the title and the description at once, interrupting: `"Delete 
 
 ## Adapters
 
-Like [Dialog](/components/dialog#adapters): it needs `Overlay` and `FocusScope`, the `overlay` and `focusScope` modules of `@tvui-kit/adapter-solidtv`.
+Like [Dialog](/components/dialog#adapters): it needs `Overlay` and `FocusScope`, the `overlay` and `focusScope` modules of `@tv-ui/adapter-solidtv`.
 
 ## Theme tokens
 

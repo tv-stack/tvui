@@ -18,7 +18,7 @@ import {
   createMenuTrigger,
   menuLook,
   type MenuEntry,
-} from "@tvui-kit/component";
+} from "@tv-ui/component";
 ```
 
 The menu draws in the adapter's overlay: add `overlay` where the app is created (see [Adapters](#adapters)).
@@ -230,7 +230,7 @@ Past `maxHeight` the menu scrolls to keep the focused item in view. Typing a let
 | **Back** / **Escape** | Closes a level; focus goes back to the button. |
 | A letter | Jumps to the next item starting with it. |
 
-While the pointer is in use under an adapter that hides the focus look (`focusVisible` under `@tvui-kit/adapter-solidtv`), the focused item's fill and text is not drawn either. The focus stays where it is, and the next key draws it again (see [Host components](/base/host#the-focus-look-under-the-pointer)).
+While the pointer is in use under an adapter that hides the focus look (`focusVisible` under `@tv-ui/adapter-solidtv`), the focused item's fill and text is not drawn either. The focus stays where it is, and the next key draws it again (see [Host components](/base/host#the-focus-look-under-the-pointer)).
 
 ## Mouse and pointer
 
@@ -246,17 +246,17 @@ Opening announces `"More, menu"`. Items announce their label and kind: `"Subtitl
 
 ## Adapters
 
-The menu needs the adapter's `Overlay`, `bounds` and `viewport`, and a context menu's right click needs `onContextMenu`. In `@tvui-kit/adapter-solidtv` they are opt-in modules:
+The menu needs the adapter's `Overlay`, `bounds` and `viewport`, and a context menu's right click needs `onContextMenu`. In `@tv-ui/adapter-solidtv` they are opt-in modules:
 
 ```tsx
-import { createRendererWith } from "@tvui-kit/adapter-solidtv";
-import { overlay } from "@tvui-kit/adapter-solidtv/overlay";
-import { rightClick } from "@tvui-kit/adapter-solidtv/right-click";
+import { createRendererWith } from "@tv-ui/adapter-solidtv";
+import { overlay } from "@tv-ui/adapter-solidtv/overlay";
+import { rightClick } from "@tv-ui/adapter-solidtv/right-click";
 
 const { render } = createRendererWith([overlay, rightClick]);
 ```
 
-Without `overlay`, the menu is not drawn. Under `@tvui-kit/adapter-solidtv`, rounded corners draw through @solidtv/solid's default shaders (`registerDefaultShaders`).
+Without `overlay`, the menu is not drawn. Under `@tv-ui/adapter-solidtv`, rounded corners draw through @solidtv/solid's default shaders (`registerDefaultShaders`).
 
 ## Theme tokens
 

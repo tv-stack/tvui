@@ -10,7 +10,7 @@ order: 53
 ## Import
 
 ```tsx
-import { SettingsList, type SettingsItem } from "@tvui-kit/block/settings-list";
+import { SettingsList, type SettingsItem } from "@tv-ui/block/settings-list";
 ```
 
 ## Usage
@@ -57,7 +57,7 @@ import { SettingsList, type SettingsItem } from "@tvui-kit/block/settings-list";
 | `items` | `readonly SettingsItem[]` | required | The rows, see below. |
 | `onBack` | `() => void` | | Back or Escape on a row. |
 | `width` | `number` | `1200` | |
-| `scrollBar` | `ScrollBarFeature` | the app's default bar, with a `height` | A scroll bar over the list's right edge; give the list a `height` to scroll in (without one, the box is as tall as the rows, which scroll with the page), for the pointer: `scrollBar()` from [`@tvui-kit/component/scroll-bar`](/components/scroll-bar). Without it, a list with a `height` draws the default bar of the nearest [`ScrollBarProvider`](/components/scroll-bar). |
+| `scrollBar` | `ScrollBarFeature` | the app's default bar, with a `height` | A scroll bar over the list's right edge; give the list a `height` to scroll in (without one, the box is as tall as the rows, which scroll with the page), for the pointer: `scrollBar()` from [`@tv-ui/component/scroll-bar`](/components/scroll-bar). Without it, a list with a `height` draws the default bar of the nearest [`ScrollBarProvider`](/components/scroll-bar). |
 
 Every item has `id`, `label`, and optional `description` (not shown on toggles) and `disabled`:
 

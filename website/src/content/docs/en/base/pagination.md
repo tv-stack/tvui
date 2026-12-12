@@ -5,9 +5,9 @@ group: Base
 order: 33
 ---
 
-`Pagination` is an unstyled set of page buttons: Previous, the pages around the current one with gaps (`…`) for the hidden ones, and Next. It is for results, a catalog or a long list split into pages, and for the dots under a carousel. The arrows move between the buttons, OK or a click goes to a page, and Page Up and Page Down (a remote's Channel keys) turn the page from any button. After a page change, focus stays on the page the user chose, even though the buttons around it are renumbered. You give it its look; [Pagination](/components/pagination) in `@tvui-kit/component` is the same control in the theme's look.
+`Pagination` is an unstyled set of page buttons: Previous, the pages around the current one with gaps (`…`) for the hidden ones, and Next. It is for results, a catalog or a long list split into pages, and for the dots under a carousel. The arrows move between the buttons, OK or a click goes to a page, and Page Up and Page Down (a remote's Channel keys) turn the page from any button. After a page change, focus stays on the page the user chose, even though the buttons around it are renumbered. You give it its look; [Pagination](/components/pagination) in `@tv-ui/component` is the same control in the theme's look.
 
-`createPagination` is the page state alone. Which pages to show (`paginationItems`), the keys (`paginationKey`) and the announcement (`pageLabel`) are plain functions in `@tvui-kit/core`.
+`createPagination` is the page state alone. Which pages to show (`paginationItems`), the keys (`paginationKey`) and the announcement (`pageLabel`) are plain functions in `@tv-ui/core`.
 
 ## Import
 
@@ -18,7 +18,7 @@ import {
   type PaginationButtonState,
   type PaginationControl,
   type PaginationProps,
-} from "@tvui-kit/base";
+} from "@tv-ui/base";
 ```
 
 ## Usage
@@ -182,7 +182,7 @@ Takes `total`, `page`, `defaultPage` and `onPageChange`; returns `page()` (alway
 
 After a page change, focus goes to the new current page; a control keeps it unless the change disabled it (Next on the last page), and then it moves to the current page.
 
-While the pointer is in use under an adapter that hides the focus look (`focusVisible` under `@tvui-kit/adapter-solidtv`), the `focused` state of each control is not drawn either. The focus stays where it is, and the next key draws it again (see [Host components](/base/host#the-focus-look-under-the-pointer)).
+While the pointer is in use under an adapter that hides the focus look (`focusVisible` under `@tv-ui/adapter-solidtv`), the `focused` state of each control is not drawn either. The focus stays where it is, and the next key draws it again (see [Host components](/base/host#the-focus-look-under-the-pointer)).
 
 ## Mouse and pointer
 

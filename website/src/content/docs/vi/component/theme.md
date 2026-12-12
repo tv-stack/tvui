@@ -5,7 +5,7 @@ group: Component
 order: 20
 ---
 
-`@tvui-kit/component` đi kèm hai theme hoàn chỉnh, được thiết kế cho stage 1920×1080 xem từ khoảng ba mét: `darkTheme` (mặc định) và `lightTheme`. Mọi component có style đọc theme qua `useTheme`, hàm này dùng `darkTheme` khi không có `ThemeProvider` nào được mount, nên các component chạy được mà không cần thiết lập gì.
+`@tv-ui/component` đi kèm hai theme hoàn chỉnh, được thiết kế cho stage 1920×1080 xem từ khoảng ba mét: `darkTheme` (mặc định) và `lightTheme`. Mọi component có style đọc theme qua `useTheme`, hàm này dùng `darkTheme` khi không có `ThemeProvider` nào được mount, nên các component chạy được mà không cần thiết lập gì.
 
 ## Import
 
@@ -16,10 +16,10 @@ import {
   lightTheme,
   useTheme,
   type ThemeTokens,
-} from "@tvui-kit/component";
+} from "@tv-ui/component";
 ```
 
-`ThemeProvider` và các kiểu token chính là những thứ trong [`@tvui-kit/base`](/base/theme).
+`ThemeProvider` và các kiểu token chính là những thứ trong [`@tv-ui/base`](/base/theme).
 
 ## Cách dùng
 

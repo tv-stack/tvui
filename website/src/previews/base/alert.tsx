@@ -1,6 +1,6 @@
 // Live versions of the examples on docs/base/alert.
 import { createSignal } from "solid-js";
-import { Alert, AlertAction, Box, Button, List, Text } from "@tvui-kit/base";
+import { Alert, AlertAction, Box, Button, List, Text } from "@tv-ui/base";
 import { useLook, usePalette, type Palette } from "./look";
 
 const label = (p: Palette, text: string) => (

@@ -1,7 +1,7 @@
 // Live versions of the examples on docs/component/label.
 import { For, createSignal } from "solid-js";
-import { Box, Focusable, Icon, Input, Label, List, useTheme } from "@tvui-kit/component";
-import { eye, eyeOff } from "@tvui-kit/component/icons";
+import { Box, Focusable, Icon, Input, Label, List, useTheme } from "@tv-ui/component";
+import { eye, eyeOff } from "@tv-ui/component/icons";
 
 export const usage = () => <Label>This is a label</Label>;
 

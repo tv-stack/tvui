@@ -12,7 +12,7 @@ Trên TV, remote ở lại trong sheet khi nó đang mở, **Back** đóng nó, 
 ## Import
 
 ```tsx
-import { Sheet, useOverlay } from "@tvui-kit/component";
+import { Sheet, useOverlay } from "@tv-ui/component";
 ```
 
 ## Cách dùng
@@ -273,7 +273,7 @@ Khi mở, tiêu đề và mô tả được đọc lên, rồi mục đang có f
 
 ## Adapter
 
-Như [Dialog](/components/dialog#adapter): `Overlay` và `FocusScope`, các module `overlay` và `focusScope` của `@tvui-kit/adapter-solidtv`.
+Như [Dialog](/components/dialog#adapter): `Overlay` và `FocusScope`, các module `overlay` và `focusScope` của `@tv-ui/adapter-solidtv`.
 
 ## Theme token
 

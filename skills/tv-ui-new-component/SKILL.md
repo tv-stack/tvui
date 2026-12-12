@@ -1,16 +1,16 @@
 ---
-name: tvui-new-component
-description: Add a new component to tvui across its layers (core logic, unstyled base, styled component), with its exports, opt-in subpath when it has one, size app, tests, conformance specs and docs pages. Use when asked to add, create or port a component (a control, display or overlay) to @tvui-kit/base and @tvui-kit/component.
+name: tv-ui-new-component
+description: Add a new component to tv-ui across its layers (core logic, unstyled base, styled component), with its exports, opt-in subpath when it has one, size app, tests, conformance specs and docs pages. Use when asked to add, create or port a component (a control, display or overlay) to @tv-ui/base and @tv-ui/component.
 ---
 
 # Add a component
 
-A component in tvui is not one file. It is a slice through the layers, and it is not done until
+A component in tv-ui is not one file. It is a slice through the layers, and it is not done until
 its docs pages are in. The commit `Number Input and OTP Input` on `main` touches every file listed
 here; read it (`git log --grep='^Number Input and OTP Input' -p`) before starting.
 
 Read `AGENTS.md` first, then the skills this one points to:
-`tvui-focus-navigation`, `tvui-opt-in-features`, `tvui-testing`, `tvui-component-docs`.
+`tv-ui-focus-navigation`, `tv-ui-opt-in-features`, `tv-ui-testing`, `tv-ui-component-docs`.
 
 ## 1. Pick the closest existing component
 
@@ -28,7 +28,7 @@ parsing, state transitions, labels. Examples: `packages/core/src/number.ts` (Num
 - Test it in `packages/core/src/<topic>.test.ts`.
 - Export it from `packages/core/src/index.ts`, unless it belongs only to an opt-in feature: then it
   goes in a subpath folder (`packages/core/src/icons/index.ts`) and a `package.json` export. See
-  `tvui-opt-in-features`.
+  `tv-ui-opt-in-features`.
 - Announcer text goes through the helpers in `packages/core/src/a11y.ts` (`stateLabel`) or a
   `<topic>Label` function next to the logic (`badgeLabel`, `avatarGroupLabel`).
 
@@ -57,7 +57,7 @@ Rules (see `packages/base/src/tag/Tag.tsx`):
 - Remove handled props with `omit(...)` and spread the rest. Read props that are read once with
   `untrack`, and write "Read once." in their JSDoc.
 - Keys go through `onKeyDown`, which returns `true` only for the keys it consumes (see
-  `tvui-focus-navigation`).
+  `tv-ui-focus-navigation`).
 - Write a JSDoc comment on the component and on every prop.
 
 ## 4. Styled component: the theme's look
@@ -67,7 +67,7 @@ Create `packages/component/src/<name>/` with the same three files, and add
 
 Rules (see `packages/component/src/tag/Tag.tsx`):
 
-- Import the base component under an alias: `import { Tag as BaseTag, type TagProps as BaseTagProps } from "@tvui-kit/base";`.
+- Import the base component under an alias: `import { Tag as BaseTag, type TagProps as BaseTagProps } from "@tv-ui/base";`.
 - `export interface <Name>Props extends OmitProps<Base<Name>Props, ...>` and add only look props:
   `size`, `variant` or `tone`, `outline`, `pill`.
 - `const theme = useTheme();` from `../theme`. Every color, size, radius, gap and duration comes
@@ -89,7 +89,7 @@ theme.focus.ringWidth, color: theme.colors.ring } }`, `$disabled: { alpha: 0.4 }
   scopes), use the optional host component and a `useHas…()` check (`useHasImages`,
   `useHasFocusable`), and draw a fallback when the capability is missing.
 - An optional feature of the component (search in a Select, menus on an Input) is its own
-  module and subpath export. See `tvui-opt-in-features`.
+  module and subpath export. See `tv-ui-opt-in-features`.
 
 ## 6. Size check
 
@@ -103,10 +103,10 @@ theme.focus.ringWidth, color: theme.colors.ring } }`, `$disabled: { alpha: 0.4 }
 
 ## 7. Tests
 
-See `tvui-testing`. At least:
+See `tv-ui-testing`. At least:
 
 - core: the logic's edge cases.
-- base: focus, keys, states, labels with `mount` from `@tvui-kit/adapter-test`.
+- base: focus, keys, states, labels with `mount` from `@tv-ui/adapter-test`.
 - component: that tokens reach the nodes (`darkTheme.colors.*`, the ring), and that focus does not
   scale with `darkTheme` (`scale` stays 1).
 - When the host contract changes (a new host prop or host component), add specs to
@@ -114,7 +114,7 @@ See `tvui-testing`. At least:
 
 ## 8. Docs and previews
 
-Follow `tvui-component-docs`: four pages
+Follow `tv-ui-component-docs`: four pages
 (`website/src/content/docs/{en,vi}/{base,component}/<name>.md`) and two preview files
 (`website/src/previews/{base,component}/<name>.tsx`). A component without its docs page is not
 finished.

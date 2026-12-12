@@ -1,6 +1,6 @@
 // Live versions of the examples on docs/component/otp-input.
 import { createSignal, onCleanup } from "solid-js";
-import { Box, Button, List, OtpInput, Text, useTheme } from "@tvui-kit/component";
+import { Box, Button, List, OtpInput, Text, useTheme } from "@tv-ui/component";
 
 function Caption(props: { children: string }) {
   const theme = useTheme();

@@ -10,14 +10,14 @@ order: 40
 ## Import
 
 ```tsx
-import { Image } from "@tvui-kit/base";
+import { Image } from "@tv-ui/base";
 ```
 
-The adapter must draw images; under `@tvui-kit/adapter-solidtv`, add its opt-in `image` module:
+The adapter must draw images; under `@tv-ui/adapter-solidtv`, add its opt-in `image` module:
 
 ```tsx
-import { createRendererWith } from "@tvui-kit/adapter-solidtv";
-import { image } from "@tvui-kit/adapter-solidtv/image";
+import { createRendererWith } from "@tv-ui/adapter-solidtv";
+import { image } from "@tv-ui/adapter-solidtv/image";
 
 const { render } = createRendererWith([image]);
 ```
@@ -156,7 +156,7 @@ An image is not announced. Put what a pressable picture does in its focusable's 
 
 ## Adapters
 
-The host contract's optional `Image` component draws a box with an image (`HostImageProps`: `src`, `fit`, `svg`, the box's `color` as a tint, `onLoad`, `onError`); `useHasImages()` tells whether the adapter has one. Without it, `Image` shows its fallback. `@tvui-kit/adapter-solidtv` implements it in its `image` module with a `<view src>`: `fit` becomes the renderer's `resizeMode`, `svg` its `imageType`, and the renderer's `loaded` and `failed` events call `onLoad` and `onError`. The renderer loads a picture once it is first on screen.
+The host contract's optional `Image` component draws a box with an image (`HostImageProps`: `src`, `fit`, `svg`, the box's `color` as a tint, `onLoad`, `onError`); `useHasImages()` tells whether the adapter has one. Without it, `Image` shows its fallback. `@tv-ui/adapter-solidtv` implements it in its `image` module with a `<view src>`: `fit` becomes the renderer's `resizeMode`, `svg` its `imageType`, and the renderer's `loaded` and `failed` events call `onLoad` and `onError`. The renderer loads a picture once it is first on screen.
 
 ## Theme tokens
 

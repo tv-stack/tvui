@@ -1,8 +1,8 @@
 // Live versions of the examples on docs/component/badge.
 import { For, createSignal } from "solid-js";
-import { badgeLabel } from "@tvui-kit/core";
-import { Avatar, Badge, Box, Focusable, Icon, Image, List, Text, useTheme } from "@tvui-kit/component";
-import { badgeCheck, bell, download, mail } from "@tvui-kit/component/icons";
+import { badgeLabel } from "@tv-ui/core";
+import { Avatar, Badge, Box, Focusable, Icon, Image, List, Text, useTheme } from "@tv-ui/component";
+import { badgeCheck, bell, download, mail } from "@tv-ui/component/icons";
 import { img, people } from "../assets";
 
 export const usage = () => (

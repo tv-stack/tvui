@@ -1,13 +1,13 @@
 // The styled inline tokens of an Input: `extensions={[tokens({ table })]}`, from
-// `@tvui-kit/component/input/tokens`. The base's tokens, with chips, suggestions and previews in the
+// `@tv-ui/component/input/tokens`. The base's tokens, with chips, suggestions and previews in the
 // theme's look, and TokenText to show a value with its tokens elsewhere.
 import type { Element } from "solid-js";
-import { TokenText as BaseTokenText, tokens as baseTokens, type TokenLook, type TokenTextProps, type TokensOptions } from "@tvui-kit/base/input/tokens";
-import type { TextFieldExtension } from "@tvui-kit/base";
-import type { ThemeTokens } from "@tvui-kit/core";
+import { TokenText as BaseTokenText, tokens as baseTokens, type TokenLook, type TokenTextProps, type TokensOptions } from "@tv-ui/base/input/tokens";
+import type { TextFieldExtension } from "@tv-ui/base";
+import type { ThemeTokens } from "@tv-ui/core";
 import { useTheme } from "../../theme";
 
-export * from "@tvui-kit/base/input/tokens";
+export * from "@tv-ui/base/input/tokens";
 
 /** The chips' and the cards' look in `theme`: a secondary fill, the ring color when selected or active. */
 export function tokenLook(theme: ThemeTokens): TokenLook {

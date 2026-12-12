@@ -12,7 +12,7 @@ On a TV a dialog owns the remote while it is open. Focus moves into it, the arro
 ## Import
 
 ```tsx
-import { Dialog, useOverlay } from "@tvui-kit/component";
+import { Dialog, useOverlay } from "@tv-ui/component";
 ```
 
 Dialogs draw on a layer above the app and keep the remote inside them, which the adapter provides as two opt-in modules (see [Adapters](#adapters)). An app that uses no overlay does not ship them.
@@ -373,12 +373,12 @@ Opening announces the title and the description, after what is being said (`urge
 
 ## Adapters
 
-A dialog needs the adapter's `Overlay` (a layer above the app) and `FocusScope` (a part of the tree that keeps the arrows and catches Back). Both are optional in `HostAdapter`: without `Overlay` a dialog draws nothing, and without `FocusScope` it draws but the arrows can leave it and Back goes to the app; `@tvui-kit/adapter-solidtv` ships them as opt-in modules:
+A dialog needs the adapter's `Overlay` (a layer above the app) and `FocusScope` (a part of the tree that keeps the arrows and catches Back). Both are optional in `HostAdapter`: without `Overlay` a dialog draws nothing, and without `FocusScope` it draws but the arrows can leave it and Back goes to the app; `@tv-ui/adapter-solidtv` ships them as opt-in modules:
 
 ```tsx
-import { createRendererWith } from "@tvui-kit/adapter-solidtv";
-import { focusScope } from "@tvui-kit/adapter-solidtv/focus-scope";
-import { overlay } from "@tvui-kit/adapter-solidtv/overlay";
+import { createRendererWith } from "@tv-ui/adapter-solidtv";
+import { focusScope } from "@tv-ui/adapter-solidtv/focus-scope";
+import { overlay } from "@tv-ui/adapter-solidtv/overlay";
 
 const { render } = createRendererWith([overlay, focusScope]);
 ```

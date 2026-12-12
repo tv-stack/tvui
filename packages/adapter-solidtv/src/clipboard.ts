@@ -2,7 +2,7 @@
 // `createRendererWith([clipboard], options, target)`. A browser asks for permission to read it, or
 // refuses outside a secure (https) page: the calls then resolve `false` and `null`, and the kit
 // falls back on its own clipboard.
-import type { HostAdapterExtension, HostClipboard, HostFile } from "@tvui-kit/base";
+import type { HostAdapterExtension, HostClipboard, HostFile } from "@tv-ui/base";
 
 type AsyncClipboard = {
   writeText?(text: string): Promise<void>;

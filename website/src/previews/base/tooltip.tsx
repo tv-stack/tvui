@@ -1,5 +1,5 @@
 // Live version of the example on docs/base/tooltip.
-import { Button, List, Text, Tooltip } from "@tvui-kit/base";
+import { Button, List, Text, Tooltip } from "@tv-ui/base";
 import { useLook, usePalette } from "./look";
 import { useOverlayKit } from "./overlay-kit";
 

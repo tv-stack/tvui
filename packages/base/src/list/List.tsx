@@ -1,5 +1,5 @@
 import type { Element } from "solid-js";
-import type { Orientation } from "@tvui-kit/core";
+import type { Orientation } from "@tv-ui/core";
 import { HostList, HostVirtualList, type HostNode, type ListProps, type VirtualListProps } from "../host";
 
 export type { ListProps, VirtualListProps, ListScroll } from "../host";
@@ -37,8 +37,8 @@ export interface ScrollBarSlot {
 }
 
 /**
- * A scroll bar a container draws for its List: `scrollBar()` from `@tvui-kit/component/scroll-bar`
- * (or `@tvui-kit/base/scroll-bar` for a look of your own), passed as a block's `scrollBar` prop. The
+ * A scroll bar a container draws for its List: `scrollBar()` from `@tv-ui/component/scroll-bar`
+ * (or `@tv-ui/base/scroll-bar` for a look of your own), passed as a block's `scrollBar` prop. The
  * container knows only this type, so an app that passes none carries no scroll bar code.
  */
 export type ScrollBarFeature = (slot: ScrollBarSlot) => Element;

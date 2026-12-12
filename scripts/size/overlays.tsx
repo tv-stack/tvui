@@ -1,9 +1,9 @@
 // Every styled overlay component at once: what they share is counted once.
 // vs: plain-button
-import { createRendererWith } from "@tvui-kit/adapter-solidtv";
-import { overlay } from "@tvui-kit/adapter-solidtv/overlay";
-import { focusScope } from "@tvui-kit/adapter-solidtv/focus-scope";
-import { AlertDialog, Button, Dialog, Popover, Sheet, Toaster, Tooltip, createToaster } from "@tvui-kit/component";
+import { createRendererWith } from "@tv-ui/adapter-solidtv";
+import { overlay } from "@tv-ui/adapter-solidtv/overlay";
+import { focusScope } from "@tv-ui/adapter-solidtv/focus-scope";
+import { AlertDialog, Button, Dialog, Popover, Sheet, Toaster, Tooltip, createToaster } from "@tv-ui/component";
 
 const toaster = createToaster();
 

@@ -9,13 +9,13 @@ import {
   wheelScroll,
   type ScrollBarShow,
   type ScrollMetrics,
-} from "@tvui-kit/core/scroll-bar";
-import type { Orientation } from "@tvui-kit/core";
+} from "@tv-ui/core/scroll-bar";
+import type { Orientation } from "@tv-ui/core";
 import { Box, useHost, type BoxProps, type BoxStyle, type HostNode, type Motion, type OmitProps } from "../host";
 import { DefaultScrollBarContext, type ScrollBarFeature, type ScrollBarSlot } from "../list";
 import { useReducedMotion } from "../motion";
 
-export type { ScrollBarShow, ScrollMetrics } from "@tvui-kit/core/scroll-bar";
+export type { ScrollBarShow, ScrollMetrics } from "@tv-ui/core/scroll-bar";
 
 const ScrollBarsContext = createContext<() => boolean>(() => true);
 
@@ -87,7 +87,7 @@ export interface ScrollBarProps extends OmitProps<BoxProps, "children" | "direct
    * Press and drag scrolls the container, with the mouse, a finger or a pen: the content follows
    * the pointer, glides on after the release and stops at the ends; a press that moves no more than
    * a few pixels still clicks. `{ snap: true }` settles on the nearest item's start. It needs the
-   * adapter's drag scrolling (under @tvui-kit/adapter-solidtv, its `dragScroll` extension); without
+   * adapter's drag scrolling (under @tv-ui/adapter-solidtv, its `dragScroll` extension); without
    * it, it does nothing. Read once. Default `false`.
    */
   drag?: boolean | { snap?: boolean };
@@ -100,7 +100,7 @@ export interface ScrollBarProps extends OmitProps<BoxProps, "children" | "direct
  * share of the content that shows, as far along as the list has scrolled. The pointer drags the
  * thumb, a press on the track pages, and the wheel scrolls the list; hovering the bar thickens it.
  * It takes no focus and says nothing: the remote scrolls the list by moving focus, as before. It
- * needs the adapter's `scroll` (under @tvui-kit/adapter-solidtv, its `scroll` extension); without
+ * needs the adapter's `scroll` (under @tv-ui/adapter-solidtv, its `scroll` extension); without
  * it, it draws nothing.
  */
 export function ScrollBar(props: ScrollBarProps): Element {
@@ -309,7 +309,7 @@ export function scrollBarRect(slot: ScrollBarSlot, across: number, placement?: "
  * A scroll bar for a block's List, for its `scrollBar` prop: `<CardGrid scrollBar={scrollBar({ thumb })} />`.
  * A row (a rail) gets the wheel and no bar, unless `horizontal` is on.
  * Unstyled: give it a look (`track`, `thumb`, `thumbActive`), or use the themed one from
- * `@tvui-kit/component/scroll-bar`.
+ * `@tv-ui/component/scroll-bar`.
  */
 export function scrollBar(options: ScrollBarOptions = {}): ScrollBarFeature {
   const rest = omit(options, "placement", "horizontal", "show");

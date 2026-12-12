@@ -62,7 +62,7 @@ export async function section(group: Group, locale: Locale = DEFAULT_LOCALE) {
     .sort((a, b) => a.data.order - b.data.order);
 }
 
-/** A section's sidebar links in a language, the page at `path` ("/tvui/base/button") marked current. */
+/** A section's sidebar links in a language, the page at `path` ("/tv-ui/base/button") marked current. */
 export async function sidebarItems(group: Group, locale: Locale, path: string) {
   const t = useT(locale);
   return (await section(group, locale)).map((doc) => ({
@@ -81,7 +81,7 @@ export const tocItems = (headings: { depth: number; slug: string; text: string }
 
 /** The label above a section's sidebar. */
 export const sidebarLabel = (group: Group, locale: Locale) =>
-  group === "Guide" ? useT(locale)("sidebar.guide") : `@tvui-kit/${group.toLowerCase()}`;
+  group === "Guide" ? useT(locale)("sidebar.guide") : `@tv-ui/${group.toLowerCase()}`;
 
 /** getStaticPaths of the doc pages in one language: /docs/<page>, /base/<page>, /components/<page>, /blocks/<page>. */
 export async function docStaticPaths(locale: Locale) {

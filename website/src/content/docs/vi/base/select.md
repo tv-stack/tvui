@@ -5,19 +5,19 @@ group: Base
 order: 19
 ---
 
-`Select` là một select không style: một ô nhận focus hiện lựa chọn đang chọn, và một menu các lựa chọn mà **OK**, một cú click hay một cú chạm mở ra trong overlay của adapter. Trong menu, D-pad di chuyển, **OK** chọn, và **Back** đóng nó; focus quay về ô. Giao diện của ô đến từ `style`, của menu từ `look`, còn `renderValue` và `renderItem` vẽ nội dung theo cách của bạn. Các lựa chọn, tìm kiếm, gõ để nhảy và các câu đọc lên đến từ `@tvui-kit/core` (`flattenSelect`, `filterSelect`, `typeahead`, `selectLabel`), vốn không có Solid bên trong.
+`Select` là một select không style: một ô nhận focus hiện lựa chọn đang chọn, và một menu các lựa chọn mà **OK**, một cú click hay một cú chạm mở ra trong overlay của adapter. Trong menu, D-pad di chuyển, **OK** chọn, và **Back** đóng nó; focus quay về ô. Giao diện của ô đến từ `style`, của menu từ `look`, còn `renderValue` và `renderItem` vẽ nội dung theo cách của bạn. Các lựa chọn, tìm kiếm, gõ để nhảy và các câu đọc lên đến từ `@tv-ui/core` (`flattenSelect`, `filterSelect`, `typeahead`, `selectLabel`), vốn không có Solid bên trong.
 
 ## Import
 
 ```tsx
-import { Select } from "@tvui-kit/base";
+import { Select } from "@tv-ui/base";
 ```
 
-Menu cần overlay của adapter. Với `@tvui-kit/adapter-solidtv`:
+Menu cần overlay của adapter. Với `@tv-ui/adapter-solidtv`:
 
 ```tsx
-import { createRendererWith } from "@tvui-kit/adapter-solidtv";
-import { overlay } from "@tvui-kit/adapter-solidtv/overlay";
+import { createRendererWith } from "@tv-ui/adapter-solidtv";
+import { overlay } from "@tv-ui/adapter-solidtv/overlay";
 
 const { render } = createRendererWith([overlay]);
 ```
@@ -41,12 +41,12 @@ const { render } = createRendererWith([overlay]);
 
 ### Tìm kiếm
 
-`search` nhận một hàm vẽ ô tìm kiếm của menu. `selectSearch()` từ `@tvui-kit/base/select/search` vẽ một [Input](/base/input) của base; module này là tùy chọn, nên select không có tìm kiếm sẽ không mang theo ô nhập:
+`search` nhận một hàm vẽ ô tìm kiếm của menu. `selectSearch()` từ `@tv-ui/base/select/search` vẽ một [Input](/base/input) của base; module này là tùy chọn, nên select không có tìm kiếm sẽ không mang theo ô nhập:
 
 <tv-preview name="base/select/search"></tv-preview>
 
 ```tsx
-import { selectSearch } from "@tvui-kit/base/select/search";
+import { selectSearch } from "@tv-ui/base/select/search";
 
 <Select
   label="Country"
@@ -177,7 +177,7 @@ Nhận mọi prop của [Focusable](/base/host#focusable) trừ `children`, `onP
 - **Enter** / OK chọn lựa chọn đang có focus. Các chữ cái nhảy giống như trên ô, hoặc với `search`, gõ vào ô tìm kiếm.
 - **Back** / **Escape** đóng menu mà không đổi gì. Focus quay về ô khi menu đóng.
 
-Khi con trỏ đang được dùng với một adapter ẩn dáng focus (`focusVisible` với `@tvui-kit/adapter-solidtv`), `focusColor` và `focusTextColor` của lựa chọn có focus (và `focused` trong `renderItem`) cũng không được vẽ. Focus vẫn ở nguyên chỗ, và phím kế tiếp vẽ lại nó (xem [Host components](/base/host#dáng-focus-khi-dùng-con-trỏ)).
+Khi con trỏ đang được dùng với một adapter ẩn dáng focus (`focusVisible` với `@tv-ui/adapter-solidtv`), `focusColor` và `focusTextColor` của lựa chọn có focus (và `focused` trong `renderItem`) cũng không được vẽ. Focus vẫn ở nguyên chỗ, và phím kế tiếp vẽ lại nó (xem [Host components](/base/host#dáng-focus-khi-dùng-con-trỏ)).
 
 ## Chuột và con trỏ
 

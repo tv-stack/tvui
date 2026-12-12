@@ -1,5 +1,5 @@
 // A set of 24x24 stroke icons, adapted from Lucide (https://lucide.dev, ISC license: see
-// LICENSE-ICONS.md in @tvui-kit/core). Each is a named export, so an app's bundler keeps only the icons
+// LICENSE-ICONS.md in @tv-ui/core). Each is a named export, so an app's bundler keeps only the icons
 // the app imports. Draw one with the Icon component, or build its SVG with `iconSvg`.
 import type { IconData } from "../icon";
 

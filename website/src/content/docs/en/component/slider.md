@@ -12,7 +12,7 @@ On a TV the slider is one focus stop. The arrows along it change the value (held
 ## Import
 
 ```tsx
-import { Slider } from "@tvui-kit/component";
+import { Slider } from "@tv-ui/component";
 ```
 
 ## Usage
@@ -237,7 +237,7 @@ Every [base Slider](/base/slider) prop except its look props, plus:
 
 Held, an arrow speeds up: one step at a time for its first repeats, then 2, then 5, then `largeStep` steps at a time. The arrows along the slider are taken even at an end, so a held key does not carry focus off it. Each step calls `onValueChange`; a single press calls `onValueCommit` at once, and a held key calls it a quarter of a second after it is let go.
 
-While the pointer is in use under an adapter that hides the focus look (`focusVisible` under `@tvui-kit/adapter-solidtv`), the active thumb's look and the label's brighter color is not drawn either. The focus stays where it is, and the next key draws it again (see [Host components](/base/host#the-focus-look-under-the-pointer)).
+While the pointer is in use under an adapter that hides the focus look (`focusVisible` under `@tv-ui/adapter-solidtv`), the active thumb's look and the label's brighter color is not drawn either. The focus stays where it is, and the next key draws it again (see [Host components](/base/host#the-focus-look-under-the-pointer)).
 
 ## Mouse and pointer
 
@@ -259,7 +259,7 @@ On focus the announcer reads the label, the role and the value through `formatVa
 
 ## Adapters
 
-Works on every adapter that has `Focusable`'s `onKeyDown` and pointer handlers (`onPointerDown`, `onPointerMove`, `onPointerUp`). Under `@tvui-kit/adapter-solidtv`, mouse and touch drags go to the slider and a touch drag does not scroll the page; key repeat comes from the platform.
+Works on every adapter that has `Focusable`'s `onKeyDown` and pointer handlers (`onPointerDown`, `onPointerMove`, `onPointerUp`). Under `@tv-ui/adapter-solidtv`, mouse and touch drags go to the slider and a touch drag does not scroll the page; key repeat comes from the platform.
 
 ## Theme tokens
 

@@ -7,12 +7,12 @@ order: 20
 
 `Tooltip` bọc một hoặc nhiều node nhận focus và hiện `content` của nó cạnh node đang có focus sau một lúc chờ ngắn, khi focus vẫn ở bên trong. Nó được vẽ trên một lớp inert: nó không bao giờ nhận focus hay lần nhấn, nên remote và con trỏ hoạt động như thể nó không có ở đó. Đi từ một tooltip sang tooltip tiếp theo sẽ hiện tooltip đó ngay.
 
-Quy tắc thời gian là `tooltipDelay(now, lastClosedAt, delay, skip)` trong `@tvui-kit/core/overlay`, với `TOOLTIP_DELAY` (500), `TOOLTIP_CLOSE_DELAY` (150) và `TOOLTIP_SKIP_DELAY` (300).
+Quy tắc thời gian là `tooltipDelay(now, lastClosedAt, delay, skip)` trong `@tv-ui/core/overlay`, với `TOOLTIP_DELAY` (500), `TOOLTIP_CLOSE_DELAY` (150) và `TOOLTIP_SKIP_DELAY` (300).
 
 ## Import
 
 ```tsx
-import { Tooltip, type TooltipProps } from "@tvui-kit/base";
+import { Tooltip, type TooltipProps } from "@tv-ui/base";
 ```
 
 ## Cách dùng
@@ -85,7 +85,7 @@ Một cú chạm chuyển focus tới một con; tooltip hiện sau thời gian 
 
 ## Adapter
 
-`Overlay` (với `inert`), `FocusScope` (cho `onFocusWithin` và Back), `bounds(node)` và `activeNode()`. Trong `@tvui-kit/adapter-solidtv`, là các module `overlay` và `focusScope`; một lớp inert được loại khỏi phép thử trúng của con trỏ.
+`Overlay` (với `inert`), `FocusScope` (cho `onFocusWithin` và Back), `bounds(node)` và `activeNode()`. Trong `@tv-ui/adapter-solidtv`, là các module `overlay` và `focusScope`; một lớp inert được loại khỏi phép thử trúng của con trỏ.
 
 ## Theme token
 

@@ -8,7 +8,7 @@ import {
   type GridItemProps as BaseGridItemProps,
   type GridLayoutProps as BaseGridLayoutProps,
   type OmitProps,
-} from "@tvui-kit/base";
+} from "@tv-ui/base";
 import { useTheme } from "../theme";
 
 export interface GridLayoutProps extends OmitProps<BaseGridLayoutProps, "gap" | "placeholder"> {

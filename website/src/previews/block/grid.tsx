@@ -1,5 +1,5 @@
 // Live versions of the examples on docs/block/grid.
-import { CardGrid } from "@tvui-kit/block/grid";
+import { CardGrid } from "@tv-ui/block/grid";
 import { posters } from "./data";
 
 export const usage = () => (

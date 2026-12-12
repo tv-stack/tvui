@@ -12,9 +12,9 @@ Focus đi theo vị trí của phím trên màn hình, không theo một cột �
 ## Import
 
 ```tsx
-import { Keyboard, createKeyboardTarget } from "@tvui-kit/component";
+import { Keyboard, createKeyboardTarget } from "@tv-ui/component";
 // Opt-in layouts, one export each:
-import { vietnameseLayout } from "@tvui-kit/component/keyboard/layouts";
+import { vietnameseLayout } from "@tv-ui/component/keyboard/layouts";
 ```
 
 ## Cách dùng
@@ -62,7 +62,7 @@ const target = createKeyboardTarget();
 <tv-preview name="component/keyboard/alphabet"></tv-preview>
 
 ```tsx
-import { alphabetLayout } from "@tvui-kit/component/keyboard/layouts";
+import { alphabetLayout } from "@tv-ui/component/keyboard/layouts";
 
 <Keyboard
   target={target}
@@ -72,12 +72,12 @@ import { alphabetLayout } from "@tvui-kit/component/keyboard/layouts";
 
 ### Lưới chữ và số
 
-`alphanumericGridLayout` là một lưới 12 cột bằng nhau: `a` đến `l`, `m` đến `x`, rồi `y`, `z` và `0` đến `9`. Hàng cuối có `#$%` (sang trang ký hiệu), Shift, `@`, `.`, Space rộng, Clear và Delete. Shift, Space và Delete hiện icon (`arrowUpFromLine`, `space` và `deleteLeft` từ `@tvui-kit/core/icons`), do chính bố cục này vẽ: chỉ app nào import nó mới mang theo code icon. Bố cục không có phím Done; Back rời bàn phím. Id của nó là `"abc"`, nên phím `ABC` của trang ký hiệu quay về đúng nó. `variant="outline"` vẽ phím có viền và tô kín phím đang focus:
+`alphanumericGridLayout` là một lưới 12 cột bằng nhau: `a` đến `l`, `m` đến `x`, rồi `y`, `z` và `0` đến `9`. Hàng cuối có `#$%` (sang trang ký hiệu), Shift, `@`, `.`, Space rộng, Clear và Delete. Shift, Space và Delete hiện icon (`arrowUpFromLine`, `space` và `deleteLeft` từ `@tv-ui/core/icons`), do chính bố cục này vẽ: chỉ app nào import nó mới mang theo code icon. Bố cục không có phím Done; Back rời bàn phím. Id của nó là `"abc"`, nên phím `ABC` của trang ký hiệu quay về đúng nó. `variant="outline"` vẽ phím có viền và tô kín phím đang focus:
 
 <tv-preview name="component/keyboard/grid"></tv-preview>
 
 ```tsx
-import { alphanumericGridLayout } from "@tvui-kit/component/keyboard/layouts";
+import { alphanumericGridLayout } from "@tv-ui/component/keyboard/layouts";
 
 <Keyboard
   target={target}
@@ -100,7 +100,7 @@ import {
   numericLayout,
   phoneLayout,
   pinLayout,
-} from "@tvui-kit/component/keyboard/layouts";
+} from "@tv-ui/component/keyboard/layouts";
 
 const [pin, setPin] = createSignal("");
 
@@ -118,7 +118,7 @@ const [pin, setPin] = createSignal("");
 <tv-preview name="component/keyboard/email"></tv-preview>
 
 ```tsx
-import { emailLayout } from "@tvui-kit/component/keyboard/layouts";
+import { emailLayout } from "@tv-ui/component/keyboard/layouts";
 
 <Keyboard
   target={target}
@@ -133,7 +133,7 @@ import { emailLayout } from "@tvui-kit/component/keyboard/layouts";
 <tv-preview name="component/keyboard/url"></tv-preview>
 
 ```tsx
-import { urlLayout } from "@tvui-kit/component/keyboard/layouts";
+import { urlLayout } from "@tv-ui/component/keyboard/layouts";
 
 <Keyboard
   target={target}
@@ -148,7 +148,7 @@ import { urlLayout } from "@tvui-kit/component/keyboard/layouts";
 <tv-preview name="component/keyboard/search"></tv-preview>
 
 ```tsx
-import { searchLayout } from "@tvui-kit/component/keyboard/layouts";
+import { searchLayout } from "@tv-ui/component/keyboard/layouts";
 
 const [query, setQuery] = createSignal("");
 
@@ -165,7 +165,7 @@ const [query, setQuery] = createSignal("");
 <tv-preview name="component/keyboard/vietnamese"></tv-preview>
 
 ```tsx
-import { vietnameseLayout } from "@tvui-kit/component/keyboard/layouts";
+import { vietnameseLayout } from "@tv-ui/component/keyboard/layouts";
 
 <Keyboard
   target={target}
@@ -184,7 +184,7 @@ import {
   germanLayout,
   spanishLayout,
   vietnameseLayout,
-} from "@tvui-kit/component/keyboard/layouts";
+} from "@tv-ui/component/keyboard/layouts";
 
 const languages = {
   English: qwertyLayout,
@@ -208,7 +208,7 @@ Một bố cục là một object: một `id`, một `name` (được đọc khi
 <tv-preview name="component/keyboard/custom"></tv-preview>
 
 ```tsx
-import { actionKey, chars, type KeyboardLayout } from "@tvui-kit/component";
+import { actionKey, chars, type KeyboardLayout } from "@tv-ui/component";
 
 const hexLayout: KeyboardLayout = {
   id: "hex",
@@ -325,11 +325,11 @@ Mọi prop của [Keyboard của base](/base/keyboard#props), với `look` lấy
 | `disabled` | `boolean` | `false` | Các phím bỏ qua OK và con trỏ, bị làm mờ. |
 | `look` | `KeyboardLook` | từ theme | Ghi đè giao diện các phím. |
 | `renderKey` | `(key: KeyboardKeyState) => Element` | | Vẽ bên trong một phím. |
-| `keyIcon` | `KeyIconRenderer` | của bố cục, nếu không thì không có | Vẽ icon của các phím: `keyIcon` từ `@tvui-kit/component/keyboard/icons`. `alphanumericGridLayout` tự mang hàm vẽ của nó; xem [Phím có icon](/base/keyboard#phím-có-icon). |
+| `keyIcon` | `KeyIconRenderer` | của bố cục, nếu không thì không có | Vẽ icon của các phím: `keyIcon` từ `@tv-ui/component/keyboard/icons`. `alphanumericGridLayout` tự mang hàm vẽ của nó; xem [Phím có icon](/base/keyboard#phím-có-icon). |
 
 `keyboardLook(theme, size, variant)` trả về giao diện bàn phím đang dùng, để bắt đầu một giao diện của riêng bạn. `createKeyboardTarget()`, `chars`, `actionKey`, `layoutKey`, `bottomRow`, `qwertyLayout`, `symbolsLayout`, `symbolsMoreLayout` và `defaultKeyboardLayouts` cũng được export.
 
-Các bố cục opt-in nằm trong `@tvui-kit/component/keyboard/layouts`: `alphabetLayout`, `alphanumericGridLayout`, `numericLayout`, `pinLayout`, `phoneLayout`, `emailLayout`, `urlLayout`, `searchLayout`, `vietnameseLayout`, `spanishLayout` và `germanLayout`. Ứng dụng chỉ mang theo những bố cục nó import.
+Các bố cục opt-in nằm trong `@tv-ui/component/keyboard/layouts`: `alphabetLayout`, `alphanumericGridLayout`, `numericLayout`, `pinLayout`, `phoneLayout`, `emailLayout`, `urlLayout`, `searchLayout`, `vietnameseLayout`, `spanishLayout` và `germanLayout`. Ứng dụng chỉ mang theo những bố cục nó import.
 
 ## Trạng thái
 
@@ -353,7 +353,7 @@ Các bố cục opt-in nằm trong `@tvui-kit/component/keyboard/layouts`: `alph
 
 Sau một phím chuyển bố cục, focus tới phím của bố cục mới nằm dưới tâm phím vừa nhấn (nếu không có thì phím gần nhất), nên `?123` và `ABC` nằm đúng chỗ nhau. Shift chỉ đổi nhãn; focus không di chuyển.
 
-Khi con trỏ đang được dùng với một adapter ẩn dáng focus (`focusVisible` với `@tvui-kit/adapter-solidtv`), dáng của phím có focus cũng không được vẽ. Focus vẫn ở nguyên chỗ, và phím kế tiếp vẽ lại nó (xem [Host components](/base/host#dáng-focus-khi-dùng-con-trỏ)).
+Khi con trỏ đang được dùng với một adapter ẩn dáng focus (`focusVisible` với `@tv-ui/adapter-solidtv`), dáng của phím có focus cũng không được vẽ. Focus vẫn ở nguyên chỗ, và phím kế tiếp vẽ lại nó (xem [Host components](/base/host#dáng-focus-khi-dùng-con-trỏ)).
 
 ## Chuột và con trỏ
 

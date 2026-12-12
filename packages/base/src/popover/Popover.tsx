@@ -1,5 +1,5 @@
 import { children, createMemo, createSignal, omit, untrack, type Element } from "solid-js";
-import { placeAnchored, type Align, type CloseReason, type DisclosureProps, type Placement, type Rect, type Side } from "@tvui-kit/core/overlay";
+import { placeAnchored, type Align, type CloseReason, type DisclosureProps, type Placement, type Rect, type Side } from "@tv-ui/core/overlay";
 import { type OmitProps, useActiveNode, useBounds, useViewport, type HostLayout, type HostNode, type Motion } from "../host";
 import { Layer, OverlayProvider, createDisclosure, createPresence, firstHostNode, type LayerProps, type OverlayControl } from "../overlay";
 

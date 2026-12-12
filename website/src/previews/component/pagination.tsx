@@ -1,6 +1,6 @@
 // Live versions of the examples on docs/component/pagination.
 import { createSignal } from "solid-js";
-import { Box, Button, List, Pagination, Text, useTheme } from "@tvui-kit/component";
+import { Box, Button, List, Pagination, Text, useTheme } from "@tv-ui/component";
 
 export const usage = () => <Pagination autofocus total={20} />;
 

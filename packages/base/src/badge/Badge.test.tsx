@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { createSignal, flush } from "solid-js";
-import { mount } from "@tvui-kit/adapter-test";
+import { mount } from "@tv-ui/adapter-test";
 import { Box, Text } from "../host";
 import { Badge } from "./Badge";
 

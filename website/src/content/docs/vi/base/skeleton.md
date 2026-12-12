@@ -10,7 +10,7 @@ order: 18
 ## Import
 
 ```tsx
-import { Skeleton, type SkeletonAnimation } from "@tvui-kit/base";
+import { Skeleton, type SkeletonAnimation } from "@tv-ui/base";
 ```
 
 ## Cách dùng

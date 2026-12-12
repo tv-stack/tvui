@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
-import { avatarColors } from "@tvui-kit/core";
-import { mount } from "@tvui-kit/adapter-test";
+import { avatarColors } from "@tv-ui/core";
+import { mount } from "@tv-ui/adapter-test";
 import { darkTheme, lightTheme, ThemeProvider } from "../theme";
 import { Avatar, AvatarGroup } from "./Avatar";
 

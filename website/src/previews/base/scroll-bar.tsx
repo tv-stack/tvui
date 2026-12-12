@@ -1,7 +1,7 @@
 // Live versions of the examples on docs/base/scroll-bar.
 import { createSignal } from "solid-js";
-import { Box, Button, List, Text, type HostNode } from "@tvui-kit/base";
-import { ScrollBar } from "@tvui-kit/base/scroll-bar";
+import { Box, Button, List, Text, type HostNode } from "@tv-ui/base";
+import { ScrollBar } from "@tv-ui/base/scroll-bar";
 import { useLook, usePalette } from "./look";
 
 export const usage = () => {

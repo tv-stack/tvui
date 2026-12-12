@@ -23,19 +23,19 @@ importers:
       '@solidtv/solid':
         specifier: 2.0.0-1
         version: 2.0.0-1(@solidjs/router@2.0.1(@solidjs/web@2.0.5(solid-js@2.0.5))(solid-js@2.0.5))(@solidtv/renderer@2.1.0)(solid-js@2.0.5)
-      '@tvui-kit/adapter-solidtv':
+      '@tv-ui/adapter-solidtv':
         specifier: workspace:*
         version: link:packages/adapter-solidtv
-      '@tvui-kit/base':
+      '@tv-ui/base':
         specifier: workspace:*
         version: link:packages/base
-      '@tvui-kit/block':
+      '@tv-ui/block':
         specifier: workspace:*
         version: link:packages/block
-      '@tvui-kit/component':
+      '@tv-ui/component':
         specifier: workspace:*
         version: link:packages/component
-      '@tvui-kit/core':
+      '@tv-ui/core':
         specifier: workspace:*
         version: link:packages/core
       prettier:
@@ -68,16 +68,16 @@ importers:
       '@solidtv/solid':
         specifier: 2.0.0-1
         version: 2.0.0-1(@solidjs/router@2.0.1(@solidjs/web@2.0.5(solid-js@2.0.5))(solid-js@2.0.5))(@solidtv/renderer@2.1.0)(solid-js@2.0.5)
-      '@tvui-kit/adapter-solidtv':
+      '@tv-ui/adapter-solidtv':
         specifier: workspace:*
         version: link:../../packages/adapter-solidtv
-      '@tvui-kit/block':
+      '@tv-ui/block':
         specifier: workspace:*
         version: link:../../packages/block
-      '@tvui-kit/component':
+      '@tv-ui/component':
         specifier: workspace:*
         version: link:../../packages/component
-      '@tvui-kit/core':
+      '@tv-ui/core':
         specifier: workspace:*
         version: link:../../packages/core
       solid-js:
@@ -96,42 +96,42 @@ importers:
       '@solidtv/solid':
         specifier: ^2.0.0-1
         version: 2.0.0-1(@solidjs/router@2.0.1(@solidjs/web@2.0.5(solid-js@2.0.5))(solid-js@2.0.5))(@solidtv/renderer@2.1.0)(solid-js@2.0.5)
-      '@tvui-kit/base':
+      '@tv-ui/base':
         specifier: workspace:*
         version: link:../base
-      '@tvui-kit/core':
+      '@tv-ui/core':
         specifier: workspace:*
         version: link:../core
       solid-js:
         specifier: ^2.0.5
         version: 2.0.5
     devDependencies:
-      '@tvui-kit/adapter-test':
+      '@tv-ui/adapter-test':
         specifier: workspace:*
         version: link:../adapter-test
-      '@tvui-kit/component':
+      '@tv-ui/component':
         specifier: workspace:*
         version: link:../component
 
   packages/adapter-test:
     dependencies:
-      '@tvui-kit/base':
+      '@tv-ui/base':
         specifier: workspace:*
         version: link:../base
-      '@tvui-kit/core':
+      '@tv-ui/core':
         specifier: workspace:*
         version: link:../core
       solid-js:
         specifier: ^2.0.5
         version: 2.0.5
     devDependencies:
-      '@tvui-kit/component':
+      '@tv-ui/component':
         specifier: workspace:*
         version: link:../component
 
   packages/base:
     dependencies:
-      '@tvui-kit/core':
+      '@tv-ui/core':
         specifier: workspace:*
         version: link:../core
       solid-js:
@@ -140,13 +140,13 @@ importers:
 
   packages/block:
     dependencies:
-      '@tvui-kit/base':
+      '@tv-ui/base':
         specifier: workspace:*
         version: link:../base
-      '@tvui-kit/component':
+      '@tv-ui/component':
         specifier: workspace:*
         version: link:../component
-      '@tvui-kit/core':
+      '@tv-ui/core':
         specifier: workspace:*
         version: link:../core
       solid-js:
@@ -155,10 +155,10 @@ importers:
 
   packages/component:
     dependencies:
-      '@tvui-kit/base':
+      '@tv-ui/base':
         specifier: workspace:*
         version: link:../base
-      '@tvui-kit/core':
+      '@tv-ui/core':
         specifier: workspace:*
         version: link:../core
       solid-js:
@@ -190,19 +190,19 @@ importers:
       '@stylexjs/stylex':
         specifier: 0.19.2
         version: 0.19.2
-      '@tvui-kit/adapter-solidtv':
+      '@tv-ui/adapter-solidtv':
         specifier: workspace:*
         version: link:../packages/adapter-solidtv
-      '@tvui-kit/base':
+      '@tv-ui/base':
         specifier: workspace:*
         version: link:../packages/base
-      '@tvui-kit/block':
+      '@tv-ui/block':
         specifier: workspace:*
         version: link:../packages/block
-      '@tvui-kit/component':
+      '@tv-ui/component':
         specifier: workspace:*
         version: link:../packages/component
-      '@tvui-kit/core':
+      '@tv-ui/core':
         specifier: workspace:*
         version: link:../packages/core
       '@ui-sdk/core':

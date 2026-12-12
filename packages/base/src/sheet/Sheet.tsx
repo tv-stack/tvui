@@ -1,5 +1,5 @@
 import { omit, type Element } from "solid-js";
-import { sheetRect, type SheetSide } from "@tvui-kit/core/overlay";
+import { sheetRect, type SheetSide } from "@tv-ui/core/overlay";
 import { type OmitProps, useViewport } from "../host";
 import { Layer, OverlayProvider } from "../overlay";
 import { DIALOG_OWN, createDialogState, type DialogProps } from "../dialog";

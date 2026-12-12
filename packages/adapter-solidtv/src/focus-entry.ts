@@ -5,13 +5,13 @@
 // remembered item, scrolled into place. Once focus is in, keys scroll that list as they always do.
 // Opt-in, after `scroll`:
 // `createRendererWith([scroll, nearestVisible], options, target)`, from
-// `@tvui-kit/adapter-solidtv/focus-entry`. Runs on the first key after a pointer scroll only.
+// `@tv-ui/adapter-solidtv/focus-entry`. Runs on the first key after a pointer scroll only.
 import { ElementNode, activeElement } from "@solidtv/solid";
-import type { HostAdapterExtension } from "@tvui-kit/base";
+import type { HostAdapterExtension } from "@tv-ui/base";
 import { firstFocusable } from "./host";
 import { setKeyEntry } from "./scroll";
 import { listView, orientationOf, placeOf, sizeOf } from "./view";
-import type { Orientation } from "@tvui-kit/core";
+import type { Orientation } from "@tv-ui/core";
 
 /** Whether giving `child` focus lands on something: a focusable itself, or one inside it. */
 const takesFocus = (child: ElementNode) => !child.skipFocus && (!!child.onEnter || !!firstFocusable(child) || (child.forwardFocus !== undefined && child.children.length > 0));

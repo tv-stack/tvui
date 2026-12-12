@@ -10,7 +10,7 @@ order: 17
 ## Import
 
 ```tsx
-import { Spinner, createLoop, useReducedMotion } from "@tvui-kit/base";
+import { Spinner, createLoop, useReducedMotion } from "@tv-ui/base";
 ```
 
 ## Cách dùng
@@ -109,7 +109,7 @@ Không xử lý con trỏ: hover và click đi xuyên qua.
 
 ## Adapter
 
-Chạy trên mọi adapter. Vòng lặp chạy trên `frames` của adapter (với `motion` từ `@tvui-kit/adapter-solidtv/motion`, các animation frame của trình duyệt) hoặc trên một bộ hẹn giờ; xem [Host components](/base/host#chuyển-động).
+Chạy trên mọi adapter. Vòng lặp chạy trên `frames` của adapter (với `motion` từ `@tv-ui/adapter-solidtv/motion`, các animation frame của trình duyệt) hoặc trên một bộ hẹn giờ; xem [Host components](/base/host#chuyển-động).
 
 ## Theme token
 

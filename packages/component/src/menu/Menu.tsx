@@ -1,6 +1,6 @@
 import { omit, type Element } from "solid-js";
-import { Box, Menu as BaseMenu, createMenuTrigger, type MenuEntry, type MenuLook, type MenuProps as BaseMenuProps, type MenuTriggerOptions, type OmitProps, type PopupPlacement } from "@tvui-kit/base";
-import type { ThemeTokens } from "@tvui-kit/core";
+import { Box, Menu as BaseMenu, createMenuTrigger, type MenuEntry, type MenuLook, type MenuProps as BaseMenuProps, type MenuTriggerOptions, type OmitProps, type PopupPlacement } from "@tv-ui/base";
+import type { ThemeTokens } from "@tv-ui/core";
 import { Button, type ButtonProps } from "../button";
 import { useTheme } from "../theme";
 
@@ -23,7 +23,7 @@ export {
   type MenuTriggerProps,
   type MenuWords,
   type PopupPlacement,
-} from "@tvui-kit/base";
+} from "@tv-ui/base";
 
 const MARK = 14;
 

@@ -1,8 +1,8 @@
 // The grid layout's editor: an opt-in module, so a layout that is only shown and navigated does
 // not ship the editing code. `<GridLayout editor={gridEditor()} editing>`.
 import { createSignal, createEffect } from "solid-js";
-import { gridAreaLabel, gridColWidth, gridRect, type Direction, type GridArea, type GridRect } from "@tvui-kit/core";
-import { moveArea, nudgeArea, resizeArea, type GridEditOptions } from "@tvui-kit/core/grid-edit";
+import { gridAreaLabel, gridColWidth, gridRect, type Direction, type GridArea, type GridRect } from "@tv-ui/core";
+import { moveArea, nudgeArea, resizeArea, type GridEditOptions } from "@tv-ui/core/grid-edit";
 import type { GridEditActive, GridEditor, GridEditSession, GridEditTarget } from "../GridLayout";
 
 export interface GridEditorOptions extends Omit<GridEditOptions, "cols"> {

@@ -10,7 +10,7 @@ order: 54
 ## Import
 
 ```tsx
-import { Stepper, type StepItem } from "@tvui-kit/component";
+import { Stepper, type StepItem } from "@tv-ui/component";
 ```
 
 ## Cách dùng
@@ -162,7 +162,7 @@ Không có `interactive` thì stepper không nhận focus. Khi có:
 - **OK** biến bước đang focus thành bước hiện tại.
 - Focus đi vào ở bước hiện tại.
 
-Khi con trỏ đang được dùng với một adapter ẩn dáng focus (`focusVisible` với `@tvui-kit/adapter-solidtv`), dáng của bước có focus cũng không được vẽ. Focus vẫn ở nguyên chỗ, và phím kế tiếp vẽ lại nó (xem [Host components](/base/host#dáng-focus-khi-dùng-con-trỏ)).
+Khi con trỏ đang được dùng với một adapter ẩn dáng focus (`focusVisible` với `@tv-ui/adapter-solidtv`), dáng của bước có focus cũng không được vẽ. Focus vẫn ở nguyên chỗ, và phím kế tiếp vẽ lại nó (xem [Host components](/base/host#dáng-focus-khi-dùng-con-trỏ)).
 
 ## Chuột và con trỏ
 
@@ -178,7 +178,7 @@ Một bước đọc `"Step 2 of 4, Plan, current"`, rồi tới mô tả; các 
 
 ## Adapter
 
-Chạy trên mọi adapter: nó chỉ được dựng từ các [host component](/base/host) và theme token, và tính kích thước nhãn bằng `measureText`. Với `@tvui-kit/adapter-solidtv`, chỉ báo tròn được vẽ qua các shader mặc định của @solidtv/solid (`registerDefaultShaders`).
+Chạy trên mọi adapter: nó chỉ được dựng từ các [host component](/base/host) và theme token, và tính kích thước nhãn bằng `measureText`. Với `@tv-ui/adapter-solidtv`, chỉ báo tròn được vẽ qua các shader mặc định của @solidtv/solid (`registerDefaultShaders`).
 
 ## Theme token
 

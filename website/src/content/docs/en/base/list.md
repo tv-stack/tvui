@@ -5,12 +5,12 @@ group: Base
 order: 13
 ---
 
-`List` moves focus between its children with the remote: its children sit in one line along `orientation`, and the arrow keys along it move focus, with selection, scrolling and wrapping. For long or endless lists, `VirtualList` renders only the items near the selection. The adapter supplies the navigation: under `@tvui-kit/adapter-solidtv` a `List` is @solidtv/solid's `Row` or `Column`, and a `VirtualList` its `VirtualRow` or `VirtualColumn`.
+`List` moves focus between its children with the remote: its children sit in one line along `orientation`, and the arrow keys along it move focus, with selection, scrolling and wrapping. For long or endless lists, `VirtualList` renders only the items near the selection. The adapter supplies the navigation: under `@tv-ui/adapter-solidtv` a `List` is @solidtv/solid's `Row` or `Column`, and a `VirtualList` its `VirtualRow` or `VirtualColumn`.
 
 ## Import
 
 ```tsx
-import { List, VirtualList } from "@tvui-kit/base";
+import { List, VirtualList } from "@tv-ui/base";
 ```
 
 ## Usage
@@ -72,14 +72,14 @@ A virtual list over a large catalogue:
 | `onEndReachedThreshold` | `number` | | How near, in items. |
 | `children` | `(item: () => T, index: () => number) => Element` | required | Renders one item. |
 
-With `@tvui-kit/adapter-solidtv`, the rest of @solidtv/solid's `Row` and `Column` props pass through (not portable): `scroll="center"`, `plinko`, `onSelectedChanged`, `onLeft` and the other key handlers.
+With `@tv-ui/adapter-solidtv`, the rest of @solidtv/solid's `Row` and `Column` props pass through (not portable): `scroll="center"`, `plinko`, `onSelectedChanged`, `onLeft` and the other key handlers.
 
 ## Focus and remote keys
 
 - **Horizontal:** Left and Right move focus to the previous and next child. **Vertical:** Up and Down.
 - Disabled children (for example a disabled [Button](/base/button)) are passed over.
 - A key the list cannot use (Left on the first item without `wrap`, or Up in a horizontal list) bubbles to the parent, so nested lists navigate naturally.
-- Under `@tvui-kit/adapter-solidtv`, `onLeft`, `onRight`, `onUp` and `onDown` you pass run before the list's own navigation; return `true` from one to stop the list from moving.
+- Under `@tv-ui/adapter-solidtv`, `onLeft`, `onRight`, `onUp` and `onDown` you pass run before the list's own navigation; return `true` from one to stop the list from moving.
 
 ### Where scrolling stops
 
@@ -89,13 +89,13 @@ Scrolled to its end, a list leaves after its last item the space it leaves befor
 - **In a clipping parent** (`clip`), the parent is the viewport: the list stops at the parent's end, with its own end `padding` after its last item.
 - The list's own `padding` counts at both ends: the space after the last item is the inset plus the end padding.
 
-The remote, the wheel, a drag and a [Scroll Bar](/base/scroll-bar) all stop at this same end. Under `@tvui-kit/adapter-solidtv` the end is set when the list is laid out and on each selection (the Row's or Column's `endOffset`), with no work per frame.
+The remote, the wheel, a drag and a [Scroll Bar](/base/scroll-bar) all stop at this same end. Under `@tv-ui/adapter-solidtv` the end is set when the list is laid out and on each selection (the Row's or Column's `endOffset`), with no work per frame.
 
 ### Focus that arrives from elsewhere
 
 The arrows scroll a list as they move its focus. Focus can also arrive without them: a key that enters a list the mouse scrolled sideways lands on the item that list remembered, an arrow from a focused item the mouse scrolled out of view goes on to its neighbour, focus given back to a far row of a page (going back to a screen, a `useFocus`), a row a long grid makes as focus comes to it. The focused item never stays hidden: after each focus change, every list around it that leaves it fully or partly out of view scrolls to where the arrows would have left it, and selects it, so the next arrow goes on from there. A list whose `scroll` keeps the focused item at its start (`auto`, `always`) brings it to its start, `center` centers it, and `edge` scrolls as little as it takes. A click leaves what it focused where it is.
 
-Under `@tvui-kit/adapter-solidtv` this is the `reveal` extension, which runs once per focus change, never per frame: `createRendererWith([reveal])`, from `@tvui-kit/adapter-solidtv/reveal`. The `scroll` extension applies it too, so an app with a mouse has it already; an app for a TV alone adds it when it gives focus back to far items or shows a long [Card Grid](/blocks/grid). Without it, focus that arrives without the arrows can stay out of view. After the pointer scrolled a list, an app can choose instead to have a key that enters it land on what shows: see [Where the remote goes on after the pointer](/components/scroll-bar#where-the-remote-goes-on-after-the-pointer).
+Under `@tv-ui/adapter-solidtv` this is the `reveal` extension, which runs once per focus change, never per frame: `createRendererWith([reveal])`, from `@tv-ui/adapter-solidtv/reveal`. The `scroll` extension applies it too, so an app with a mouse has it already; an app for a TV alone adds it when it gives focus back to far items or shows a long [Card Grid](/blocks/grid). Without it, focus that arrives without the arrows can stay out of view. After the pointer scrolled a list, an app can choose instead to have a key that enters it land on what shows: see [Where the remote goes on after the pointer](/components/scroll-bar#where-the-remote-goes-on-after-the-pointer).
 
 ## Mouse and pointer
 
@@ -114,7 +114,7 @@ The list announces nothing itself; each child announces its own label when it ta
 
 ## Adapters
 
-Works on every adapter. The adapter owns navigation and scrolling: under `@tvui-kit/adapter-solidtv` they are @solidtv/solid's `Row`, `Column`, `VirtualRow` and `VirtualColumn`. The test adapter mounts every item of a `VirtualList` (it has no screen to fill).
+Works on every adapter. The adapter owns navigation and scrolling: under `@tv-ui/adapter-solidtv` they are @solidtv/solid's `Row`, `Column`, `VirtualRow` and `VirtualColumn`. The test adapter mounts every item of a `VirtualList` (it has no screen to fill).
 
 ## Theme tokens
 

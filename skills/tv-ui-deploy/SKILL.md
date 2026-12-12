@@ -1,6 +1,6 @@
 ---
-name: tvui-deploy
-description: How the docs site and the apps are built and published to GitHub Pages at https://tv-stack.github.io/tvui/, how the org's homepage and apps gallery (https://tv-stack.github.io/, built in the tv-stack/tv-stack.github.io repository) relate to it, and how to add an app to the galleries. Use when asked to deploy or fix the deploy, change a site URL or base path, publish an app, or add an app to /apps.
+name: tv-ui-deploy
+description: How the docs site and the apps are built and published to GitHub Pages at https://tv-stack.github.io/tv-ui/, how the org's homepage and apps gallery (https://tv-stack.github.io/, built in the tv-stack/tv-stack.github.io repository) relate to it, and how to add an app to the galleries. Use when asked to deploy or fix the deploy, change a site URL or base path, publish an app, or add an app to /apps.
 ---
 
 # Deploy the site and the apps
@@ -9,50 +9,51 @@ Read `AGENTS.md` first. Everything here runs from the repo root.
 
 ## What gets published
 
-One build makes the whole tvui site: `pnpm --filter "website..." build` builds every package the
+One build makes the whole tv-ui site: `pnpm --filter "website..." build` builds every package the
 website depends on, the OTT app (`apps/ott`) included, then the website, which copies the built
 app into `website/dist/apps/ott/preview/` (the `ott-app` hook in `website/astro.config.mjs`).
-`BASE_PATH` is the path the site is served at (default `/tvui`); the app's `vite.config.js` reads
+`BASE_PATH` is the path the site is served at (default `/tv-ui`); the app's `vite.config.js` reads
 the same variable.
 
 `.github/workflows/pages.yml` runs on every push to `main` (and by hand, `workflow_dispatch`). It
-builds the site with the base path `actions/configure-pages` reports (`/tvui`) and deploys it to
+builds the site with the base path `actions/configure-pages` reports (`/tv-ui`) and deploys it to
 this repository's own Pages (source: **GitHub Actions**):
 
-| URL                                                 | What                                                           |
-| --------------------------------------------------- | -------------------------------------------------------------- |
-| `https://tv-stack.github.io/tvui/`                  | The tvui docs site                                             |
-| `https://tv-stack.github.io/tvui/apps`              | tvui's apps gallery (`website/src/apps.ts`)                    |
-| `https://tv-stack.github.io/tvui/apps/ott`          | The OTT app's intro page (`website/src/pages/apps/ott.astro`)  |
-| `https://tv-stack.github.io/tvui/apps/ott/preview/` | The OTT app itself                                             |
+| URL                                                  | What                                                          |
+| ---------------------------------------------------- | ------------------------------------------------------------- |
+| `https://tv-stack.github.io/tv-ui/`                  | The tv-ui docs site                                           |
+| `https://tv-stack.github.io/tv-ui/apps`              | tv-ui's apps gallery (`website/src/apps.ts`)                  |
+| `https://tv-stack.github.io/tv-ui/apps/ott`          | The OTT app's intro page (`website/src/pages/apps/ott.astro`) |
+| `https://tv-stack.github.io/tv-ui/apps/ott/preview/` | The OTT app itself                                            |
 
-Deep links into an app (`/tvui/apps/ott/preview/title/northern-line`) have no file; Pages serves
+Deep links into an app (`/tv-ui/apps/ott/preview/title/northern-line`) have no file; Pages serves
 `404.html`, whose first script (`website/src/pages/404.astro`) sends them back to the app as
-`?route=title/northern-line`; the app puts the URL back and its router opens that screen (see the `tvui-app` skill).
+`?route=title/northern-line`; the app puts the URL back and its router opens that screen (see the `tv-ui-app` skill).
 
 ## The org's homepage and gallery
 
 `https://tv-stack.github.io/` is not built here. The `tv-stack/tv-stack.github.io` repository holds
-the org's homepage (one card per stack, tvui among them) and the gallery of every stack's apps at
+the org's homepage (one card per stack, tv-ui among them) and the gallery of every stack's apps at
 `/apps` and `/vi/apps`, each as data files plus a small build script; its README says how to add a
 stack or an app. Pages serves its `main` branch. That repository also keeps the old root URLs alive:
-`/apps/ott` and `/apps/ott/preview/...` go to the same pages under `/tvui`, and any other missing
-path goes to `/tvui/<path>`, so links to the docs from when they were served at the root still work.
+`/apps/ott` and `/apps/ott/preview/...` go to the same pages under `/tv-ui`, and any other missing
+path goes to `/tv-ui/<path>`, so links to the docs from when they were served at the root still work, and every path under
+`/tvui/` (the site's path while this repository was `tv-stack/tvui`) goes to the same path under `/tv-ui/`.
 
-tvui pushes nothing there. When a tvui app is added or renamed, also change its entry in that
+tv-ui pushes nothing there. When a tv-ui app is added or renamed, also change its entry in that
 repository's `data/apps.json` (in a pull request there): the image and links point at this site
-(`https://tv-stack.github.io/tvui/apps/<slug>`).
+(`https://tv-stack.github.io/tv-ui/apps/<slug>`).
 
 ## Check a deploy locally
 
 ```bash
-# The site as the Pages workflow builds it (website/dist, for /tvui)
-BASE_PATH=/tvui pnpm --filter "website..." build
+# The site as the Pages workflow builds it (website/dist, for /tv-ui)
+BASE_PATH=/tv-ui pnpm --filter "website..." build
 ```
 
 The website build ends with `node scripts/check-links.mjs`, which models how Pages serves files
 (`/x` from `x.html`, `/x/` from `x/index.html`) for whichever `BASE_PATH` it was built with. To try
-the pages in a browser, serve `website/dist` under `/tvui` with a server that answers missing files
+the pages in a browser, serve `website/dist` under `/tv-ui` with a server that answers missing files
 with `404.html` (as Pages does); `astro preview` does not run the 404 fallback the app's deep links
 use. The root repository's README shows how to serve both sites together under their real paths.
 
@@ -72,7 +73,7 @@ use. The root repository's README shows how to serve both sites together under t
    `devDependencies` (`"<slug>": "workspace:*"`) so the website build makes it first, copy its `dist`
    in the `ott-app` hook's way in `website/astro.config.mjs`, and, if it has URL routes, extend the
    redirect in `website/src/pages/404.astro` to its preview path.
-4. Run `BASE_PATH=/tvui pnpm --filter "website..." build`: it must end with
+4. Run `BASE_PATH=/tv-ui pnpm --filter "website..." build`: it must end with
    `Internal links: ... every page loads with and without a trailing slash.`
 5. List it in the org's gallery too: a pull request on `tv-stack/tv-stack.github.io` that adds an
    entry to `data/apps.json` (see "The org's homepage and gallery" above).

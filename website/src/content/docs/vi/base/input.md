@@ -7,7 +7,7 @@ order: 15
 
 `Input` là một ô nhập văn bản không style: một điểm dừng focus sẽ chỉnh sửa văn bản khi người dùng bấm Enter hoặc click vào nó. Nó vẽ giá trị, placeholder, con trỏ nhập (caret) nhấp nháy và vùng chọn, cuộn để giữ caret trong tầm nhìn, và nhận văn bản từ remote, bàn phím, bàn phím ảo của nền tảng, chuột và cảm ứng: chạm để chỉnh sửa, kéo hoặc nhấn giữ để chọn. Bạn tự cho nó giao diện. `createTextField` là cùng trạng thái và hành vi đó nhưng không có phần tử nào, để vẽ một ô nhập theo cách của riêng bạn.
 
-Bản thân các quy tắc chỉnh sửa (di chuyển theo ký tự và theo từ, xóa, bộ lọc, định dạng, hoàn tác, ngắt dòng) là các hàm thuần trong `@tvui-kit/core`, không có Solid bên trong: `editText`, `textKeyAction`, `filterEdit`, `applyFormat`, `wrapLines` và các hàm lịch sử.
+Bản thân các quy tắc chỉnh sửa (di chuyển theo ký tự và theo từ, xóa, bộ lọc, định dạng, hoàn tác, ngắt dòng) là các hàm thuần trong `@tv-ui/core`, không có Solid bên trong: `editText`, `textKeyAction`, `filterEdit`, `applyFormat`, `wrapLines` và các hàm lịch sử.
 
 ## Import
 
@@ -18,17 +18,17 @@ import {
   type InputProps,
   type TextField,
   type TextFieldProps,
-} from "@tvui-kit/base";
+} from "@tv-ui/base";
 ```
 
 Các menu là module tùy chọn (opt-in): ứng dụng không import chúng thì không phải mang chúng theo. Mỗi menu là một extension bạn đưa vào `extensions` của ô nhập:
 
 ```tsx
-import { contextMenu } from "@tvui-kit/base/input/context-menu";
-import { touchMenu } from "@tvui-kit/base/input/touch-menu";
-import { tokens, createTokenTable } from "@tvui-kit/base/input/tokens";
+import { contextMenu } from "@tv-ui/base/input/context-menu";
+import { touchMenu } from "@tv-ui/base/input/touch-menu";
+import { tokens, createTokenTable } from "@tv-ui/base/input/tokens";
 // The menu both share, to draw or reuse on its own:
-import { EditMenu, createEditMenu } from "@tvui-kit/base/input/edit-menu";
+import { EditMenu, createEditMenu } from "@tv-ui/base/input/edit-menu";
 ```
 
 ## Cách dùng
@@ -99,7 +99,7 @@ Nhiều dòng: Enter xuống dòng và văn bản tự ngắt theo độ rộng 
 <tv-preview name="base/input/contextMenuUsage"></tv-preview>
 
 ```tsx
-import { contextMenu } from "@tvui-kit/base/input/context-menu";
+import { contextMenu } from "@tv-ui/base/input/context-menu";
 
 <List orientation="vertical" gap={24}>
   <Input
@@ -178,8 +178,8 @@ const [opened, setOpened] = createSignal("Right-click the field");
 <tv-preview name="base/input/touchMenuUsage"></tv-preview>
 
 ```tsx
-import { contextMenu } from "@tvui-kit/base/input/context-menu";
-import { touchMenu } from "@tvui-kit/base/input/touch-menu";
+import { contextMenu } from "@tv-ui/base/input/context-menu";
+import { touchMenu } from "@tv-ui/base/input/touch-menu";
 
 <Input
   label="Title"
@@ -244,7 +244,7 @@ const [files, setFiles] = createSignal(
 
 ### Token nội dòng
 
-`tokens()` từ `@tvui-kit/base/input/tokens` đặt các token nguyên khối vào văn bản: một người sau `@`, một tài liệu, một thẻ, mỗi cái được vẽ thành một chip. Mỗi token là một ký tự của giá trị (thuộc vùng dùng riêng của Unicode), và một **bảng token** tạo bằng `createTokenTable()` cho biết mỗi ký tự đại diện cho token nào. Vì chỉ là một ký tự, token là nguyên khối: caret bước qua nó, vùng chọn lấy trọn nó hoặc không lấy gì, và Backspace xóa trọn nó. Ô nhập chừa chỗ cho chip trong văn bản và vẽ chip ở đó, cuộn và cắt cùng văn bản.
+`tokens()` từ `@tv-ui/base/input/tokens` đặt các token nguyên khối vào văn bản: một người sau `@`, một tài liệu, một thẻ, mỗi cái được vẽ thành một chip. Mỗi token là một ký tự của giá trị (thuộc vùng dùng riêng của Unicode), và một **bảng token** tạo bằng `createTokenTable()` cho biết mỗi ký tự đại diện cho token nào. Vì chỉ là một ký tự, token là nguyên khối: caret bước qua nó, vùng chọn lấy trọn nó hoặc không lấy gì, và Backspace xóa trọn nó. Ô nhập chừa chỗ cho chip trong văn bản và vẽ chip ở đó, cuộn và cắt cùng văn bản.
 
 - **Chèn:** một ký tự kích hoạt (`char`, mặc định `"@"`) gợi ý token từ `suggest(query)` khi truy vấn được gõ (trả về promise cũng được). Lên và Xuống di chuyển giữa các gợi ý, Enter hoặc Tab chèn một token (kèm một khoảng trắng sau nó), Escape đóng gợi ý. Nhấp hoặc chạm cũng chèn được.
 - **Kích hoạt:** các phím mũi tên chọn token trước khi bước qua nó. Khi token đang được chọn, OK hoặc Enter gọi `onActivate(token, index)`, và nhấp hoặc chạm vào chip cũng vậy.
@@ -258,7 +258,7 @@ import {
   createTokenTable,
   tokens,
   type TextToken,
-} from "@tvui-kit/base/input/tokens";
+} from "@tv-ui/base/input/tokens";
 
 const people: TextToken[] = [
   { id: "1", label: "Ada Lovelace", kind: "person" },
@@ -304,7 +304,7 @@ import {
   createTokenTable,
   toMarkup,
   tokens,
-} from "@tvui-kit/base/input/tokens";
+} from "@tv-ui/base/input/tokens";
 
 const table = createTokenTable();
 const [value, setValue] = createSignal("");
@@ -332,7 +332,7 @@ const [value, setValue] = createSignal("");
 </List>;
 ```
 
-**Lưu, khôi phục và gửi.** Giá trị chứa các ký tự dùng riêng chỉ có nghĩa khi đi kèm bảng của nó, nên hãy lưu nó qua các hàm của `@tvui-kit/core/text-tokens`, vốn không dùng Solid:
+**Lưu, khôi phục và gửi.** Giá trị chứa các ký tự dùng riêng chỉ có nghĩa khi đi kèm bảng của nó, nên hãy lưu nó qua các hàm của `@tv-ui/core/text-tokens`, vốn không dùng Solid:
 
 ```ts
 import {
@@ -341,7 +341,7 @@ import {
   toMarkup,
   toSegments,
   tokensToText,
-} from "@tvui-kit/core/text-tokens";
+} from "@tv-ui/core/text-tokens";
 
 toSegments(value, table); // ["Ask ", { id: "1", label: "Ada Lovelace", kind: "person" }, " "]
 fromSegments(saved, table); // the value again, its tokens added to table
@@ -354,7 +354,7 @@ tokensToText(value, table); // "Ask Ada Lovelace "
 
 **Ô nhập nào chứa được token.** `tokenSupport(props)` cho biết lý do một ô không chứa được, hoặc `null`: ô bị che (giá trị bị ẩn), ô có `format` hoặc `pattern` (chúng định dạng lại hoặc kiểm tra từng ký tự, mà token thì không phải ký tự thường), và ô có `inputMode` khác `"text"` hoặc `"search"`. `tokens()` trên một ô như vậy không làm gì ngoài cảnh báo trong console. Một token được tính là một ký tự với `maxLength`.
 
-Phần gợi ý và phần xem trước được vẽ trong overlay của adapter, và xem trước khi lướt qua cần `onHover`: với `@tvui-kit/adapter-solidtv`, hãy thêm `overlay` và `hover` (xem [Adapter](#adapter)). Thiếu chúng thì token vẫn chèn được từ bàn phím, vẫn được vẽ và chỉnh sửa.
+Phần gợi ý và phần xem trước được vẽ trong overlay của adapter, và xem trước khi lướt qua cần `onHover`: với `@tv-ui/adapter-solidtv`, hãy thêm `overlay` và `hover` (xem [Adapter](#adapter)). Thiếu chúng thì token vẫn chèn được từ bàn phím, vẫn được vẽ và chỉnh sửa.
 
 ### Ô nhập của riêng bạn trên `createTextField`
 
@@ -471,7 +471,7 @@ Nó trả về một `TextField`:
 
 #### Extension
 
-`TextFieldExtension` là một hàm `(field, props, place, view) => void` mà ô nhập gọi một lần, khi được tạo. Nó có thể bọc các trình xử lý của ô nhập (`field.onKeyDown = …`, gọi lại trình xử lý mà nó thay thế), thêm prop cho node vào `field.focusable`, và vẽ những thứ của riêng nó (trong một `Overlay`, hoặc cùng văn bản trong `field.layer`). Nó có thể bọc `view.measure` để chừa chỗ trong văn bản, như `tokens` làm. `contextMenu`, `touchMenu` và `tokens` được xây theo cách này, và `createEditMenu(field, props, place, options)` từ `@tvui-kit/base/input/edit-menu` cho extension của bạn cùng menu đó, các lệnh và cách đặt vị trí của nó.
+`TextFieldExtension` là một hàm `(field, props, place, view) => void` mà ô nhập gọi một lần, khi được tạo. Nó có thể bọc các trình xử lý của ô nhập (`field.onKeyDown = …`, gọi lại trình xử lý mà nó thay thế), thêm prop cho node vào `field.focusable`, và vẽ những thứ của riêng nó (trong một `Overlay`, hoặc cùng văn bản trong `field.layer`). Nó có thể bọc `view.measure` để chừa chỗ trong văn bản, như `tokens` làm. `contextMenu`, `touchMenu` và `tokens` được xây theo cách này, và `createEditMenu(field, props, place, options)` từ `@tv-ui/base/input/edit-menu` cho extension của bạn cùng menu đó, các lệnh và cách đặt vị trí của nó.
 
 ## Trạng thái
 
@@ -497,7 +497,7 @@ Khi ô nhập có focus nhưng chưa chỉnh sửa, các phím mũi tên di chuy
 
 Với bàn phím: Shift+mũi tên, Shift+Home và Shift+End để chọn; Ctrl hoặc Alt với các mũi tên, Backspace và Delete làm việc theo từ; Home và End tới hai đầu dòng, Ctrl+Home và Ctrl+End tới hai đầu giá trị; Ctrl+A chọn tất cả; Ctrl+Z, Ctrl+Y và Ctrl+Shift+Z hoàn tác và làm lại (văn bản gõ được hoàn tác theo từng đợt); Ctrl+C, Ctrl+X và Ctrl+V dùng clipboard. Trên Mac, Cmd thay cho Ctrl, và Cmd với các mũi tên tới hai đầu. Tab được để lại cho ứng dụng.
 
-Khi con trỏ đang được dùng với một adapter ẩn dáng focus (`focusVisible` với `@tvui-kit/adapter-solidtv`), mục có focus của menu chỉnh sửa cũng không được vẽ. Focus vẫn ở nguyên chỗ, và phím kế tiếp vẽ lại nó (xem [Host components](/base/host#dáng-focus-khi-dùng-con-trỏ)).
+Khi con trỏ đang được dùng với một adapter ẩn dáng focus (`focusVisible` với `@tv-ui/adapter-solidtv`), mục có focus của menu chỉnh sửa cũng không được vẽ. Focus vẫn ở nguyên chỗ, và phím kế tiếp vẽ lại nó (xem [Host components](/base/host#dáng-focus-khi-dùng-con-trỏ)).
 
 ## Chuột và con trỏ
 
@@ -536,16 +536,16 @@ Khi nhận focus, trình đọc màn hình đọc nhãn, loại ô, trạng thá
 
 Ngoài các host component, `Input` cần ba thứ từ adapter: `onKeyDown` và các trình xử lý con trỏ của `Focusable` (`onPointerDown`, rồi `onPointerMove` và `onPointerUp` cho lần nhấn mà nó nhận), `onLayout` của `Box` (để đặt văn bản vừa giữa tiền tố và hậu tố), và `measureText`. Có thêm `openTextInput` thì việc chỉnh sửa mở phần nhập văn bản của nền tảng: ô nhập đưa cho nó giá trị và vùng chọn, rồi nhận lại những gì bàn phím ảo, bộ gõ (soạn chữ, như tiếng Việt hay tiếng Hàn) hoặc thao tác dán đưa vào. Adapter trả về `null` ở nơi không có thứ đó, và khi đó ô nhập tự nhận phím, với một clipboard của riêng nó.
 
-`@tvui-kit/adapter-solidtv` đo bằng số đo font của renderer và mở một DOM `<input>` ẩn, trong suốt (một `<textarea>` cho nhiều dòng) với `inputmode` được yêu cầu, giúp hiện bàn phím ảo trên TV và điện thoại. Nó ánh xạ các phím Back của remote (webOS `GoBack` 461, Tizen `XF86Back` 10009) thành `"Back"`. Con trỏ của nó đưa các lần nhấn, di chuyển và nhả bằng chuột và cảm ứng tới ô nhập, giữ cho việc kéo chọn không cuộn trang, và ngăn canvas của ứng dụng phóng to khi chạm hai lần hoặc hiện menu nhấn giữ của trình duyệt.
+`@tv-ui/adapter-solidtv` đo bằng số đo font của renderer và mở một DOM `<input>` ẩn, trong suốt (một `<textarea>` cho nhiều dòng) với `inputmode` được yêu cầu, giúp hiện bàn phím ảo trên TV và điện thoại. Nó ánh xạ các phím Back của remote (webOS `GoBack` 461, Tizen `XF86Back` 10009) thành `"Back"`. Con trỏ của nó đưa các lần nhấn, di chuyển và nhả bằng chuột và cảm ứng tới ô nhập, giữ cho việc kéo chọn không cuộn trang, và ngăn canvas của ứng dụng phóng to khi chạm hai lần hoặc hiện menu nhấn giữ của trình duyệt.
 
-Các tính năng tùy chọn cần thêm từ adapter, mỗi thứ đều không bắt buộc trong `HostAdapter`: `Overlay` (một lớp nằm trên ứng dụng, cho các menu) và `bounds(node)` (vị trí của một node trên stage) cho cả hai menu, `onContextMenu` của `Focusable` cho nhấp chuột phải, một `clipboard` (`writeText`, `read`) cho Copy, Cut và Paste của menu, và tệp trong `TextInputSession.onPaste(text, data)` cho tệp được dán. Thiếu chúng thì không có gì hỏng: không menu nào được vẽ, các menu dùng clipboard của riêng chúng, và `onPaste` chỉ nhận văn bản. `@tvui-kit/adapter-solidtv` cung cấp mỗi thứ dưới dạng một module tùy chọn, thêm vào bằng `createRendererWith` (hoặc `extendAdapter` với `HostProvider`):
+Các tính năng tùy chọn cần thêm từ adapter, mỗi thứ đều không bắt buộc trong `HostAdapter`: `Overlay` (một lớp nằm trên ứng dụng, cho các menu) và `bounds(node)` (vị trí của một node trên stage) cho cả hai menu, `onContextMenu` của `Focusable` cho nhấp chuột phải, một `clipboard` (`writeText`, `read`) cho Copy, Cut và Paste của menu, và tệp trong `TextInputSession.onPaste(text, data)` cho tệp được dán. Thiếu chúng thì không có gì hỏng: không menu nào được vẽ, các menu dùng clipboard của riêng chúng, và `onPaste` chỉ nhận văn bản. `@tv-ui/adapter-solidtv` cung cấp mỗi thứ dưới dạng một module tùy chọn, thêm vào bằng `createRendererWith` (hoặc `extendAdapter` với `HostProvider`):
 
 ```tsx
-import { createRendererWith } from "@tvui-kit/adapter-solidtv";
-import { clipboard } from "@tvui-kit/adapter-solidtv/clipboard";
-import { overlay } from "@tvui-kit/adapter-solidtv/overlay";
-import { pasteFiles } from "@tvui-kit/adapter-solidtv/paste-files";
-import { rightClick } from "@tvui-kit/adapter-solidtv/right-click";
+import { createRendererWith } from "@tv-ui/adapter-solidtv";
+import { clipboard } from "@tv-ui/adapter-solidtv/clipboard";
+import { overlay } from "@tv-ui/adapter-solidtv/overlay";
+import { pasteFiles } from "@tv-ui/adapter-solidtv/paste-files";
+import { rightClick } from "@tv-ui/adapter-solidtv/right-click";
 
 const { render } = createRendererWith([
   overlay,

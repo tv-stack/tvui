@@ -1,5 +1,5 @@
 import { For, Show, children, createSignal, omit, type Element } from "solid-js";
-import { avatarColors, avatarGroupCount, initials, type Color } from "@tvui-kit/core";
+import { avatarColors, avatarGroupCount, initials, type Color } from "@tv-ui/core";
 import { Box, Text, type Border, type BoxProps, type OmitProps } from "../host";
 import { Image, type ImageStatus } from "../image";
 

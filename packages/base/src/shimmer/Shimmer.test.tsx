@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { mount } from "@tvui-kit/adapter-test";
+import { mount } from "@tv-ui/adapter-test";
 import { Shimmer } from "./Shimmer";
 
 test("the text sits under a band of clipped highlight copies that sweeps across it", async () => {

@@ -1,7 +1,7 @@
 // The styled Input taking pasted images: the onPaste prop, and the adapter's paste-files extension.
-import { createRendererWith } from "@tvui-kit/adapter-solidtv";
-import { pasteFiles } from "@tvui-kit/adapter-solidtv/paste-files";
-import { Input } from "@tvui-kit/component";
+import { createRendererWith } from "@tv-ui/adapter-solidtv";
+import { pasteFiles } from "@tv-ui/adapter-solidtv/paste-files";
+import { Input } from "@tv-ui/component";
 
 createRendererWith([pasteFiles]).render(() => (
   <Input

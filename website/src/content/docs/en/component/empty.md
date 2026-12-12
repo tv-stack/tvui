@@ -10,7 +10,7 @@ order: 31
 ## Import
 
 ```tsx
-import { Empty } from "@tvui-kit/component";
+import { Empty } from "@tv-ui/component";
 ```
 
 ## Usage

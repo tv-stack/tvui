@@ -5,9 +5,9 @@ group: Base
 order: 30
 ---
 
-`Tabs` is an unstyled tab bar: one row (or column) of tabs with one of them selected, for a page's top navigation or for the sections of a details screen. The arrows move along the bar and skip disabled tabs, OK or a click selects the focused tab, and focus comes into the bar on the selected tab, so Up from the content always lands where the user left. You give it its look; [Tabs](/components/tabs) in `@tvui-kit/component` is the same bar in the theme's look.
+`Tabs` is an unstyled tab bar: one row (or column) of tabs with one of them selected, for a page's top navigation or for the sections of a details screen. The arrows move along the bar and skip disabled tabs, OK or a click selects the focused tab, and focus comes into the bar on the selected tab, so Up from the content always lands where the user left. You give it its look; [Tabs](/components/tabs) in `@tv-ui/component` is the same bar in the theme's look.
 
-`createTabs` is the selection alone, for a tab bar drawn your own way. The announcement (`tabLabel`) and the Home and End rules (`edgeIndex`, `edgeKey`) are plain functions in `@tvui-kit/core`.
+`createTabs` is the selection alone, for a tab bar drawn your own way. The announcement (`tabLabel`) and the Home and End rules (`edgeIndex`, `edgeKey`) are plain functions in `@tv-ui/core`.
 
 ## Import
 
@@ -18,7 +18,7 @@ import {
   type TabItem,
   type TabState,
   type TabsProps,
-} from "@tvui-kit/base";
+} from "@tv-ui/base";
 ```
 
 ## Usage
@@ -244,7 +244,7 @@ Takes `items`, `value`, `defaultValue` and `onValueChange`, and returns `value()
 
 Focus comes into the bar on the selected tab, from any direction.
 
-While the pointer is in use under an adapter that hides the focus look (`focusVisible` under `@tvui-kit/adapter-solidtv`), the `focused` state that `tabStyle` and `tab` get is not drawn either. The focus stays where it is, and the next key draws it again (see [Host components](/base/host#the-focus-look-under-the-pointer)).
+While the pointer is in use under an adapter that hides the focus look (`focusVisible` under `@tv-ui/adapter-solidtv`), the `focused` state that `tabStyle` and `tab` get is not drawn either. The focus stays where it is, and the next key draws it again (see [Host components](/base/host#the-focus-look-under-the-pointer)).
 
 ## Mouse and pointer
 

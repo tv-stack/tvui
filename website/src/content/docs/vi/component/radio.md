@@ -12,7 +12,7 @@ Trên TV, nhóm là một nhóm focus: D-pad di chuyển giữa các radio, và 
 ## Import
 
 ```tsx
-import { Radio, RadioGroup } from "@tvui-kit/component";
+import { Radio, RadioGroup } from "@tv-ui/component";
 ```
 
 ## Cách dùng
@@ -280,7 +280,7 @@ Khi nhận focus, trình đọc màn hình đọc nhãn, vai trò, trạng thái
 
 ## Adapter
 
-Chạy được trên mọi adapter: nó chỉ được dựng từ các [host component](/base/host) (một List và các Focusable) và theme token. Với `@tvui-kit/adapter-solidtv`, góc bo tròn và viền của các vòng tròn được vẽ qua các shader mặc định của @solidtv/solid, do ứng dụng đăng ký khi khởi động (`registerDefaultShaders`).
+Chạy được trên mọi adapter: nó chỉ được dựng từ các [host component](/base/host) (một List và các Focusable) và theme token. Với `@tv-ui/adapter-solidtv`, góc bo tròn và viền của các vòng tròn được vẽ qua các shader mặc định của @solidtv/solid, do ứng dụng đăng ký khi khởi động (`registerDefaultShaders`).
 
 ## Theme token
 

@@ -10,7 +10,7 @@ order: 11
 ## Import
 
 ```tsx
-import { Button } from "@tvui-kit/base";
+import { Button } from "@tv-ui/base";
 ```
 
 ## Cách dùng
@@ -51,7 +51,7 @@ import { Button } from "@tvui-kit/base";
 | `autofocus` | `boolean` | `false` | Nhận focus khi được mount. |
 | `onFocusChange` | `(focused: boolean) => void` | | Được gọi với `true` khi nút nhận focus và `false` khi mất focus. |
 
-Với `@tvui-kit/adapter-solidtv`, các hàm xử lý riêng của @solidtv/solid cũng được chuyển xuống (không dùng chung được): `onEnter` bạn truyền vào chạy trước và tiêu thụ phím Enter khi trả về `true`; `onMouseClick` chạy trước khi bấm.
+Với `@tv-ui/adapter-solidtv`, các hàm xử lý riêng của @solidtv/solid cũng được chuyển xuống (không dùng chung được): `onEnter` bạn truyền vào chạy trước và tiêu thụ phím Enter khi trả về `true`; `onMouseClick` chạy trước khi bấm.
 
 ## Trạng thái
 
@@ -83,8 +83,8 @@ Khi nút nhận focus, trình đọc màn hình đọc `label`. Nếu không có
 
 ## Adapter
 
-Chạy được trên mọi adapter. Với `@tvui-kit/adapter-solidtv`, nút là một `<view>`: `disabled` đặt `skipFocus` của @solidtv/solid, `label` đặt `announce` của nó, và `onPress` chạy từ `onEnter` và `onMouseClick`.
+Chạy được trên mọi adapter. Với `@tv-ui/adapter-solidtv`, nút là một `<view>`: `disabled` đặt `skipFocus` của @solidtv/solid, `label` đặt `announce` của nó, và `onPress` chạy từ `onEnter` và `onMouseClick`.
 
 ## Theme token
 
-Không có. `Button` không đọc theme nào; [Button](/components/button) có style trong `@tvui-kit/component` mới đọc theme.
+Không có. `Button` không đọc theme nào; [Button](/components/button) có style trong `@tv-ui/component` mới đọc theme.

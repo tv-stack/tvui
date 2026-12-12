@@ -1,5 +1,5 @@
 import { createEffect, omit, type Element } from "solid-js";
-import type { Orientation } from "@tvui-kit/core";
+import type { Orientation } from "@tv-ui/core";
 import { Box, useAnnounce, type BoxProps, type OmitProps } from "../host";
 import { List } from "../list";
 

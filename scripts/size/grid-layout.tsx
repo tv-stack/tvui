@@ -1,6 +1,6 @@
 // The styled Input and a grid layout that is shown and navigated: no editing code.
-import { createRenderer } from "@tvui-kit/adapter-solidtv";
-import { Box, GridItem, GridLayout, Input } from "@tvui-kit/component";
+import { createRenderer } from "@tv-ui/adapter-solidtv";
+import { Box, GridItem, GridLayout, Input } from "@tv-ui/component";
 
 createRenderer().render(() => (
   <Box direction="column">

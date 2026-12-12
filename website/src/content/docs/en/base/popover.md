@@ -7,12 +7,12 @@ order: 19
 
 `Popover` is an unstyled panel above the app, next to what opened it: under a button, beside a poster, at the point of a right click. It places itself on the side you ask for, flips to the other side when there is no room, and is kept inside a boundary (the stage). It has no scrim: the app stays in view. Like a dialog, it takes the focus when it opens, keeps the arrows inside, closes on Back or a press outside and gives the focus back.
 
-The placing is `placeAnchored({ anchor, size, side, align, offset, boundary, margin, flip })` in `@tvui-kit/core/overlay`, a plain function.
+The placing is `placeAnchored({ anchor, size, side, align, offset, boundary, margin, flip })` in `@tv-ui/core/overlay`, a plain function.
 
 ## Import
 
 ```tsx
-import { Popover, useOverlay, type PopoverProps } from "@tvui-kit/base";
+import { Popover, useOverlay, type PopoverProps } from "@tv-ui/base";
 ```
 
 ## Usage
@@ -132,7 +132,7 @@ Focus moves in when it opens and back when it closes. `announce` is spoken when 
 
 ## Adapters
 
-`Overlay`, `FocusScope`, `bounds(node)` (the anchor's place) and `viewport()`. `rightClick` in `@tvui-kit/adapter-solidtv` reports right clicks to `onContextMenu`, for `openAt`.
+`Overlay`, `FocusScope`, `bounds(node)` (the anchor's place) and `viewport()`. `rightClick` in `@tv-ui/adapter-solidtv` reports right clicks to `onContextMenu`, for `openAt`.
 
 ## Theme tokens
 

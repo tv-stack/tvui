@@ -10,7 +10,7 @@ order: 43
 ## Import
 
 ```tsx
-import { Badge } from "@tvui-kit/base";
+import { Badge } from "@tv-ui/base";
 ```
 
 ## Usage
@@ -77,7 +77,7 @@ Every [Box](/base/host#box) prop except `children`, `width` and `height`, plus:
 | `paddingX` | `number` | 25% of `size` | Space on each side of the text. |
 | `motion` | `Motion` | at once | How it grows in and shrinks out. |
 
-`badgeText(count, max?)` from `@tvui-kit/core` gives the text a count shows (`""`, `"7"`, `"99+"`).
+`badgeText(count, max?)` from `@tv-ui/core` gives the text a count shows (`""`, `"7"`, `"99+"`).
 
 ## Focus and remote keys
 
@@ -89,7 +89,7 @@ None: presses go to what it sits on.
 
 ## Accessibility
 
-A badge is drawn, not announced. Add what it says to the label of the control it belongs to: `badgeLabel(count, max?, noun?)` from `@tvui-kit/core` gives `"3 new"` or `"more than 99 new"`, and `""` for none.
+A badge is drawn, not announced. Add what it says to the label of the control it belongs to: `badgeLabel(count, max?, noun?)` from `@tv-ui/core` gives `"3 new"` or `"more than 99 new"`, and `""` for none.
 
 ## Adapters
 

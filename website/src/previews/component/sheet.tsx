@@ -1,6 +1,6 @@
 // Live versions of the examples on docs/component/sheet.
 import { createSignal } from "solid-js";
-import { Box, Button, Checkbox, Input, List, Sheet, Switch, Text, useOverlay, useTheme } from "@tvui-kit/component";
+import { Box, Button, Checkbox, Input, List, Sheet, Switch, Text, useOverlay, useTheme } from "@tv-ui/component";
 import { Caption } from "../shared/overlays";
 
 function Close(props: { children: string; variant?: "primary" | "secondary" }) {

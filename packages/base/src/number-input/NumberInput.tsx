@@ -10,12 +10,12 @@ import {
   type Color,
   type NumberFieldRange,
   type NumberTextOptions,
-} from "@tvui-kit/core";
+} from "@tv-ui/core";
 import { Box, Focusable, HostList, useAnnounce, type BoxStyleSheet, type HostKeyEvent, type OmitProps } from "../host";
 import { Input, type InputProps } from "../input/Input";
 import type { TextField, TextFieldExtension } from "../input/createTextField";
 
-export type { NumberFieldRange, NumberTextOptions } from "@tvui-kit/core";
+export type { NumberFieldRange, NumberTextOptions } from "@tv-ui/core";
 
 /** A number field's value, range and text, without any element. */
 export interface NumberFieldProps extends NumberFieldRange {

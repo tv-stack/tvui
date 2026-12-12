@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
-import { createTestHost, mount } from "@tvui-kit/adapter-test";
-import { Box, Button, type ScrollBarFeature, type ScrollBarSlot } from "@tvui-kit/component";
-import { ScrollBarProvider } from "@tvui-kit/component/scroll-bar";
+import { createTestHost, mount } from "@tv-ui/adapter-test";
+import { Box, Button, type ScrollBarFeature, type ScrollBarSlot } from "@tv-ui/component";
+import { ScrollBarProvider } from "@tv-ui/component/scroll-bar";
 import { TitleDetail } from ".";
 import { EpisodeList } from "../episodes";
 

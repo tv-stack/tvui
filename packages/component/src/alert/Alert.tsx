@@ -1,5 +1,5 @@
 import { For, omit, type Element } from "solid-js";
-import { alertLabel, withAlpha, type AlertVariant } from "@tvui-kit/core";
+import { alertLabel, withAlpha, type AlertVariant } from "@tv-ui/core";
 import {
   Alert as BaseAlert,
   AlertAction as BaseAlertAction,
@@ -12,10 +12,10 @@ import {
   type Color,
   type OmitProps,
   type ThemeTokens,
-} from "@tvui-kit/base";
+} from "@tv-ui/base";
 import { useTheme } from "../theme";
 
-export type { AlertVariant } from "@tvui-kit/core";
+export type { AlertVariant } from "@tv-ui/core";
 export type AlertSize = "sm" | "md" | "lg";
 
 export interface AlertActionItem {

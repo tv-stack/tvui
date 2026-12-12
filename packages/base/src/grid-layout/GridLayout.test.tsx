@@ -1,7 +1,7 @@
 import { expect, test, vi } from "vitest";
 import { createSignal, flush } from "solid-js";
-import { mount, type TestNode } from "@tvui-kit/adapter-test";
-import type { GridArea } from "@tvui-kit/core";
+import { mount, type TestNode } from "@tv-ui/adapter-test";
+import type { GridArea } from "@tv-ui/core";
 import { Box, Focusable } from "../host";
 import { List } from "../list";
 import { GridItem, GridLayout, type GridLayoutProps } from "./GridLayout";

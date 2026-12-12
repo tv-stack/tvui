@@ -12,7 +12,7 @@ Trên TV, các nút là cách nhanh: Left và Right tới chúng và OK bước 
 ## Import
 
 ```tsx
-import { NumberInput } from "@tvui-kit/component";
+import { NumberInput } from "@tv-ui/component";
 ```
 
 ## Cách dùng
@@ -214,7 +214,7 @@ Mọi prop của [Number Input của base](/base/number-input#props) trừ các 
 
 Chỉ gõ được một số: chữ số, một dấu thập phân và một dấu trừ ở đầu khi `min` không đặt hoặc nhỏ hơn 0.
 
-Khi con trỏ đang được dùng với một adapter ẩn dáng focus (`focusVisible` với `@tvui-kit/adapter-solidtv`), viền focus của ô (đường viền màu `colors.ring`) cũng không được vẽ. Focus vẫn ở nguyên chỗ, và phím kế tiếp vẽ lại nó (xem [Host components](/base/host#dáng-focus-khi-dùng-con-trỏ)).
+Khi con trỏ đang được dùng với một adapter ẩn dáng focus (`focusVisible` với `@tv-ui/adapter-solidtv`), viền focus của ô (đường viền màu `colors.ring`) cũng không được vẽ. Focus vẫn ở nguyên chỗ, và phím kế tiếp vẽ lại nó (xem [Host components](/base/host#dáng-focus-khi-dùng-con-trỏ)).
 
 ## Chuột và con trỏ
 
@@ -230,7 +230,7 @@ Chạm một nút sẽ bước, giữ ngón tay thì lặp lại. Chạm vào ô
 
 ## Adapter
 
-Chạy được trên mọi adapter chạy được [Input](/base/input#adapter). Với `@tvui-kit/adapter-solidtv`, bàn phím ảo mở với input mode `numeric` hoặc `decimal`.
+Chạy được trên mọi adapter chạy được [Input](/base/input#adapter). Với `@tv-ui/adapter-solidtv`, bàn phím ảo mở với input mode `numeric` hoặc `decimal`.
 
 ## Theme token
 

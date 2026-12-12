@@ -4,9 +4,9 @@
 import { afterEach, expect, test, vi } from "vitest";
 import { flush } from "solid-js";
 import type { ElementNode } from "@solidtv/solid";
-import { Box, List, extendAdapter } from "@tvui-kit/base";
-import { ScrollBar } from "@tvui-kit/base/scroll-bar";
-import { CardGrid } from "@tvui-kit/block/grid";
+import { Box, List, extendAdapter } from "@tv-ui/base";
+import { ScrollBar } from "@tv-ui/base/scroll-bar";
+import { CardGrid } from "@tv-ui/block/grid";
 import { mountWithPointer } from "./harness";
 import { solidtv } from "../src";
 import { scroll, scrollMetrics } from "../src/scroll";

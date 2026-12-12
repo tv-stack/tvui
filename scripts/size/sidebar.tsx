@@ -1,6 +1,6 @@
 // The styled Input beside a styled Sidebar.
-import { createRenderer } from "@tvui-kit/adapter-solidtv";
-import { Input, List, Sidebar } from "@tvui-kit/component";
+import { createRenderer } from "@tv-ui/adapter-solidtv";
+import { Input, List, Sidebar } from "@tv-ui/component";
 
 createRenderer().render(() => (
   <List>

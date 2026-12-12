@@ -12,14 +12,14 @@ An image is not a focus stop. To make one pressable, put it in a focusable (see 
 ## Import
 
 ```tsx
-import { Image } from "@tvui-kit/component";
+import { Image } from "@tv-ui/component";
 ```
 
 Images are drawn by the adapter's opt-in image module, added where the app is created (see [Adapters](#adapters)):
 
 ```tsx
-import { createRendererWith } from "@tvui-kit/adapter-solidtv";
-import { image } from "@tvui-kit/adapter-solidtv/image";
+import { createRendererWith } from "@tv-ui/adapter-solidtv";
+import { image } from "@tv-ui/adapter-solidtv/image";
 
 const { render } = createRendererWith([image]);
 ```
@@ -293,7 +293,7 @@ An image is not announced. Name what a pressable picture does in its focusable's
 
 ## Adapters
 
-`Image` draws with the adapter's optional `Image` host component. Under `@tvui-kit/adapter-solidtv` that is the opt-in `image` module (`@tvui-kit/adapter-solidtv/image`): a `<view src>` whose `fit` becomes the renderer's `resizeMode`, whose `tint` is the node's color, and whose load and failure come from the renderer's `loaded` and `failed` events. The renderer loads a picture once it is first on screen. Without the module, every Image shows its fallback, so an app that shows no pictures does not ship the module.
+`Image` draws with the adapter's optional `Image` host component. Under `@tv-ui/adapter-solidtv` that is the opt-in `image` module (`@tv-ui/adapter-solidtv/image`): a `<view src>` whose `fit` becomes the renderer's `resizeMode`, whose `tint` is the node's color, and whose load and failure come from the renderer's `loaded` and `failed` events. The renderer loads a picture once it is first on screen. Without the module, every Image shows its fallback, so an app that shows no pictures does not ship the module.
 
 ## Theme tokens
 

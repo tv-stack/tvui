@@ -25,7 +25,7 @@ export function useHost(): HostAdapter {
   const adapter = useContext(HostContext);
   if (!adapter)
     throw new Error(
-      "tvui-kit: no adapter. Render the app with an adapter's render(), e.g. createRenderer() from @tvui-kit/adapter-solidtv, or wrap it in <HostProvider adapter={…}>.",
+      "tv-ui: no adapter. Render the app with an adapter's render(), e.g. createRenderer() from @tv-ui/adapter-solidtv, or wrap it in <HostProvider adapter={…}>.",
     );
   return adapter;
 }

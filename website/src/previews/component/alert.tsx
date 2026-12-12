@@ -1,6 +1,6 @@
 // Live versions of the examples on docs/component/alert.
 import { createSignal } from "solid-js";
-import { Alert, Box, Button, List } from "@tvui-kit/component";
+import { Alert, Box, Button, List } from "@tv-ui/component";
 
 export const usage = () => (
   <Alert variant="info" title="New episodes">

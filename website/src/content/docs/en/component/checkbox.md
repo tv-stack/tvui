@@ -10,7 +10,7 @@ order: 23
 ## Import
 
 ```tsx
-import { Checkbox } from "@tvui-kit/component";
+import { Checkbox } from "@tv-ui/component";
 ```
 
 ## Usage
@@ -87,7 +87,7 @@ On focus the announcer reads the label and the state: `"Remember me, checked"` o
 
 ## Adapters
 
-Works on every adapter: it is built only from [host components](/base/host) and theme tokens. Under `@tvui-kit/adapter-solidtv`, the rounded corners and border draw through @solidtv/solid's default shaders, which the app registers at startup (`registerDefaultShaders`).
+Works on every adapter: it is built only from [host components](/base/host) and theme tokens. Under `@tv-ui/adapter-solidtv`, the rounded corners and border draw through @solidtv/solid's default shaders, which the app registers at startup (`registerDefaultShaders`).
 
 ## Theme tokens
 

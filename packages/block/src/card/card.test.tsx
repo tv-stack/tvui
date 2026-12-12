@@ -1,7 +1,7 @@
 import { expect, test, vi } from "vitest";
 import { flush } from "solid-js";
-import { mount, type TestNode } from "@tvui-kit/adapter-test";
-import { ThemeProvider, darkTheme } from "@tvui-kit/component";
+import { mount, type TestNode } from "@tv-ui/adapter-test";
+import { ThemeProvider, darkTheme } from "@tv-ui/component";
 import { Artwork, Card, cardHeight, cardLabel, cardSize } from ".";
 
 const item = { id: 1, title: "Harbor Lights", subtitle: "S1 · E2", image: "poster.jpg", progress: 0.42 };

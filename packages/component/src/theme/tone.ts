@@ -1,4 +1,4 @@
-import type { Color, ThemeTokens } from "@tvui-kit/base";
+import type { Color, ThemeTokens } from "@tv-ui/base";
 
 /** What a badge, a tag or an icon says with its color. */
 export type Tone = "primary" | "secondary" | "danger" | "success" | "warning" | "info";

@@ -1,8 +1,8 @@
 // Live versions of the examples on docs/base/skeleton.
 import { For, Show, createSignal, onCleanup } from "solid-js";
-import { Box, Button, List, Skeleton, Text } from "@tvui-kit/base";
+import { Box, Button, List, Skeleton, Text } from "@tv-ui/base";
 import { useLook, usePalette } from "./look";
-import { withAlpha } from "@tvui-kit/core";
+import { withAlpha } from "@tv-ui/core";
 
 export const usage = () => {
   const { fill } = usePalette();

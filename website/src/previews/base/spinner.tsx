@@ -1,5 +1,5 @@
 // Live versions of the examples on docs/base/spinner.
-import { Box, Spinner, Text, createLoop } from "@tvui-kit/base";
+import { Box, Spinner, Text, createLoop } from "@tv-ui/base";
 import { usePalette } from "./look";
 
 export const usage = () => {

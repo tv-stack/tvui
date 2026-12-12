@@ -1,5 +1,5 @@
 import { For, Match, Show, Switch as Branch, createSignal, omit } from "solid-js";
-import { Box, Focusable, List, Switch, Text, useTheme, type HostKeyEvent, type HostNode, type ListProps, type OmitProps, type ScrollBarFeature, useScrollBar } from "@tvui-kit/component";
+import { Box, Focusable, List, Switch, Text, useTheme, type HostKeyEvent, type HostNode, type ListProps, type OmitProps, type ScrollBarFeature, useScrollBar } from "@tv-ui/component";
 import { isBack, lineOf, rowStyle, textOf } from "../shared/style";
 
 interface SettingBase {
@@ -42,7 +42,7 @@ export interface SettingsListProps extends OmitProps<ListProps, "children" | "or
   width?: number;
   /**
    * A scroll bar along the list's right edge, for the pointer: `scrollBar()` from
-   * `@tvui-kit/component/scroll-bar`. Give the list a `height`: the rows scroll inside it. Default: the
+   * `@tv-ui/component/scroll-bar`. Give the list a `height`: the rows scroll inside it. Default: the
    * app's default bar (`ScrollBarProvider`'s `bar`) when the list has a `height`, else none: as tall
    * as its rows, it then scrolls with the page.
    */

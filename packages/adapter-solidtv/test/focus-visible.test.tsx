@@ -3,7 +3,7 @@
 // extension (a TV, or an app that does not add it), the look never hides.
 import { expect, test, afterEach } from "vitest";
 import type { ElementNode } from "@solidtv/solid";
-import { Box, Button, List, extendAdapter, type HostAdapter } from "@tvui-kit/base";
+import { Box, Button, List, extendAdapter, type HostAdapter } from "@tv-ui/base";
 import { mountWithPointer } from "./harness";
 import { solidtv } from "../src";
 import { focusVisible } from "../src/focus-visible";

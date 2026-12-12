@@ -12,7 +12,7 @@ A badge is not focusable and is not announced: say what it says in the label of 
 ## Import
 
 ```tsx
-import { Badge } from "@tvui-kit/component";
+import { Badge } from "@tv-ui/component";
 ```
 
 ## Usage
@@ -257,7 +257,7 @@ A badge takes no pointer input: hover and clicks reach the control around or und
 
 ## Accessibility
 
-A badge is drawn, not announced. Add what it says to the label of the control it belongs to: `badgeLabel(count, max?, noun?)` from `@tvui-kit/core` gives `"3 new"`, `"12 unread"` or `"more than 99 new"`, and `""` for none, so a label reads `"Messages, " + badgeLabel(3, 99, "unread")`. A dot means something only if the label says so (`"Ada Lovelace, online"`).
+A badge is drawn, not announced. Add what it says to the label of the control it belongs to: `badgeLabel(count, max?, noun?)` from `@tv-ui/core` gives `"3 new"`, `"12 unread"` or `"more than 99 new"`, and `""` for none, so a label reads `"Messages, " + badgeLabel(3, 99, "unread")`. A dot means something only if the label says so (`"Ada Lovelace, online"`).
 
 ## Adapters
 

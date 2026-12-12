@@ -1,6 +1,6 @@
 // Live versions of the examples on docs/component/sidebar.
 import { createSignal } from "solid-js";
-import { Box, Button, Inert, List, Sidebar, Text, useTheme, type SidebarGroup } from "@tvui-kit/component";
+import { Box, Button, Inert, List, Sidebar, Text, useTheme, type SidebarGroup } from "@tv-ui/component";
 
 const groups: SidebarGroup[] = [
   {

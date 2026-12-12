@@ -10,7 +10,7 @@ order: 50
 ## Import
 
 ```tsx
-import { Tabs, type TabItem } from "@tvui-kit/component";
+import { Tabs, type TabItem } from "@tv-ui/component";
 ```
 
 ## Cách dùng
@@ -165,7 +165,7 @@ Badge là một viên nhỏ sau nhãn: nền `colors.secondary` với chữ `sec
 - **OK** chọn tab đang focus, trừ khi `activation="automatic"` đã chọn rồi.
 - Focus đi vào thanh ở tab đang chọn.
 
-Khi con trỏ đang được dùng với một adapter ẩn dáng focus (`focusVisible` với `@tvui-kit/adapter-solidtv`), nền và chữ của tab có focus cũng không được vẽ. Focus vẫn ở nguyên chỗ, và phím kế tiếp vẽ lại nó (xem [Host components](/base/host#dáng-focus-khi-dùng-con-trỏ)).
+Khi con trỏ đang được dùng với một adapter ẩn dáng focus (`focusVisible` với `@tv-ui/adapter-solidtv`), nền và chữ của tab có focus cũng không được vẽ. Focus vẫn ở nguyên chỗ, và phím kế tiếp vẽ lại nó (xem [Host components](/base/host#dáng-focus-khi-dùng-con-trỏ)).
 
 ## Chuột và con trỏ
 
@@ -181,7 +181,7 @@ Một tab đọc `"Movies, tab, 2 of 5, selected"`, có badge thì badge đọc 
 
 ## Adapter
 
-Chạy trên mọi adapter: nó chỉ được dựng từ các [host component](/base/host) và theme token, và đo nhãn bằng `measureText`. Dưới `@tvui-kit/adapter-solidtv`, góc bo được vẽ qua các shader mặc định của @solidtv/solid (`registerDefaultShaders`).
+Chạy trên mọi adapter: nó chỉ được dựng từ các [host component](/base/host) và theme token, và đo nhãn bằng `measureText`. Dưới `@tv-ui/adapter-solidtv`, góc bo được vẽ qua các shader mặc định của @solidtv/solid (`registerDefaultShaders`).
 
 ## Theme token
 

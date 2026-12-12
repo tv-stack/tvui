@@ -1,9 +1,9 @@
 import { omit, type Element } from "solid-js";
-import type { ThemeTokens } from "@tvui-kit/core";
-import { Box, OtpInput as BaseOtpInput, Text, type Color, type OmitProps, type OtpInputLook, type OtpInputProps as BaseOtpInputProps } from "@tvui-kit/base";
+import type { ThemeTokens } from "@tv-ui/core";
+import { Box, OtpInput as BaseOtpInput, Text, type Color, type OmitProps, type OtpInputLook, type OtpInputProps as BaseOtpInputProps } from "@tv-ui/base";
 import { useTheme } from "../theme";
 
-export type { OtpCellState, OtpInputLook, OtpMode } from "@tvui-kit/base";
+export type { OtpCellState, OtpInputLook, OtpMode } from "@tv-ui/base";
 
 export type OtpInputSize = "sm" | "md" | "lg";
 

@@ -7,7 +7,7 @@ order: 16
 
 `Dialog` là một bảng modal không style phía trên ứng dụng: nó mở ra trên một lớp phủ, nhận focus, giữ các phím mũi tên bên trong, đóng bằng **Back**, **Escape** hoặc một lần nhấn bên ngoài, và trả focus lại cho thứ đã có nó. Bạn cho nó giao diện và nội dung. [Alert Dialog](/base/alert-dialog), [Sheet](/base/sheet) và [Popover](/base/popover) dùng chung cơ chế của nó, và `Layer`, phần mà tất cả chúng được xây trên đó, được export cho các overlay của riêng bạn.
 
-Các quy tắc đặt vị trí (căn giữa, các cạnh, phía của một anchor, lật) là các hàm thuần trong `@tvui-kit/core/overlay` không có Solid: `centerRect`, `sheetRect`, `placeAnchored`.
+Các quy tắc đặt vị trí (căn giữa, các cạnh, phía của một anchor, lật) là các hàm thuần trong `@tv-ui/core/overlay` không có Solid: `centerRect`, `sheetRect`, `placeAnchored`.
 
 ## Import
 
@@ -19,7 +19,7 @@ import {
   createDialogState,
   Layer,
   type DialogProps,
-} from "@tvui-kit/base";
+} from "@tv-ui/base";
 ```
 
 Overlay là phần tùy chọn trong [host contract](/base/host#overlay): adapter vẽ chúng bằng các module `overlay` và `focusScope`, mà ứng dụng chỉ thêm khi dùng tới (xem [Adapter](#adapter)).
@@ -216,12 +216,12 @@ Khi mở, `title` và `description` được đọc lên, sau những gì đang 
 
 Hai phần tùy chọn của `HostAdapter` (xem [Host components](/base/host#overlay)): `Overlay`, một lớp phía trên ứng dụng ở tọa độ stage, với `layer`, `inert`, `onMount` và `onPressOutside`; và `FocusScope`, một box chuyển các phím còn lại bên trong nó tới `onKeyDown`, giữ các phím mũi tên bằng `trap`, và báo `onFocusWithin`. `viewport()` cho kích thước stage, `activeNode()` cho node đang có focus và `hasFocusable(node)` cho biết một phần có gì để focus không. Thiếu `Overlay` thì dialog không vẽ gì; thiếu `FocusScope` thì nó vẫn vẽ, nhưng phím mũi tên có thể ra ngoài và Back đi tiếp tới ứng dụng.
 
-`@tvui-kit/adapter-solidtv` cung cấp chúng thành các module tùy chọn:
+`@tv-ui/adapter-solidtv` cung cấp chúng thành các module tùy chọn:
 
 ```tsx
-import { createRendererWith } from "@tvui-kit/adapter-solidtv";
-import { focusScope } from "@tvui-kit/adapter-solidtv/focus-scope";
-import { overlay } from "@tvui-kit/adapter-solidtv/overlay";
+import { createRendererWith } from "@tv-ui/adapter-solidtv";
+import { focusScope } from "@tv-ui/adapter-solidtv/focus-scope";
+import { overlay } from "@tv-ui/adapter-solidtv/overlay";
 
 const { render } = createRendererWith([overlay, focusScope]);
 ```

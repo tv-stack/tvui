@@ -1,8 +1,8 @@
 import { omit, type Element } from "solid-js";
-import { type OmitProps, Popover as BasePopover, type PopoverProps as BasePopoverProps } from "@tvui-kit/base";
+import { type OmitProps, Popover as BasePopover, type PopoverProps as BasePopoverProps } from "@tv-ui/base";
 import { useTheme } from "../theme";
 import { CloseButton, createSections } from "../overlay";
-import { Box, FocusScope, Text } from "@tvui-kit/base";
+import { Box, FocusScope, Text } from "@tv-ui/base";
 
 export interface PopoverProps extends OmitProps<BasePopoverProps, "children"> {
   /** A heading at the top. */

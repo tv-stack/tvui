@@ -7,9 +7,9 @@ order: 31
 
 `Menu` is a list of actions drawn above the app, beside what opened it: plain actions, checkbox items (Subtitles on or off), radio items (one audio language of several), headings, separators and submenus that open beside it. While it is open it holds the remote's focus: Up and Down move through the items and never leave the menu, OK chooses, Back closes it, and focus goes back to what opened it.
 
-`createMenuTrigger` holds the open state and gives the props that open it: for a **menu button** (OK, a click or a tap opens it) or for a **context menu** on any focus stop (a right click, a long press, or the Menu key). [Menu](/components/menu) in `@tvui-kit/component` is the same menu in the theme's look, with a `MenuButton`.
+`createMenuTrigger` holds the open state and gives the props that open it: for a **menu button** (OK, a click or a tap opens it) or for a **context menu** on any focus stop (a right click, a long press, or the Menu key). [Menu](/components/menu) in `@tv-ui/component` is the same menu in the theme's look, with a `MenuButton`.
 
-Where the menu goes (`placePopup`, which flips and shifts it to stay on screen), the typeahead and the announcements are plain functions in `@tvui-kit/core`.
+Where the menu goes (`placePopup`, which flips and shifts it to stay on screen), the typeahead and the announcements are plain functions in `@tv-ui/core`.
 
 ## Import
 
@@ -21,7 +21,7 @@ import {
   type MenuEntry,
   type MenuLook,
   type MenuProps,
-} from "@tvui-kit/base";
+} from "@tv-ui/base";
 ```
 
 The menu draws in the adapter's overlay: add `overlay` where the app is created (see [Adapters](#adapters)). An app that imports neither `Menu` nor the overlay does not ship them.
@@ -233,7 +233,7 @@ An item's `MenuItemState` (for `item`): `focused`, `disabled`, `checked` (a chec
 
 On the trigger: **OK** opens a menu button's menu; **Menu** (`ContextMenu`) or **Shift+F10** opens a context menu.
 
-While the pointer is in use under an adapter that hides the focus look (`focusVisible` under `@tvui-kit/adapter-solidtv`), the focused item's `focusColor` and `focusTextColor` (and the `focused` state of a custom item) is not drawn either. The focus stays where it is, and the next key draws it again (see [Host components](/base/host#the-focus-look-under-the-pointer)).
+While the pointer is in use under an adapter that hides the focus look (`focusVisible` under `@tv-ui/adapter-solidtv`), the focused item's `focusColor` and `focusTextColor` (and the `focused` state of a custom item) is not drawn either. The focus stays where it is, and the next key draws it again (see [Host components](/base/host#the-focus-look-under-the-pointer)).
 
 ## Mouse and pointer
 
@@ -256,17 +256,17 @@ Opening announces the menu's `label`: `"Options, menu"`. Items announce their la
 
 ## Adapters
 
-The menu needs two optional parts of the adapter: `Overlay` (a layer above the app) and `bounds(node)` (where the anchor is), and it reads the stage's size from `viewport()`. A right click on a trigger needs `Focusable`'s `onContextMenu`. Without `Overlay`, nothing is drawn. `@tvui-kit/adapter-solidtv` ships them as opt-in modules:
+The menu needs two optional parts of the adapter: `Overlay` (a layer above the app) and `bounds(node)` (where the anchor is), and it reads the stage's size from `viewport()`. A right click on a trigger needs `Focusable`'s `onContextMenu`. Without `Overlay`, nothing is drawn. `@tv-ui/adapter-solidtv` ships them as opt-in modules:
 
 ```tsx
-import { createRendererWith } from "@tvui-kit/adapter-solidtv";
-import { overlay } from "@tvui-kit/adapter-solidtv/overlay";
-import { rightClick } from "@tvui-kit/adapter-solidtv/right-click";
+import { createRendererWith } from "@tv-ui/adapter-solidtv";
+import { overlay } from "@tv-ui/adapter-solidtv/overlay";
+import { rightClick } from "@tv-ui/adapter-solidtv/right-click";
 
 const { render } = createRendererWith([overlay, rightClick]);
 ```
 
-`@tvui-kit/adapter-test` has all of them, with a 1920×1080 stage.
+`@tv-ui/adapter-test` has all of them, with a 1920×1080 stage.
 
 ## Theme tokens
 

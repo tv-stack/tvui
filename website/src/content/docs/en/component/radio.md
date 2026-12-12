@@ -12,7 +12,7 @@ On a TV the group is a focus group: the D-pad moves between the radios, and **OK
 ## Import
 
 ```tsx
-import { Radio, RadioGroup } from "@tvui-kit/component";
+import { Radio, RadioGroup } from "@tv-ui/component";
 ```
 
 ## Usage
@@ -280,7 +280,7 @@ On focus the announcer reads the label, the role, the state, the place in the gr
 
 ## Adapters
 
-Works on every adapter: it is built only from [host components](/base/host) (a List and Focusables) and theme tokens. Under `@tvui-kit/adapter-solidtv`, the circles' rounded corners and borders draw through @solidtv/solid's default shaders, which the app registers at startup (`registerDefaultShaders`).
+Works on every adapter: it is built only from [host components](/base/host) (a List and Focusables) and theme tokens. Under `@tv-ui/adapter-solidtv`, the circles' rounded corners and borders draw through @solidtv/solid's default shaders, which the app registers at startup (`registerDefaultShaders`).
 
 ## Theme tokens
 

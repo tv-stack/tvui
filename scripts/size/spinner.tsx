@@ -1,6 +1,6 @@
 // The styled Input plus a Spinner.
-import { createRenderer } from "@tvui-kit/adapter-solidtv";
-import { Input, Spinner } from "@tvui-kit/component";
+import { createRenderer } from "@tv-ui/adapter-solidtv";
+import { Input, Spinner } from "@tv-ui/component";
 
 createRenderer().render(() => (
   <>

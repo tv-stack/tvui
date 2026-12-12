@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { Box, Button, List, extendAdapter } from "@tvui-kit/base";
-import { ScrollBar } from "@tvui-kit/base/scroll-bar";
+import { Box, Button, List, extendAdapter } from "@tv-ui/base";
+import { ScrollBar } from "@tv-ui/base/scroll-bar";
 import { type ElementNode } from "@solidtv/solid";
 import { mountWithPointer } from "./harness";
 import { solidtv } from "../src";

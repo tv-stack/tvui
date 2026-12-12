@@ -1,6 +1,6 @@
 import { expect, test, vi } from "vitest";
-import { mount } from "@tvui-kit/adapter-test";
-import { darkTheme } from "@tvui-kit/component";
+import { mount } from "@tv-ui/adapter-test";
+import { darkTheme } from "@tv-ui/component";
 import { TopNav } from ".";
 import { SideNav } from "../side-nav";
 

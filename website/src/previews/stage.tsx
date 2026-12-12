@@ -2,7 +2,7 @@
 // like a remote, or by the mouse. This part is the same for every adapter: it picks the preview
 // (?id=), the theme (?theme=) and the adapter (?adapter=, default "solidtv"), and hands them to that
 // adapter's stage factory in ./stages, which creates the renderer on a canvas and mounts ./frame.
-import { Text, darkTheme, lightTheme } from "@tvui-kit/component";
+import { Text, darkTheme, lightTheme } from "@tv-ui/component";
 import type { StageFactory } from "./frame";
 import { previews } from "./index";
 

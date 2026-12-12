@@ -1,6 +1,6 @@
 import { flush } from "solid-js";
 import { expect, test } from "vitest";
-import { mount } from "@tvui-kit/adapter-test";
+import { mount } from "@tv-ui/adapter-test";
 import { ThemeProvider, darkTheme, lightTheme } from "../theme";
 import { Keyboard } from "./Keyboard";
 import { alphanumericGridLayout } from "./layouts";

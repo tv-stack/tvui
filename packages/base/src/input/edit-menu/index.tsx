@@ -2,12 +2,12 @@
 // the touch selection menu (../touch-menu): its items, the commands they run, and an unstyled view
 // drawn in the adapter's overlay. Opt-in: nothing here is in an app that does not import it.
 import { createComponent, createMemo, createRenderEffect, createSignal, untrack, type Accessor, type Element } from "solid-js";
-import { EDIT_COMMAND_LABELS, editCommands, type EditCommand } from "@tvui-kit/core/edit-commands";
+import { EDIT_COMMAND_LABELS, editCommands, type EditCommand } from "@tv-ui/core/edit-commands";
 import { Box, Focusable, HostList, Overlay, Text, useBounds, useClipboard, useFocus, useMeasureText, type HostKeyEvent, type HostNode, useFocusVisible } from "../../host";
-import { selectionRange, type Color } from "@tvui-kit/core";
+import { selectionRange, type Color } from "@tv-ui/core";
 import type { TextField, TextFieldPlace, TextFieldProps } from "../createTextField";
 
-export type { EditCommand } from "@tvui-kit/core/edit-commands";
+export type { EditCommand } from "@tv-ui/core/edit-commands";
 
 /** One entry of an edit menu: a built-in command's, or one of the app's own. */
 export interface EditMenuItem {

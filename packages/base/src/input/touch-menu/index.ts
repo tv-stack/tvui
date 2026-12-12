@@ -1,10 +1,10 @@
 // The edit menu a touch selection shows over the text: after a long press selects a word, a bar of
 // Cut, Copy, Paste and Select All (those that apply) above it; after a long press on a space or an
 // empty field, Paste and Select All. Opt-in: `extensions={[touchMenu()]}` on an Input, from
-// `@tvui-kit/base/input/touch-menu`. Needs an adapter with `Overlay` and `bounds` (`overlay` from
-// `@tvui-kit/adapter-solidtv`).
+// `@tv-ui/base/input/touch-menu`. Needs an adapter with `Overlay` and `bounds` (`overlay` from
+// `@tv-ui/adapter-solidtv`).
 import { createEffect, createSignal } from "solid-js";
-import { caret, selectionRange, type TextSelection } from "@tvui-kit/core";
+import { caret, selectionRange, type TextSelection } from "@tv-ui/core";
 import { LONG_PRESS, type TextFieldExtension } from "../createTextField";
 import { createEditMenu, type EditMenuOptions } from "../edit-menu";
 

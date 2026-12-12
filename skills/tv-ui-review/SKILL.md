@@ -1,6 +1,6 @@
 ---
-name: tvui-review
-description: Review a tvui pull request or local change against the repo's rules - layering (core/base/component/adapter), focus and remote keys, theme tokens, opt-in bundle size, tests, docs pages in English and Vietnamese, and PR conventions. Use when asked to review a PR, a branch or uncommitted changes in this repo, or to check work before opening a PR.
+name: tv-ui-review
+description: Review a tv-ui pull request or local change against the repo's rules - layering (core/base/component/adapter), focus and remote keys, theme tokens, opt-in bundle size, tests, docs pages in English and Vietnamese, and PR conventions. Use when asked to review a PR, a branch or uncommitted changes in this repo, or to check work before opening a PR.
 ---
 
 # Review a change
@@ -27,14 +27,14 @@ files, not only the hunks.
 - [ ] `packages/core` stays pure: no `solid-js`, no other package.
 - [ ] Base components draw only through host components from `../host`, and import no adapter
       and no `@solidtv/*`. They have no colors, sizes or radii of their own.
-- [ ] Styled components wrap the base one (`import { X as BaseX } from "@tvui-kit/base"`) and add
+- [ ] Styled components wrap the base one (`import { X as BaseX } from "@tv-ui/base"`) and add
       only the look.
 - [ ] Adapter-only code is in `packages/adapter-solidtv`; a host contract change is in
       `packages/base/src/host/types.ts` with conformance specs in `test/conformance.tsx`.
 - [ ] No kit `package.json` (core, base, component, block) gains `@solidtv/*` in its dependencies
       or peers, and no doc or install command says the kit needs it (only the adapter does).
 
-### Focus and keys (see the `tvui-focus-navigation` skill)
+### Focus and keys (see the `tv-ui-focus-navigation` skill)
 
 - [ ] It works with the remote alone: every action reachable with arrows and OK. Hover and
       click are never the only way.
@@ -70,7 +70,7 @@ files, not only the hunks.
 - [ ] Every new export has a JSDoc comment; new folders have `index.ts` and are re-exported from
       `src/index.ts`, in the same place in base and component.
 
-### Bundle size (see `tvui-opt-in-features`)
+### Bundle size (see `tv-ui-opt-in-features`)
 
 - [ ] An optional feature is its own module behind a subpath export, and the component does not
       import it.
@@ -79,20 +79,20 @@ files, not only the hunks.
       `scripts/size-check.mjs`.
 - [ ] `pnpm size` passes. If `scripts/size-baseline.json` changed, the PR body says why.
 
-### Tests (see `tvui-testing`)
+### Tests (see `tv-ui-testing`)
 
 - [ ] Behavior is tested: focus, keys, states, labels, controlled and uncontrolled state;
       tokens in styled components; logic edge cases in core.
 - [ ] Expected values come from `darkTheme`, not literals.
 
-### Docs (see `tvui-component-docs`)
+### Docs (see `tv-ui-component-docs`)
 
 - [ ] Base and Component pages in `en` and `vi`, with every section, props tables that match the
       code (types and defaults), keys, accessibility and theme tokens.
 - [ ] Every `<tv-preview>` has a preview, every preview is used, and the code under each
       preview matches it.
 - [ ] `status: coming-soon` is gone from a page that is now real, in both languages.
-- [ ] Pages describe tvui on its own terms and name no other UI library.
+- [ ] Pages describe tv-ui on its own terms and name no other UI library.
 
 ### PR
 

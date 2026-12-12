@@ -12,7 +12,7 @@ Bạn tạo một **toaster** một lần, đặt một `Toaster` trong ứng d�
 ## Import
 
 ```tsx
-import { Toaster, createToaster } from "@tvui-kit/component";
+import { Toaster, createToaster } from "@tv-ui/component";
 ```
 
 ## Cách dùng
@@ -278,7 +278,7 @@ Một thông điệp mà người dùng phải xử lý nên là một [Dialog](
 
 ## Adapter
 
-Nó cần `Overlay` và `FocusScope` từ adapter: các module `overlay` và `focusScope` của `@tvui-kit/adapter-solidtv`.
+Nó cần `Overlay` và `FocusScope` từ adapter: các module `overlay` và `focusScope` của `@tv-ui/adapter-solidtv`.
 
 ## Theme token
 
