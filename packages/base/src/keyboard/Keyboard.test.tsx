@@ -45,7 +45,7 @@ test("the keys take focus, the first on mount; each says what it types", async (
   expect(focusedLabel(host)).toBe("b");
 });
 
-test("Up and Down go to the nearest key by its center, with no column remembered", async () => {
+test("Up and Down go to the key under the focused key's center, with no column remembered", async () => {
   const { host } = await setup({ layouts: [uneven] });
   // a → g (the shorter row is centered), → Shift, → Space.
   host.key("down");
@@ -56,11 +56,9 @@ test("Up and Down go to the nearest key by its center, with no column remembered
   expect(focusedLabel(host)).toBe("j");
   host.key("down");
   expect(focusedLabel(host)).toBe("Delete");
-  // Down from Delete lands on x; Left to the space bar; Up from the space bar goes to the key over
-  // its center (k), not back to Delete where focus came down.
+  // Down from Delete lands on the space bar, under Delete's center; Up from the space bar goes to
+  // the key over its center (k), not back to Delete where focus came down.
   host.key("down");
-  expect(focusedLabel(host)).toBe("x");
-  host.key("left");
   expect(focusedLabel(host)).toBe("Space");
   host.key("up");
   expect(focusedLabel(host)).toBe("k");
@@ -112,7 +110,11 @@ test("standalone: keys edit its own value, Shift types one capital, Caps lock al
   host.key("enter");
   host.key("enter");
   expect(onValueChange).toHaveBeenLastCalledWith("1qZz");
+  // Up from z (half a key right of a) goes to s: z's center is on the line between a and s, and
+  // the right one wins the tie.
   host.key("up");
+  expect(focusedLabel(host)).toBe("s");
+  host.key("left");
   host.key("left");
   expect(focusedLabel(host)).toBe("Caps lock, off");
   host.key("enter");
@@ -120,9 +122,10 @@ test("standalone: keys edit its own value, Shift types one capital, Caps lock al
   host.key("enter");
   host.key("enter");
   expect(onValueChange).toHaveBeenLastCalledWith("1qZzAA");
+  // From a: down to z, then to the space bar under it.
   host.key("down");
   host.key("down");
-  expect(focusedLabel(host)).toBe("Move left");
+  expect(focusedLabel(host)).toBe("Space");
   walkRight(host, "Done");
   host.key("enter");
   expect(onSubmit).toHaveBeenCalledWith("1qZzAA");
@@ -198,9 +201,13 @@ test("bound to an Input: insert, Delete, the caret keys, Clear and Done edit the
   expect(focusedLabel(host)).toBe("a");
   host.key("enter");
   expect(onValueChange).toHaveBeenLastCalledWith("ada", "ada");
-  // Left moves the caret; the next key types before the last a.
+  // Left moves the caret; the next key types before the last a. Down from a goes to z (a's center
+  // is on the line between Shift and z: the right one), then to the space bar under z.
   host.key("down");
+  expect(focusedLabel(host)).toBe("z");
   host.key("down");
+  expect(focusedLabel(host)).toBe("Space");
+  host.key("left");
   expect(focusedLabel(host)).toBe("Move left");
   host.key("enter");
   host.key("up");
@@ -287,7 +294,10 @@ test("bound: a tone on a word in an Input leaves the caret at the word's end", a
   host.key("enter");
   host.key("down");
   host.key("down");
-  walkRight(host, "s");
+  // á is under the line between e and r: r, then d under it.
+  expect(focusedLabel(host)).toBe("d");
+  host.key("left");
+  expect(focusedLabel(host)).toBe("s");
   host.key("enter");
   expect(onValueChange).toHaveBeenLastCalledWith("hóas", "hóas");
 });

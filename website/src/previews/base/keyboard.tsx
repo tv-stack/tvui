@@ -142,7 +142,7 @@ export const focus = () => {
       <Keyboard autofocus wrap layouts={[unevenLayout]} look={{ ...keyLook(p), keyWidth: 96, keyHeight: 72 }} />
       <Box direction="column" gap={12} width={600}>
         <Text fontSize={26} color={p.subtle}>
-          Up and Down: the key whose center is nearest.
+          Up and Down: the key under the center, else the nearest.
         </Text>
         <Text fontSize={26} color={p.subtle}>
           Left and Right: along the row; wrap is on here.

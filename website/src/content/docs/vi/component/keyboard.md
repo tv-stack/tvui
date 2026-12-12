@@ -7,7 +7,7 @@ order: 32
 
 `Keyboard` là bàn phím ảo cho TV: các phím mũi tên của remote di chuyển giữa các phím, OK gõ phím đang có focus. Nó gõ vào một [Input](/components/input) được gắn với nó, hoặc giữ một giá trị của riêng nó. Mỗi bố cục là dữ liệu (các hàng phím), nên QWERTY và các trang số mặc định, các bố cục opt-in (thứ tự ABC, bàn phím số, email, địa chỉ web, tìm kiếm, tiếng Việt, tiếng Tây Ban Nha, tiếng Đức) và bố cục của riêng bạn đều hoạt động như nhau. Nó là các phím của theme trên một tấm nền `surface`, được xây dựng trên [Keyboard](/base/keyboard) của base.
 
-Focus đi theo vị trí của phím trên màn hình, không theo một cột được nhớ cho mỗi hàng: Up và Down tới phím ở hàng kế tiếp có tâm gần tâm phím đang focus nhất, nên phím cách rộng, Shift và Delete thẳng hàng đúng như ta thấy. Khi đổi bố cục (`?123`, `ABC`, Shift, một ngôn ngữ khác), focus ở lại phím gần vị trí cũ nhất.
+Focus đi theo vị trí của phím trên màn hình, không theo một cột được nhớ cho mỗi hàng: Up và Down tới phím ở hàng kế tiếp nằm dưới tâm phím đang focus, hoặc tâm gần nhất khi không có phím nào nằm dưới, nên phím cách rộng, Shift và Delete thẳng hàng đúng như ta thấy. Khi đổi bố cục (`?123`, `ABC`, Shift, một ngôn ngữ khác), focus tới phím nằm dưới vị trí cũ.
 
 ## Import
 
@@ -87,7 +87,7 @@ import { alphanumericGridLayout } from "@tvui-kit/component/keyboard/layouts";
 />;
 ```
 
-Focus vẫn đi theo vị trí. Từ Space bấm Lên sẽ tới `4`, phím nằm trên tâm của nó; từ `#$%`, Clear và Delete, mỗi phím rộng bằng hai phím, bấm Lên sẽ tới phím bên trái trong hai phím phía trên. `#$%` và `ABC` nằm cùng một chỗ, nên chuyển sang trang ký hiệu rồi quay lại thì focus vẫn ở chỗ cũ.
+Focus vẫn đi theo vị trí. Từ `3` bấm Xuống sẽ tới Space, phím nằm dưới tâm của nó, và từ Space bấm Lên sẽ tới `4`, phím nằm trên tâm của nó. `#$%`, Clear và Delete, mỗi phím rộng bằng hai phím, có tâm nằm đúng trên đường giữa hai phím và chồng lên cả hai như nhau, nên bấm Lên sẽ tới phím bên phải: `z`, `7` và `9`. `#$%` và `ABC` nằm cùng một chỗ, nên chuyển sang trang ký hiệu rồi quay lại thì focus vẫn ở chỗ cũ.
 
 ### Bàn phím số
 
@@ -175,7 +175,7 @@ import { vietnameseLayout } from "@tvui-kit/component/keyboard/layouts";
 
 ### Ngôn ngữ khác
 
-Một ngôn ngữ là một bố cục với chữ cái và dấu của nó, cùng một `locale` để viết hoa. `spanishLayout` có ñ, ¿ ¡ và các phím dấu ´ và ¨, đặt dấu lên chữ cái trước caret (`e` rồi ´ thành `é`); `germanLayout` là QWERTZ với ä ö ü ß. Đổi bố cục để đổi ngôn ngữ; focus ở lại phím gần vị trí cũ nhất:
+Một ngôn ngữ là một bố cục với chữ cái và dấu của nó, cùng một `locale` để viết hoa. `spanishLayout` có ñ, ¿ ¡ và các phím dấu ´ và ¨, đặt dấu lên chữ cái trước caret (`e` rồi ´ thành `é`); `germanLayout` là QWERTZ với ä ö ü ß. Đổi bố cục để đổi ngôn ngữ; focus ở lại phím nằm dưới vị trí cũ:
 
 <tv-preview name="component/keyboard/locales"></tv-preview>
 
@@ -249,7 +249,7 @@ Hành động của một phím là một trong:
 
 ### Focus đi theo vị trí
 
-Up và Down tới phím ở hàng kế tiếp có tâm ngang gần tâm phím đang focus nhất; không có gì được nhớ cho mỗi hàng. Ở đây mỗi phím có một vạch ở tâm. Từ phím cách rộng, Up tới `k`, phím nằm trên khoảng giữa của nó, bất kể focus đi xuống từ đâu. Left và Right ở trong hàng và, nếu không đặt `wrap`, để focus rời bàn phím ở hai đầu:
+Up và Down tới phím ở hàng kế tiếp nằm dưới tâm phím đang focus; chỉ khi không có phím nào nằm dưới (một hàng ngắn hơn, được căn giữa) mới tới phím có tâm gần nhất. Không có gì được nhớ cho mỗi hàng. Ở đây mỗi phím có một vạch ở tâm. Từ phím cách rộng, Up tới `k`, phím nằm trên khoảng giữa của nó, bất kể focus đi xuống từ đâu. Left và Right ở trong hàng và, nếu không đặt `wrap`, để focus rời bàn phím ở hai đầu:
 
 <tv-preview name="component/keyboard/focus"></tv-preview>
 
@@ -345,12 +345,12 @@ Các bố cục opt-in nằm trong `@tvui-kit/component/keyboard/layouts`: `alph
 
 | Phím | Hành động |
 | --- | --- |
-| **Up** / **Down** | Phím ở hàng trên hoặc dưới có tâm gần tâm phím đang focus nhất. Quá hàng trên cùng hoặc dưới cùng, focus rời bàn phím (tới Input phía trên trong một list dọc). |
+| **Up** / **Down** | Phím ở hàng trên hoặc dưới nằm dưới tâm phím đang focus, hoặc nếu không có thì phím có tâm gần nhất. Trên đường giữa hai phím thì chọn phím chồng lên phím đang focus nhiều hơn, rồi phím bên phải. Quá hàng trên cùng hoặc dưới cùng, focus rời bàn phím (tới Input phía trên trong một list dọc). |
 | **Left** / **Right** | Phím kế tiếp trong hàng. Ở cuối hàng focus rời bàn phím, hoặc với `wrap` thì đi tiếp từ đầu kia. |
 | **OK** / Enter | Nhấn phím đang focus. |
 | **Back** / Escape | Không bị giữ lại: nó đi tiếp tới màn hình. |
 
-Sau một phím chuyển bố cục, focus tới phím của bố cục mới gần vị trí phím vừa nhấn nhất, nên `?123` và `ABC` nằm đúng chỗ nhau. Shift chỉ đổi nhãn; focus không di chuyển.
+Sau một phím chuyển bố cục, focus tới phím của bố cục mới nằm dưới tâm phím vừa nhấn (nếu không có thì phím gần nhất), nên `?123` và `ABC` nằm đúng chỗ nhau. Shift chỉ đổi nhãn; focus không di chuyển.
 
 ## Chuột và con trỏ
 

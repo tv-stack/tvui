@@ -7,7 +7,7 @@ order: 22
 
 `Keyboard` là một bàn phím ảo không style: mỗi phím là một `Focusable`, được đặt theo bố cục của nó, vốn là dữ liệu (các hàng phím với bề rộng bất kỳ). Các phím mũi tên di chuyển giữa các phím theo vị trí của chúng trên màn hình, OK gõ phím đang có focus, và Done gửi đi. Nó gõ vào [Input](/base/input) được gắn với nó bằng `createKeyboardTarget()`, hoặc sửa một giá trị của riêng nó, và `onKey` cùng `onInput` nhận mọi phím.
 
-Focus đi theo vị trí. Up và Down tới phím ở hàng kế tiếp có tâm ngang gần tâm phím đang focus nhất; không có cột nào được nhớ cho mỗi hàng, nên Down từ một phím cách rộng tới phím gần khoảng giữa của nó nhất, bất kể trước đó focus ở đâu trong hàng ấy. Left và Right ở trong hàng, `wrap` mặc định tắt. Khi đổi bố cục, focus ở lại phím của bố cục mới gần vị trí cũ nhất.
+Focus đi theo vị trí. Up và Down tới phím ở hàng kế tiếp nằm dưới một đường thẳng đứng qua tâm phím đang focus; chỉ khi không có phím nào nằm dưới đường đó (một hàng ngắn hơn, được căn giữa) mới tới phím có tâm gần nhất. Không có cột nào được nhớ cho mỗi hàng, nên Up từ một phím cách rộng tới phím nằm trên khoảng giữa của nó, bất kể trước đó focus ở đâu trong hàng ấy. Left và Right ở trong hàng, `wrap` mặc định tắt. Khi đổi bố cục, focus tới phím của bố cục mới nằm dưới tâm phím cũ, nếu không có thì phím gần nhất.
 
 Các phím được vẽ từ `look`; `renderKey` vẽ phím của riêng bạn.
 
@@ -179,7 +179,7 @@ const [typed, setTyped] = createSignal("");
 
 ### Focus theo vị trí
 
-Các phím rộng hẹp khác nhau và các hàng dài ngắn khác nhau: Up và Down chọn tâm gần nhất ở hàng kế tiếp, Left và Right đi dọc hàng (ở đây có `wrap`):
+Các phím rộng hẹp khác nhau và các hàng dài ngắn khác nhau: Up và Down chọn phím nằm dưới tâm phím đang focus ở hàng kế tiếp, hoặc tâm gần nhất khi không có phím nào nằm dưới; Left và Right đi dọc hàng (ở đây có `wrap`):
 
 <tv-preview name="base/keyboard/focus"></tv-preview>
 
@@ -247,7 +247,7 @@ Trả về một `KeyboardTarget`: `input`, một [extension của ô nhập](/b
 
 ### Core
 
-Logic nằm trong `@tvui-kit/core`, không có Solid: `keyboardGeometry` (vị trí từng phím), `keyboardMove` (phím mũi tên đi tới đâu), `keyboardNearest` (phím nhận focus sau khi chuyển bố cục), `keyboardEdit` (tác dụng của một phím lên văn bản và caret), `applyMark` và `vietnameseToneIndex` (dấu và dấu thanh), `nextShiftState`, `keyLabel` và `keySpokenLabel`. Các bố cục opt-in nằm trong `@tvui-kit/core/keyboard-layouts`, được `@tvui-kit/base/keyboard/layouts` export lại.
+Logic nằm trong `@tvui-kit/core`, không có Solid: `keyboardGeometry` (vị trí từng phím), `keyboardMove` (phím mũi tên đi tới đâu), `keyUnder` và `nearestInRow` (phím nằm dưới một điểm của hàng, phím gần nhất), `keyboardNearest` (phím nhận focus sau khi chuyển bố cục), `keyboardEdit` (tác dụng của một phím lên văn bản và caret), `applyMark` và `vietnameseToneIndex` (dấu và dấu thanh), `nextShiftState`, `keyLabel` và `keySpokenLabel`. Các bố cục opt-in nằm trong `@tvui-kit/core/keyboard-layouts`, được `@tvui-kit/base/keyboard/layouts` export lại.
 
 ## Trạng thái
 
@@ -261,12 +261,12 @@ Logic nằm trong `@tvui-kit/core`, không có Solid: `keyboardGeometry` (vị t
 
 | Phím | Hành động |
 | --- | --- |
-| **Up** / **Down** | Phím ở hàng kế tiếp có tâm gần tâm phím đang focus nhất; một hàng chỉ có chỗ trống bị bỏ qua. Quá hàng trên cùng hoặc dưới cùng, phím không bị giữ lại, nên focus rời bàn phím. |
+| **Up** / **Down** | Phím ở hàng kế tiếp nằm dưới tâm phím đang focus (vùng của mỗi phím kéo tới giữa khe bên cạnh); nếu không có, phím có tâm gần nhất. Tâm nằm đúng trên đường giữa hai phím thì chọn phím chồng lên phím đang focus nhiều hơn, rồi phím bên phải. Một hàng chỉ có chỗ trống bị bỏ qua. Quá hàng trên cùng hoặc dưới cùng, phím không bị giữ lại, nên focus rời bàn phím. |
 | **Left** / **Right** | Phím kế tiếp trong hàng, bỏ qua chỗ trống. Ở cuối hàng, không bị giữ lại (focus rời đi), hoặc với `wrap` thì sang đầu kia. |
 | **OK** / Enter | Nhấn phím: gõ, xóa, di chuyển caret, đổi bố cục hoặc gửi đi. |
 | **Back** / Escape | Không bị giữ lại. |
 
-Mỗi phím là một `Focusable` trong một `Box`, không nằm trong `List`: bàn phím tự di chuyển focus bằng `useFocus`, theo hình học của nó. Sau khi đổi bố cục, phím gần vị trí phím vừa nhấn nhất nhận focus (`autofocus` trên phím mới); Shift và Caps lock chỉ đổi nhãn.
+Mỗi phím là một `Focusable` trong một `Box`, không nằm trong `List`: bàn phím tự di chuyển focus bằng `useFocus`, theo hình học của nó. Sau khi đổi bố cục, phím nằm dưới tâm phím vừa nhấn (nếu không có thì phím gần nhất) nhận focus (`autofocus` trên phím mới); Shift và Caps lock chỉ đổi nhãn.
 
 ## Chuột và con trỏ
 

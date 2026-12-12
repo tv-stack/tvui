@@ -7,7 +7,7 @@ order: 22
 
 `Keyboard` is an unstyled on-screen keyboard: one `Focusable` per key, placed from its layout, which is data (rows of keys of any width). The arrows move between keys by where they are on screen, OK types the focused key, and Done submits. It types into the [Input](/base/input) bound to it with `createKeyboardTarget()`, or edits a value of its own, and `onKey` and `onInput` hear every key.
 
-Focus follows position. Up and Down go to the key of the next row whose horizontal center is nearest the focused key's center; there is no column remembered per row, so Down from a wide space bar goes to the key nearest its middle, wherever focus was in that row before. Left and Right stay in the row, with `wrap` off by default. A layout switch keeps focus on the key of the new layout nearest the same place.
+Focus follows position. Up and Down go to the key of the next row that is under a vertical line through the focused key's center; only when no key is under it (a shorter, centered row) do they go to the key whose center is nearest. There is no column remembered per row, so Up from a wide space bar goes to the key over its middle, wherever focus was in that row before. Left and Right stay in the row, with `wrap` off by default. A layout switch puts focus on the key of the new layout under the old key's center, or else the nearest one.
 
 The keys are drawn from `look`; `renderKey` draws your own.
 
@@ -179,7 +179,7 @@ const [typed, setTyped] = createSignal("");
 
 ### Focus by position
 
-Keys of different widths and rows of different lengths: Up and Down pick the nearest center in the next row, Left and Right walk the row (here with `wrap`):
+Keys of different widths and rows of different lengths: Up and Down pick the key under the focused key's center in the next row, or the nearest center when none is under it; Left and Right walk the row (here with `wrap`):
 
 <tv-preview name="base/keyboard/focus"></tv-preview>
 
@@ -247,7 +247,7 @@ Returns a `KeyboardTarget`: `input`, a [text field extension](/base/input) to gi
 
 ### Core
 
-The logic is in `@tvui-kit/core`, with no Solid in it: `keyboardGeometry` (where each key is), `keyboardMove` (where an arrow goes), `keyboardNearest` (the key to focus after a switch), `keyboardEdit` (what a key does to a text and caret), `applyMark` and `vietnameseToneIndex` (accents and tones), `nextShiftState`, `keyLabel` and `keySpokenLabel`. The opt-in layouts are in `@tvui-kit/core/keyboard-layouts`, re-exported by `@tvui-kit/base/keyboard/layouts`.
+The logic is in `@tvui-kit/core`, with no Solid in it: `keyboardGeometry` (where each key is), `keyboardMove` (where an arrow goes), `keyUnder` and `nearestInRow` (the key under a point of a row, the nearest one), `keyboardNearest` (the key to focus after a switch), `keyboardEdit` (what a key does to a text and caret), `applyMark` and `vietnameseToneIndex` (accents and tones), `nextShiftState`, `keyLabel` and `keySpokenLabel`. The opt-in layouts are in `@tvui-kit/core/keyboard-layouts`, re-exported by `@tvui-kit/base/keyboard/layouts`.
 
 ## States
 
@@ -261,12 +261,12 @@ The logic is in `@tvui-kit/core`, with no Solid in it: `keyboardGeometry` (where
 
 | Key | Action |
 | --- | --- |
-| **Up** / **Down** | The key of the next row whose center is nearest the focused key's center; a row of spacers only is passed over. Past the top or bottom row the key is not consumed, so focus leaves the keyboard. |
+| **Up** / **Down** | The key of the next row under the focused key's center (each key's span reaches to the middle of the gap beside it); with none under it, the key whose center is nearest. A center on the line between two keys goes to the one overlapping the focused key more, then to the right one. A row of spacers only is passed over. Past the top or bottom row the key is not consumed, so focus leaves the keyboard. |
 | **Left** / **Right** | The next key in the row, passing over spacers. At the row's end, not consumed (focus leaves), or with `wrap`, the other end. |
 | **OK** / Enter | Presses the key: types, deletes, moves the caret, switches layout or submits. |
 | **Back** / Escape | Not consumed. |
 
-Each key is a `Focusable` in a `Box`, not in a `List`: the keyboard moves focus itself with `useFocus`, from its geometry. After a layout switch the key nearest the place of the one pressed takes focus (`autofocus` on the new key); Shift and Caps lock only change the labels.
+Each key is a `Focusable` in a `Box`, not in a `List`: the keyboard moves focus itself with `useFocus`, from its geometry. After a layout switch the key under the center of the one pressed (or else the nearest) takes focus (`autofocus` on the new key); Shift and Caps lock only change the labels.
 
 ## Mouse and pointer
 

@@ -199,13 +199,13 @@ export const focus = () => {
                 {key.label}
               </Text>
             </Box>
-            {/* A tick at the key's center: Up and Down go to the key whose tick is nearest. */}
+            {/* A tick at the key's center: Up and Down go to the key under it, or else the nearest tick. */}
             <Box x={Math.round(key.width / 2) - 1} y={key.height - 14} width={2} height={10} color={theme.colors.ring} />
           </Box>
         )}
       />
       <Box direction="column" gap={12} width={560}>
-        <Caption>Up and Down go to the key whose center is nearest.</Caption>
+        <Caption>Up and Down go to the key under the center, else the nearest.</Caption>
         <Caption>From Space, Up goes to k, wherever focus came from.</Caption>
         <Caption>Left and Right stay in the row.</Caption>
       </Box>

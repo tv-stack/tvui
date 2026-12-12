@@ -926,7 +926,7 @@ export function runConformance(name: string, probe: Probe): void {
       expect(focused()).toBe("Code, one-time code, 1 of 4 entered, 1");
     });
 
-    test("a Keyboard: Up and Down go by the keys' centers, a layout switch keeps focus in place, keys type into the bound Input", async () => {
+    test("a Keyboard: Up and Down go to the key under the center, a layout switch keeps focus in place, keys type into the bound Input", async () => {
       // Row 1 is centered and shorter; row 2 has a wide key. Its switch key (bottom left) and the
       // other layout's (bottom left too) are in the same place.
       const letters: KeyboardLayout = {
@@ -951,13 +951,15 @@ export function runConformance(name: string, probe: Probe): void {
       });
       await settle();
       expect(focused()).toBe("a");
-      // b's center (100) is right above e's in the centered row below; Down again goes to the switch key.
-      await key("right");
+      // No key of the centered row below is under a's center (30): the nearest, e. Down from e goes
+      // to the space bar, the key under e's center (100), though the switch key's center is as near.
       await key("down");
       expect(focused()).toBe("e");
       await key("enter");
       expect(value()).toBe("e");
       await key("down");
+      expect(focused()).toBe("Space");
+      await key("left");
       expect(focused()).toBe("Numbers");
       await key("enter");
       await settle();

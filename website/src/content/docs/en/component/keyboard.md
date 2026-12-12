@@ -7,7 +7,7 @@ order: 32
 
 `Keyboard` is an on-screen keyboard for a TV: the remote's arrows move between keys and OK types the focused one. It types into an [Input](/components/input) bound to it, or keeps a value of its own. Each layout is data (rows of keys), so the default QWERTY and number pages, the opt-in layouts (ABC order, number pads, email, web address, search, Vietnamese, Spanish, German) and your own all work the same way. It is the theme's keys on a `surface` panel, built on the base [Keyboard](/base/keyboard).
 
-Focus follows where keys are on screen, not a column remembered per row: Up and Down go to the key in the next row whose center is nearest the focused key's center, so a wide space bar, Shift and Delete line up as they look. A switch of layout (`?123`, `ABC`, Shift, another language) keeps focus on the key nearest the same place.
+Focus follows where keys are on screen, not a column remembered per row: Up and Down go to the key in the next row under the focused key's center, or to the nearest center when no key is under it, so a wide space bar, Shift and Delete line up as they look. A switch of layout (`?123`, `ABC`, Shift, another language) puts focus on the key under the same place.
 
 ## Import
 
@@ -87,7 +87,7 @@ import { alphanumericGridLayout } from "@tvui-kit/component/keyboard/layouts";
 />;
 ```
 
-Focus still goes by position. Up from Space goes to `4`, the key over its center; Up from `#$%`, Clear and Delete, each two keys wide, goes to the left key of the two above it. `#$%` and `ABC` sit in the same place, so switching to the symbols and back puts focus where it was.
+Focus still goes by position. Down from `3` goes to Space, the key under its center, and Up from Space goes to `4`, the key over its center. `#$%`, Clear and Delete, each two keys wide, are centered on the line between two keys and overlap both as much, so Up goes to the right one: `z`, `7` and `9`. `#$%` and `ABC` sit in the same place, so switching to the symbols and back puts focus where it was.
 
 ### Number pads
 
@@ -175,7 +175,7 @@ import { vietnameseLayout } from "@tvui-kit/component/keyboard/layouts";
 
 ### Other languages
 
-A language is a layout with its letters and marks, and a `locale` for upper case. `spanishLayout` has ñ, ¿ ¡ and the accent keys ´ and ¨, which mark the letter before the caret (`e` then ´ gives `é`); `germanLayout` is QWERTZ with ä ö ü ß. Swap the layouts to switch language; focus stays on the key nearest the same place:
+A language is a layout with its letters and marks, and a `locale` for upper case. `spanishLayout` has ñ, ¿ ¡ and the accent keys ´ and ¨, which mark the letter before the caret (`e` then ´ gives `é`); `germanLayout` is QWERTZ with ä ö ü ß. Swap the layouts to switch language; focus stays on the key under the same place:
 
 <tv-preview name="component/keyboard/locales"></tv-preview>
 
@@ -249,7 +249,7 @@ A key's action is one of:
 
 ### Focus follows position
 
-Up and Down go to the key of the next row whose horizontal center is nearest the focused key's center; nothing is remembered per row. Here each key shows a tick at its center. From the wide space bar, Up goes to `k`, the key over its middle, wherever focus came down from. Left and Right stay in the row and, unless `wrap` is set, let focus leave the keyboard at either end:
+Up and Down go to the key of the next row under the focused key's center; only when no key is under it (a shorter, centered row) to the key whose center is nearest. Nothing is remembered per row. Here each key shows a tick at its center. From the wide space bar, Up goes to `k`, the key over its middle, wherever focus came down from. Left and Right stay in the row and, unless `wrap` is set, let focus leave the keyboard at either end:
 
 <tv-preview name="component/keyboard/focus"></tv-preview>
 
@@ -345,12 +345,12 @@ The opt-in layouts are in `@tvui-kit/component/keyboard/layouts`: `alphabetLayou
 
 | Key | Action |
 | --- | --- |
-| **Up** / **Down** | The key of the row above or below whose center is nearest the focused key's center. Past the top or bottom row, focus leaves the keyboard (to the Input above it in a vertical list). |
+| **Up** / **Down** | The key of the row above or below under the focused key's center, or with none under it the key whose center is nearest. On the line between two keys, the one overlapping the focused key more, then the right one. Past the top or bottom row, focus leaves the keyboard (to the Input above it in a vertical list). |
 | **Left** / **Right** | The next key in the row. At the row's end focus leaves the keyboard, or with `wrap` goes on from the other end. |
 | **OK** / Enter | Presses the focused key. |
 | **Back** / Escape | Not consumed: it goes on to the screen. |
 
-After a layout key, focus goes to the key of the new layout nearest the place of the one pressed, so `?123` and `ABC` sit under each other. Shift changes the labels only; focus does not move.
+After a layout key, focus goes to the key of the new layout under the center of the one pressed (or else the nearest), so `?123` and `ABC` sit under each other. Shift changes the labels only; focus does not move.
 
 ## Mouse and pointer
 

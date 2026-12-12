@@ -170,8 +170,8 @@ The focus model is described in the `tvui-focus-navigation` skill. In short:
 - Only a `Focusable` takes focus. OK (Enter) calls `onPress`. The arrows move focus within a
   `List` (`orientation` horizontal by default), never by hand. The one exception is a grid whose
   items have different widths, where the next item is picked by geometry: the Keyboard moves focus
-  itself with `useFocus`, from `keyboardMove` in `packages/core/src/keyboard.ts` (nearest center in
-  the next row, nothing remembered per row).
+  itself with `useFocus`, from `keyboardMove` in `packages/core/src/keyboard.ts` (the key under the
+  focused key's center in the next row, else the nearest center; nothing remembered per row).
 - `onKeyDown` runs before the adapter. Return `true` to consume a key, and return
   `false` for everything you do not handle.
 - Back and Escape close or leave a layer (`isBackKey` in `packages/base/src/overlay/index.tsx`,

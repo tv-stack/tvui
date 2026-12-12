@@ -224,7 +224,7 @@ export function Keyboard(props: KeyboardProps): Element {
     const g = keyboardGeometry(layout(), metrics(), width());
     if (focused) {
       const before = focused.rect;
-      pending = keyboardNearest(g, { x: before.x + before.width / 2, y: before.y + before.height / 2 }, before.key.action) ?? firstKey(g);
+      pending = keyboardNearest(g, { x: before.x + before.width / 2, y: before.y + before.height / 2, width: before.width, height: before.height }, before.key.action) ?? firstKey(g);
     }
     return g;
   });

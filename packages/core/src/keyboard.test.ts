@@ -85,7 +85,7 @@ describe("geometry", () => {
   });
 });
 
-describe("Up and Down go to the nearest center in the next row", () => {
+describe("Up and Down go to the key under the center, then the nearest center", () => {
   const g = keyboardGeometry(uneven, m);
 
   test("into a shorter, centered row", () => {
@@ -107,21 +107,23 @@ describe("Up and Down go to the nearest center in the next row", () => {
     // Row 2 starts at (650 - 485) / 2 = 83: shift 83–238 (center 160), k 248–348 (298), del 358–568 (463).
     expect(label(uneven, keyboardMove(g, { row: 1, index: 0 }, "down"))).toBe("Shift");
     expect(label(uneven, keyboardMove(g, { row: 1, index: 1 }, "down"))).toBe("k");
-    // i's center is 380: k (298) is 82 away, Delete (463) 83.
-    expect(label(uneven, keyboardMove(g, { row: 1, index: 2 }, "down"))).toBe("k");
+    // i's center is 380, over Delete (358–568), though k's center (298) is nearer: the key under
+    // the line wins.
+    expect(label(uneven, keyboardMove(g, { row: 1, index: 2 }, "down"))).toBe("Delete");
     expect(label(uneven, keyboardMove(g, { row: 1, index: 3 }, "down"))).toBe("Delete");
-    // Delete's center (463) is nearer j (490) than i (380).
+    // Delete's center (463) is over j (440–540).
     expect(label(uneven, keyboardMove(g, { row: 2, index: 2 }, "up"))).toBe("j");
   });
 
   test("a wide key goes to the key nearest its own center, with no column remembered", () => {
     // Row 3 starts at (650 - 540) / 2 = 55: space 55–485 (center 270), x 495–595.
-    // Up from space: k (298) is nearer than shift (160) and Delete (463).
+    // Up from space: its center (270) is over k (248–348).
     expect(label(uneven, keyboardMove(g, { row: 3, index: 0 }, "up"))).toBe("k");
-    // Coming down from Delete onto the space bar, then going back up, still lands on k: where
-    // focus came from is not remembered.
+    // Coming down from Delete (center 463, over the space bar), then going back up, still lands
+    // on k: where focus came from is not remembered.
     const space = keyboardMove(g, { row: 2, index: 2 }, "down");
-    expect(label(uneven, space)).toBe("x");
+    expect(label(uneven, space)).toBe("Space");
+    expect(label(uneven, keyboardMove(g, space!, "up"))).toBe("k");
     const fromShift = keyboardMove(g, { row: 2, index: 0 }, "down");
     expect(label(uneven, fromShift)).toBe("Space");
     expect(label(uneven, keyboardMove(g, fromShift!, "up"))).toBe("k");
@@ -138,10 +140,27 @@ describe("Up and Down go to the nearest center in the next row", () => {
     expect(keyboardMove(g, { row: 3, index: 1 }, "down")).toBeNull();
   });
 
-  test("a tie goes to the left key", () => {
+  test("a center on the line between two keys: the one overlapping more, then the right one", () => {
+    // c (55–155, center 105) is on the line between a (0–100) and b (110–210), overlapping each by 45.
     const tie: KeyboardLayout = { id: "t", name: "t", rows: [chars("ab"), chars("c")] };
-    const tg = keyboardGeometry(tie, m);
-    expect(label(tie, keyboardMove(tg, { row: 1, index: 0 }, "up"))).toBe("a");
+    expect(label(tie, keyboardMove(keyboardGeometry(tie, m), { row: 1, index: 0 }, "up"))).toBe("b");
+    // A 2-wide key (0–210, center 105) over a 1.5 and a 1 (0–155, 165–265): the line between them is
+    // at 160, so the key under 105 is the 1.5-wide one.
+    const wide: KeyboardLayout = { id: "w", name: "w", rows: [[actionKey({ type: "shift" }, 1.5), ...chars("q")], [actionKey({ type: "space" }, 2)]] };
+    expect(label(wide, keyboardMove(keyboardGeometry(wide, m), { row: 1, index: 0 }, "up"))).toBe("Shift");
+    // Space (0–210) over a 1 and a 1.5 key (0–100, 110–265), its center on the line between them.
+    const lopsided: KeyboardLayout = { id: "l", name: "l", rows: [[...chars("a"), actionKey({ type: "shift" }, 1.5)], [actionKey({ type: "space" }, 2)]] };
+    // Space is 0–210 here, over a by 100 and over Shift (110–265) by 100: equal, so the right one.
+    expect(label(lopsided, keyboardMove(keyboardGeometry(lopsided, m), { row: 1, index: 0 }, "up"))).toBe("Shift");
+  });
+
+  test("with no key under the center (a shorter row), the nearest center; a tie by overlap", () => {
+    // x alone is centered under a b c d (0–430): it is 165–265.
+    const short: KeyboardLayout = { id: "s", name: "s", rows: [chars("abcd"), chars("x")] };
+    const sg = keyboardGeometry(short, m);
+    // No key is under a (center 50) or d (center 380): x is the nearest center.
+    expect(label(short, keyboardMove(sg, { row: 0, index: 0 }, "down"))).toBe("x");
+    expect(label(short, keyboardMove(sg, { row: 0, index: 3 }, "down"))).toBe("x");
   });
 
   test("a row of spacers only is passed over", () => {
@@ -202,6 +221,18 @@ describe("a layout switch keeps focus where it was", () => {
     expect(label(symbolsLayout, keyboardNearest(symbols, keyCenter(letters, g)!))).toBe("&");
   });
 
+  test("the key under the old key's center wins, even when another center is as near", () => {
+    // Space (4 wide) is under the center of the old key; a 1-wide key's center is just as far.
+    const from: KeyboardLayout = { id: "f", name: "f", rows: [chars("abcdef")] };
+    const to: KeyboardLayout = { id: "t", name: "t", rows: [[...chars("xy"), actionKey({ type: "space" }, 4)]] };
+    const fg = keyboardGeometry(from, m);
+    const tg = keyboardGeometry(to, m);
+    // d is 330–430 (center 380); x 0–100, y 110–210, Space 220–650 (center 435).
+    expect(label(to, keyboardNearest(tg, keyCenter(fg, { row: 0, index: 3 })!))).toBe("Space");
+    // c (220–320, center 270): Space is under it, though y's center (160) and Space's (435) are not.
+    expect(label(to, keyboardNearest(tg, keyCenter(fg, { row: 0, index: 2 })!))).toBe("Space");
+  });
+
   test("into a layout with fewer rows, the nearest key wins", () => {
     const pad = keyboardGeometry(numericLayout, m, width);
     const p = keyboardNearest(pad, keyCenter(letters, { row: 0, index: 9 })!);
@@ -215,10 +246,12 @@ describe("a layout switch keeps focus where it was", () => {
     const b = keyboardGeometry(other, m);
     expect(keyboardNearest(b, keyCenter(a, { row: 0, index: 1 })!, one.rows[0]![1]!.action)).toEqual({ row: 0, index: 0 });
     const twins: KeyboardLayout = { id: "3", name: "3", rows: [[...chars("z"), actionKey({ type: "backspace" })]] };
-    // Centered between z and Delete: Delete wins for Delete.
+    // On the line between z and Delete: Delete wins for Delete; with no action to keep, the right one.
     const middle = { x: 105, y: 40 };
     expect(keyboardNearest(keyboardGeometry(twins, m), middle, { type: "backspace" })).toEqual({ row: 0, index: 1 });
-    expect(keyboardNearest(keyboardGeometry(twins, m), middle)).toEqual({ row: 0, index: 0 });
+    expect(keyboardNearest(keyboardGeometry(twins, m), middle)).toEqual({ row: 0, index: 1 });
+    // With the old key's width, the one it overlaps more: a 1.5-wide key at 0–155 (center 77.5).
+    expect(keyboardNearest(keyboardGeometry(twins, m), { x: 77.5, y: 40, width: 155 })).toEqual({ row: 0, index: 0 });
   });
 
   test("findLayout falls back to the first layout", () => {
@@ -408,22 +441,32 @@ describe("the alphanumeric grid", () => {
     expect(keyLabel(keys[0]!)).toBe("#$%");
   });
 
-  test("Up from the wide keys goes to the key over their center", () => {
-    expect(move({ row: 3, index: 4 }, "up")).toBe("4"); // Space's center is 4's center
-    expect(move({ row: 3, index: 0 }, "up")).toBe("y"); // #$% over y and z: a tie, the left one
-    expect(move({ row: 3, index: 5 }, "up")).toBe("6"); // Clear over 6 and 7
-    expect(move({ row: 3, index: 6 }, "up")).toBe("8"); // Delete over 8 and 9
+  // Keys are 100 wide with 10 between, so column c spans 110c to 110c + 100 (center 110c + 50).
+  // Row 3: y z 0 1 2 3 4 5 6 7 8 9 in columns 0 to 11.
+  // Bottom row: #$% 0–210, Shift 220–320, @ 330–430, . 440–540, Space 550–870, Clear 880–1090,
+  // Delete 1100–1310; the lines between them are in the middle of each gap.
+
+  test("Down from 0, 1, 2 and 3: the bottom key under each center", () => {
+    expect(move({ row: 2, index: 2 }, "down")).toBe("Shift"); // 0: center 270, Shift 220–320
+    expect(move({ row: 2, index: 3 }, "down")).toBe("@"); // 1: center 380, @ 330–430
+    expect(move({ row: 2, index: 4 }, "down")).toBe("."); // 2: center 490, . 440–540
+    // 3: center 600, Space 550–870. "." (center 490) and Space (center 710) are both 110 away, but
+    // Space is the key under it.
+    expect(move({ row: 2, index: 5 }, "down")).toBe("Space");
   });
 
-  test("Down to the last row goes to the key under each center", () => {
-    expect(move({ row: 2, index: 1 }, "down")).toBe("#$%"); // z
-    expect(move({ row: 2, index: 2 }, "down")).toBe("Shift"); // 0
-    expect(move({ row: 2, index: 3 }, "down")).toBe("@"); // 1
-    expect(move({ row: 2, index: 6 }, "down")).toBe("Space"); // 4, over its center
-    expect(move({ row: 2, index: 7 }, "down")).toBe("Space"); // 5
-    expect(move({ row: 2, index: 8 }, "down")).toBe("Clear"); // 6
-    expect(move({ row: 2, index: 11 }, "down")).toBe("Delete"); // 9
+  test("Down from every key of row 3", () => {
+    const below = grid.rows[2]!.map((_, i) => move({ row: 2, index: i }, "down"));
+    // y z | 0 | 1 | 2 | 3 4 5 | 6 7 | 8 9
+    expect(below).toEqual(["#$%", "#$%", "Shift", "@", ".", "Space", "Space", "Space", "Clear", "Clear", "Delete", "Delete"]);
     expect(move({ row: 3, index: 4 }, "down")).toBeNull();
+  });
+
+  test("Up from every bottom key: the key over its center", () => {
+    const above = grid.rows[3]!.map((_, i) => move({ row: 3, index: i }, "up"));
+    // #$% (center 105), Clear (985) and Delete (1205) are centered on the line between two keys,
+    // each overlapped as much: the right one. Space (710) is over 4.
+    expect(above).toEqual(["z", "0", "1", "2", "4", "7", "9"]);
   });
 
   test("Left and Right step one key, wide or not", () => {

@@ -42,10 +42,11 @@ The host contract is in `packages/base/src/host/types.ts`. Read the JSDoc of `Fo
 - A grid whose items have different widths (the Keyboard: a space bar, Shift, Delete) cannot use
   nested lists, which go by index. It places each item from its own geometry and moves focus itself:
   each key's `onKeyDown` takes the arrows, asks `keyboardMove` (`packages/core/src/keyboard.ts`)
-  for the key of the next row whose horizontal center is nearest the focused key's center, and
-  focuses that key's node with `useFocus()`. Nothing is remembered per row. At an edge it returns
+  for the key of the next row under a vertical line through the focused key's center (or, with
+  none under it, the nearest center; a tie goes to the key overlapping more, then the right one),
+  and focuses that key's node with `useFocus()`. Nothing is remembered per row. At an edge it returns
   `false`, so the arrow bubbles out as it does from a list. When its items are replaced (a new
-  layout), the item nearest the old one's center (`keyboardNearest`) takes focus through
+  layout), the item under the old one's center, or else the nearest (`keyboardNearest`), takes focus through
   `autofocus`, read as it mounts. See `packages/base/src/keyboard/Keyboard.tsx`.
 - To know whether focus is anywhere in a group of parts (for a highlight that stays on while focus
   moves between them), use `createFocusWithin()` from `packages/base/src/navigation/index.ts`.

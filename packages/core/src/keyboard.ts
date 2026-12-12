@@ -130,19 +130,66 @@ export const isFocusableKey = (key: KeyboardKey): boolean => key.action.type !==
 const centerX = (r: KeyRect) => r.x + r.width / 2;
 const centerY = (r: KeyRect) => r.y + r.height / 2;
 
+/** A horizontal span, `left` to `right` in pixels: the key focus comes from. */
+export interface KeySpan {
+  left: number;
+  right: number;
+}
+
+const EPSILON = 1e-6;
+const overlap = (r: KeyRect, span: KeySpan | undefined) => (span ? Math.max(0, Math.min(r.x + r.width, span.right) - Math.max(r.x, span.left)) : 0);
+
 /**
- * The key of `row` whose horizontal center is nearest `x`; on a tie, the one to the left. `null`
- * when the row has no key that takes focus.
+ * Of two keys that tie, the one to keep: a key with the same action as `prefer` first, then the
+ * one whose span overlaps `span` more, then the right-hand one (the lower one across rows).
  */
-export function nearestInRow(row: readonly KeyRect[], x: number): KeyRect | null {
+function tieBreak(best: KeyRect, rect: KeyRect, span: KeySpan | undefined, prefer: KeyboardAction | undefined): KeyRect {
+  if (prefer) {
+    const a = sameAction(best.key.action, prefer);
+    const b = sameAction(rect.key.action, prefer);
+    if (a !== b) return a ? best : rect;
+  }
+  const d = overlap(rect, span) - overlap(best, span);
+  if (Math.abs(d) > EPSILON) return d > 0 ? rect : best;
+  if (rect.row !== best.row) return rect.row > best.row ? rect : best;
+  return rect.x > best.x ? rect : best;
+}
+
+/**
+ * The key of `row` under the vertical line at `x`: the one whose cell (its span, and half the gap
+ * on each side it shares with a neighbour) holds `x`. A line on the boundary of two cells is a
+ * tie: the key with the same action as `prefer`, then the one overlapping `span` more, then the
+ * right-hand one. `null` when no key that takes focus is under the line (a shorter, centered row).
+ */
+export function keyUnder(row: readonly KeyRect[], x: number, span?: KeySpan, prefer?: KeyboardAction): KeyRect | null {
+  let best: KeyRect | null = null;
+  row.forEach((rect, i) => {
+    if (!isFocusableKey(rect.key)) return;
+    const prev = row[i - 1];
+    const next = row[i + 1];
+    const left = prev ? (prev.x + prev.width + rect.x) / 2 : rect.x;
+    const right = next ? (rect.x + rect.width + next.x) / 2 : rect.x + rect.width;
+    if (x < left - EPSILON || x > right + EPSILON) return;
+    best = best ? tieBreak(best, rect, span, prefer) : rect;
+  });
+  return best;
+}
+
+/**
+ * The key of `row` whose horizontal center is nearest `x`. On a tie, the one overlapping `span`
+ * more, then the right-hand one. `null` when the row has no key that takes focus.
+ */
+export function nearestInRow(row: readonly KeyRect[], x: number, span?: KeySpan): KeyRect | null {
   let best: KeyRect | null = null;
   let bestDistance = Infinity;
   for (const rect of row) {
     if (!isFocusableKey(rect.key)) continue;
     const d = Math.abs(centerX(rect) - x);
-    if (d < bestDistance) {
+    if (d < bestDistance - EPSILON) {
       best = rect;
       bestDistance = d;
+    } else if (best && Math.abs(d - bestDistance) <= EPSILON) {
+      best = tieBreak(best, rect, span, undefined);
     }
   }
   return best;
@@ -154,10 +201,13 @@ export type KeyboardDirection = "up" | "down" | "left" | "right";
  * Where an arrow moves focus from the key at `from`, or `null` when it leaves the keyboard (the
  * arrow then goes on to what is around it).
  *
- * - Up and Down go to the key of the next row (above or below) whose horizontal center is nearest
- *   the center of the key at `from`: real geometry, so keys of any width line up as they look.
- *   Nothing is remembered: from a wide space bar, Up goes to the key over its middle, wherever focus
- *   was in that row before. A row without a key that takes focus is passed over.
+ * - Up and Down go to the next row (above or below), to the key under a vertical line through the
+ *   center of the key at `from` ({@link keyUnder}): real geometry, so keys of any width line up as
+ *   they look. When no key of that row is under the line (a shorter, centered row), to the key
+ *   whose center is nearest ({@link nearestInRow}). Ties go to the key overlapping the one at
+ *   `from` more, then to the right-hand one. Nothing is remembered: from a wide space bar, Up goes
+ *   to the key over its middle, wherever focus was in that row before. A row without a key that
+ *   takes focus is passed over.
  * - Left and Right go to the next key of the row, passing over spacers. At the row's end they leave
  *   the keyboard, or with `wrap` go on from the other end.
  */
@@ -167,8 +217,11 @@ export function keyboardMove(geometry: KeyboardGeometry, from: KeyPosition, dire
   if (!row || !current) return null;
   if (direction === "up" || direction === "down") {
     const step = direction === "up" ? -1 : 1;
+    const x = centerX(current);
+    const span = { left: current.x, right: current.x + current.width };
     for (let r = from.row + step; r >= 0 && r < geometry.rows.length; r += step) {
-      const hit = nearestInRow(geometry.rows[r]!, centerX(current));
+      const target = geometry.rows[r]!;
+      const hit = keyUnder(target, x, span) ?? nearestInRow(target, x, span);
       if (hit) return { row: hit.row, index: hit.index };
     }
     return null;
@@ -190,32 +243,62 @@ export function sameAction(a: KeyboardAction, b: KeyboardAction): boolean {
 }
 
 /**
- * The key of a new layout to focus after a switch: the one whose center is nearest `point` (the
- * center of the key that had focus), so focus stays where it was on the screen. On a tie, a key
- * with the same action as `prefer` wins, then the upper and the left one. `null` when the layout has
- * no key that takes focus.
+ * Where the key that had focus was: its center `x`, `y`, and optionally its `width` and `height`,
+ * which break ties by overlap.
  */
-export function keyboardNearest(geometry: KeyboardGeometry, point: { x: number; y: number }, prefer?: KeyboardAction): KeyPosition | null {
+export interface KeyPlace {
+  x: number;
+  y: number;
+  width?: number;
+  height?: number;
+}
+
+/**
+ * The key of a new layout to focus after a switch, so focus stays where it was on the screen: the
+ * key under `point` (the center of the key that had focus) in the row under it, as
+ * {@link keyUnder} finds it. When no key is under the point (a layout with fewer or shorter rows),
+ * the key whose center is nearest. On a tie, a key with the same action as `prefer` wins, then
+ * the one overlapping the old key more, then the right-hand (or lower) one. `null` when the layout
+ * has no key that takes focus.
+ */
+export function keyboardNearest(geometry: KeyboardGeometry, point: KeyPlace, prefer?: KeyboardAction): KeyPosition | null {
+  const span = point.width !== undefined ? { left: point.x - point.width / 2, right: point.x + point.width / 2 } : undefined;
+  const rows = geometry.rows;
+  // The row under the point: its cell holds `point.y`.
+  let under: KeyRect | null = null;
+  rows.forEach((row, i) => {
+    const first = row[0];
+    if (!first) return;
+    const prev = rows[i - 1]?.[0];
+    const next = rows[i + 1]?.[0];
+    const top = prev ? (prev.y + prev.height + first.y) / 2 : first.y;
+    const bottom = next ? (first.y + first.height + next.y) / 2 : first.y + first.height;
+    if (point.y < top - EPSILON || point.y > bottom + EPSILON) return;
+    const hit = keyUnder(row, point.x, span, prefer);
+    if (hit) under = under ? tieBreak(under, hit, span, prefer) : hit;
+  });
+  if (under) return { row: (under as KeyRect).row, index: (under as KeyRect).index };
   let best: KeyRect | null = null;
   let bestDistance = Infinity;
-  for (const row of geometry.rows) {
+  for (const row of rows) {
     for (const rect of row) {
       if (!isFocusableKey(rect.key)) continue;
       const d = Math.hypot(centerX(rect) - point.x, centerY(rect) - point.y);
-      const tieWin = d === bestDistance && prefer && sameAction(rect.key.action, prefer) && !(best && sameAction(best.key.action, prefer));
-      if (d < bestDistance - 1e-9 || tieWin) {
+      if (d < bestDistance - EPSILON) {
         best = rect;
         bestDistance = d;
+      } else if (best && Math.abs(d - bestDistance) <= EPSILON) {
+        best = tieBreak(best, rect, span, prefer);
       }
     }
   }
   return best ? { row: best.row, index: best.index } : null;
 }
 
-/** The center of a key, for {@link keyboardNearest}. */
-export function keyCenter(geometry: KeyboardGeometry, at: KeyPosition): { x: number; y: number } | null {
+/** The center and size of a key, for {@link keyboardNearest}. */
+export function keyCenter(geometry: KeyboardGeometry, at: KeyPosition): Required<KeyPlace> | null {
   const rect = geometry.rows[at.row]?.[at.index];
-  return rect ? { x: centerX(rect), y: centerY(rect) } : null;
+  return rect ? { x: centerX(rect), y: centerY(rect), width: rect.width, height: rect.height } : null;
 }
 
 /** The first key that takes focus, row by row. */
