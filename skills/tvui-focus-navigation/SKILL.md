@@ -1,0 +1,122 @@
+---
+name: tvui-focus-navigation
+description: The focus and remote-key conventions of tvui - Focusable, List and VirtualList focus groups, OK/Back/arrow/Home/End handling through onKeyDown, overlays that trap and restore focus, disabled items, announcements, and pointer/touch as a second input. Use when writing or reviewing any component that takes focus or handles keys, or when debugging focus that gets lost, stuck or skips items.
+---
+
+# Focus and remote keys
+
+A TV is driven by a remote: arrows, OK, Back, sometimes Home and End or number keys. A pointer
+(an LG Magic Remote, a mouse) and touch come second. Every control must work with the remote alone.
+
+The host contract is in `packages/base/src/host/types.ts`. Read the JSDoc of `FocusableProps`,
+`ListProps`, `FocusScopeProps` and `HostKeyEvent` before changing focus behavior.
+
+## Who takes focus
+
+- Only a `Focusable` (from `packages/base/src/host`) takes focus. A `Box` never does. A
+  component that is sometimes a control decides once, at setup: `packages/base/src/tag/Tag.tsx`
+  returns a `Box` for a plain tag and a `Focusable` when it is selectable, pressable or removable.
+- `disabled` on a `Focusable`: OK, hover and click do nothing, list navigation skips it, and it gets
+  the `$disabled` state. Do not remove a disabled item from the list; it stays visible and dimmed.
+- `autofocus` takes focus on mount. A screen's first `List` usually has it.
+- A slot in a focus list that must never take focus (a heading, a gap, a divider) is an `Inert`
+  (`packages/base/src/navigation/index.ts`), so the arrows pass over it on every adapter.
+- Move focus from code with `useFocus()` (call it during setup, keep the function, pass it a node
+  from `ref`). Check `useHasFocusable()` before focusing a node that may hold no focusable.
+
+## Moving focus: lists, never by hand
+
+- The arrows move focus between the children of a `List` (`HostList` in base, `List` in the kits).
+  `orientation` is `"horizontal"` (Left and Right, the default) or `"vertical"` (Up and Down) and is read
+  once. Nest lists for grids and screens: a vertical list of horizontal rows (see the example in
+  `website/src/content/docs/en/getting-started.md`).
+- A key a list cannot use (Up in a horizontal list, Right past the end without `wrap`) bubbles to
+  the enclosing list. Do not write arrow handling that the list already does.
+- `selected` and `onSelectedChange` keep the focused index; `wrap` continues past the ends;
+  `scroll` (`"auto" | "edge" | "always" | "none"`) keeps the focused child in view.
+- Long or endless content uses `VirtualList` (`displaySize`, `bufferSize`, `onEndReached`).
+- Roving focus inside a component (tabs, menu items, sidebar rows, page buttons) uses the helpers in
+  `packages/core/src/focus-group.ts`: `edgeIndex` (first or last enabled item), `edgeKey` (Home ->
+  first, End -> last) and `typeaheadIndex` (jump by typed letters). Every focus group of the kit
+  supports Home and End.
+- To know whether focus is anywhere in a group of parts (for a highlight that stays on while focus
+  moves between them), use `createFocusWithin()` from `packages/base/src/navigation/index.ts`.
+
+## Keys
+
+- `onPress` is OK (Enter) and a pointer click. Use it for the main action. Do not read
+  `"Enter"` in `onKeyDown` for that.
+- `onKeyDown(event)` runs before the adapter's own handling. Return `true` only for a key you
+  consumed; return `false` (or nothing) for the rest, so Enter still presses and the arrows still
+  move. Call the user's handler first and stop if it consumed the key:
+
+  ```tsx
+  onKeyDown={(e) => {
+    if (props.onKeyDown?.(e) === true) return true;
+    if ((e.key === "Delete" || e.key === "Backspace") && props.onRemove) {
+      props.onRemove();
+      return true;
+    }
+    return false;
+  }}
+  ```
+
+  (from `packages/base/src/tag/Tag.tsx`).
+
+- Key names are the keyboard event's `key`: `"Enter"`, `"ArrowLeft"`, `"Home"`, `"Escape"`,
+  `"Backspace"`, a printable character. The remote's Back key always arrives as `"Back"`. Test
+  for Back with `isBackKey(event)` (`packages/base/src/overlay/index.tsx`) in base code, or
+  `isDismissKey(key)` (`packages/core/src/feedback.ts`) in core. Both accept `"Back"` and `"Escape"`.
+- `event.repeat` is true while a key is held. The Slider counts repeats to step faster
+  (`repeatSteps` from `packages/core/src/range.ts`, used in `packages/base/src/slider/Slider.tsx`). An action that must not run twice should
+  ignore repeats.
+
+## Overlays and layers
+
+- A dialog, sheet, popover or menu is a `Layer` (`packages/base/src/overlay/index.tsx`) over a
+  `FocusScope`:
+  - it takes focus when it opens (`autofocus`: its first focusable, or the node a function returns);
+  - with `trap` the arrows cannot leave it (`Dialog` traps by default:
+    `packages/base/src/dialog/Dialog.tsx`);
+  - Back or Escape left over inside it calls `onBack`, which closes it;
+  - it gives focus back to the node that opened it when it closes (`restoreFocus`, default `true`).
+- An overlay's close reason says why it closed: Back, a press outside, a timer, or its × button (see
+  `packages/core/src/overlay/index.ts`).
+- Overlay components need the adapter's `overlay` and `focus-scope` extensions. See the
+  `tvui-opt-in-features` skill.
+
+## What is announced
+
+- Every `Focusable` has a `label`, spoken when it takes focus. A styled component passes its text
+  down as the label unless the user sets one.
+- Two-state controls add their state with `stateLabel(label, pressed, words)` from
+  `packages/core/src/a11y.ts`: `"Autoplay, on"`, `"Remember me, checked"`, `"Drama, selected"`. Text
+  fields use `inputLabel` from the same file, which never reads a masked value aloud.
+- Say a change that is not a focus change (a value changed by a held key, a toast) with
+  `useAnnounce()`.
+- An item that does not take focus is not announced. Put what it says into the label of the
+  control it describes.
+
+## Look of focus
+
+In the styled kit, focus is `scale: theme.focus.scale` plus a `theme.focus.ringWidth` border in
+`theme.colors.ring`, on the `$focus` state of the style sheet, animated with `theme.motion`.
+Give a base value for every key `$focus` sets (`scale: 1`, `border: { width: 0, … }`), so losing
+focus restores it. When the platform asks for reduced motion, check `useReducedMotion()`
+(`packages/base/src/motion/index.ts`).
+
+## Pointer and touch
+
+- Pointer input is off until the app calls `usePointer()`. With it, hover moves focus to a
+  focusable, a click presses it like OK, and the wheel moves lists like the arrows. Nothing
+  needs the pointer: never put an action only on hover or on a click.
+- `onPointerDown` / `onPointerMove` / `onPointerUp` are for drags (a slider's thumb, text
+  selection). Return `true` from `onPointerDown` to take the press.
+- A disabled focusable ignores the pointer; a non-focusable never receives it.
+
+## Testing focus
+
+Use `@tvui-kit/adapter-test` (see the `tvui-testing` skill): `node.focus()`,
+`host.key("enter" | "left" | "right" | "up" | "down")` for the focus engine, `host.keyDown("Delete")`
+for any other key, and `expect(root.label).toBe(...)` for what is announced. Specs that every
+adapter must pass go in `test/conformance.tsx`.

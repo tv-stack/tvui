@@ -1,0 +1,226 @@
+# AGENTS.md
+
+This file gives shared guidance to coding agents working in this repository.
+Keep project rules here; `CLAUDE.md` imports this file.
+
+## Project overview
+
+tvui is a UI kit for TV apps: components driven by a remote control (arrow keys, OK, Back),
+drawn on a 1920x1080 stage, with an optional pointer and touch. The kit is written for
+Solid 2 (`solid-js` ^2.0.5). It does not depend on any one TV renderer: it draws through an
+**adapter**. The adapter available today runs it on `@solidtv/solid` and `@solidtv/renderer`.
+
+The packages are published under the `@tvui-kit` scope. Each layer depends only on the layers
+below it:
+
+| Package                     | Folder                     | What it holds                                                                                                                                                                                                                                    |
+| --------------------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `@tvui-kit/core`            | `packages/core`            | Pure logic with no dependencies: theme token types (`src/tokens.ts`), easing, color, toggle, list, range, select, number, OTP, focus-group and overlay state, accessibility labels (`src/a11y.ts`), the icon set (`src/icons`). Plain functions. |
+| `@tvui-kit/base`            | `packages/base`            | Unstyled behavior: focus, keys, state, accessibility and the host contract (`src/host`). Its components draw only through host components (`Box`, `Text`, `Focusable`, `HostList`, …). Their look comes from the props you pass.                 |
+| `@tvui-kit/component`       | `packages/component`       | The styled kit: each base component with the theme's look (`darkTheme`, `lightTheme`, `useTheme` in `src/theme/Theme.tsx`).                                                                                                                      |
+| `@tvui-kit/adapter-solidtv` | `packages/adapter-solidtv` | The adapter for `@solidtv/solid`: host components, focus, pointer, announcer, and opt-in extensions (`overlay`, `image`, `focus-scope`, `hover`, `clipboard`, `right-click`, `paste-files`, `motion`), one module each.                          |
+| `@tvui-kit/adapter-test`    | `packages/adapter-test`    | A private, headless adapter for unit tests. Host nodes become plain records and a small focus engine drives Enter and the arrows. Not published.                                                                                                 |
+
+Other folders:
+
+- `website/`: the docs site (Astro). Pages are in `website/src/content/docs/{en,vi}/{base,component}/*.md`, plus guide pages in `en/` and `vi/`. Live previews are in `website/src/previews/{base,component}/<page>.tsx`. It is deployed to GitHub Pages by `.github/workflows/pages.yml` on every push to `main`.
+- `scripts/size-check.mjs`, `scripts/size/*.tsx` and `scripts/size-baseline.json`: the bundle-size check.
+- `test/conformance.tsx`: the adapter conformance suite. Every adapter runs it (`packages/adapter-test/src/conformance.test.ts`, `packages/adapter-solidtv/test/conformance.test.ts`).
+- `rolldown.shared.js`: the build config every package uses (`packageConfig`) and the Solid JSX transform (`solidJsx`). Vitest and the website previews use it too.
+
+There is no `apps/` folder: the repo holds the packages and the website only.
+
+## Commands
+
+The repo uses pnpm 10 (`packageManager: pnpm@10.10.0`) and Node 22 or later (CI uses 24). Run
+every command from the repo root.
+
+```bash
+# Install
+pnpm install --frozen-lockfile
+
+# Build every package and the website (the website build also checks docs formatting, translations and links)
+pnpm build
+
+# Typecheck every package and the website previews
+pnpm typecheck
+
+# Run all unit tests (Vitest; packages run from source, no build needed)
+pnpm test
+
+# Run the tests of one folder or file
+pnpm vitest run packages/base/src/tag
+
+# Bundle-size check (run `pnpm build` first: it measures the built dist)
+pnpm size
+
+# Record the current plain-app sizes as the new baseline (only when growth is intended; commit scripts/size-baseline.json)
+node scripts/size-check.mjs --write
+```
+
+Website:
+
+```bash
+# Build what the docs deploy builds: the website and every package it depends on
+pnpm --filter "website..." build
+
+# Format the tsx/ts code blocks in the docs with Prettier (the build fails on unformatted blocks)
+pnpm --filter website format:docs
+
+# Fail on any missing Vietnamese page
+pnpm --filter website check:translations
+
+# Dev server at http://localhost:4321/tvui (Astro starts it in the background; pages have no trailing slash, e.g. /tvui/components/tag)
+pnpm --filter website dev
+pnpm --filter website exec astro dev stop
+```
+
+There is no linter script. Before a PR, run `pnpm typecheck`, `pnpm test`, `pnpm build` and
+`pnpm size`. GitHub runs no checks on pull requests; only the Pages deploy runs, after merge, so a
+red build shows up only on `main`.
+
+## Code conventions
+
+These rules describe what the code already does. Follow the code around the change when a rule
+does not cover it.
+
+### Files and exports
+
+- One folder per component, in kebab case, with a PascalCase file: `packages/base/src/tag/Tag.tsx`,
+  `packages/base/src/tag/Tag.test.tsx`, and `packages/base/src/tag/index.ts` holding `export * from "./Tag";`.
+  `packages/component/src/tag/` mirrors it.
+- Each package's `src/index.ts` re-exports its folders (`export * from "./tag";`). After `host` and
+  `theme`, the base and component lists follow the same order.
+- Core logic is one plain file per topic at `packages/core/src/<topic>.ts`, with
+  `<topic>.test.ts` beside it, exported from `packages/core/src/index.ts`.
+- Optional features are subpath exports (`@tvui-kit/component/select/search`,
+  `@tvui-kit/base/input/context-menu`, `@tvui-kit/core/icons`, `@tvui-kit/adapter-solidtv/image`). Each one
+  is listed in `exports` of its `package.json`, and the build reads its entry points from there (see
+  `packageConfig` in `rolldown.shared.js`). Every package is `"sideEffects": false`. See the
+  `tvui-opt-in-features` skill.
+- Kit code (core, base, component) never imports an adapter or a renderer. Base and component
+  JSX compiles against `@tvui-kit/base/jsx-runtime`. Only adapter files use a renderer's JSX:
+  `/** @jsxImportSource @solidtv/solid */` (see `jsxModuleFor` in `rolldown.shared.js`).
+
+### Base and component
+
+- A base component draws with host components from `../host` (`Box`, `Text`, `Focusable`,
+  `HostList`, `Overlay`, `FocusScope`). It holds behavior, state and accessibility, and no colors or
+  sizes of its own. Example: `packages/base/src/tag/Tag.tsx`.
+- The styled component wraps the base one and adds only the look. It imports the base component
+  under an alias (`import { Tag as BaseTag, type TagProps as BaseTagProps } from "@tvui-kit/base"`)
+  and extends its props with `OmitProps<BaseTagProps, "children">`. Example:
+  `packages/component/src/tag/Tag.tsx`.
+- Use `OmitProps` from `@tvui-kit/base`, not TypeScript's `Omit`: `Omit` collapses props an adapter
+  merges in through an index signature (`packages/base/src/host/types.ts`).
+- Strip the props you handle yourself with Solid's `omit(props, ...)` and spread the rest. Never
+  destructure props, or they stop being reactive.
+- A prop read only at setup is read with `untrack(() => props.x)` and documented with "Read once."
+  in its JSDoc.
+- Every exported function, type and prop has a JSDoc comment. Write it as plain sentences that say
+  what the prop does on a TV (keys, focus, what is announced).
+
+### Naming
+
+- Controlled and uncontrolled pairs: `value` / `defaultValue` / `onValueChange`; for two-state
+  controls the Toggle names: `pressed` / `defaultPressed` / `onPressedChange` (from
+  `ToggleStateProps` in core). Other states follow the same pattern: `open` / `onOpenChange`,
+  `selected` / `onSelectedChange`.
+- `onPress` for OK or a click. `disabled` dims the control, which the arrows and the pointer then
+  skip. `label` is what the screen reader says. `autofocus` takes focus on mount.
+- `size` is `"sm" | "md" | "lg"` (some components only `"sm" | "md"`), mapped to `theme.typography`.
+  `variant` picks a button-like look; `tone` (`"primary" | "secondary" | "danger" | "success" |
+"warning" | "info"`, `packages/component/src/theme/tone.ts`) picks the color of a badge, tag or
+  icon.
+- A prop whose value is a function that builds an optional feature is camelCase and named after
+  the feature: `selectSearch()`, `contextMenu()`, `touchMenu()`.
+
+### Focus and remote keys
+
+The focus model is described in the `tvui-focus-navigation` skill. In short:
+
+- Only a `Focusable` takes focus. OK (Enter) calls `onPress`. The arrows move focus within a
+  `List` (`orientation` horizontal by default), never by hand.
+- `onKeyDown` runs before the adapter. Return `true` to consume a key, and return
+  `false` for everything you do not handle.
+- Back and Escape close or leave a layer (`isBackKey` in `packages/base/src/overlay/index.tsx`,
+  `isDismissKey` in `packages/core/src/feedback.ts`). Home and End
+  jump to the first or last enabled item in a group (`edgeKey`, `packages/core/src/focus-group.ts`).
+- Overlays hold focus in a `FocusScope` (with `trap` for dialogs), and give it back when they
+  close.
+
+### Theme tokens
+
+- `ThemeTokens` (`packages/core/src/tokens.ts`) are semantic: `colors.primary`, `colors.surface`,
+  `colors.ring`, `radius.sm`, `spacing.md`, `typography.md`, `focus.scale`, `focus.ringWidth`,
+  `motion.duration`, `motion.easing`. A component reads meanings; it never adds a token field of its
+  own. Optional tokens (`success`, `warning`, `info`, `overlay`, `caret`) need a fallback in the
+  component (see `toneColors`).
+- Colors are `#rrggbbaa` strings; transparent is `"#00000000"`.
+- Styled components read the theme with `useTheme()` from `packages/component/src/theme` (dark
+  by default). Base components take a look through props and read tokens only for defaults.
+- State looks go in one style sheet: base values plus `$focus`, `$pressed`, `$disabled`
+  overrides. Give a base value for every key a state sets, so leaving the state restores it. The
+  focused look is `scale: theme.focus.scale` with a `theme.focus.ringWidth` border in
+  `colors.ring`; disabled is `alpha: 0.4`. Animate with `transition` using `motion.duration` and
+  `motion.easing`.
+
+### Accessibility
+
+- Every focusable has a `label`. Two-state controls announce their state with `stateLabel`
+  (`packages/core/src/a11y.ts`): `"Drama, selected"`, `"Autoplay, on"`.
+- Announce changes that are not focus changes with `useAnnounce()`.
+- Respect reduced motion (`useReducedMotion`, `packages/base/src/motion/index.ts`).
+
+## Adding a component
+
+Follow the `tvui-new-component` skill. A component is usually one PR that touches:
+core logic (if any), `packages/base/src/<name>/`, `packages/component/src/<name>/`, both
+`src/index.ts`, a size app in `scripts/size/<name>.tsx` (and the patterns in
+`scripts/size-check.mjs` when it is opt-in), conformance specs in `test/conformance.tsx` when the host
+contract changes, docs pages in English and Vietnamese for Base and Components, and live previews.
+Commit `Number Input and OTP Input` on `main` is a complete example.
+
+## Docs
+
+- Every component ships with its full docs page in the same PR, for both `base` and `component`,
+  in `en` and `vi`. See the `tvui-component-docs` skill.
+- A page whose frontmatter has `status: coming-soon` shows a "Soon" badge in the sidebar and a
+  "Coming soon" label on the page. Remove that line from both languages once the page is real.
+- Pages describe tvui only. Do not compare it with, or name, other UI libraries.
+
+## Commits and pull requests
+
+- Branch from the latest `origin/main`; branches are named `<user>/<topic>`.
+- Commit messages and PR titles are short sentences in plain English that name what changed,
+  without a `feat:` or `fix:` prefix: `Number Input and OTP Input`, `Select`,
+  `Overlay props: keep the adapter's merged props (OmitProps)`.
+- The PR body opens with a paragraph on what the PR adds and why. Then come sections such as
+  `## Host contract`, `## What's added` (by package: core, base, component, docs) and what was found
+  while testing, and finally the commands that were run.
+- Say in the body when the plain apps' sizes changed and why; otherwise say that they did not.
+- Review a PR with the `tvui-review` skill.
+
+## Keep this guidance current
+
+AGENTS.md and the skills describe the repo as it is, so they change in the same PR as the code:
+
+- A change that adds or alters a command, script, package, folder, convention, component
+  pattern, test setup or docs rule updates `AGENTS.md` and every affected
+  `skills/<name>/SKILL.md` in that PR. A rule that no longer matches the code is a bug.
+- A new recurring workflow (something agents will be asked to do again) gets a new skill:
+  `skills/<name>/SKILL.md` with `name` and `description` frontmatter, listed under Skills below.
+- A command written here or in a skill must be one that was run and seen working.
+
+## Skills
+
+Skills for coding agents are in `skills/`, one folder each with a `SKILL.md`:
+
+- **tvui-new-component** (`skills/tvui-new-component/SKILL.md`): add a component across core, base, component, size check, tests and docs.
+- **tvui-component-docs** (`skills/tvui-component-docs/SKILL.md`): write or finish a component's docs page and its live previews, in English and Vietnamese.
+- **tvui-focus-navigation** (`skills/tvui-focus-navigation/SKILL.md`): focus, remote keys, lists, overlays and the pointer.
+- **tvui-opt-in-features** (`skills/tvui-opt-in-features/SKILL.md`): keep optional features out of apps that do not use them (subpath exports, extensions, size check).
+- **tvui-testing** (`skills/tvui-testing/SKILL.md`): unit tests with the test adapter, conformance specs and preview tests.
+- **tvui-review** (`skills/tvui-review/SKILL.md`): review a PR against these rules.
+
+When a task matches one of them, read its `SKILL.md` first.
