@@ -72,7 +72,8 @@
     "docs": "Đọc tài liệu"
   },
   "footer": {
-    "built": "Xây dựng bằng Astro và Solid"
+    "built": "Xây dựng bằng Astro và Solid",
+    "org": "một dự án của tv-stack"
   },
   "ott": {
     "title": "Ứng dụng OTT mẫu",
@@ -115,6 +116,7 @@
     "about": "Giới thiệu",
     "open": "Mở bản xem thử",
     "source": "Mã nguồn",
-    "back": "Ứng dụng"
+    "back": "Ứng dụng",
+    "org": "Ứng dụng của mọi dự án tv-stack:"
   }
 }

@@ -72,7 +72,8 @@
     "docs": "Read the docs"
   },
   "footer": {
-    "built": "Built with Astro and Solid"
+    "built": "Built with Astro and Solid",
+    "org": "a tv-stack project"
   },
   "ott": {
     "title": "OTT demo app",
@@ -115,6 +116,7 @@
     "about": "About the app",
     "open": "Open preview",
     "source": "Source",
-    "back": "Apps"
+    "back": "Apps",
+    "org": "Apps from every tv-stack project:"
   }
 }

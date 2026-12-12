@@ -45,7 +45,7 @@ pnpm --filter ott build  # static files in apps/ott/dist
 
 ## Publishing
 
-The docs site publishes the app with it: the [apps gallery](/apps) lists it, the intro page is at `/apps/ott`, and the built app at `/apps/ott/preview/`. The site is served at `tv-stack.github.io` (the workflow builds it with an empty `BASE_PATH` and pushes it to the org's Pages repository); the older `/tvui/` address redirects there. One build does both, as the Pages workflow runs it:
+The docs site publishes the app with it: the site's [apps gallery](/apps) lists it, the intro page is at `/apps/ott`, and the built app at `/apps/ott/preview/`. The site is served at `tv-stack.github.io/tvui`, so the app is at https://tv-stack.github.io/tvui/apps/ott/preview/. The org's homepage at `tv-stack.github.io` lists every tv-stack project, and its gallery at https://tv-stack.github.io/apps lists their apps; it sends the older `/apps/ott` and `/apps/ott/preview/` addresses to the app here. One build does both, as the Pages workflow runs it:
 
 ```sh
 BASE_PATH=/tvui pnpm --filter "website..." build  # the site and the app, in website/dist

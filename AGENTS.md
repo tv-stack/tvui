@@ -26,8 +26,7 @@ Other folders:
 
 - `website/`: the docs site (Astro). Pages are in `website/src/content/docs/{en,vi}/{base,component,block}/*.md`, plus guide pages in `en/` and `vi/`. Live previews are in `website/src/previews/{base,component,block}/<page>.tsx`. The site also has the apps gallery (`/apps`, from `website/src/apps.ts`) and each demo app's intro page (`website/src/pages/apps/<slug>.astro` and its `vi/` twin); the built demo app itself is copied in at `/apps/<slug>/preview/`.
 - `apps/ott/`: the OTT demo app (Vite), built from the blocks. Its screen is in the URL (`apps/ott/src/router.ts`), and `apps/ott/vite.config.js` builds it for `<BASE_PATH>/apps/ott/preview/` when `BASE_PATH` is set (or `OTT_BASE`), relative otherwise.
-- `.github/workflows/ci.yml` runs build, typecheck, tests and the size check on every pull request. `.github/workflows/pages.yml` deploys the site on every push to `main`: to the org's root site (`tv-stack/tv-stack.github.io`, served at https://tv-stack.github.io/) when the `PAGES_DEPLOY_KEY` secret is set, and to this repository's own Pages at `/tvui` (the full site before that, a redirect to the root after). See the `tvui-deploy` skill.
-- `scripts/publish-site.sh` (pushes a built site to another repository's branch) and `website/scripts/redirect-site.mjs` (writes the `/tvui` redirect site): used by the Pages workflow.
+- `.github/workflows/ci.yml` runs build, typecheck, tests and the size check on every pull request. `.github/workflows/pages.yml` deploys the site, built with `BASE_PATH=/tvui`, to this repository's own Pages on every push to `main`: https://tv-stack.github.io/tvui/. The org's homepage (https://tv-stack.github.io/) and its apps gallery (`/apps`) live in the `tv-stack/tv-stack.github.io` repository, which this repository does not write to. See the `tvui-deploy` skill.
 - `scripts/size-check.mjs`, `scripts/size/*.tsx` and `scripts/size-baseline.json`: the bundle-size check.
 - `test/conformance.tsx`: the adapter conformance suite. Every adapter runs it (`packages/adapter-test/src/conformance.test.ts`, `packages/adapter-solidtv/test/conformance.test.ts`).
 - `rolldown.shared.js`: the build config every package uses (`packageConfig`) and the Solid JSX transform (`solidJsx`). Vitest and the website previews use it too.
@@ -72,8 +71,8 @@ pnpm --filter website format:docs
 # Fail on any missing Vietnamese page
 pnpm --filter website check:translations
 
-# Build the site for the org's root (https://tv-stack.github.io/), as the Pages workflow does
-BASE_PATH= pnpm --filter "website..." build
+# Build the site for https://tv-stack.github.io/tvui/, as the Pages workflow does (/tvui is also the default)
+BASE_PATH=/tvui pnpm --filter "website..." build
 
 # Dev server at http://localhost:4321/tvui (Astro starts it in the background; pages have no trailing slash, e.g. /tvui/components/tag)
 pnpm --filter website dev
@@ -242,6 +241,6 @@ Skills for coding agents are in `skills/`, one folder each with a `SKILL.md`:
 - **tvui-opt-in-features** (`skills/tvui-opt-in-features/SKILL.md`): keep optional features out of apps that do not use them (subpath exports, extensions, size check).
 - **tvui-testing** (`skills/tvui-testing/SKILL.md`): unit tests with the test adapter, conformance specs and preview tests.
 - **tvui-review** (`skills/tvui-review/SKILL.md`): review a PR against these rules.
-- **tvui-deploy** (`skills/tvui-deploy/SKILL.md`): how the site and the demo apps are published (root site, `/tvui` redirect, owner setup), and how to add a demo app to the gallery.
+- **tvui-deploy** (`skills/tvui-deploy/SKILL.md`): how the site and the demo apps are published at `/tvui`, how the org homepage and gallery in `tv-stack/tv-stack.github.io` relate to it, and how to add a demo app to the galleries.
 
 When a task matches one of them, read its `SKILL.md` first.
