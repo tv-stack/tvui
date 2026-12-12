@@ -29,7 +29,7 @@ const packages = await Promise.all(
 ---
 <Base locale={locale} path="/">
   <main>
-    <section {...sx(home.band, home.firstBand, home.hero)}>
+    <section {...sx(home.band, home.firstBand)}>
       <div {...sx(home.inner, home.heroGrid)}>
         <div>
           <div {...sx(text.kicker)}>{t("home.kicker")}</div>

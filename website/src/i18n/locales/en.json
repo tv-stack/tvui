@@ -72,15 +72,16 @@
     "docs": "Read the docs"
   },
   "footer": {
-    "built": "Built with Astro and Solid"
+    "built": "Built with Astro and Solid",
+    "org": "a tv-stack project"
   },
   "ott": {
-    "title": "OTT demo app",
-    "kicker": "Demo app · @tvui-kit/block",
+    "title": "OTT",
+    "kicker": "App · @tvui-kit/block",
     "headline": "A streaming app, built from the blocks.",
     "lead": "A small video-on-demand app made only from tvui-kit components and @tvui-kit/block screen blocks: profiles, home, browse, a title's page, a player, search and settings. It runs in your browser on the same 1920×1080 stage as on a TV.",
     "open": "Open preview",
-    "docs": "Read about the demo",
+    "docs": "Read how it is built",
     "source": "Source code",
     "screensKicker": "Screens",
     "screensTitle": "What is in it",
@@ -110,11 +111,12 @@
   "apps": {
     "title": "Apps",
     "kicker": "Built with tvui-kit",
-    "headline": "Demo apps",
+    "headline": "Apps",
     "lead": "Apps made with tvui-kit, to try in the browser with the arrow keys or the mouse, and to read as examples.",
     "about": "About the app",
     "open": "Open preview",
     "source": "Source",
-    "back": "Apps"
+    "back": "Apps",
+    "org": "Apps from every tv-stack project:"
   }
 }

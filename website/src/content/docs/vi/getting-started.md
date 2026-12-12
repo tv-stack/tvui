@@ -30,8 +30,10 @@ pnpm add @tvui-kit/base solid-js
 Adapter hiện có là `@tvui-kit/adapter-solidtv`. Nó vẽ bằng @solidtv/solid và @solidtv/renderer, được khai báo là peer dependency (`@solidtv/solid` ^2.0.0-1, `@solidtv/renderer` ^2.1.0), nên hãy cài chúng cùng adapter:
 
 ```sh
-pnpm add @tvui-kit/adapter-solidtv @solidtv/solid @solidtv/renderer
+pnpm add @tvui-kit/adapter-solidtv @solidtv/solid@^2.0.0-1 @solidtv/renderer
 ```
+
+Phiên bản của `@solidtv/solid` được ghi rõ vì tag `latest` của nó vẫn là dòng 1.x, viết cho Solid 1; dòng 2.x mà adapter cần là bản prerelease, và `pnpm add @solidtv/solid` không tự chọn nó.
 
 ## Biên dịch JSX cho renderer của TV
 

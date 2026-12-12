@@ -12,20 +12,6 @@ export const home = stylex.create({
     paddingBlock: layout.sectionGap,
     paddingInline: layout.gutter,
   },
-  // A blueprint grid behind the hero, on its own layer so the fade-out mask leaves the content alone.
-  hero: {
-    position: "relative",
-    "::before": {
-      content: '""',
-      position: "absolute",
-      inset: 0,
-      zIndex: -1,
-      backgroundImage:
-        "linear-gradient(var(--ui-border) 1px, transparent 1px), linear-gradient(90deg, var(--ui-border) 1px, transparent 1px)",
-      backgroundSize: "32px 32px",
-      maskImage: "radial-gradient(ellipse at 50% 30%, #000 40%, transparent 80%)",
-    },
-  },
   heroGrid: {
     display: "grid",
     gridTemplateColumns: { default: "minmax(0, 1fr) minmax(0, 1fr)", [breakpoints.mobile]: "minmax(0, 1fr)" },

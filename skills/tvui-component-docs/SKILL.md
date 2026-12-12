@@ -19,7 +19,7 @@ website/src/previews/component/<name>.tsx
 
 A block of `@tvui-kit/block` has one page, `website/src/content/docs/en/block/<name>.md`, with
 previews in `website/src/previews/block/<name>.tsx`, the same sections plus `## Mouse and pointer`
-(model: `en/block/rail.md`). Demo apps are not docs pages: see the `tvui-deploy` skill.
+(model: `en/block/rail.md`). Apps (`apps/`) are not docs pages: see the `tvui-deploy` skill.
 
 Model pages: `website/src/content/docs/en/component/tag.md` (a short component) and
 `website/src/content/docs/en/component/select.md` (a large one). Read one before writing.
@@ -98,8 +98,12 @@ display-only component); never rename one.
   English and Vietnamese pages use the same preview names.
 - The file starts with `// Live versions of the examples on docs/<group>/<name>.` and imports only
   from `@tvui-kit/component` (or `@tvui-kit/base` for base previews) and their subpaths. Images come
-  from `../assets`. Base previews take their colors and sizes from the shared `look` in
-  `website/src/previews/base/look.ts` (and `overlay-kit.ts` for overlays), not from the theme.
+  from `../assets`. Base previews take their colors and sizes from
+  `website/src/previews/base/look.ts` (`usePalette()`, `useLook()`, and `useOverlayKit()` in
+  `overlay-kit.ts` for overlays). Those read the frame's theme, so a base preview reads in dark and
+  light: call them inside the preview component, never at module level. Type no text, fill or
+  surface color as a literal in a base preview; a status color that reads on both (a red count, a
+  green dot) may stay. `theme.tsx`, which shows a custom theme, is the one exception.
 - The code block under a preview shows what the preview does, written as an app would write it
   (signals, `For`, a `List` with `autofocus` so the remote can reach the controls).
 - A preview that needs an adapter extension works because `website/src/previews/stages/solidtv.tsx`

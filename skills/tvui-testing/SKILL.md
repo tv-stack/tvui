@@ -9,8 +9,12 @@ description: How to test tvui - Vitest from source, unit tests for core logic, b
 pnpm test                                      # every test (Vitest, from source: no build needed)
 pnpm vitest run packages/base/src/tag          # one folder or file
 pnpm vitest run website/src/previews           # the docs preview tests
-pnpm typecheck                                 # types, including the tests
+pnpm vitest run --reporter=default            # also print the console output of passing tests
+pnpm typecheck                                 # types, including the tests (from source: no build needed)
 ```
+
+Vitest 4 hides the console of passing tests when an agent runs it. Use `--reporter=default` to see
+Solid's dev warnings (a prop read outside a tracking scope, a style set twice) and count them.
 
 `vitest.config.js` compiles Solid JSX with the same transform as the build (`solidJsx` from
 `rolldown.shared.js`), uses Solid's client build (`browser` condition), and maps every
@@ -92,10 +96,13 @@ nodes again.
 
 ## The solidtv harness
 
-`packages/adapter-solidtv/test/harness.tsx` exports `host(app)` (renders with the real
-`@solidtv/solid` and returns the root `ElementNode`) and `mountWithPointer(app, options)`. Use it
-to check what reaches the renderer: `el.color`, `el.style?.$focus`, `el.announce`, a node's
-`onEnter`.
+`packages/adapter-solidtv/test/harness.tsx` exports `host(app, adapter?)` (renders with the real
+`@solidtv/solid` and returns the root `ElementNode`), `hostRoot(app, adapter?)` (the same, plus
+`dispose`: call it when the test renders many apps, as the preview tests do) and
+`mountWithPointer(app, options)`. Pass an adapter built with `extendAdapter(solidtv, overlay, …)`
+when the app needs extensions. Use it to check what reaches the renderer: `el.color`,
+`el.style?.$focus`, `el.announce`, a node's `onEnter`. Each mount starts with nothing focused, so a
+layer's opener is never a node left over from an earlier test.
 
 ## Conformance suite
 
@@ -103,7 +110,9 @@ to check what reaches the renderer: `el.color`, `el.style?.$focus`, `el.announce
 must pass. Both adapters run it (`packages/adapter-test/src/conformance.test.ts`,
 `packages/adapter-solidtv/test/conformance.test.ts`). When you add or change the host contract (a
 host prop, an optional host component, a key or pointer rule), add a spec there, and extend the
-probes if they cannot read the new thing yet. Do not test one adapter's internals in it.
+probes if they cannot read the new thing yet. Do not test one adapter's internals in it. Focus
+rules of overlays belong there too: a Menu closed by a press outside takes focus off its items, and
+a Dialog, Sheet or Popover opened with `defaultOpen` gives focus to its trigger when it closes.
 
 ## Docs previews
 

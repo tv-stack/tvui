@@ -49,6 +49,7 @@ export function Sheet(props: SheetProps): Element {
             scrimAlpha={state.presence.shown() ? 1 : 0}
             scrimTransition={motion()}
             active={state.disclosure.open()}
+            returnFocusTo={state.returnFocusTo}
             trap={props.trap ?? true}
             announce={announce()}
             onBack={() => state.close("back")}

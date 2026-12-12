@@ -1,7 +1,7 @@
-import { createMemo, createSignal, omit, untrack, type Element } from "solid-js";
+import { children, createMemo, createSignal, omit, untrack, type Element } from "solid-js";
 import { placeAnchored, type Align, type CloseReason, type DisclosureProps, type Placement, type Rect, type Side } from "@tvui-kit/core/overlay";
 import { type OmitProps, useActiveNode, useBounds, useViewport, type HostLayout, type HostNode, type Motion } from "../host";
-import { Layer, OverlayProvider, createDisclosure, createPresence, type LayerProps, type OverlayControl } from "../overlay";
+import { Layer, OverlayProvider, createDisclosure, createPresence, firstHostNode, type LayerProps, type OverlayControl } from "../overlay";
 
 /** What a popover's `trigger` gets. */
 export interface PopoverTriggerControl {
@@ -146,22 +146,28 @@ export function Popover(props: PopoverProps): Element {
     "onBeforeClose",
     "onClose",
     "onPlacement",
+    "returnFocusTo",
     "motion",
     "children",
   );
   const motion = () => props.motion ?? { duration: 0 };
+  const trigger = children(() =>
+    props.trigger?.({
+      open,
+      close: () => close(),
+      toggle: () => (untrack(disclosure.open) ? close() : open()),
+      openAt: (x, y) => {
+        setAnchorRect({ x, y, width: 0, height: 0 });
+        disclosure.set(true);
+      },
+      opened: disclosure.open,
+    }),
+  );
+  // Opened with the screen (`defaultOpen`), before anything had focus: focus goes to the anchor or the trigger when it closes.
+  const returnFocusTo = () => props.returnFocusTo?.() ?? props.anchor ?? firstHostNode(untrack(trigger));
   return (
     <>
-      {props.trigger?.({
-        open,
-        close: () => close(),
-        toggle: () => (untrack(disclosure.open) ? close() : open()),
-        openAt: (x, y) => {
-          setAnchorRect({ x, y, width: 0, height: 0 });
-          disclosure.set(true);
-        },
-        opened: disclosure.open,
-      })}
+      {trigger()}
       {presence.mounted() && (
         <OverlayProvider control={control}>
           <Layer
@@ -178,6 +184,7 @@ export function Popover(props: PopoverProps): Element {
               props.onLayout?.(l);
             }}
             active={disclosure.open()}
+            returnFocusTo={returnFocusTo}
             trap={props.trap ?? true}
             onBack={() => close("back")}
             onPressOutside={() => close("outside")}

@@ -55,7 +55,7 @@ export const apps = stylex.create({
     fontSize: 12,
   },
   appActions: { display: "flex", gap: "0.75rem", flexWrap: "wrap", marginTop: "0.25rem" },
-  // "Apps / OTT demo" above an app's intro page.
+  // "Apps / OTT" above an app's intro page.
   crumbs: { display: "flex", gap: "0.5rem", alignItems: "center", marginBottom: "1rem", fontSize: 14, color: colors.mutedForeground },
   crumbLink: { color: colors.subtle, textDecorationLine: { default: "none", ":hover": "underline" } },
   note: { color: colors.mutedForeground, fontSize: "0.9rem", margin: "1.5rem 0 0" },

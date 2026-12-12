@@ -43,6 +43,12 @@ export function Tabs(props: TabsProps) {
     if (variant() === "pill" && s.selected) return c.primaryForeground;
     return s.selected || s.focused ? c.foreground : c.mutedForeground;
   };
+  // A badge's pill never takes the fill it sits on: the selected pill's primary, a segmented track's secondary.
+  const badge = (s: TabState): { fill: Color; ink: Color } => {
+    if (variant() === "pill" && s.selected) return { fill: c.primaryForeground, ink: c.primary };
+    if (variant() === "segmented" && !s.selected && !s.focused) return { fill: c.background, ink: c.foreground };
+    return { fill: c.secondary, ink: c.secondaryForeground };
+  };
   // A row without a width fits what it holds (the padding centers it): the label's column below has
   // the width of its text, which the underline under it takes as well.
   const tabStyle = (s: TabState): BoxStyleSheet => ({
@@ -78,8 +84,8 @@ export function Tabs(props: TabsProps) {
             {item.label}
           </Text>
           {item.badge !== undefined && (
-            <Box direction="row" align="center" height={theme.typography.sm.lineHeight} padding={[0, theme.spacing.xs]} radius={theme.radius.full} color={s().selected && variant() === "pill" ? c.primaryForeground : c.secondary}>
-              <Text fontFamily={theme.typography.fontFamily} fontSize={theme.typography.sm.fontSize} color={s().selected && variant() === "pill" ? c.primary : c.secondaryForeground}>
+            <Box direction="row" align="center" height={theme.typography.sm.lineHeight} padding={[0, theme.spacing.xs]} radius={theme.radius.full} color={badge(s()).fill}>
+              <Text fontFamily={theme.typography.fontFamily} fontSize={theme.typography.sm.fontSize} color={badge(s()).ink}>
                 {String(item.badge)}
               </Text>
             </Box>

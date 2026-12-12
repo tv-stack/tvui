@@ -30,8 +30,10 @@ pnpm add @tvui-kit/base solid-js
 The adapter available today is `@tvui-kit/adapter-solidtv`. It draws with @solidtv/solid and @solidtv/renderer, which it lists as peers (`@solidtv/solid` ^2.0.0-1, `@solidtv/renderer` ^2.1.0), so install them with it:
 
 ```sh
-pnpm add @tvui-kit/adapter-solidtv @solidtv/solid @solidtv/renderer
+pnpm add @tvui-kit/adapter-solidtv @solidtv/solid@^2.0.0-1 @solidtv/renderer
 ```
+
+The version of `@solidtv/solid` is written out because its `latest` tag is still the 1.x line, built for Solid 1; the 2.x line the adapter needs is a prerelease that `pnpm add @solidtv/solid` alone does not pick.
 
 ## Compile JSX for the TV renderer
 

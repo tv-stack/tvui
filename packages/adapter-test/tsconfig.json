@@ -1,5 +1,6 @@
 {
-  "extends": "../../tsconfig.base.json",
+  // The kit packages come from their sources: see tsconfig.source.json.
+  "extends": "../../tsconfig.source.json",
   "compilerOptions": { "noEmit": true },
   "include": ["src", "../../test"]
 }

@@ -1,4 +1,4 @@
-import { For, createSignal, omit, type Element } from "solid-js";
+import { For, createSignal, omit, untrack, type Element } from "solid-js";
 import { inputLabel, type Color } from "@tvui-kit/core";
 import { Box, Focusable, Text, useMeasureText, type FocusableProps, type HostLayout, type OmitProps, type Padding } from "../host";
 import { createTextField, type TextField, type TextFieldProps } from "./createTextField";
@@ -94,7 +94,7 @@ export function Input(props: InputProps) {
     },
     { caretBlink: () => props.caretBlink, origin: () => ({ x: textLeft(), y: textTop() }) },
   );
-  props.fieldRef?.(field);
+  untrack(() => props.fieldRef?.(field));
   /** What extensions add to the node: a plain object, filled before the view draws. */
   const extra = field.focusable;
 

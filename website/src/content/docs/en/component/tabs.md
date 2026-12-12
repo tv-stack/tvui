@@ -61,16 +61,17 @@ A `badge` (a count, `"New"`) is drawn after the label and read after it. A disab
 <tv-preview name="component/tabs/badges"></tv-preview>
 
 ```tsx
-<Tabs
-  autofocus
-  variant="pill"
-  items={[
-    { value: "all", label: "All" },
-    { value: "downloads", label: "Downloads", badge: 3 },
-    { value: "new", label: "New", badge: "12" },
-    { value: "rented", label: "Rented", disabled: true },
-  ]}
-/>;
+const items: TabItem[] = [
+  { value: "all", label: "All" },
+  { value: "downloads", label: "Downloads", badge: 3 },
+  { value: "new", label: "New", badge: "12" },
+  { value: "rented", label: "Rented", disabled: true },
+];
+
+<List orientation="vertical" gap={40}>
+  <Tabs autofocus variant="pill" items={items} />
+  <Tabs variant="segmented" items={items} />
+</List>;
 ```
 
 ### Tabs with panels
@@ -155,6 +156,8 @@ Every [base Tabs](/base/tabs#props) prop except `tabStyle`, `fontFamily`, `fontS
 | `$disabled` | 40% opacity. |
 
 The scale and the fill fade over `motion.duration`.
+
+A badge is a small pill after the label: `colors.secondary` with `secondaryForeground` text, `primaryForeground` with `primary` text on a selected `pill` tab, and `colors.background` with `foreground` text on an idle tab of the `segmented` track, so it never takes the fill it sits on.
 
 ## Focus and remote keys
 

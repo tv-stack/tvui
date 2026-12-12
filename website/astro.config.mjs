@@ -64,7 +64,7 @@ const slashUrls = {
   },
 };
 
-// The OTT demo app (apps/ott) is published inside the site, at /apps/ott/preview/, next to its intro
+// The OTT app (apps/ott) is published inside the site, at /apps/ott/preview/, next to its intro
 // page at /apps/ott (src/pages/apps/ott.astro): one build, one Pages deploy. The website depends on
 // the app's package, so `pnpm --filter "website..." build` builds the app first; its vite.config.js
 // reads the same BASE_PATH and builds for this folder. A deep link the app opens (/apps/ott/preview/title/x)

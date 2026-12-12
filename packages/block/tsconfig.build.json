@@ -1,6 +1,7 @@
 {
-  "extends": "./tsconfig.json",
-  // rootDir only here: the tests also import the shared harness in /test.
+  // Declarations against the built packages (tsconfig.base.json), not their sources.
+  "extends": "../../tsconfig.base.json",
   "compilerOptions": { "rootDir": "src", "outDir": "dist" },
+  "include": ["src"],
   "exclude": ["src/**/*.test.ts", "src/**/*.test.tsx"]
 }

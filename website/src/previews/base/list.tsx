@@ -1,13 +1,18 @@
 // Live versions of the examples on docs/base/list.
 import { createSignal } from "solid-js";
 import { Button, List, Text, VirtualList } from "@tvui-kit/base";
-import { look } from "./look";
+import { useLook, usePalette } from "./look";
 
-const Item = (props: { label: string; width: number; height: number }) => (
-  <Button label={props.label} width={props.width} height={props.height} style={look}>
-    <Text fontSize={30} color="#fafafaff">{props.label}</Text>
-  </Button>
-);
+const Item = (props: { label: string; width: number; height: number }) => {
+  const p = usePalette();
+  return (
+    <Button label={props.label} width={props.width} height={props.height} style={useLook(p)}>
+      <Text fontSize={30} color={p.text}>
+        {props.label}
+      </Text>
+    </Button>
+  );
+};
 
 export const usage = () => (
   <List orientation="vertical" gap={64} autofocus>

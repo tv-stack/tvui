@@ -7,7 +7,7 @@ order: 0
 
 `@tvui-kit/block` is a set of screen sections an OTT app needs on almost every screen: a featured hero, rails of posters, card grids, a top or side menu, a title page with seasons and episodes, player controls, search with an on-screen keyboard, a profile picker, a settings list, and empty, error and loading states. Each block is a small, typed component built only from [Component](/components) controls, host components and theme tokens, so it takes the theme, the focus ring and the motion of the rest of the app, and runs on any [adapter](/docs/adapters).
 
-Blocks are meant to be composed: a home screen is a `TopNav` above a `HeroBanner` and a vertical `List` of `ContentRail`s; a series page is a `TitleDetail` with an `EpisodeList` inside it. The [OTT demo app](/blocks/ott-demo) puts every block together: [try it live](/apps/ott).
+Blocks are meant to be composed: a home screen is a `TopNav` above a `HeroBanner` and a vertical `List` of `ContentRail`s; a series page is a `TitleDetail` with an `EpisodeList` inside it. The [OTT app](/blocks/ott-demo) puts every block together: [try it live](/apps/ott).
 
 ## Install
 

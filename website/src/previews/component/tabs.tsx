@@ -29,17 +29,18 @@ export const sizes = () => (
   </List>
 );
 
+const withBadges: TabItem[] = [
+  { value: "all", label: "All" },
+  { value: "downloads", label: "Downloads", badge: 3 },
+  { value: "new", label: "New", badge: "12" },
+  { value: "rented", label: "Rented", disabled: true },
+];
+
 export const badges = () => (
-  <Tabs
-    autofocus
-    variant="pill"
-    items={[
-      { value: "all", label: "All" },
-      { value: "downloads", label: "Downloads", badge: 3 },
-      { value: "new", label: "New", badge: "12" },
-      { value: "rented", label: "Rented", disabled: true },
-    ]}
-  />
+  <List orientation="vertical" gap={40}>
+    <Tabs autofocus variant="pill" items={withBadges} />
+    <Tabs variant="segmented" items={withBadges} />
+  </List>
 );
 
 export const panels = () => {
