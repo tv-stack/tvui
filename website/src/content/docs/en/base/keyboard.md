@@ -59,9 +59,8 @@ const target = createKeyboardTarget();
     activeTextColor: "#ffffffff",
     textColor: "#e0e7ffff",
     focus: {
-      scale: 1.15,
       color: "#a855f7ff",
-      border: { width: 0, color: "#a855f7ff" },
+      border: { width: 4, color: "#ffffffff" },
     },
   }}
 />;
@@ -256,7 +255,7 @@ Every [Box](/base/host#box) prop except `children`, `width` and `height` (the ke
 | `focusTextColor` | unchanged | The text and icon of the focused key, for a `focus` that fills it. |
 | `border` | none | An outline around every key while not focused; `focus` can change it. |
 | `iconSize` | `fontSize` | The side of a key's icon. |
-| `focus` | scale 1.1 and a 4 px blue border | The `$focus` state of a key. |
+| `focus` | a 4 px blue border, no scale | The `$focus` state of a key. |
 | `transition` | | Each key's transitions. |
 
 ### `createKeyboardTarget()`

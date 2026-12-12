@@ -108,8 +108,11 @@ The host contract is in `packages/base/src/host/types.ts`. Read the JSDoc of `Fo
 
 ## Look of focus
 
-In the styled kit, focus is `scale: theme.focus.scale` plus a `theme.focus.ringWidth` border in
-`theme.colors.ring`, on the `$focus` state of the style sheet, animated with `theme.motion`.
+In the styled kit, focus is a `theme.focus.ringWidth` border in `theme.colors.ring` plus
+`scale: theme.focus.scale`, on the `$focus` state of the style sheet, animated with `theme.motion`.
+`focus.scale` is 1 in `darkTheme` and `lightTheme`: by default focus does not scale, and the ring
+shows it without moving anything. An app that wants focused controls to grow sets `focus.scale`
+above 1 in its theme; components, blocks, previews and apps never hard-code a focus scale.
 Give a base value for every key `$focus` sets (`scale: 1`, `border: { width: 0, … }`), so losing
 focus restores it. When the platform asks for reduced motion, check `useReducedMotion()`
 (`packages/base/src/motion/index.ts`).

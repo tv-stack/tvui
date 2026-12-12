@@ -5,7 +5,7 @@ group: Component
 order: 50
 ---
 
-`Tabs` là thanh tab có style cho thanh điều hướng trên cùng của một trang hoặc các phần của một màn hình: `underline` (một đường dưới tab đang chọn), `pill`, `segmented` (một rãnh mà tab đang chọn nổi lên trong đó) hoặc `outline`. Tab đang focus có viền và độ phóng focus của theme, badge được vẽ thành viên thuốc nhỏ sau nhãn, và nhãn dài bị cắt bằng dấu ba chấm. Đây là [Tabs của base](/base/tabs) với giao diện của theme, nên phím, con trỏ và câu đọc lên đều giống nhau.
+`Tabs` là thanh tab có style cho thanh điều hướng trên cùng của một trang hoặc các phần của một màn hình: `underline` (một đường dưới tab đang chọn), `pill`, `segmented` (một rãnh mà tab đang chọn nổi lên trong đó) hoặc `outline`. Tab đang focus có viền focus của theme (không phóng to), badge được vẽ thành viên thuốc nhỏ sau nhãn, và nhãn dài bị cắt bằng dấu ba chấm. Đây là [Tabs của base](/base/tabs) với giao diện của theme, nên phím, con trỏ và câu đọc lên đều giống nhau.
 
 ## Import
 
@@ -152,10 +152,10 @@ Nhận mọi prop của [Tabs của base](/base/tabs#props) trừ `tabStyle`, `f
 | --- | --- |
 | bình thường | Chữ màu `colors.mutedForeground`. |
 | đang chọn | `underline`: chữ `colors.foreground` và đường `colors.primary` dày 4 px bên dưới. `pill`: nền `colors.primary` với chữ `primaryForeground`. `segmented`: nổi trên `colors.background` trong rãnh `colors.secondary`. `outline`: khung `colors.border` 2 px. |
-| `$focus` | Nền `colors.surface`, viền `focus.ringWidth` màu `colors.ring` và `focus.scale`; chữ `colors.foreground`. |
+| `$focus` | Nền `colors.surface` và viền `focus.ringWidth` màu `colors.ring`; chữ `colors.foreground`. Không phóng to: kích thước giữ nguyên nên không có gì xung quanh dịch chuyển. Theme có `focus.scale` lớn hơn 1 sẽ làm nó to lên ([Theme](/components/theme)). |
 | `$disabled` | Độ mờ 40%. |
 
-Độ phóng và màu nền chuyển dần trong `motion.duration`.
+Màu nền chuyển dần trong `motion.duration`.
 
 Badge là một viên nhỏ sau nhãn: nền `colors.secondary` với chữ `secondaryForeground`, nền `primaryForeground` với chữ `primary` trên tab `pill` đang chọn, và nền `colors.background` với chữ `foreground` trên tab bình thường của rãnh `segmented`, nên nó không bao giờ trùng màu với nền bên dưới.
 

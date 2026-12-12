@@ -170,7 +170,7 @@ Mọi prop của [Alert base](/base/alert#props) trừ `children`, `color`, `sty
 | `default` | `colors.surface` với khung `colors.border`, không icon. |
 | `info` / `success` / `warning` / `error` | Khung và vòng tròn icon theo màu của variant. |
 | banner | Màu của variant ở 16%, không khung, không bo góc. |
-| nút có focus | Phóng to tới `focus.scale` với viền `colors.ring`. |
+| nút có focus | Viền `focus.ringWidth` màu `colors.ring`, không phóng to (bật lại: xem [Theme](/components/theme)). |
 | đóng | Không vẽ gì. |
 
 ## Focus và phím remote

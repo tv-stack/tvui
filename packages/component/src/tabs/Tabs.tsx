@@ -23,7 +23,7 @@ const CLEAR: Color = "#00000000";
 /**
  * A styled tab bar: `underline` (a line under the selected tab, for a page's top navigation),
  * `pill`, `segmented` (a track the selected tab sits raised in) or `outline`. The focused tab gets
- * the theme's ring and focus scale; a badge is drawn as a small pill after the label.
+ * the theme's focus ring; a badge is drawn as a small pill after the label.
  */
 export function Tabs(props: TabsProps) {
   const theme = useTheme();

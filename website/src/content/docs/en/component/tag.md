@@ -222,7 +222,7 @@ Every [base Tag](/base/tag) prop except `children`, plus:
 | State | Look |
 | --- | --- |
 | idle | The tone's fill, or transparent with its border (`outline`). |
-| `$focus` (a control) | Scales to `focus.scale`, with a `focus.ringWidth` ring in `colors.ring`. |
+| `$focus` (a control) | A `focus.ringWidth` ring in `colors.ring`. No scale: the size stays the same, so nothing around it moves. A theme with `focus.scale` above 1 makes it grow ([Theme](/components/theme)). |
 | selected (`$pressed`) | `colors.primary` with a check before the text. |
 | `$disabled` | 40% opacity. |
 

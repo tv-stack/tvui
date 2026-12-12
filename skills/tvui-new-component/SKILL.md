@@ -75,6 +75,8 @@ Rules (see `packages/component/src/tag/Tag.tsx`):
 - One style sheet: base values, then `$focus: { scale: theme.focus.scale, border: { width:
 theme.focus.ringWidth, color: theme.colors.ring } }`, `$disabled: { alpha: 0.4 }`, and
   `$pressed` when the control has a pressed state. Set a base value for every key that a state sets.
+  `focus.scale` is 1 in the kit's themes, so the ring alone must show focus clearly; never write a
+  scale literal for focus (an app turns scaling on through the theme).
 - `transition` for `scale` and `color` with `theme.motion.duration` and `theme.motion.easing`.
 - Pass `label` down (the text, unless the user set one) so the control is announced.
 
@@ -102,7 +104,8 @@ See `tvui-testing`. At least:
 
 - core: the logic's edge cases.
 - base: focus, keys, states, labels with `mount` from `@tvui-kit/adapter-test`.
-- component: that tokens reach the nodes (`darkTheme.colors.*`, `focus.scale`).
+- component: that tokens reach the nodes (`darkTheme.colors.*`, the ring), and that focus does not
+  scale with `darkTheme` (`scale` stays 1).
 - When the host contract changes (a new host prop or host component), add specs to
   `test/conformance.tsx` so both adapters are tested against them.
 

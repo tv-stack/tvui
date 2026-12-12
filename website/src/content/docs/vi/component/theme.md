@@ -83,7 +83,7 @@ Hai theme dùng chung mọi thứ trừ màu sắc.
 | `spacing` | `xs` 8, `sm` 16, `md` 24, `lg` 40, `xl` 64 |
 | `typography.fontFamily` | `"Roboto"` (tải font trong ứng dụng theo cách adapter của bạn yêu cầu; với adapter-solidtv là `loadFonts` của @solidtv/solid) |
 | `typography.sm` / `md` / `lg` | 24/32, 30/40, 40/52 (cỡ chữ / chiều cao dòng) |
-| `focus` | `ringWidth` 4, `scale` 1.08 |
+| `focus` | `ringWidth` 4, `scale` 1 (không phóng to khi focus) |
 | `motion` | `duration` 200 ms, `easing` `"ease-out"`; `reduced` không đặt. Đặt `reduced: true` để giảm chuyển động ở mọi chỉ báo đang tải ([Progress](/components/progress), [Spinner](/components/spinner), [Skeleton](/components/skeleton), [Shimmer](/components/shimmer)). |
 | `caret` | không đặt: con trỏ nhấp nháy 500 ms mỗi pha. Đặt `caret: { blink: false }` để con trỏ đứng yên trong mọi [Input](/components/input#nhấp-nháy-con-trỏ). |
 
@@ -106,7 +106,19 @@ Hai theme dùng chung mọi thứ trừ màu sắc.
 
 ## Focus và phím remote
 
-Theme không xử lý phím nào. `focus.scale` và `focus.ringWidth` cùng với `colors.ring` quyết định giao diện của mọi component có style khi có focus.
+Theme không xử lý phím nào. `focus.ringWidth` cùng với `colors.ring` quyết định giao diện của mọi component có style khi có focus: một vòng viền, kích thước không đổi, nên không có gì quanh control đang focus dịch chuyển.
+
+`focus.scale` là 1 trong cả hai theme, nên control có focus không to lên. Để chúng to lên (nút, tag, tab, phím, card, ô hồ sơ và mọi control có style khác), đặt nó lớn hơn 1 trong theme của bạn. Một ô to lên sẽ che một phần các ô bên cạnh và chữ phía trên, nên hãy chừa khoảng trống quanh các ô trong hàng và lưới:
+
+```tsx
+const grow: ThemeTokens = {
+  ...darkTheme,
+  focus: { ...darkTheme.focus, scale: 1.08 },
+};
+<ThemeProvider theme={grow}>
+  <App />
+</ThemeProvider>;
+```
 
 ## Adapter
 

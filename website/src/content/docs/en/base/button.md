@@ -60,7 +60,7 @@ With `@tvui-kit/adapter-solidtv`, @solidtv/solid's own handlers also pass throug
 | `$focus` | The button has focus (set by the adapter's focus engine). |
 | `$disabled` | `disabled` is true. |
 
-Style a state with a `$`-key in `style`, for example `style={{ scale: 1, $focus: { scale: 1.1 } }}`. Give every key a state sets a base value in the same `style` (here `scale: 1`): leaving the state restores the key from there, and a key without one keeps the state's value.
+Style a state with a `$`-key in `style`, for example `style={{ border: { width: 0, color: ring }, $focus: { border: { width: 4, color: ring } } }}`. Give every key a state sets a base value in the same `style` (here `border` with width 0): leaving the state restores the key from there, and a key without one keeps the state's value.
 
 ## Focus and remote keys
 

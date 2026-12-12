@@ -23,7 +23,7 @@ export interface TagProps extends OmitProps<BaseTagProps, "children"> {
 
 /**
  * A tag with the theme's look: the tone's fill (or its outline), the type size, `radius.sm` corners or
- * a pill. A tag that is a control takes the focus ring and scale; a selected one turns `colors.primary`
+ * a pill. A tag that is a control takes the focus ring; a selected one turns `colors.primary`
  * with a check; a removable one ends in a ×.
  */
 export function Tag(props: TagProps) {

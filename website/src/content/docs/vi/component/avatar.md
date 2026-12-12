@@ -126,7 +126,7 @@ Không có tên, một icon người trên nền `colors.muted` đứng thay; `p
 
 ### Chọn hồ sơ
 
-Màn hình "Ai đang xem?": mỗi hồ sơ là một focusable tròn phóng to và có viền khi focus, với avatar bên trong và tên bên dưới. `label` của focusable là tên người đó:
+Màn hình "Ai đang xem?": mỗi hồ sơ là một focusable tròn có viền khi focus, với avatar bên trong và tên bên dưới. `label` của focusable là tên người đó:
 
 <tv-preview name="component/avatar/profiles"></tv-preview>
 
@@ -142,14 +142,11 @@ function Profile(props: { name: string; src?: string; onPress: () => void }) {
         height={192}
         style={{
           radius: 96,
-          scale: 1,
           border: { width: 0, color: theme.colors.ring },
           $focus: {
-            scale: theme.focus.scale,
             border: { width: theme.focus.ringWidth, color: theme.colors.ring },
           },
         }}
-        transition={{ scale: { duration: theme.motion.duration } }}
       >
         <Avatar name={props.name} src={props.src} size="xl" />
       </Focusable>

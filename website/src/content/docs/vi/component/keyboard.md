@@ -337,9 +337,9 @@ Các bố cục opt-in nằm trong `@tvui-kit/component/keyboard/layouts`: `alph
 | --- | --- |
 | idle | Phím ký tự `colors.muted`, phím khác `colors.secondary`, chữ `colors.foreground`, góc `radius.sm`. |
 | active | Done, và Shift hoặc Caps lock khi bật: `colors.primary` với chữ `colors.primaryForeground`. |
-| `$focus` | `focus.scale` và viền `focus.ringWidth` màu `colors.ring`, chuyển động với `motion.duration` và `motion.easing`. |
+| `$focus` | Viền `focus.ringWidth` màu `colors.ring`. Không phóng to: kích thước giữ nguyên nên không có gì xung quanh dịch chuyển. Theme có `focus.scale` lớn hơn 1 sẽ làm nó to lên ([Theme](/components/theme)). |
 | outline idle | `variant="outline"`: không tô nền, viền 2 px `colors.border`, góc `radius.md`, chữ và icon `colors.foreground`. |
-| outline `$focus` | Nền và viền `colors.foreground`, chữ và icon `colors.background`, `focus.scale`. |
+| outline `$focus` | Nền và viền `colors.foreground`, chữ và icon `colors.background`; không phóng to trừ khi `focus.scale` của theme lớn hơn 1. |
 | `$disabled` | Độ mờ 40%. |
 
 ## Focus và phím remote

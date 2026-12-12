@@ -55,7 +55,7 @@ export const group = () => (
   </Box>
 );
 
-/** One profile of the picker: the avatar scales and rings on focus, its name below. */
+/** One profile of the picker: the avatar rings on focus, its name below. */
 function Profile(props: { name: string; src?: string; onPress: () => void }) {
   const theme = useTheme();
   return (
@@ -67,11 +67,9 @@ function Profile(props: { name: string; src?: string; onPress: () => void }) {
         height={192}
         style={{
           radius: 96,
-          scale: 1,
           border: { width: 0, color: theme.colors.ring },
-          $focus: { scale: theme.focus.scale, border: { width: theme.focus.ringWidth, color: theme.colors.ring } },
+          $focus: { border: { width: theme.focus.ringWidth, color: theme.colors.ring } },
         }}
-        transition={{ scale: { duration: theme.motion.duration, easing: theme.motion.easing } }}
       >
         <Avatar name={props.name} src={props.src} size="xl" border={{ width: 0, color: theme.colors.border }} />
       </Focusable>
@@ -104,9 +102,8 @@ export const profiles = () => {
               direction: "row",
               justify: "center",
               align: "center",
-              scale: 1,
               border: { width: 0, color: theme.colors.ring },
-              $focus: { scale: theme.focus.scale, border: { width: theme.focus.ringWidth, color: theme.colors.ring } },
+              $focus: { border: { width: theme.focus.ringWidth, color: theme.colors.ring } },
             }}
           >
             <Icon icon={plus} size={64} tone="muted" />

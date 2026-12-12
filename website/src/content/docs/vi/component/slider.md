@@ -220,7 +220,7 @@ Mọi prop của [Slider của base](/base/slider) trừ các prop giao diện, 
 | Trạng thái | Giao diện |
 | --- | --- |
 | bình thường | Rãnh `colors.muted`, phần đã chọn `colors.primary`, núm `colors.primaryForeground` với viền `colors.primary` dày 3 px. Nhãn `colors.mutedForeground`. |
-| có focus | Núm đang hoạt động to lên theo `focus.scale`, viền thành vòng focus dày `focus.ringWidth` màu `colors.ring` và tâm được tô; nhãn chuyển sang `colors.foreground`. |
+| có focus | Núm đang hoạt động giữ nguyên kích thước (chỉ to lên khi theme có `focus.scale` lớn hơn 1), viền thành vòng focus dày `focus.ringWidth` màu `colors.ring` và tâm được tô; nhãn chuyển sang `colors.foreground`. |
 | đang kéo | Núm đang được kéo trông như có focus. |
 | vô hiệu hóa | Độ mờ đục 40%. |
 

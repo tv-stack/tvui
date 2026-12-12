@@ -105,7 +105,7 @@ Every [base Pagination](/base/pagination#props) prop except `buttonStyle`, `butt
 | --- | --- |
 | page | `colors.foreground` number, no fill. |
 | current page | `colors.primary` fill, `primaryForeground` number; in `dots`, a wide `primary` dot. |
-| `$focus` | `colors.surface` fill (`primary` on the current page), the `focus.ringWidth` ring in `colors.ring` and `focus.scale`. |
+| `$focus` | `colors.surface` fill (`primary` on the current page), the `focus.ringWidth` ring in `colors.ring`. No scale: the size stays the same, so nothing around it moves. A theme with `focus.scale` above 1 makes it grow ([Theme](/components/theme)). |
 | `$disabled` | 40% opacity: Previous on the first page, Next on the last, every button with `disabled`. |
 
 The controls are drawn `<`, `>`, `|<` and `>|`, which every font has; `renderControl` draws your own.

@@ -48,7 +48,7 @@ export interface ThemeTokens {
   focus: {
     /** Width of the focus ring, in pixels. */
     ringWidth: number;
-    /** Scale applied to a focused control. */
+    /** Scale applied to a focused control. The kit's themes use 1 (no scale); set it above 1, such as 1.08, to make focused controls grow. */
     scale: number;
   };
   motion: {

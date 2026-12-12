@@ -11,7 +11,7 @@ const keyLook = (p: Palette): KeyboardLook => ({
   actionKeyColor: p.line,
   activeKeyColor: p.text,
   activeTextColor: p.stage,
-  focus: { scale: 1.1, border: { width: 4, color: p.accent } },
+  focus: { border: { width: 4, color: p.accent } },
 });
 
 export const usage = () => {
@@ -48,7 +48,7 @@ export const look = () => (
       activeKeyColor: "#a855f7ff",
       activeTextColor: "#ffffffff",
       textColor: "#e0e7ffff",
-      focus: { scale: 1.15, color: "#a855f7ff", border: { width: 0, color: "#a855f7ff" } },
+      focus: { color: "#a855f7ff", border: { width: 4, color: "#ffffffff" } },
     }}
   />
 );

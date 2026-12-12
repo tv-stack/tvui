@@ -45,7 +45,7 @@ const myTheme: ThemeTokens = {
     md: { fontSize: 30, lineHeight: 40 },
     lg: { fontSize: 40, lineHeight: 52 },
   },
-  focus: { ringWidth: 4, scale: 1.1 },
+  focus: { ringWidth: 4, scale: 1 },
   motion: { duration: 200, easing: "ease-out" },
 };
 
@@ -97,7 +97,7 @@ Tokens are semantic: components ask for a meaning such as `primary` or `surface`
 | `radius` | `sm`, `md`, `lg`, `full` | Corner radii in pixels. |
 | `spacing` | `xs`, `sm`, `md`, `lg`, `xl` | Gaps and padding in pixels. |
 | `typography` | `fontFamily`, `sm`, `md`, `lg` | Each size is a `TextStyleToken`: `{ fontSize, lineHeight }`. |
-| `focus` | `ringWidth`, `scale` | Ring width in pixels and the scale of a focused control. |
+| `focus` | `ringWidth`, `scale` | Ring width in pixels and the scale of a focused control: 1 for none (the kit's themes), above 1 to make focused controls grow. |
 | `motion` | `duration`, `easing`, `reduced` (optional) | Default transition: milliseconds and an [`Easing`](#easing). `reduced: true` asks every loading indicator for less motion (see [Host components](/base/host#motion)). |
 | `caret` (optional) | `blink` | The caret of every styled [Input](/components/input#caret-blink): milliseconds per blink phase, or `false` for a steady caret. Default 500. A field's own `caretBlink` wins. |
 
