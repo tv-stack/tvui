@@ -132,6 +132,17 @@ Một `Box` có thể nhận focus: Enter, hoặc một cú click bằng con tr�
 
 `Overlay` vẽ các con của nó phía trên toàn bộ ứng dụng theo tọa độ stage (`x`, `y`, `width`, `height`), và gọi `onPressOutside` khi có lần nhấn ở bất kỳ chỗ nào khác; `anchor` (một node) cho biết nó thuộc ứng dụng nào. Nó không vẽ gì khi adapter không có overlay. Các [menu chỉnh sửa](/base/input#menu-chuột-phải) của Input được vẽ trong đó.
 
+## Chuyển động
+
+Các hoạt ảnh lặp (một [Spinner](/base/spinner), nhịp nhấp nháy của [Skeleton](/base/skeleton), một [Shimmer](/base/shimmer), một [Progress](/base/progress) không xác định) chạy trên một đồng hồ cho mỗi adapter, dùng chung cho mọi vòng lặp trên màn hình và dừng khi không còn vòng lặp nào chạy. Hai dịch vụ tuỳ chọn của adapter cấp nhịp cho nó:
+
+| Dịch vụ | Mô tả |
+| --- | --- |
+| `frames(callback)` | Gọi `callback(time)` trước mỗi khung hình nền tảng vẽ, cho tới khi hàm được trả về được gọi. Không có nó, kit chạy các vòng lặp trên một bộ hẹn giờ 16 ms. |
+| `reducedMotion()` | Nền tảng có yêu cầu giảm chuyển động hay không. Khi đọc trong một scope reactive, nó theo kịp cài đặt ở những nơi adapter theo dõi được. Không có nó, chuyển động được bật. |
+
+`@tvui-kit/adapter-solidtv/motion` thêm cả hai: các animation frame của trình duyệt và media query `prefers-reduced-motion`. `useReducedMotion()` trả về một accessor có giá trị true khi adapter hoặc `motion.reduced` của theme được cung cấp yêu cầu giảm chuyển động; `createLoop(() => ({ period, running?, once? }))` trả về pha của một vòng lặp, từ 0 đến 1 (xem [Spinner](/base/spinner#vòng-lặp-của-riêng-bạn-trên-createloop)).
+
 ## Props riêng của adapter
 
 Adapter có thể nhận props của chính thư viện nó dùng thông qua declaration merging của TypeScript: khi đã import `@tvui-kit/adapter-solidtv`, một `Box` cũng nhận mọi node prop của @solidtv/solid (shader, effect, `flexBoundary`, hàm xử lý phím, v.v.) và chuyển thẳng chúng xuống. Những props này **không dùng chung được**: adapter khác sẽ bỏ qua chúng, hoặc kiểu dữ liệu của nó sẽ từ chối chúng. Đừng dùng chúng trong những component bạn muốn chạy ở mọi nơi.

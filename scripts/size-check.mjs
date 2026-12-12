@@ -1,5 +1,6 @@
-// Bundle-size check for the opt-in modules: the Input's features, and every component an app imports
-// on its own (Image, Icon, Avatar, Badge, Tag, Label) with the adapter's image extension. Each app in scripts/size is bundled the way an
+// Bundle-size check for the opt-in modules and components: the Input's features, and every component an
+// app imports on its own (Image, Icon, Avatar, Badge, Tag, Label, Alert, Empty, Progress, ...) with the
+// adapter's extensions. Each app in scripts/size is bundled the way an
 // app would be (rolldown, minified, the built packages' dist), and gzipped. Solid and the renderer
 // are left out (external): every app pays the same for them, and the check is about the kit.
 //
@@ -18,9 +19,10 @@ const dir = fileURLToPath(new URL("./size/", import.meta.url));
 const baselineFile = fileURLToPath(new URL("./size-baseline.json", import.meta.url));
 const write = process.argv.includes("--write");
 // Paths of the opt-in feature modules, in the packages' dist: the Input's features, the components a
-// plain Input app does not import, their core helpers, the icon set and the adapter's image module.
+// plain Input app does not import, their core helpers, the icon set, the loop clock and the adapter's
+// image and motion modules.
 const FEATURE =
-  /\/(input\/(context-menu|touch-menu|edit-menu|tokens)|edit-commands|text-tokens|image|icon|icons|avatar|badge|tag|label)\/|\/dist\/(icon|avatar|badge|highlight|image)\.js$/;
+  /\/(input\/(context-menu|touch-menu|edit-menu|tokens)|edit-commands|text-tokens|image|icon|icons|avatar|badge|tag|label|progress|spinner|skeleton|shimmer|motion|alert|empty)\/|\/dist\/(icon|avatar|badge|highlight|image)\.js$|\/(progress|loop|motion|feedback)\.js$/;
 // Growth of a plain app that still counts as noise: 1% of its baseline. The plain Input carries the
 // extension point itself (the `extensions` loop, the props an extension adds to the focusable, the
 // paste data argument, a caret blink that follows its prop); every feature lives in its own module.

@@ -19,6 +19,9 @@ export {
   extendAdapter,
   createToggle,
   createTextField,
+  createLoop,
+  useReducedMotion,
+  createProgress,
   type BoxProps,
   type BoxStyle,
   type BoxStyleSheet,
@@ -56,4 +59,7 @@ export {
   type TextSelection,
   type TextFormat,
   type NumberFormat,
+  type LoopOptions,
+  type ProgressState,
+  type ProgressStateProps,
 } from "@tvui-kit/base";

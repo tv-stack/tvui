@@ -435,6 +435,17 @@ export interface HostAdapter {
    * their fallback without it.
    */
   Image?: Component<HostImageProps>;
+  /**
+   * Calls `callback` before every frame the platform draws, with the time in milliseconds, until the
+   * returned function is called: the clock of looping animations (a spinner, a shimmer). Optional:
+   * without it, the kit steps them on a timer of its own.
+   */
+  frames?(callback: (time: number) => void): () => void;
+  /**
+   * Whether the platform asks for less motion (an accessibility setting). Read in a reactive scope,
+   * it follows the setting where the adapter can watch it. Optional: without it, motion is on.
+   */
+  reducedMotion?(): boolean;
 }
 
 /**

@@ -13,3 +13,6 @@ export * from "./icon";
 export * from "./avatar";
 export * from "./badge";
 export * from "./highlight";
+export * from "./feedback";
+export * from "./progress";
+export * from "./loop";
