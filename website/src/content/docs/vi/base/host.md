@@ -159,6 +159,20 @@ Các hoạt ảnh lặp (một [Spinner](/base/spinner), nhịp nhấp nháy c�
 
 `@tvui-kit/adapter-solidtv/motion` thêm cả hai: các animation frame của trình duyệt và media query `prefers-reduced-motion`. `useReducedMotion()` trả về một accessor có giá trị true khi adapter hoặc `motion.reduced` của theme được cung cấp yêu cầu giảm chuyển động; `createLoop(() => ({ period, running?, once? }))` trả về pha của một vòng lặp, từ 0 đến 1 (xem [Spinner](/base/spinner#vòng-lặp-của-riêng-bạn-trên-createloop)).
 
+## Cuộn
+
+`scroll` là một dịch vụ không bắt buộc của adapter, dành cho [Scroll Bar](/base/scroll-bar): cuộn một List theo vị trí thay vì theo focus. Các danh sách vẫn tự cuộn theo focus như trước.
+
+| Thành phần | Mô tả |
+| --- | --- |
+| `watch(node, orientation, onChange)` | Gọi `onChange({ content, viewport, offset })` ngay và mỗi khi số đo của danh sách thay đổi (mỗi khung hình nó di chuyển); trả về hàm để dừng. `viewport` là chiều dài của cha danh sách tính từ chỗ danh sách bắt đầu trong đó; `offset` là danh sách đã cuộn bao xa từ đó. |
+| `scrollTo(node, orientation, offset, smooth?)` | Di chuyển danh sách ở khung hình kế tiếp (offset cuối cùng được yêu cầu trong một khung hình sẽ thắng), chuyển động mượt với `smooth` trừ khi nền tảng yêu cầu giảm chuyển động. |
+| `wheel(node, orientation, onWheel)` | Chuyển con lăn và bàn di chuột phía trên viewport của danh sách cho `onWheel(delta, smooth)`: một delta tính bằng điểm ảnh stage dọc theo danh sách, và việc nó có phải một nấc con lăn hay không. Trả về `true` để nhận nó. Danh sách trong cùng dưới con trỏ nghe một cử chỉ trước và giữ nó. Một phím remote sau khi con trỏ đã cuộn sẽ đưa mục đang có focus trở lại tầm nhìn trước. |
+| `bar(node, orientation, input)` | Biến một node thành thanh cuộn cho con trỏ: `input.hover(over)`, `input.down(at)` (trả về `true` để nhận lần nhấn), `input.move(at)` và `input.up()`, tại một điểm dọc theo thanh. Cả hover lẫn lần nhấn đều không tới được thứ nằm bên dưới. |
+| `pointerActive()` | `true` khi chuột di chuyển hoặc con lăn quay, `false` trở lại sau một phím remote. Có tính phản ứng. |
+
+`@tvui-kit/adapter-solidtv/scroll` thêm nó: `createRendererWith([scroll])`.
+
 ## Props riêng của adapter
 
 Adapter có thể nhận props của chính thư viện nó dùng thông qua declaration merging của TypeScript: khi đã import `@tvui-kit/adapter-solidtv`, một `Box` cũng nhận mọi node prop của @solidtv/solid (shader, effect, `flexBoundary`, hàm xử lý phím, v.v.) và chuyển thẳng chúng xuống. Những props này **không dùng chung được**: adapter khác sẽ bỏ qua chúng, hoặc kiểu dữ liệu của nó sẽ từ chối chúng. Đừng dùng chúng trong những component bạn muốn chạy ở mọi nơi.

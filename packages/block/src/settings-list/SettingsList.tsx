@@ -1,5 +1,5 @@
-import { For, Match, Show, Switch as Branch, omit } from "solid-js";
-import { Box, Focusable, List, Switch, Text, useTheme, type HostKeyEvent, type ListProps, type OmitProps } from "@tvui-kit/component";
+import { For, Match, Show, Switch as Branch, createSignal, omit } from "solid-js";
+import { Box, Focusable, List, Switch, Text, useTheme, type HostKeyEvent, type HostNode, type ListProps, type OmitProps, type ScrollBarFeature } from "@tvui-kit/component";
 import { isBack, lineOf, rowStyle, textOf } from "../shared/style";
 
 interface SettingBase {
@@ -40,6 +40,11 @@ export interface SettingsListProps extends OmitProps<ListProps, "children" | "or
   onBack?: () => void;
   /** Default 1200. */
   width?: number;
+  /**
+   * A scroll bar along the list's right edge, for the pointer: `scrollBar()` from
+   * `@tvui-kit/component/scroll-bar`. Give the list a `height`: the rows scroll inside it. Default: none.
+   */
+  scrollBar?: ScrollBarFeature;
 }
 
 /** The value after (`step` 1) or before (`step` -1) `value` in `options`, wrapping around. */
@@ -55,7 +60,7 @@ export function cycle(options: readonly string[], value: string, step: 1 | -1): 
  */
 export function SettingsList(props: SettingsListProps) {
   const theme = useTheme();
-  const rest = omit(props, "items", "onBack", "width");
+  const rest = omit(props, "items", "onBack", "width", "scrollBar", "ref", "x", "y");
   const width = () => props.width ?? 1200;
   const rowHeight = (item: SettingsItem) =>
     item.description && item.kind !== "toggle" ? lineOf(theme, "md") + lineOf(theme, "sm") + 2 * theme.spacing.sm : lineOf(theme, "md") + 2 * theme.spacing.sm;
@@ -79,8 +84,14 @@ export function SettingsList(props: SettingsListProps) {
   );
   const rowStyleOf = (item: SettingsItem) =>
     rowStyle(theme, { direction: "row", align: "center", justify: "space-between", padding: [0, theme.spacing.md], height: rowHeight(item) });
-  return (
-    <List gap={theme.spacing.xs} scroll="auto" width={width()} {...rest} orientation="vertical">
+  // The list, for a scroll bar to follow.
+  const [list, setList] = createSignal<HostNode | undefined>(undefined, { ownedWrite: true });
+  const ref = (node: HostNode) => {
+    setList(node);
+    if (typeof props.ref === "function") (props.ref as (node: HostNode) => void)(node);
+  };
+  const rows = (x: number | undefined, y: number | undefined) => (
+    <List gap={theme.spacing.xs} scroll="auto" width={width()} {...rest} x={x} y={y} ref={ref} orientation="vertical">
       <For each={props.items}>
         {(item) => (
           <Branch>
@@ -141,6 +152,28 @@ export function SettingsList(props: SettingsListProps) {
         )}
       </For>
     </List>
+  );
+  // With a scroll bar, a box of the list's size holds the list and the bar, over the list's right edge.
+  return (
+    <Show when={props.scrollBar} fallback={rows(props.x, props.y)}>
+      {(feature) => (
+        <Box x={props.x} y={props.y} width={width()} height={props.height}>
+          {rows(0, 0)}
+          {feature()({
+            target: list,
+            orientation: "vertical",
+            x: 0,
+            y: 0,
+            get width() {
+              return width();
+            },
+            get height() {
+              return props.height;
+            },
+          })}
+        </Box>
+      )}
+    </Show>
   );
 }
 

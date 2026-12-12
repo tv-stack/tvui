@@ -1,0 +1,300 @@
+import { Show, createContext, createEffect, createSignal, omit, onCleanup, untrack, useContext, type Element } from "solid-js";
+import {
+  canScroll,
+  dragScroll,
+  pageScroll,
+  scrollBarVisible,
+  thumbGeometry,
+  trackPressDirection,
+  wheelScroll,
+  type ScrollBarShow,
+  type ScrollMetrics,
+} from "@tvui-kit/core/scroll-bar";
+import type { Orientation } from "@tvui-kit/core";
+import { Box, useHost, type BoxProps, type BoxStyle, type HostNode, type Motion, type OmitProps } from "../host";
+import type { ScrollBarFeature, ScrollBarSlot } from "../list";
+import { useReducedMotion } from "../motion";
+
+export type { ScrollBarShow, ScrollMetrics } from "@tvui-kit/core/scroll-bar";
+
+const ScrollBarsContext = createContext<() => boolean>(() => true);
+
+export interface ScrollBarProviderProps {
+  /** Whether the scroll bars below are drawn. Off, they draw nothing and the wheel still scrolls. Default `true`. */
+  enabled?: boolean;
+  children?: Element;
+}
+
+/**
+ * The app-wide switch of the scroll bars: every bar below it is drawn only while `enabled` is on,
+ * and it follows a change at once (a "Show scroll bars" setting). Off, the wheel and the trackpad
+ * still scroll; only the bars are gone.
+ */
+export function ScrollBarProvider(props: ScrollBarProviderProps): Element {
+  return <ScrollBarsContext value={() => props.enabled !== false}>{props.children}</ScrollBarsContext>;
+}
+
+export interface ScrollBarProps extends OmitProps<BoxProps, "children" | "direction"> {
+  /**
+   * The container it follows and scrolls: a List's node, from its `ref`. A function is read in a
+   * reactive scope, so the bar can be drawn before the list mounts (`target={list}` with
+   * `const [list, setList] = createSignal<HostNode>()` and `ref={setList}` on the List).
+   */
+  target: HostNode | (() => HostNode | undefined) | undefined;
+  /** `vertical` for a list that scrolls up and down, `horizontal` for a row. Read once. Default `vertical`. */
+  orientation?: Orientation;
+  /**
+   * When it shows: `pointer` while the pointer is in use (a mouse moved, a wheel turned) and never
+   * after a remote key; `scroll` while the content moves and while the pointer is over it; `always`.
+   * `never` draws nothing, and the wheel still scrolls. Never when everything fits. Default `pointer`.
+   */
+  show?: ScrollBarShow;
+  /** How long, in milliseconds, the bar stays after the content stops moving, with `show="scroll"`. Default 1000. */
+  hideDelay?: number;
+  /** Thickness of the drawn track and thumb at rest. Default 8. */
+  thickness?: number;
+  /** Thickness while the pointer is over the bar or drags it; also the bar's width (or height) for the pointer. Default 16. */
+  hoverThickness?: number;
+  /** The shortest the thumb gets on a very long content. Default 48. */
+  minThumb?: number;
+  /** Look of the track. */
+  track?: BoxStyle;
+  /** Look of the thumb. */
+  thumb?: BoxStyle;
+  /** Look of the thumb while the pointer is over the bar or drags it, over `thumb`. */
+  thumbActive?: BoxStyle;
+  /** How the bar fades and grows. Default 150 ms, ease-out; none while motion is reduced. */
+  motion?: Motion;
+  /**
+   * The wheel and the trackpad scroll the container while the pointer is over it, by pixels: a
+   * wheel's notch eases, a trackpad's swipe follows the fingers. Read once. Default `true`.
+   */
+  wheel?: boolean;
+  /** Called with the offset the bar scrolled the container to (a drag, a press on the track, the wheel). */
+  onScroll?: (offset: number) => void;
+}
+
+/**
+ * An unstyled scroll bar for a List: a track along the list's viewport and a thumb as long as the
+ * share of the content that shows, as far along as the list has scrolled. The pointer drags the
+ * thumb, a press on the track pages, and the wheel scrolls the list; hovering the bar thickens it.
+ * It takes no focus and says nothing: the remote scrolls the list by moving focus, as before. It
+ * needs the adapter's `scroll` (under @tvui-kit/adapter-solidtv, its `scroll` extension); without
+ * it, it draws nothing.
+ */
+export function ScrollBar(props: ScrollBarProps): Element {
+  const host = useHost();
+  const scroll = host.scroll;
+  if (!scroll) return null;
+  const rest = omit(
+    props,
+    "target",
+    "orientation",
+    "show",
+    "hideDelay",
+    "thickness",
+    "hoverThickness",
+    "minThumb",
+    "track",
+    "thumb",
+    "thumbActive",
+    "motion",
+    "wheel",
+    "onScroll",
+    "width",
+    "height",
+    "ref",
+  );
+  const vertical = untrack(() => props.orientation !== "horizontal");
+  const orientation: Orientation = vertical ? "vertical" : "horizontal";
+  const reduced = useReducedMotion();
+  const enabled = useContext(ScrollBarsContext);
+  // Drawn at all: on by the app's switch and not `never`. Off, the bar takes no pointer either.
+  const on = () => enabled() && props.show !== "never";
+  const node = () => (typeof props.target === "function" ? (props.target as () => HostNode | undefined)() : props.target);
+
+  // Written from the adapter's callbacks, which may run inside the effect that starts them.
+  const own = { ownedWrite: true };
+  const [metrics, setMetrics] = createSignal<ScrollMetrics>({ content: 0, viewport: 0, offset: 0 }, own);
+  const [hovered, setHovered] = createSignal(false, own);
+  const [dragging, setDragging] = createSignal(false, own);
+  const [moving, setMoving] = createSignal(false, own);
+  let still: ReturnType<typeof setTimeout> | undefined;
+  onCleanup(() => clearTimeout(still));
+
+  const thickness = () => props.thickness ?? 8;
+  const hoverThickness = () => Math.max(thickness(), props.hoverThickness ?? 16);
+  const minThumb = () => props.minThumb ?? 48;
+  // Along the bar: its own length, else the viewport's. Across: room for the thick bar.
+  const along = () => (vertical ? props.height : props.width) ?? metrics().viewport;
+  const across = () => (vertical ? props.width : props.height) ?? hoverThickness();
+  const thumb = () => thumbGeometry(metrics(), along(), minThumb());
+  const active = () => hovered() || dragging();
+  const drawn = () => (active() ? hoverThickness() : thickness());
+  const visible = () =>
+    scrollBarVisible({
+      show: props.show ?? "pointer",
+      scrollable: canScroll(metrics()),
+      pointer: scroll.pointerActive(),
+      scrolling: moving() || dragging(),
+      hovered: hovered(),
+    });
+
+  // Where the last scroll the bar asked for is going: the wheel adds to it while the list is on its
+  // way (an eased notch, a burst of trackpad events in one frame), and forgets it once it gets there.
+  let aim: number | undefined;
+  const to = (offset: number, smooth = false) => {
+    const target = node();
+    if (!target) return;
+    aim = offset;
+    scroll.scrollTo(target, orientation, offset, smooth && !reduced());
+    props.onScroll?.(offset);
+  };
+
+  createEffect(node, (target) => {
+    if (!target) return;
+    return scroll.watch(target, orientation, (next) => {
+      const moved = Math.abs(next.offset - untrack(metrics).offset) >= 0.5;
+      if (aim !== undefined && Math.abs(next.offset - aim) < 0.5) aim = undefined;
+      setMetrics(next);
+      if (!moved) return;
+      setMoving(true);
+      clearTimeout(still);
+      still = setTimeout(() => setMoving(false), props.hideDelay ?? 1000);
+    });
+  });
+
+  if (untrack(() => props.wheel !== false)) {
+    createEffect(node, (target) => {
+      if (!target) return;
+      return scroll.wheel(target, orientation, (delta, smooth) => {
+        const m = untrack(metrics);
+        const next = wheelScroll(aim === undefined ? m : { ...m, offset: aim }, delta);
+        if (next === null) return false;
+        to(next, smooth);
+        return true;
+      });
+    });
+  }
+
+  // A drag holds the offset and the point it started from.
+  let drag: { offset: number; at: number } | undefined;
+  const [bar, setBar] = createSignal<HostNode | undefined>(undefined, own);
+  createEffect(() => (on() ? bar() : undefined), (b) => {
+    if (!b) return;
+    return scroll.bar(b, orientation, {
+      hover: (over) => setHovered(over),
+      down: (at) => {
+        if (!untrack(visible)) return false;
+        const m = untrack(metrics);
+        const direction = trackPressDirection(untrack(thumb), at);
+        const offset = direction !== 0 ? pageScroll(m, direction) : m.offset;
+        if (direction !== 0) to(offset, true);
+        drag = { offset, at };
+        setDragging(true);
+        return true;
+      },
+      move: (at) => {
+        if (!drag) return;
+        to(dragScroll(untrack(metrics), drag.offset, at - drag.at, untrack(along), untrack(minThumb)));
+      },
+      up: () => {
+        drag = undefined;
+        setDragging(false);
+      },
+    });
+  });
+
+  const transition = (): BoxProps["transition"] => {
+    if (reduced()) return undefined;
+    const motion = props.motion ?? { duration: 150, easing: "ease-out" };
+    return vertical ? { alpha: motion, width: motion, x: motion } : { alpha: motion, height: motion, y: motion };
+  };
+  // The drawn track and thumb hug the far edge: the right of a vertical bar, the bottom of a row's.
+  const edge = () => across() - drawn();
+  const radius = () => drawn() / 2;
+  const ref = (n: HostNode) => {
+    setBar(n);
+    if (typeof props.ref === "function") (props.ref as (n: HostNode) => void)(n);
+  };
+
+  return (
+    <Show when={on()}>
+      <Box {...rest} ref={ref} width={vertical ? across() : along()} height={vertical ? along() : across()} alpha={visible() ? 1 : 0} transition={transition()}>
+        <Box
+          style={props.track}
+          x={vertical ? edge() : 0}
+          y={vertical ? 0 : edge()}
+          width={vertical ? drawn() : along()}
+          height={vertical ? along() : drawn()}
+          radius={props.track?.radius ?? radius()}
+          transition={transition()}
+        />
+        <Box
+          style={active() ? { ...props.thumb, ...props.thumbActive } : props.thumb}
+          x={vertical ? edge() : thumb().start}
+          y={vertical ? thumb().start : edge()}
+          width={vertical ? drawn() : thumb().length}
+          height={vertical ? thumb().length : drawn()}
+          radius={props.thumb?.radius ?? radius()}
+          transition={transition()}
+        />
+      </Box>
+    </Show>
+  );
+}
+
+/** Props of the bar a {@link scrollBar} feature draws: everything but what the container supplies. */
+export type ScrollBarOptions = OmitProps<ScrollBarProps, "target" | "orientation" | "x" | "y" | "width" | "height"> & {
+  /**
+   * `inside` draws the bar over the viewport's far edge (the right of a vertical list, the bottom of
+   * a row); `outside` just past it. Default `inside` for a vertical list, `outside` for a row, so a
+   * rail's bar sits under its cards.
+   */
+  placement?: "inside" | "outside";
+  /**
+   * Draw a bar on a row (a rail) too. Default `false`: a row draws none, and the wheel with Shift, a
+   * sideways swipe and the remote still scroll it. A vertical list's bar follows `show`.
+   */
+  horizontal?: boolean;
+};
+
+/** What a {@link scrollBar} feature's bar shows: `never` on a row unless `horizontal` asks for it. */
+export function scrollBarShow(slot: ScrollBarSlot, options: ScrollBarOptions): ScrollBarShow | undefined {
+  return slot.orientation === "horizontal" && !options.horizontal ? "never" : options.show;
+}
+
+/** Where a bar of `across` thickness sits in a container's slot, and its size. */
+export function scrollBarRect(slot: ScrollBarSlot, across: number, placement?: "inside" | "outside") {
+  const vertical = slot.orientation === "vertical";
+  const inside = (placement ?? (vertical ? "inside" : "outside")) === "inside";
+  return vertical
+    ? { x: slot.x + (slot.width ?? 0) - (inside ? across : 0), y: slot.y, width: across, height: slot.height }
+    : { x: slot.x, y: slot.y + (slot.height ?? 0) - (inside ? across : 0), width: slot.width, height: across };
+}
+
+/**
+ * A scroll bar for a block's List, for its `scrollBar` prop: `<CardGrid scrollBar={scrollBar({ thumb })} />`.
+ * A row (a rail) gets the wheel and no bar, unless `horizontal` is on.
+ * Unstyled: give it a look (`track`, `thumb`, `thumbActive`), or use the themed one from
+ * `@tvui-kit/component/scroll-bar`.
+ */
+export function scrollBar(options: ScrollBarOptions = {}): ScrollBarFeature {
+  const rest = omit(options, "placement", "horizontal", "show");
+  return (slot) => {
+    const across = () => Math.max(options.thickness ?? 8, options.hoverThickness ?? 16);
+    const rect = () => scrollBarRect(slot, across(), options.placement);
+    return (
+      <ScrollBar
+        {...rest}
+        show={scrollBarShow(slot, options)}
+        target={slot.target}
+        orientation={slot.orientation}
+        x={rect().x}
+        y={rect().y}
+        width={rect().width}
+        height={rect().height}
+      />
+    );
+  };
+}

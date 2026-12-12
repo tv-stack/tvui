@@ -47,7 +47,8 @@ export function cardLabel(item: CardItem): string {
 export function cardHeight(theme: ReturnType<typeof useTheme>, variant: CardVariant = "poster", width?: number, showText = variant === "landscape"): number {
   const art = cardSize(variant, width).height;
   if (!showText) return art;
-  return art + theme.spacing.xs + textOf(theme, "sm").lineHeight! * 2;
+  // The artwork, the title and the subtitle, with the card's gap between each.
+  return art + 2 * theme.spacing.xs + textOf(theme, "sm").lineHeight! * 2;
 }
 
 /**

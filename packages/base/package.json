@@ -53,6 +53,10 @@
     "./keyboard/icons": {
       "types": "./dist/keyboard/icons/index.d.ts",
       "import": "./dist/keyboard/icons/index.js"
+    },
+    "./scroll-bar": {
+      "types": "./dist/scroll-bar/index.d.ts",
+      "import": "./dist/scroll-bar/index.js"
     }
   },
   "scripts": {

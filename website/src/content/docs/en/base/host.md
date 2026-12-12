@@ -159,6 +159,20 @@ Looping animations (a [Spinner](/base/spinner), a [Skeleton](/base/skeleton)'s p
 
 `@tvui-kit/adapter-solidtv/motion` adds both: the browser's animation frames and the `prefers-reduced-motion` media query. `useReducedMotion()` returns an accessor that is true when the adapter or the provided theme's `motion.reduced` asks for less motion; `createLoop(() => ({ period, running?, once? }))` returns a loop's phase, from 0 to 1 (see [Spinner](/base/spinner#a-loop-of-your-own-on-createloop)).
 
+## Scrolling
+
+`scroll` is an optional adapter service for [Scroll Bar](/base/scroll-bar): scrolling a List by its position rather than by focus. Lists still scroll by focus on their own.
+
+| Member | Description |
+| --- | --- |
+| `watch(node, orientation, onChange)` | Calls `onChange({ content, viewport, offset })` now and whenever the list's metrics change (each frame it moves); returns the function that stops. `viewport` is the list's parent's length from where the list starts in it; `offset` how far it has scrolled from there. |
+| `scrollTo(node, orientation, offset, smooth?)` | Moves the list on the next frame (the last offset asked for in a frame wins), eased with `smooth` unless the platform asks for less motion. |
+| `wheel(node, orientation, onWheel)` | Hands the wheel and the trackpad over the list's viewport to `onWheel(delta, smooth)`, a delta in stage pixels along the list and whether it is a wheel's notch. Return `true` to take it. The innermost list under the pointer hears a gesture first and keeps it. A remote key after the pointer scrolled first brings the focused item back into view. |
+| `bar(node, orientation, input)` | Makes a node a bar for the pointer: `input.hover(over)`, `input.down(at)` (return `true` to take the press), `input.move(at)` and `input.up()`, at a point along the bar. Neither hover nor a press reaches what is under it. |
+| `pointerActive()` | `true` once a mouse moves or a wheel turns, `false` again after a remote key. Reactive. |
+
+`@tvui-kit/adapter-solidtv/scroll` adds it: `createRendererWith([scroll])`.
+
 ## Adapter-only props
 
 An adapter may accept props of its own library through TypeScript declaration merging: with `@tvui-kit/adapter-solidtv` imported, a `Box` also takes every @solidtv/solid node prop (shaders, effects, `flexBoundary`, key handlers and so on) and passes it straight through. Such props are **not portable**: another adapter ignores them, or its types reject them. Keep them out of components you want to run everywhere.

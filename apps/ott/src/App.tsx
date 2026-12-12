@@ -9,6 +9,9 @@ import { Search } from "./screens/Search";
 import { Settings } from "./screens/Settings";
 import { Message } from "./screens/Message";
 import { Profiles } from "./screens/Profiles";
+import { stage } from "./desktop";
+import { ScrollBarProvider } from "@tvui-kit/component/scroll-bar";
+import { showScrollBars } from "./state";
 
 function Screen(props: { route: Route }) {
   const r = props.route;
@@ -43,11 +46,13 @@ export function App() {
   const goBack = () => runWithOwner(null, back);
   return (
     <ThemeProvider theme={darkTheme}>
-      <Box width={1920} height={1080} color={darkTheme.colors.background} onBack={goBack} onEscape={goBack}>
-        <Show when={route()} keyed>
-          {(r) => <Screen route={r} />}
-        </Show>
-      </Box>
+      <ScrollBarProvider enabled={showScrollBars()}>
+        <Box width={stage.width} height={stage.height} color={darkTheme.colors.background} onBack={goBack} onEscape={goBack}>
+          <Show when={route()} keyed>
+            {(r) => <Screen route={r} />}
+          </Show>
+        </Box>
+      </ScrollBarProvider>
     </ThemeProvider>
   );
 }

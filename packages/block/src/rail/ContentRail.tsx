@@ -1,5 +1,5 @@
-import { For, Show, omit, type Accessor, type Element } from "solid-js";
-import { Box, List, Text, useTheme, type ListProps, type OmitProps } from "@tvui-kit/component";
+import { For, Show, createSignal, omit, type Accessor, type Element } from "solid-js";
+import { Box, List, Text, useTheme, type HostNode, type ListProps, type OmitProps, type ScrollBarFeature } from "@tvui-kit/component";
 import { Card, cardHeight, type CardItem, type CardVariant } from "../card";
 import { lineOf, textOf } from "../shared/style";
 
@@ -21,6 +21,11 @@ export interface ContentRailProps<T extends CardItem = CardItem> extends OmitPro
   renderItem?: (item: T, index: Accessor<number>) => Element;
   /** Height of the row of cards, with `renderItem`. Default: the card's full height. */
   height?: number;
+  /**
+   * A scroll bar under the cards, for the pointer: `scrollBar()` from `@tvui-kit/component/scroll-bar`.
+   * Give the rail a `width`: the bar spans it. Default: none.
+   */
+  scrollBar?: ScrollBarFeature;
 }
 
 /**
@@ -29,11 +34,17 @@ export interface ContentRailProps<T extends CardItem = CardItem> extends OmitPro
  */
 export function ContentRail<T extends CardItem = CardItem>(props: ContentRailProps<T>) {
   const theme = useTheme();
-  const rest = omit(props, "title", "items", "variant", "cardWidth", "showText", "onSelect", "onFocusItem", "renderItem", "height", "width", "x", "y");
+  const rest = omit(props, "title", "items", "variant", "cardWidth", "showText", "onSelect", "onFocusItem", "renderItem", "height", "width", "x", "y", "scrollBar", "ref");
   const rowHeight = () => props.height ?? cardHeight(theme, props.variant, props.cardWidth, props.showText);
   const titleHeight = () => (props.title ? lineOf(theme, "md") + theme.spacing.xs : 0);
-  return (
-    <Box direction="column" gap={theme.spacing.xs} x={props.x} y={props.y} width={props.width} height={titleHeight() + rowHeight()}>
+  // The row, for a scroll bar to follow.
+  const [row, setRow] = createSignal<HostNode | undefined>(undefined, { ownedWrite: true });
+  const ref = (node: HostNode) => {
+    setRow(node);
+    if (typeof props.ref === "function") (props.ref as (node: HostNode) => void)(node);
+  };
+  const rail = (x: number | undefined, y: number | undefined) => (
+    <Box direction="column" gap={theme.spacing.xs} x={x} y={y} width={props.width} height={titleHeight() + rowHeight()}>
       <Show when={props.title}>
         <Text {...textOf(theme, "md")}>{props.title}</Text>
       </Show>
@@ -42,6 +53,7 @@ export function ContentRail<T extends CardItem = CardItem>(props: ContentRailPro
         height={rowHeight()}
         scroll="auto"
         {...rest}
+        ref={ref}
         orientation="horizontal"
       >
         <For each={props.items}>
@@ -62,5 +74,29 @@ export function ContentRail<T extends CardItem = CardItem>(props: ContentRailPro
         </For>
       </List>
     </Box>
+  );
+  // With a scroll bar, a box holds the rail and the bar, which sits under the cards.
+  return (
+    <Show when={props.scrollBar} fallback={rail(props.x, props.y)}>
+      {(feature) => (
+        <Box x={props.x} y={props.y} width={props.width} height={titleHeight() + rowHeight()}>
+          {rail(0, 0)}
+          {feature()({
+            target: row,
+            orientation: "horizontal",
+            x: 0,
+            get y() {
+              return titleHeight();
+            },
+            get width() {
+              return props.width;
+            },
+            get height() {
+              return rowHeight();
+            },
+          })}
+        </Box>
+      )}
+    </Show>
   );
 }

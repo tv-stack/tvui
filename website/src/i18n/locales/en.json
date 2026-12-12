@@ -101,7 +101,7 @@
     "remoteType": "On Search, typing letters fills the query.",
     "mouse": "Mouse or trackpad",
     "mouseHover": "Pointing at something focuses it; a click presses it.",
-    "mouseWheel": "The wheel scrolls the page, then the rows of titles.",
+    "mouseWheel": "The wheel and the trackpad scroll the screen and the rows of titles by pixels, inside the app; on a desktop, scroll bars show while the mouse is in use.",
     "mouseSeek": "In the player, click or drag the timeline to seek.",
     "mouseBack": "The browser's Back and Forward buttons move between screens.",
     "note": "Titles, people and stories are made up; the pictures are free photos from Lorem Picsum. Nothing is really streamed.",

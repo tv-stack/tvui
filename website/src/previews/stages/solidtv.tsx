@@ -13,6 +13,7 @@ import { overlay } from "@tvui-kit/adapter-solidtv/overlay";
 import { focusScope } from "@tvui-kit/adapter-solidtv/focus-scope";
 import { pasteFiles } from "@tvui-kit/adapter-solidtv/paste-files";
 import { rightClick } from "@tvui-kit/adapter-solidtv/right-click";
+import { scroll } from "@tvui-kit/adapter-solidtv/scroll";
 import { usePointer } from "@tvui-kit/component";
 import { Frame, type StageFactory } from "../frame";
 
@@ -24,8 +25,8 @@ export const start: StageFactory = async ({ Preview, theme, target }) => {
   Config.fontSettings.color = theme.colors.foreground;
 
   // The Input pages show the opt-in menus and file paste, the overlay pages dialogs, popovers and
-  // notifications, the media pages images and icons: the extensions they need from the adapter.
-  const { render, renderer } = createRendererWith([overlay, focusScope, rightClick, hover, clipboard, pasteFiles, image], undefined, target);
+  // notifications, the media pages images and icons, the Scroll Bar pages scrolling: the extensions they need from the adapter.
+  const { render, renderer } = createRendererWith([overlay, focusScope, rightClick, hover, clipboard, pasteFiles, image, scroll], undefined, target);
   // borderRadius, border and shadow draw through these shader types, as an app registers them at startup.
   registerDefaultShaders(renderer as Parameters<typeof registerDefaultShaders>[0]);
 

@@ -35,6 +35,7 @@ import a feature ships none of its code.** The size check in `scripts/size-check
 | Data a component takes as a prop (keyboard layouts) | A core subpath folder with one module per item, re-exported by base and component subpaths; the component's default data stays in its core module. | `@tvui-kit/core/keyboard-layouts`, `@tvui-kit/base/keyboard/layouts`, `@tvui-kit/component/keyboard/layouts` |
 | Drawing a component needs only for some data (key icons) | A subpath plug-in passed as a prop, or carried by the data itself (a base-level wrapper of the core data adds it); the core data stays plain. | `@tvui-kit/base/keyboard/icons`: `keyIcon`, `withKeyIcons(layout)`; `alphanumericGridLayout` of `@tvui-kit/base/keyboard/layouts` |
 | Core logic only an opt-in feature uses            | A core subpath folder.                                                                                                                | `@tvui-kit/core/edit-commands`, `@tvui-kit/core/text-tokens`, `@tvui-kit/core/grid-edit`                        |
+| A feature many components take (a scroll bar)    | Core, base and component subpaths; the components take a factory's result through a type-only prop (`ScrollBarFeature` in `packages/base/src/list/List.tsx`) and render the plain structure without it. It needs an adapter extension too. | `@tvui-kit/component/scroll-bar`: `<CardGrid scrollBar={scrollBar()} />` (a row draws a bar only with `horizontal: true`), `<ScrollBarProvider enabled>` as the runtime switch, with `createRendererWith([scroll])` |
 | An adapter capability (overlays, images, hover)   | An optional member of `HostAdapter` (`packages/base/src/host/types.ts`), added by a `HostAdapterExtension` in its own adapter module. | `packages/adapter-solidtv/src/image.tsx`, installed with `createRendererWith([image])`                          |
 
 Rules for each shape:
@@ -99,6 +100,9 @@ When you add an optional feature:
    Icon code (`base/dist/icon`, `core/dist/icons`, `keyboard/icons`) may appear only in a keyboard
    app named for icons (`keyboard-grid`, `keyboard-all-layouts`: `ICON_CODE`), so `keyboard.tsx` and
    `keyboard-vietnamese.tsx` prove a keyboard with no icon layout ships no icon code.
+   Scroll Bar code (`scroll-bar` modules and the adapter's `scroll.js`) is in `FEATURE`; in a block
+   app it may appear only in one named `block-<name>-scroll-bar.tsx` (`SCROLL_BAR_CODE`), so
+   `block-rail.tsx` proves a rail without a bar ships none of it.
 
 4. If a plain app grows on purpose (the extension point itself got a new prop), record the new
    baseline with `node scripts/size-check.mjs --write`, commit `scripts/size-baseline.json`, and say

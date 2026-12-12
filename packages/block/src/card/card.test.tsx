@@ -10,7 +10,8 @@ test("sizes: posters are 2:3, landscape cards 16:9", () => {
   expect(cardSize("poster")).toEqual({ width: 240, height: 360 });
   expect(cardSize("landscape", 320)).toEqual({ width: 320, height: 180 });
   expect(cardHeight(darkTheme, "poster")).toBe(360);
-  expect(cardHeight(darkTheme, "landscape")).toBe(225 + darkTheme.spacing.xs + 2 * darkTheme.typography.sm.lineHeight);
+  // The artwork, the title and the subtitle, with a gap between each.
+  expect(cardHeight(darkTheme, "landscape")).toBe(225 + 2 * darkTheme.spacing.xs + 2 * darkTheme.typography.sm.lineHeight);
 });
 
 test("a theme with focus.scale above 1 makes the focused card grow", async () => {

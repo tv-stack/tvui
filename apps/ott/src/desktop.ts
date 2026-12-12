@@ -1,25 +1,37 @@
-// The demo on a desktop browser: the page scrolls like a website, and the mouse and the keys share
-// one focus.
+// The app in a desktop browser: it fills the window like a native app, and the mouse and the keys
+// share one focus.
 //
-// - The stage is drawn at the page's width (1920 stage pixels scaled to it), so on a window less wide
-//   than 16:9 it is taller than the window: the page then has a normal scrollbar and scrolls natively.
+// - The document never scrolls. The stage is scaled to fit the window (1920x1080 or more stage
+//   pixels: the side the window has to spare grows the stage), and the canvas covers the window
+//   exactly from its top left corner. Everything scrolls inside the canvas: the screen, the rails and
+//   the grids have scroll bars of their own (see ./scrollbars).
 // - Two input modes. Moving the mouse switches to pointer mode: the cursor shows, and hovering a
 //   control focuses it (the kit's usePointer). An arrow key, Enter or Back switches to key mode: the
-//   cursor hides, and the page scrolls to keep the focused control in view.
-// - The wheel and the trackpad scroll the page first, like any page; once the page is at its end in
-//   that direction (or cannot scroll), they step the lists and rails under the focus instead
-//   (usePointer maps them to the arrow keys).
-import { createEffect } from "solid-js";
-import { Config, activeElement, type ElementNode } from "@solidtv/solid";
+//   cursor hides.
+// - The wheel and the trackpad never reach the browser: they scroll what has a scroll bar under the
+//   pointer, and step the other lists under the focus (usePointer maps them to the arrow keys).
+//   Ctrl and the wheel, or a pinch, still zoom the page; the stage then starts again at the new size.
 
 export type InputMode = "key" | "pointer";
 
 const KEYS = /^(Arrow|Enter$|Escape$|Backspace$|Back$|GoBack$)/;
 
-/** The stage scale for the page's width (without its scrollbar). */
-export const stageRatio = () => document.documentElement.clientWidth / 1920;
+// The user agents of TVs and set-top boxes: a mouse there is a pointer remote, not a desktop.
+const TV = /Web0S|webOS|Tizen|SMART-TV|SmartTV|HbbTV|VIDAA|AFT[A-Z]|CrKey|Android TV/i;
 
-export function setupDesktop(canvasHost: HTMLElement): void {
+/** A desktop browser: a fine pointer that hovers, on something that is not a TV. */
+export const isDesktop = () =>
+  typeof navigator !== "undefined" && !TV.test(navigator.userAgent) && typeof matchMedia === "function" && matchMedia("(hover: hover) and (pointer: fine)").matches;
+
+const ratio = Math.min(innerWidth / 1920, innerHeight / 1080);
+
+/**
+ * The stage, fixed until the window changes size: its scale (CSS pixels per stage pixel) and its size
+ * in stage pixels, at least 1920x1080, which covers the window exactly.
+ */
+export const stage = { ratio, width: innerWidth / ratio, height: innerHeight / ratio };
+
+export function setupDesktop(): void {
   let mode: InputMode = "key";
   const setMode = (next: InputMode) => {
     if (mode === next) return;
@@ -32,49 +44,24 @@ export function setupDesktop(canvasHost: HTMLElement): void {
   // Real keys only: usePointer turns the wheel into synthetic arrow keys, which stay in pointer mode.
   addEventListener("keydown", (e) => e.isTrusted && KEYS.test(e.key) && setMode("key"), { capture: true });
 
-  // Before usePointer's own wheel listener (on window, bubbling): let the page take the wheel while
-  // it can still scroll that way, and stop it there so it does not also step a list.
+  // The wheel belongs to the canvas: no page scroll, no rubber band, no swipe back. Ctrl (a pinch on a
+  // trackpad) still zooms.
   addEventListener(
     "wheel",
     (e) => {
       setMode("pointer");
-      const page = document.scrollingElement ?? document.documentElement;
-      const vertical = Math.abs(e.deltaY) >= Math.abs(e.deltaX);
-      const delta = vertical ? e.deltaY : e.deltaX;
-      const position = vertical ? page.scrollTop : page.scrollLeft;
-      const room = vertical ? page.scrollHeight - page.clientHeight : page.scrollWidth - page.clientWidth;
-      const canScroll = delta > 0 ? position < room - 1 : position > 0;
-      if (canScroll) e.stopImmediatePropagation();
+      if (!e.ctrlKey) e.preventDefault();
     },
-    { capture: true, passive: true },
+    { capture: true, passive: false },
   );
 
-  // Key mode: keep the focused control in view, once the list it is in has scrolled into place.
-  let pending: ReturnType<typeof setTimeout> | undefined;
-  createEffect(activeElement, (node) => {
-    if (!node || mode !== "key") return;
-    clearTimeout(pending);
-    pending = setTimeout(() => reveal(node, canvasHost), Config.animationSettings?.duration ?? 250);
-  });
-
-  // The stage scale is fixed when the renderer starts: start again at the new size.
-  let width = document.documentElement.clientWidth;
+  // The stage scale is fixed when the renderer starts: start again when the window's size or zoom
+  // changes.
+  const size = () => `${innerWidth}x${innerHeight}@${devicePixelRatio}`;
+  const started = size();
   let resize: ReturnType<typeof setTimeout> | undefined;
   addEventListener("resize", () => {
     clearTimeout(resize);
-    resize = setTimeout(() => {
-      if (document.documentElement.clientWidth !== width) location.reload();
-      width = document.documentElement.clientWidth;
-    }, 300);
+    resize = setTimeout(() => size() !== started && location.reload(), 300);
   });
-}
-
-function reveal(node: ElementNode, canvasHost: HTMLElement): void {
-  const lng = node.lng as { absY?: number };
-  const ratio = stageRatio();
-  const top = canvasHost.getBoundingClientRect().top + scrollY + (lng.absY ?? 0) * ratio;
-  const bottom = top + (node.height ?? 0) * ratio;
-  const margin = 48 * ratio;
-  if (bottom + margin > scrollY + innerHeight) scrollTo({ top: bottom + margin - innerHeight, behavior: "smooth" });
-  else if (top - margin < scrollY) scrollTo({ top: Math.max(0, top - margin), behavior: "smooth" });
 }

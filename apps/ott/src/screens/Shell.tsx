@@ -1,10 +1,12 @@
 // The frame of every top-bar section: the menu bar above the section's content, in one vertical
 // List, so Down goes from the bar to the content and Up comes back.
-import type { Element } from "solid-js";
-import { Box, Button, List, Text, useTheme } from "@tvui-kit/component";
+import { createSignal, type Element } from "solid-js";
+import { Box, Button, List, Text, useTheme, type HostNode } from "@tvui-kit/component";
 import { TopNav } from "@tvui-kit/block/top-nav";
 import { push, showSection, type Section } from "../router";
 import { profile } from "../state";
+import { bars } from "../scrollbars";
+import { stage } from "../desktop";
 
 const sections = [
   { id: "home", label: "Home" },
@@ -16,13 +18,15 @@ const sections = [
 
 /**
  * `focusNav` puts the focus on the bar when the screen opens; otherwise the content takes it with its
- * own `autofocus`. The list starts at its first row and scrolls from there, step by step.
+ * own `autofocus`. The list starts at its first row and scrolls from there, step by step. On a
+ * desktop, a scroll bar at the right edge shows how far it has scrolled, and scrolls it.
  */
 export function Shell(props: { section: Section; children: Element; focusNav?: boolean }) {
   const theme = useTheme();
+  const [page, setPage] = createSignal<HostNode | undefined>(undefined, { ownedWrite: true });
   return (
-    <Box width={1920} height={1080} color={theme.colors.background}>
-      <List orientation="vertical" width={1920} gap={theme.spacing.sm} scroll="edge">
+    <Box width={stage.width} height={stage.height} color={theme.colors.background}>
+      <List ref={setPage} orientation="vertical" width={stage.width} gap={theme.spacing.sm} scroll="edge">
         <TopNav
           autofocus={props.focusNav}
           items={sections}
@@ -37,6 +41,7 @@ export function Shell(props: { section: Section; children: Element; focusNav?: b
         />
         {props.children}
       </List>
+      {bars?.({ target: page, orientation: "vertical", x: 0, y: 0, width: stage.width, height: stage.height })}
     </Box>
   );
 }

@@ -5,9 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>OTT · tvui-kit</title>
     <style>
-      /* A page like any other: it scrolls when the stage is taller than the window (see src/desktop.ts). */
-      html { overflow-y: scroll; background: #0a0a0a; }
-      body { margin: 0; }
+      /* An app, not a page: the canvas covers the window and the document never scrolls (see src/desktop.ts). */
+      html, body { margin: 0; width: 100%; height: 100dvh; overflow: hidden; overscroll-behavior: none; background: #0a0a0a; }
       canvas { display: block; }
       /* Key mode hides the cursor; moving the mouse brings it back. */
       html[data-input="key"] canvas { cursor: none; }

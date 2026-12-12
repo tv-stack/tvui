@@ -5,7 +5,7 @@ group: Block
 order: 60
 ---
 
-`apps/ott` in the repository is a small streaming app made from the blocks and the kit components, to see them together and to start an app from. It runs in a browser at 1920×1080 (scaled to the window) and is driven by the keyboard's arrows, Enter and Escape (or Backspace) as a remote's Back, or by the mouse.
+`apps/ott` in the repository is a small streaming app made from the blocks and the kit components, to see them together and to start an app from. It runs in a browser on a stage of 1920×1080 or more, scaled to cover the window and is driven by the keyboard's arrows, Enter and Escape (or Backspace) as a remote's Back, or by the mouse.
 
 Try it on this site: the [OTT page](/apps/ott) shows the screens and the controls, and [the live preview](/apps/ott/preview/) runs the app.
 
@@ -39,7 +39,7 @@ pnpm --filter ott build  # static files in apps/ott/dist
 ## Mouse and desktop
 
 - **Pointer and keys** stay in step: moving the mouse puts the app in pointer mode, where hovering focuses and a click presses; an arrow key puts it back in key mode and hides the cursor. The mode is on `<html data-input="pointer|key">`.
-- **Scrolling**: the stage is scaled to the window's width, so a short window shows a normal scrollbar and the page scrolls like any website. The wheel scrolls the page first; once the page cannot scroll further that way, it steps through the rails. In key mode, moving the focus scrolls the page to keep it in view.
+- **Scrolling**: the app fills the window like a native app, and the browser page never scrolls: the stage is scaled to fit the window, the side the window has to spare makes the stage larger, and the canvas covers the window exactly (it starts again at the new size when the window is resized or zoomed). Everything scrolls inside the canvas. On a desktop browser only (a fine pointer that hovers, not a TV), the screen, each rail, the grids, the episodes and the settings have a [Scroll Bar](/components/scroll-bar) (`apps/ott/src/scrollbars.ts`): it shows while the mouse is in use and hides in key mode. The wheel and the trackpad never reach the browser; they scroll what is under the pointer by pixels (a notch eases, a swipe follows the fingers), the innermost first: a sideways swipe or Shift with the wheel scrolls a rail, the up-and-down wheel the screen. Dragging a bar's thumb or clicking its track scrolls too. Focus stays put while the mouse scrolls; the first arrow key after it brings the focused item back into view.
 - **Player**: clicking or dragging on the timeline seeks, through the opt-in [`pointerSeek`](/blocks/player-controls#mouse-and-pointer); moving the mouse shows the controls.
 - Resizing the window to a new width reloads the page, to lay the stage out at the new scale.
 

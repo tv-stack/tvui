@@ -50,6 +50,7 @@ It is usually a section of a [TitleDetail](/blocks/title-detail).
 | `onSelect` | `(episode: Episode, season: Season) => void` | | Enter on an episode. |
 | `cardWidth` | `number` | `400` | Thumbnail width. |
 | `width` | `number` | `1792` | |
+| `scrollBar` | `ScrollBarFeature` | | Pixel scrolling of the episodes for the pointer, from [`@tvui-kit/component/scroll-bar`](/components/scroll-bar): `scrollBar()` takes the wheel and draws no bar; `scrollBar({ horizontal: true })` also draws one under the episodes. |
 
 An `Episode` is `{ id, number, title, image?, duration?, description?, progress? }`.
 
@@ -71,7 +72,7 @@ An `Episode` is `{ id, number, title, image?, duration?, description?, progress?
 
 ## Mouse and pointer
 
-With [`usePointer`](/base/pointer) running, hovering a season tab focuses it and switches the season, hovering an episode focuses it, and a click calls `onSelect`. A sideways wheel scrolls the episodes.
+With [`usePointer`](/base/pointer) running, hovering a season tab focuses it and switches the season, hovering an episode focuses it, and a click calls `onSelect`. A sideways wheel scrolls the episodes. With a `scrollBar`, a sideways swipe (or Shift with the wheel) scrolls them by pixels, and, with `horizontal: true`, the bar's thumb drags them.
 
 ## Accessibility
 
