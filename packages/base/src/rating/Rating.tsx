@@ -1,6 +1,8 @@
 import { For, createSignal, omit, untrack, type Element } from "solid-js";
 import { pressRating, ratingAt, ratingFill, ratingLabel, snapRating, stepRating, type Color } from "@tvui-kit/core";
-import { Box, Focusable, useAnnounce, type FocusableProps, type HostPointerEvent, type OmitProps } from "../host";
+import { star, starHalf } from "@tvui-kit/core/icons";
+import { Box, Focusable, useAnnounce, useHasImages, type FocusableProps, type HostPointerEvent, type OmitProps } from "../host";
+import { Icon } from "../icon";
 
 export interface RatingStateProps {
   /** Controlled value, from 0 (not rated) to `count`. */
@@ -20,7 +22,7 @@ export interface RatingStateProps {
   disabled?: boolean;
 }
 
-/** What draws one item: the props of {@link RatingPip}, or of an icon of your own. */
+/** What draws one item: the props of {@link RatingStar}, {@link RatingPip}, or an item of your own. */
 export interface RatingItemProps {
   /** Its place, from 0. */
   index: number;
@@ -35,7 +37,29 @@ export interface RatingItemProps {
   emptyColor: Color;
 }
 
-/** The default item: a round pip, filled from the left (its left half for a half). */
+/**
+ * The default item: a solid `star` icon in `emptyColor`, with `star` (or `starHalf` for a half) in
+ * `color` on top. Icons are images: on an adapter without images it draws a {@link RatingPip}.
+ */
+export function RatingStar(props: RatingItemProps): Element {
+  if (!useHasImages()) return RatingPip(props);
+  return (
+    <Box width={props.size} height={props.size}>
+      <Icon icon={star} fill size={props.size} color={props.emptyColor} />
+      <Icon
+        icon={props.fill >= 1 ? star : starHalf}
+        fill
+        x={0}
+        y={0}
+        size={props.size}
+        color={props.color}
+        alpha={props.fill > 0 ? (props.preview ? 0.6 : 1) : 0}
+      />
+    </Box>
+  );
+}
+
+/** A round pip, filled from the left (its left half for a half): the item without images. */
 export function RatingPip(props: RatingItemProps): Element {
   const dot = (color: Color, alpha = 1) => (
     <Box width={props.size} height={props.size} radius={props.size / 2} color={color} alpha={alpha} />
@@ -66,7 +90,7 @@ export interface RatingProps extends RatingStateProps, OmitProps<FocusableProps,
   color?: Color;
   /** An empty item's color. Default `"#404040ff"`. */
   emptyColor?: Color;
-  /** Draws an item your own way (an icon, an image). Default {@link RatingPip}. */
+  /** Draws an item your own way (an icon, an image, {@link RatingPip}). Default {@link RatingStar}. */
   item?: (props: RatingItemProps) => Element;
 }
 
@@ -119,7 +143,7 @@ export function Rating(props: RatingProps) {
     "inset",
     "onFocusChange",
   );
-  const Item = (p: RatingItemProps) => (props.item ?? RatingPip)(p);
+  const Item = (p: RatingItemProps) => (props.item ?? RatingStar)(p);
   const items = () => (
     <For each={Array.from({ length: count() }, (_, i) => i)}>
       {(i) => (
