@@ -70,7 +70,7 @@ Repository chạy một **bộ kiểm thử tương thích** (conformance suite)
 
 ### Tính năng adapter tùy chọn
 
-Một số phần của `HostAdapter` không bắt buộc, dành cho các tính năng mà ứng dụng tự chọn dùng: `Overlay` và `bounds(node)` (một lớp phía trên ứng dụng, và vị trí của một node trên stage), `clipboard` (`writeText`, `read`), `onContextMenu` và `onHover` của `Focusable`, và tệp trong `TextInputSession.onPaste(text, data)`. Component dùng đến chúng sẽ kiểm tra trước và vẫn chạy khi thiếu. Một `HostAdapterExtension` là hàm `(adapter) => adapter` thêm một phần như vậy; `extendAdapter(adapter, ...extensions)` áp dụng chúng. `@tvui-kit/adapter-solidtv` cung cấp `overlay`, `rightClick`, `hover`, `clipboard` và `pasteFiles` thành các module riêng, nên ứng dụng không import module nào thì không phải mang module đó theo:
+Một số phần của `HostAdapter` không bắt buộc, dành cho các tính năng mà ứng dụng tự chọn dùng: `Overlay` và `bounds(node)` (một lớp phía trên ứng dụng, và vị trí của một node trên stage), `FocusScope`, `viewport()`, `activeNode()` và `hasFocusable(node)` (một phần của cây focus nhận các phím còn lại, kích thước stage, node đang có focus, một node có thứ gì để focus không: cho dialog và các overlay khác), `clipboard` (`writeText`, `read`), `onContextMenu` và `onHover` của `Focusable`, tệp trong `TextInputSession.onPaste(text, data)`, cùng `frames` và `reducedMotion` (đồng hồ của các hoạt ảnh lặp và cài đặt giảm chuyển động của nền tảng). Component dùng đến chúng sẽ kiểm tra trước và vẫn chạy khi thiếu. Một `HostAdapterExtension` là hàm `(adapter) => adapter` thêm một phần như vậy; `extendAdapter(adapter, ...extensions)` áp dụng chúng. `@tvui-kit/adapter-solidtv` cung cấp `overlay`, `focusScope`, `rightClick`, `hover`, `clipboard`, `pasteFiles` và `motion` thành các module riêng, nên ứng dụng không import module nào thì không phải mang module đó theo:
 
 ```tsx
 import { createRendererWith } from "@tvui-kit/adapter-solidtv";
@@ -80,7 +80,7 @@ import { rightClick } from "@tvui-kit/adapter-solidtv/right-click";
 const { render } = createRendererWith([overlay, rightClick]);
 ```
 
-Bộ kiểm tra tuân thủ cũng kiểm tra từng phần: overlay vẽ phía trên ứng dụng, nhận focus và lần nhấn, và báo lần nhấn bên ngoài; `bounds` trả về tọa độ stage; nhấp chuột phải tới được `onContextMenu`; lướt qua tới được `onHover`; và clipboard sao chép rồi đọc lại được.
+Bộ kiểm tra tuân thủ cũng kiểm tra từng phần: overlay vẽ phía trên ứng dụng, nhận focus và lần nhấn, báo lần nhấn bên ngoài, xếp chồng theo `layer` và cho lần nhấn đi qua khi `inert`; focus scope chuyển tiếp các phím còn lại, giữ các phím mũi tên và báo focus bên trong; `bounds` trả về tọa độ stage; nhấp chuột phải tới được `onContextMenu`; lướt qua tới được `onHover`; clipboard sao chép rồi đọc lại được; và `frames` cho một hoạt ảnh lặp chạy rồi dừng khi được yêu cầu.
 
 ## Giới hạn
 

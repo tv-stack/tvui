@@ -1,14 +1,16 @@
-import { createComponent, type Element } from "solid-js";
+import { createComponent, type Component, type Element } from "solid-js";
 import { useHost } from "./context";
 import type {
   AnnounceOptions,
   BoxProps,
   FocusableProps,
+  FocusScopeProps,
   HostNode,
   HostAdapter,
   HostAdapterExtension,
   HostClipboard,
   HostLayout,
+  HostImageProps,
   ListProps,
   OverlayProps,
   PointerOptions,
@@ -113,6 +115,50 @@ export function useBounds(): (node: HostNode) => HostLayout | null {
 export function useStageSize(): () => { width: number; height: number } {
   const host = useHost();
   return () => host.stageSize?.() ?? { width: 1920, height: 1080 };
+}
+
+/**
+ * A box that holds focus for a layer (see {@link FocusScopeProps}). A plain {@link Box} when the
+ * adapter has no focus scope: no keys, no trap.
+ */
+export function FocusScope(props: FocusScopeProps): Element {
+  const host = useHost();
+  return createComponent((host.FocusScope ?? host.Box) as Component<FocusScopeProps>, props);
+}
+
+/** The stage's size: returns `() => { width, height }` (1920x1080 when the adapter cannot tell). Call it during setup. */
+export function useViewport(): () => { width: number; height: number } {
+  const host = useHost();
+  return () => host.viewport?.() ?? { width: 1920, height: 1080 };
+}
+
+/** The node that has focus now: returns `() => node | null`. Call it during setup and keep the function. */
+export function useActiveNode(): () => HostNode | null {
+  const host = useHost();
+  return () => host.activeNode?.() ?? null;
+}
+
+/**
+ * Returns `(node) => boolean`: whether giving the node focus lands on something focusable, without
+ * moving focus. `true` when the adapter cannot tell. Call it during setup.
+ */
+export function useHasFocusable(): (node: HostNode) => boolean {
+  const host = useHost();
+  return (node) => host.hasFocusable?.(node) ?? true;
+}
+
+/**
+ * Draws an image in a box (see {@link HostImageProps}). Nothing when the adapter has no images: check
+ * with {@link useHasImages} to draw a fallback instead.
+ */
+export function HostImage(props: HostImageProps): Element {
+  const host = useHost();
+  return host.Image ? createComponent(host.Image, props) : null;
+}
+
+/** Whether the adapter draws images. Call it during setup. */
+export function useHasImages(): boolean {
+  return !!useHost().Image;
 }
 
 /** The adapter's clipboard, or `null` when it has none. Call it during setup. */
