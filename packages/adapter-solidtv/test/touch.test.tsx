@@ -158,3 +158,22 @@ test("a touch never shows the hover look; a real mouse later does", async () => 
   await pointer.move(1000, 200);
   expect(cards()[2]!.states.has("$hover")).toBe(true);
 });
+
+test("a touch sets no cursor: neither pointer on a tap nor grab or grabbing on a swipe", async () => {
+  const { rail, tick } = phone();
+  pointer.touchStart(600, 200);
+  await pointer.tapEnd(600, 200);
+  expect(pointer.cursor()).toBe("");
+  pointer.touchStart(1000, 200);
+  pointer.touchMove(900, 200);
+  pointer.touchMove(700, 200);
+  await frame();
+  expect(rail().x).toBeLessThan(0);
+  expect(pointer.cursor()).toBe("");
+  await pointer.tapEnd(700, 200);
+  expect(pointer.cursor()).toBe("");
+  // A real mouse later shows the hand over a card.
+  tick(2000);
+  await pointer.move(1000, 200);
+  expect(pointer.cursor()).toBe("pointer");
+});

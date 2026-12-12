@@ -94,7 +94,9 @@ export function hostRoot(app: () => Element, adapter: HostAdapter = solidtv): { 
  */
 export function mountWithPointer(app: () => Element, options: Omit<PointerOptions, "root"> = {}, adapter: HostAdapter = solidtv) {
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
-  const win = new EventTarget();
+  // The window stands in for the app's canvas too: mouse events carry it as their target, and the
+  // pointer sets its cursor.
+  const win = Object.assign(new EventTarget(), { tagName: "CANVAS", style: { cursor: "" } as Record<string, string> });
   const doc = new EventTarget() as EventTarget & { body: EventTarget };
   doc.body = doc; // keys useMouse sends to document.body reach the focus manager on document
   vi.stubGlobal("window", win);
@@ -121,6 +123,8 @@ export function mountWithPointer(app: () => Element, options: Omit<PointerOption
   const settle = () => vi.advanceTimersByTimeAsync(600);
   return {
     root,
+    /** The canvas's cursor, as the pointer last set it ("" for the page's own). */
+    cursor: () => win.style.cursor,
     /** The stubbed window and document the pointer and the focus manager listen on. */
     window: win,
     document: doc,

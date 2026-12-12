@@ -104,6 +104,11 @@ when the app needs extensions. Use it to check what reaches the renderer: `el.co
 `el.style?.$focus`, `el.announce`, a node's `onEnter`. Each mount starts with nothing focused, so a
 layer's opener is never a node left over from an earlier test.
 
+In `mountWithPointer` the stubbed window stands in for the canvas too (`tagName: "CANVAS"`, a
+`style`): the mouse events it receives carry it as their target, and `pointer.cursor()` reads the
+cursor the pointer set on it ("" for the page's own). `packages/adapter-solidtv/test/cursor.test.tsx`
+checks hover, disabled controls, keys, the scroll bar and drag-scroll's `grab` and `grabbing` with it.
+
 `packages/adapter-solidtv/test/scroll.test.tsx` tests the `scroll` extension (wheel, trackpad,
 Scroll Bar drag, chaining, `revealFocus`). It replaces `requestAnimationFrame` with a fake clock
 (the extension's frame loop runs only when a test advances it) and gives each child an explicit

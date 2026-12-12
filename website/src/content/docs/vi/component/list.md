@@ -49,6 +49,7 @@ Cùng các props như [List của base](/base/list) (`orientation`, `selected`, 
 - **Ngang** (mặc định): Left và Right di chuyển focus. **Dọc:** Up và Down.
 - Các mục bị vô hiệu hóa sẽ bị bỏ qua.
 - Phím mà danh sách không dùng được sẽ được chuyển lên phần tử cha, nên một List dọc chứa các List ngang cho cách điều hướng giống như lưới.
+- Khi cuộn tới cuối, danh sách chừa sau mục cuối đúng khoảng nó chừa trước mục đầu: xem [Chỗ cuộn dừng lại](/base/list#chỗ-cuộn-dừng-lại).
 
 ## Chuột và con trỏ
 

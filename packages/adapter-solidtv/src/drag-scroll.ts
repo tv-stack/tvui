@@ -24,6 +24,7 @@ import {
 } from "@tvui-kit/core/scroll-bar";
 import type { HostAdapterExtension, HostScroll, PointerOptions } from "@tvui-kit/base";
 import type { Orientation } from "@tvui-kit/core";
+import { cursorArea, holdCursor } from "./cursor";
 import { animationFrames, prefersReducedMotion } from "./motion";
 import { inside, ratio, scrollMetrics, shown } from "./scroll";
 
@@ -37,14 +38,15 @@ interface Area {
   snap: boolean;
 }
 const areas = new Set<Area>();
-/** The element a press landed on (the canvas), for its cursor. */
-type Styled = { style?: { cursor?: string } } | undefined;
 
 /** The areas under a stage point, innermost (smallest viewport) first. */
 function areasAt(x: number, y: number): Area[] {
   const size = (a: Area) => (a.node.parent!.width || 0) * (a.node.parent!.height || 0);
   return [...areas].filter((a) => a.node.parent && shown(a.node) && inside(a.node.parent, x, y)).sort((a, b) => size(a) - size(b));
 }
+
+/** The cursor over a stage point no pressable covers: `grab` over a list that drags and can scroll. */
+const grabAt = (x: number, y: number) => (areasAt(x, y).some((a) => canScroll(scrollMetrics(a.node, a.o))) ? "grab" : "");
 
 /** The items' starts along the list, in content coordinates, for `snap`. */
 const startsOf = (node: ElementNode, o: Orientation) =>
@@ -54,9 +56,9 @@ const startsOf = (node: ElementNode, o: Orientation) =>
 function listen(): () => void {
   if (typeof window === "undefined" || typeof window.addEventListener !== "function") return () => {};
   // A press not yet a drag: where it began (client pixels), and whether it caught a glide.
-  let press: { x: number; y: number; touch?: number; caught: boolean; el: Styled } | undefined;
+  let press: { x: number; y: number; touch?: number; caught: boolean; el: unknown } | undefined;
   // The drag: its area, the metrics at its start, the offset it last asked for, its samples.
-  let drag: { area: Area; start: ScrollMetrics; sent: number; samples: DragSample[]; cursor?: string; tau: number } | undefined;
+  let drag: { area: Area; start: ScrollMetrics; sent: number; samples: DragSample[]; tau: number } | undefined;
   let stopGlide: (() => void) | undefined;
   let suppressClick = 0;
   let lastTouch = -Infinity;
@@ -70,7 +72,7 @@ function listen(): () => void {
   function down(x: number, y: number, el: unknown, touch?: number): void {
     const caught = stopGlide !== undefined;
     glide();
-    press = areasAt(x / ratio(), y / ratio()).length > 0 ? { x, y, touch, caught, el: el as Styled } : undefined;
+    press = areasAt(x / ratio(), y / ratio()).length > 0 ? { x, y, touch, caught, el } : undefined;
   }
 
   /** Follows a move; returns whether the drag took it. */
@@ -89,10 +91,10 @@ function listen(): () => void {
         return false;
       }
       const start = scrollMetrics(area.node, area.o);
-      const style = press.el?.style;
       // A finger's fling glides on as a phone's own scrolling does; a mouse's stops sooner.
-      drag = { area, start, sent: start.offset, samples: [], cursor: style?.cursor, tau: press.touch === undefined ? INERTIA_TIME : TOUCH_INERTIA_TIME };
-      if (style) style.cursor = "grabbing";
+      drag = { area, start, sent: start.offset, samples: [], tau: press.touch === undefined ? INERTIA_TIME : TOUCH_INERTIA_TIME };
+      // A finger has no cursor: only a mouse or a pen shows `grabbing`.
+      if (press.touch === undefined) holdCursor(press.el, "grabbing");
     }
     const along = drag.area.o === "vertical" ? dy : dx;
     drag.samples.push({ time: Date.now(), at: along });
@@ -111,8 +113,7 @@ function listen(): () => void {
     press = undefined;
     drag = undefined;
     if (!d) return p?.caught ?? false;
-    const style = p?.el?.style;
-    if (style) style.cursor = d.cursor ?? "";
+    if (p?.touch === undefined) holdCursor(p?.el);
     // The release is a sample too: a pointer that rested before it let go flings nothing.
     const lastAt = d.samples[d.samples.length - 1]?.at ?? 0;
     d.samples.push({ time: Date.now(), at: lastAt });
@@ -213,7 +214,9 @@ function listen(): () => void {
     ["keydown", onOther, { capture: true }],
   ];
   for (const [type, fn, options] of listeners) window.addEventListener(type, fn, options);
+  cursorArea.at = grabAt;
   return () => {
+    cursorArea.at = undefined;
     for (const [type, fn, options] of listeners) window.removeEventListener(type, fn, options);
     if (press) up();
     glide();
@@ -229,9 +232,10 @@ const drag: NonNullable<HostScroll["drag"]> = (node, o, onDrag, options) => {
 /**
  * Adds press-and-drag scrolling to `scroll` (apply it after `scroll`): a scroll bar with `drag` lets
  * the mouse, a finger or a pen drag its list while `usePointer` is on. A press that moves more than
- * 6 pixels is a drag: it presses nothing, moves no focus and shows the grabbing cursor; one that
- * does not still clicks. The release glides on (none while motion is reduced) or snaps, and the
- * wheel and the remote go on from where the drag left the list.
+ * 6 pixels is a drag: it presses nothing, moves no focus and shows the `grabbing` cursor; one that
+ * does not still clicks. Between the items of a list that drags, the cursor is `grab`. The release
+ * glides on (none while motion is reduced) or snaps, and the wheel and the remote go on from where
+ * the drag left the list.
  */
 export const dragScroll: HostAdapterExtension = (adapter) => ({
   ...adapter,

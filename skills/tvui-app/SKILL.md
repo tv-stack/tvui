@@ -124,6 +124,11 @@ Rules the OTT app follows:
   content loads late; a key pressed meanwhile cancels it). The lists follow the focus, so the rail
   scrolls back to the card. `push` and the replaces forget the target entry's focus, so a screen
   opened anew starts at its `autofocus`.
+- **Cursor**: the adapter's pointer sets the canvas's cursor (`pointer` over what a click presses
+  and over a scroll bar, `grab` and `grabbing` over a list that drags with `dragScroll`, the page's
+  own elsewhere); the app adds nothing for it. To hide the cursor in key mode, use CSS with
+  `!important` (`html[data-input="key"] canvas { cursor: none !important; }` in
+  `apps/ott/index.html`), since the cursor the pointer sets is inline.
 - **No page scroll**: the document never scrolls (`apps/ott/index.html`, `desktop.ts`); every
   scroll is inside the canvas. `createRouter` gets `scrollRestoration: false`, since there is no
   page scroll for the router to keep; the focus memory brings the list scroll back instead.

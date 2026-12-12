@@ -187,11 +187,25 @@ The focus model is described in the `tvui-focus-navigation` skill. In short:
   presses it. The hover look is shared: under a theme, base `Focusable`
   (`packages/base/src/host/components.ts`) gives a style sheet without its own `$hover` a border
   half `focus.ringWidth` wide in `colors.mutedForeground`. Never make hover move focus.
+- The mouse cursor is built into the adapter's pointer (`packages/adapter-solidtv/src/cursor.ts`):
+  `pointer` over what a click presses (the node hover marks) and over a scroll bar, `grab` over the
+  rest of a list `dragScroll` drags, `grabbing` while it drags, the page's own cursor elsewhere and
+  over a disabled control (the pointer skips it). It is set on the canvas the mouse is over, in the
+  hover tick and the bar and drag handlers only, and written only when it changes; a real key or
+  the mouse leaving the page gives the page's own back, so an app's key-mode CSS (`cursor: none
+  !important` in `apps/ott/index.html`) hides it. No new listener: a TV without a mouse runs none of it.
 - The wheel, the trackpad and the Scroll Bar (`@tvui-kit/component/scroll-bar`, with the adapter's
   `scroll` extension) scroll a list by pixels and never move focus. The next remote key brings the
   focused item back into view first (`revealFocus` in `packages/adapter-solidtv/src/scroll.ts`).
   A row's `scrollBar()` takes the wheel and draws no bar unless `horizontal: true`; `ScrollBarProvider`
   (`enabled`) turns every bar below it off at runtime, and the wheel still scrolls.
+- Scrolled to its end, a list leaves after its last item the space it leaves before its first: its
+  inset from the stage's start (a rail at `x={64}` ends 64 before the right edge, at any stage size),
+  or its clipping parent's end, plus its own end `padding`. Keys, the wheel, a drag and the bar stop
+  there alike: `holdWhileFits` in `packages/adapter-solidtv/src/host.tsx` sets the list's `endOffset`
+  on layout and on each selection (no work per frame), and `listView` in
+  `packages/adapter-solidtv/src/scroll.ts` reads the same end for the pointer; change both together.
+  A list at the stage's edge that needs room after its last row gets end `padding`.
 - Press and drag scrolling is opt-in: a bar with `drag` (`scrollBar({ drag: true })`) and the
   adapter's `dragScroll` extension after `scroll` (`@tvui-kit/adapter-solidtv/drag-scroll`). A press
   that moves more than 6 pixels is a drag that presses nothing and moves no focus; its moves and the
@@ -201,7 +215,8 @@ The focus model is described in the `tvui-focus-navigation` skill. In short:
   desktop and on phones (`apps/ott/src/scrollbars.ts`).
 - Touch is opt-in: the adapter's `touch` extension after `scroll` and `dragScroll`
   (`@tvui-kit/adapter-solidtv/touch`). It drops the mouse events a browser sends after a tap (all
-  but the click, which presses), so a touch never sets `$hover`, and sets `touch-action: none` on the
+  but the click, which presses), so a touch never sets `$hover` or a cursor (`pointer`, `grab`; a
+  finger's drag holds no `grabbing` either), and sets `touch-action: none` on the
   canvas (no page pan, pinch or double-tap zoom). The OTT app adds it on phones and tablets only
   (`apps/ott/src/main.tsx`), with bars that show while they scroll (`show: "scroll"`).
 

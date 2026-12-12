@@ -7,6 +7,7 @@ import { Config, ElementNode, activeElement } from "@solidtv/solid";
 import { revealScroll, smoothScrollAt, wheelAlong, wheelKind, wheelPixels } from "@tvui-kit/core/scroll-bar";
 import type { HostAdapterExtension, HostScroll, HostScrollBarInput, HostScrollMetrics, PointerOptions } from "@tvui-kit/base";
 import type { Orientation } from "@tvui-kit/core";
+import { clearCursor, holdCursor } from "./cursor";
 import { animationFrames, prefersReducedMotion } from "./motion";
 
 /** Wheel events this close together (in milliseconds) are one gesture. */
@@ -22,20 +23,32 @@ interface ListNode extends ElementNode {
   _screenOffset?: number;
   /** The position it scrolls back to at its start. */
   offset?: number;
-  endOffset?: number;
 }
 
 export const ratio = () => Config.rendererOptions?.deviceLogicalPixelRatio || 1;
 const axisOf = (o: Orientation) => (o === "vertical" ? "y" : "x");
 const sizeOf = (o: Orientation) => (o === "vertical" ? "height" : "width");
 const absOf = (node: ElementNode, o: Orientation) => ((o === "vertical" ? node.lng.absY : node.lng.absX) as number) || 0;
-const stageSize = (node: ElementNode, o: Orientation) => {
-  const root = (node.lng as { stage?: { root?: { w: number; h: number } } }).stage?.root;
-  return (o === "vertical" ? root?.h : root?.w) ?? (o === "vertical" ? 1080 : 1920);
-};
 
 /** Where the list rests in its parent: before its first scroll, or now when it never scrolled. */
 const restOf = (node: ListNode, o: Orientation) => node._initialPosition ?? (node[axisOf(o)] as number) ?? 0;
+
+/**
+ * Where a list shows, along its axis, in stage pixels: `at`, where its box starts at rest; `end`,
+ * where the part that shows ends (its clipping parent's end, else the stage's); `trail`, the space
+ * it keeps after its content once scrolled to its end. That is the end the remote stops at
+ * (`holdWhileFits` in ./host sets it): in a clipping parent none, against the stage as far in from
+ * the stage's start as the list rests, so a rail at the safe area ends at the safe area.
+ */
+export function listView(node: ElementNode, o: Orientation): { at: number; end: number; trail: number } {
+  const parent = node.parent;
+  // The parent's place on the stage, which the list's scrolling never moves, and the list's rest in it.
+  const from = parent ? absOf(parent, o) : 0;
+  const at = from + restOf(node as ListNode, o);
+  if (parent?.clipping) return { at, end: from + ((parent[sizeOf(o)] as number) || 0), trail: 0 };
+  const root = (node.lng as { stage?: { root?: { w: number; h: number } } }).stage?.root;
+  return { at, end: (o === "vertical" ? root?.h : root?.w) ?? (o === "vertical" ? 1080 : 1920), trail: Math.max(0, at) };
+}
 
 /** The list's content length: how far its children reach, or its own laid-out size (with its padding) when longer. */
 function contentOf(node: ElementNode, o: Orientation): number {
@@ -47,23 +60,20 @@ function contentOf(node: ElementNode, o: Orientation): number {
   return Math.max(end, (node[sizeOf(o)] as number) || 0);
 }
 
-/** The part that shows: the parent's length from where the list rests in it, or the stage's past the list's start. */
-function viewportOf(node: ListNode, o: Orientation): number {
-  const parent = node.parent;
-  const length = parent ? (parent[sizeOf(o)] as number) || 0 : 0;
-  if (length > 0) return Math.max(0, length - restOf(node, o));
-  return Math.max(0, stageSize(node, o) - (absOf(node, o) + restOf(node, o) - ((node.lng[axisOf(o)] as number) ?? 0)));
-}
-
-/** A list's metrics now: the animated position, against where it rests. */
+/**
+ * A list's metrics now: the animated position, against where it rests. The viewport is the part
+ * that shows from where the list rests: to its clipping parent's end, else to the stage's. Past the
+ * viewport, the content takes the space the remote leaves after the last child (`listView`'s
+ * `trail`: the list's inset from the stage's start), so the wheel, a drag and the bar stop where the
+ * keys stop.
+ */
 export function scrollMetrics(node: ElementNode, o: Orientation): HostScrollMetrics {
   const list = node as ListNode;
   const position = ((list.lng[axisOf(o)] as number | undefined) ?? (list[axisOf(o)] as number)) || 0;
-  const viewport = viewportOf(list, o);
+  const view = listView(list, o);
+  const viewport = Math.max(0, view.end - view.at);
   let content = contentOf(list, o);
-  // Past the viewport, the space @solidtv/solid's own scrolling leaves after the last child: two gaps,
-  // or none in a clipping parent. So the wheel and the bar reach the end the remote reaches.
-  if (content > viewport && !list.parent?.clipping) content += 2 * ((list.gap as number) || 0);
+  if (content > viewport) content += view.trail;
   return { content, viewport, offset: restOf(list, o) - position };
 }
 
@@ -94,9 +104,6 @@ export function scrollListTo(node: ElementNode, o: Orientation, offset: number):
   if (list._initialPosition === undefined) list._initialPosition = rest;
   if (list.offset === undefined) list.offset = rest;
   if (list._screenOffset === undefined) {
-    const parent = list.parent;
-    if (parent?.clipping && list.endOffset === undefined)
-      list.endOffset = stageSize(list, o) - absOf(parent, o) - ((parent[sizeOf(o)] as number) || 0);
     list._screenOffset = absOf(list, o) - ((list.lng[axis] as number) ?? 0);
   }
   const position = rest - offset;
@@ -227,6 +234,12 @@ function listen(): () => void {
   const usePointerMode = () => runWithOwner(null, () => setPointer(true));
   let press: Bar | undefined;
   let suppressClick = 0;
+  // Whether a bar holds the `pointer` cursor: the mouse is over it.
+  let pointing = false;
+  const point = (target: unknown, on: boolean) => {
+    if (on || pointing) holdCursor(target, on ? "pointer" : undefined);
+    pointing = on;
+  };
 
   const barAt = (x: number, y: number) => {
     for (const bar of bars) if (shown(bar.node) && inside(bar.node, x, y)) return bar;
@@ -251,7 +264,8 @@ function listen(): () => void {
         call(() => bar.input.hover(over));
       }
     }
-    // Over a bar, hover does not move focus to what is under it.
+    // Over a bar, the cursor is `pointer` and hover does not mark what is under it.
+    point(e.target, !!hit);
     if (hit) e.stopImmediatePropagation();
   };
   const onDown = (e: MouseEvent) => {
@@ -330,6 +344,8 @@ function listen(): () => void {
     // A real key: the wheel's synthetic arrows keep the pointer mode.
     if (e.isTrusted === false) return;
     runWithOwner(null, () => setPointer(false));
+    // The cursor goes back to the page's own (an app hides it in key mode), even when the key stops here.
+    clearCursor();
     // Back from the pointer: an arrow or OK first brings the focused item back in view, if the pointer
     // scrolled it away, and does nothing else.
     if (moved.size === 0) return;
@@ -341,6 +357,7 @@ function listen(): () => void {
   };
   const onLeave = (e: MouseEvent) => {
     if (e.relatedTarget) return;
+    pointing = false;
     for (const bar of bars) {
       if (!bar.over) continue;
       bar.over = false;

@@ -145,9 +145,16 @@ focus restores it. When the platform asks for reduced motion, check `useReducedM
   once, past the key transition `@solidtv/solid` leaves on a list after a remote move, and stops a
   key animation still running; the wheel moves only the way its delta points, so a list the remote
   left past an end is never pulled back (`scrollListTo` in `packages/adapter-solidtv/src/scroll.ts`,
-  `wheelScroll` in core). The wheel and a bar stop where the remote stops: past the last child the
-  list's gap twice, or nothing in a clipping parent (`scrollMetrics`). A list in a clipping box that
-  needs space after its last row gets bottom `padding` (as `TitleDetail` does).
+  `wheelScroll` in core). The wheel, a drag and a bar stop where the remote stops, and that end
+  mirrors the start: against the stage, the space after the last child is the list's inset from the
+  stage's start (a rail at `x={64}` ends 64 before the right edge, at any stage size); in a clipping
+  parent, the parent's end. `holdWhileFits` in `packages/adapter-solidtv/src/host.tsx` sets the
+  Row's or Column's `endOffset` (which `@solidtv/solid`'s focus scrolling reads) on layout and on
+  each selection, so nothing runs per frame on a TV; `listView` in `scroll.ts` gives `scrollMetrics`
+  the same end (`trail`) and lives in the opt-in module so plain apps do not pay for it. Change the
+  two together. The list's own end `padding` adds to it: a list at the stage's edge or in a
+  clipping box that needs space after its last row gets end `padding` (as `TitleDetail` and the OTT
+  app's page list do). Test both ends (`packages/adapter-solidtv/test/scroll.test.tsx`).
 - Press and drag scrolling is opt-in: the adapter's `dragScroll` extension (after `scroll`) and a
   bar with `drag` (`scrollBar({ drag: true })`, `{ snap: true }` to settle on an item). A press that
   moves more than 6 stage pixels (`DRAG_THRESHOLD`) is a drag: it stops the mouse moves and the
@@ -157,10 +164,18 @@ focus restores it. When the platform asks for reduced motion, check `useReducedM
   drag code itself. Its listeners are in the bubble phase, so a field's or a bar's press (taken in
   the capture phase) never becomes a drag. It works for mouse, touch and pen; a wheel or a key
   stops a glide (`packages/adapter-solidtv/src/drag-scroll.ts`). A finger's slop is 10 CSS pixels
-  (`TOUCH_SLOP`, counted on the screen, not the stage) and its glide uses `TOUCH_INERTIA_TIME`.
+  (`TOUCH_SLOP`, counted on the screen, not the stage) and its glide uses `TOUCH_INERTIA_TIME`; a
+  finger's drag holds no cursor (only a mouse or a pen shows `grabbing`).
+- The mouse cursor follows the pointer as on a web page (`packages/adapter-solidtv/src/cursor.ts`):
+  `pointer` over the node hover marks (whatever a click presses) and over a scroll bar, `grab` over
+  the rest of a list that drags, `grabbing` while it drags, the page's own elsewhere and over a
+  disabled control. Hover sets it with `setCursor` in its throttled tick; a bar or a drag holds one
+  over it with `holdCursor` and lets go after; a real key and leaving the page call `clearCursor`.
+  It writes the canvas's `style.cursor` only when it changes. An extension gives the cursor of empty
+  space through `cursorArea.at` (drag-scroll's `grab`). Never set `style.cursor` anywhere else.
 - Touch is opt-in: the adapter's `touch` extension (after `scroll` and `dragScroll`) drops the
   mouse events a browser sends after a tap, in the capture phase before every other pointer
-  listener, so a touch never sets `$hover` or shows a bar; the click still comes and presses. It
+  listener, so a touch never sets `$hover`, a cursor (`pointer`, `grab`) or shows a bar; the click still comes and presses. It
   sets `touch-action: none` on the canvas. A swipe's axis is the one it moved most along when it
   became a drag, and it keeps it: a vertical swipe on a rail scrolls the page
   (`packages/adapter-solidtv/src/touch.ts`).

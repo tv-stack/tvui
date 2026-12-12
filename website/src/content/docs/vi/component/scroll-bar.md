@@ -185,7 +185,7 @@ const bars = scrollBar({ drag: true });
 <ContentRail items={titles} width={1856} scrollBar={bars} />;
 ```
 
-- Nhấn lên danh sách rồi di chuyển: khi con trỏ đã đi quá 6 pixel, đó là một lần kéo. Nội dung bám theo con trỏ 1:1, không gì bị nhấn và focus không dời đi; con trỏ hiện `grabbing`. Một lần nhấn di chuyển ít hơn vẫn click như trước.
+- Nhấn lên danh sách rồi di chuyển: khi con trỏ đã đi quá 6 pixel, đó là một lần kéo. Nội dung bám theo con trỏ 1:1, không gì bị nhấn và focus không dời đi; con trỏ hiện `grabbing`. Một lần nhấn di chuyển ít hơn vẫn click như trước. Trước khi nhấn, con trỏ là `pointer` trên một mục (click sẽ bấm nó) và `grab` trên phần còn lại của danh sách.
 - Thả ra khi đang di chuyển: danh sách trôi tiếp và chậm dần (tốc độ lấy từ 100 ms cuối, giảm theo hàm mũ), và dừng ở đầu mà nó chạm tới, không vượt qua. Một lần nhấn khi nó đang trôi làm nó dừng tại đó và không nhấn gì.
 - `drag: { snap: true }` trượt mượt về đầu mục gần nhất khi thả, thay vì trôi.
 - Một lần kéo đi qua cùng cơ chế cuộn với con lăn: nó dừng ở cùng điểm cuối, và con lăn cùng các phím mũi tên đi tiếp từ chỗ lần kéo để lại danh sách (phím đầu tiên trước hết đưa mục đang có focus trở lại tầm nhìn).
@@ -212,7 +212,7 @@ const bars = scrollBar({ drag: true, show: "scroll" });
 
 - **Vuốt để cuộn.** Vuốt lên xuống cuộn danh sách dọc trong cùng dưới ngón tay (màn hình), vuốt ngang cuộn hàng trong cùng (một rail). Trục là trục mà ngón tay đi nhiều nhất lúc lần nhấn thành lần kéo, và giữ nguyên suốt cú vuốt: một cú vuốt dọc bắt đầu trên một rail cuộn màn hình, và rail không trôi ngang khi màn hình đang cuộn.
 - **Thả tay thì trôi tiếp** và chậm dần như cách điện thoại tự cuộn, rồi dừng ở cuối danh sách, đúng điểm cuối mà remote và con lăn dừng. Chạm vào lúc đang trôi làm nó dừng tại đó và không nhấn gì.
-- **Chạm để nhấn** vào thứ nằm dưới ngón tay và đưa focus tới nó, như một cú click, mà không hiện kiểu hover: các sự kiện chuột mà trình duyệt gửi sau một cú chạm bị bỏ trước khi tới hover, nên chỉ chuột thật mới hiện `$hover`. Một lần nhấn đi quá 10 pixel CSS là một cú vuốt, không nhấn gì và không dời focus.
+- **Chạm để nhấn** vào thứ nằm dưới ngón tay và đưa focus tới nó, như một cú click, mà không hiện kiểu hover: các sự kiện chuột mà trình duyệt gửi sau một cú chạm bị bỏ trước khi tới hover, nên chỉ chuột thật mới hiện `$hover` và đổi hình con trỏ (kéo bằng ngón tay cũng không hiện `grabbing`). Một lần nhấn đi quá 10 pixel CSS là một cú vuốt, không nhấn gì và không dời focus.
 - **Canvas nhận mọi cử chỉ** (`touch-action: none`): trang không bị kéo, không phóng to bằng hai ngón hay chạm đúp, không kéo để tải lại. Nhấn giữ không mở menu của trình duyệt và không bôi chọn chữ.
 
 Không phần nào của nó chạy cho tới khi một ngón tay chạm màn hình, và một app không import `touch` không mang theo chút code nào của nó. Với `@tvui-kit/adapter-solidtv`, app cũng giữ cho trang không cuộn (một `body` cố định) và chọn kích thước stage hợp với điện thoại; [app OTT](/apps/ott) có cả hai.
@@ -262,7 +262,7 @@ Thanh không nhận focus và không nhận phím: remote cuộn danh sách bằ
 
 Khi [`usePointer`](/base/pointer) đang chạy:
 
-- **Hover** trên thanh làm nó dày lên. Nó không chuyển focus tới thứ nằm bên dưới.
+- **Hover** trên thanh làm nó dày lên và hiện con trỏ `pointer`. Nó không chuyển focus tới thứ nằm bên dưới.
 - **Kéo** con chạy: danh sách đi theo, theo tỉ lệ chiều dài nội dung trên khoảng mà con chạy có thể di chuyển.
 - **Click** vào rãnh trước hoặc sau con chạy: danh sách lật một trang theo hướng đó, bằng 90% viewport, chuyển động mượt. Cú click không nhấn thứ nằm dưới thanh.
 - **Con lăn** và **bàn di chuột**: xem [Con lăn và bàn di chuột](#con-lăn-và-bàn-di-chuột).

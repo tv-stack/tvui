@@ -198,18 +198,28 @@ export function Focusable(props: FocusableProps): Element {
  * even when nothing overflows, which slid a top nav whose selected tab is not the first. Runs just
  * before that scrolling, on layout and on each selection, so a list that grows past its viewport
  * scrolls again with its own `scroll`.
+ *
+ * It also sets where that scrolling stops (`endOffset`, the space it leaves between the list's box
+ * and the stage's end), so the end mirrors the start: against the stage, the last child ends as far
+ * before the stage's end as the list rests in from its start (a rail at the safe area ends at the
+ * safe area); in a clipping parent, at the parent's end. Without it the list stopped two gaps before
+ * the stage's end. `listView` in ./scroll reads the same end for the pointer: keep the two in step.
  */
 function holdWhileFits(node: ElementNode, vertical: boolean, scroll: ListProps["scroll"]): void {
   const [axis, size, abs] = vertical ? (["y", "height", "absY"] as const) : (["x", "width", "absX"] as const);
   const last = node.children[node.children.length - 1] as ElementNode | undefined;
   const parent = node.parent;
-  const rest = (node as { _initialPosition?: number })._initialPosition ?? node[axis] ?? 0;
-  // Where the list's children end on the stage at rest: where it is drawn now, less how far it has scrolled.
-  const end = ((node.lng[abs] as number) || 0) - ((node.lng[axis] as number) ?? node[axis] ?? 0) + rest + (last ? (last[axis] ?? 0) + (last[size] ?? 0) : 0);
-  const stage = (node.lng as { stage?: { root?: { w: number; h: number } } }).stage?.root;
-  const limit = parent?.clipping ? ((parent.lng[abs] as number) || 0) + (parent[size] ?? 0) : ((vertical ? stage?.h : stage?.w) ?? (vertical ? 1080 : 1920));
-  const next = end <= limit + 0.5 ? "none" : scroll;
+  // The parent's place on the stage (the list's scrolling never moves it), and where the list rests in it.
+  const from = ((parent?.lng[abs] as number) || 0);
+  const at = from + ((node as { _initialPosition?: number })._initialPosition ?? node[axis] ?? 0);
+  const root = (node.lng as { stage?: { root?: { w: number; h: number } } }).stage?.root;
+  const stage = (vertical ? root?.h : root?.w) ?? (vertical ? 1080 : 1920);
+  const end = parent?.clipping ? from + (parent[size] ?? 0) : stage;
+  // How far its children reach in it (a flex list's last child reaches furthest).
+  const content = last ? (last[axis] ?? 0) + (last[size] ?? 0) : 0;
+  const next = at + content <= end + 0.5 ? "none" : scroll;
   if (node.scroll !== next) node.scroll = next;
+  (node as { endOffset?: number }).endOffset = stage - end + (parent?.clipping ? 0 : Math.max(0, at)) + Math.max(0, content - (node[size] ?? 0));
 }
 
 /** A kit list as @solidtv/solid's `Row` (horizontal) or `Column` (vertical). */

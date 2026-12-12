@@ -185,7 +185,7 @@ const bars = scrollBar({ drag: true });
 <ContentRail items={titles} width={1856} scrollBar={bars} />;
 ```
 
-- Press on the list and move: once the pointer has moved more than 6 pixels, it is a drag. The content follows the pointer 1:1, nothing is pressed and focus does not move; the cursor shows `grabbing`. A press that moves less still clicks as before.
+- Press on the list and move: once the pointer has moved more than 6 pixels, it is a drag. The content follows the pointer 1:1, nothing is pressed and focus does not move; the cursor shows `grabbing`. A press that moves less still clicks as before. Before the press, the cursor is `pointer` over an item (a click presses it) and `grab` over the rest of the list.
 - Let go while moving: the list glides on and slows down (its speed from the last 100 ms, decaying exponentially), and stops at the end it reaches, without going past it. A press while it glides stops it there and presses nothing.
 - `drag: { snap: true }` eases to the nearest item's start on release instead of gliding.
 - A drag goes through the same scrolling as the wheel: it stops at the same end, and the wheel and the arrow keys go on from where the drag left the list (the first key first brings the focused item back into view).
@@ -212,7 +212,7 @@ const bars = scrollBar({ drag: true, show: "scroll" });
 
 - **A swipe scrolls.** Up and down scrolls the innermost vertical list under the finger (the screen), sideways the innermost row (a rail). The axis is the one the finger moved most along when the press became a drag, and it stays for the whole swipe: a vertical swipe that starts on a rail scrolls the screen, and a rail does not drift while the screen scrolls.
 - **The release glides** and slows down as a phone's own scrolling does, and stops at the list's end, the same end the remote and the wheel stop at. A touch during the glide stops it there and presses nothing.
-- **A tap presses** what it lands on and focuses it, as a click does, with no hover look: the mouse events a browser sends after a tap are dropped before they reach hover, so only a real mouse shows `$hover`. A press that moves more than 10 CSS pixels is a swipe, which presses nothing and moves no focus.
+- **A tap presses** what it lands on and focuses it, as a click does, with no hover look: the mouse events a browser sends after a tap are dropped before they reach hover, so only a real mouse shows `$hover` and changes the cursor (a finger's drag shows no `grabbing` either). A press that moves more than 10 CSS pixels is a swipe, which presses nothing and moves no focus.
 - **The canvas takes every gesture** (`touch-action: none`): no page pan, no pinch or double-tap zoom, no pull to refresh. A long press opens neither the browser's menu nor a text selection.
 
 Nothing of it runs until a finger touches the screen, and an app that does not import `touch` ships none of its code. Under `@tvui-kit/adapter-solidtv`, the app also keeps its page from scrolling (a fixed `body`) and sizes its stage for the phone; the [OTT app](/apps/ott) shows both.
@@ -262,7 +262,7 @@ It takes no focus and no keys: the remote scrolls the list by moving its focus, 
 
 With [`usePointer`](/base/pointer) running:
 
-- **Hover** over the bar thickens it. It does not move focus to what is under it.
+- **Hover** over the bar thickens it and shows the `pointer` cursor. It does not move focus to what is under it.
 - **Drag** the thumb: the list follows, by the content's length over the room the thumb has to move.
 - **Click** the track before or after the thumb: the list pages that way by 90% of its viewport, eased. The click does not press what is under the bar.
 - **Wheel** and **trackpad**: see [Wheel and trackpad](#wheel-and-trackpad).

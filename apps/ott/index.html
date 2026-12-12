@@ -14,8 +14,8 @@
       /* Every touch gesture is the app's (src/touch.ts): no pan, no pinch or double-tap zoom, no text
          selection, no callout or context menu on a long press, no grey flash on a tap. */
       canvas { display: block; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
-      /* Key mode hides the cursor; moving the mouse brings it back. */
-      html[data-input="key"] canvas { cursor: none; }
+      /* Key mode hides the cursor; moving the mouse brings it back. Over the cursor the kit sets on the canvas (pointer, grab). */
+      html[data-input="key"] canvas { cursor: none !important; }
     </style>
   </head>
   <body>
