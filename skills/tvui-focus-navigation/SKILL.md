@@ -33,7 +33,11 @@ The host contract is in `packages/base/src/host/types.ts`. Read the JSDoc of `Fo
 - A key a list cannot use (Up in a horizontal list, Right past the end without `wrap`) bubbles to
   the enclosing list. Do not write arrow handling that the list already does.
 - `selected` and `onSelectedChange` keep the focused index; `wrap` continues past the ends;
-  `scroll` (`"auto" | "edge" | "always" | "none"`) keeps the focused child in view.
+  `scroll` (`"auto" | "edge" | "always" | "none"`) keeps the focused child in view. A list whose
+  children fit where it shows (its clipping parent, else the stage) never scrolls by focus: the
+  solidtv adapter's `List` hands @solidtv/solid `scroll="none"` until they overflow, because its
+  first scroll (on layout, with `selected` above 0) would put the selected child at the start
+  (`holdWhileFits` in `packages/adapter-solidtv/src/host.tsx`).
 - Long or endless content uses `VirtualList` (`displaySize`, `bufferSize`, `onEndReached`).
 - Roving focus inside a component (tabs, menu items, sidebar rows, page buttons) uses the helpers in
   `packages/core/src/focus-group.ts`: `edgeIndex` (first or last enabled item), `edgeKey` (Home ->
