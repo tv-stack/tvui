@@ -1,0 +1,75 @@
+// Looks every block shares, from theme tokens only. Internal: not a subpath of the package.
+import type { BoxProps, BoxStyleSheet, Color, Motion, TextProps, ThemeTokens } from "@tvui-kit/component";
+
+/** The theme's default transition. */
+export const motionOf = (theme: ThemeTokens): Motion => ({ duration: theme.motion.duration, easing: theme.motion.easing });
+
+/**
+ * A focusable tile: scale-up and ring on focus, 40% when disabled. Every key a state sets has a base
+ * value, so leaving the state restores it.
+ */
+export function tileStyle(theme: ThemeTokens, base: BoxStyleSheet = {}): BoxStyleSheet {
+  return {
+    scale: 1,
+    border: { width: 0, color: theme.colors.ring },
+    alpha: 1,
+    ...base,
+    $focus: { scale: theme.focus.scale, border: { width: theme.focus.ringWidth, color: theme.colors.ring } },
+    $disabled: { alpha: 0.4 },
+  };
+}
+
+/**
+ * A focusable row or chip that does not grow: a surface fill and ring on focus. `idle` is the fill
+ * when not focused (transparent by default).
+ */
+export function rowStyle(theme: ThemeTokens, base: BoxStyleSheet = {}, idle: Color = "#00000000"): BoxStyleSheet {
+  return {
+    color: idle,
+    border: { width: 0, color: theme.colors.ring },
+    alpha: 1,
+    radius: theme.radius.md,
+    ...base,
+    $focus: { color: theme.colors.surface, border: { width: theme.focus.ringWidth, color: theme.colors.ring } },
+    $disabled: { alpha: 0.4 },
+  };
+}
+
+export type TextSize = "sm" | "md" | "lg" | "display";
+
+/**
+ * Text props for one of the theme's sizes. `display` (a hero or page title) is `typography.lg`
+ * scaled by 1.6, so it follows the theme's type scale.
+ */
+export function textOf(theme: ThemeTokens, size: TextSize, color = theme.colors.foreground): Pick<TextProps, "fontFamily" | "fontSize" | "lineHeight" | "color"> {
+  const t = size === "display" ? theme.typography.lg : theme.typography[size];
+  const k = size === "display" ? 1.6 : 1;
+  return { fontFamily: theme.typography.fontFamily, fontSize: Math.round(t.fontSize * k), lineHeight: Math.round(t.lineHeight * k), color };
+}
+
+/** The line height of a {@link textOf} size. */
+export const lineOf = (theme: ThemeTokens, size: TextSize): number => textOf(theme, size).lineHeight!;
+
+/**
+ * Box props that show an image where the adapter draws one: `src` passes through to the renderer
+ * (@tvui-kit/adapter-solidtv draws it; an adapter without images ignores it). The host contract has
+ * no image yet, so this stays the one place that relies on it.
+ */
+export function imageProps(src: () => string | undefined): BoxProps {
+  return {
+    get src() {
+      return src();
+    },
+  } as unknown as BoxProps;
+}
+
+/** `items` cut into rows of `columns`. */
+export function chunk<T>(items: readonly T[], columns: number): T[][] {
+  const size = Math.max(1, Math.floor(columns));
+  const rows: T[][] = [];
+  for (let i = 0; i < items.length; i += size) rows.push(items.slice(i, i + size));
+  return rows;
+}
+
+/** True for a remote's Back key or a keyboard's Escape. */
+export const isBack = (key: string): boolean => key === "Back" || key === "Escape";

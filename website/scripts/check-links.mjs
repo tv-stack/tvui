@@ -2,7 +2,7 @@
 // points into the site must name a page or file in dist (base path included) the way GitHub Pages
 // serves it, and a #fragment must name an id on that page. Pages in another language (dist/vi/...)
 // must link to pages in their own language, so a reader is not sent back to English; links to
-// files, the language switch and the hreflang alternates are the exceptions.
+// files, the demo apps, the language switch and the hreflang alternates are the exceptions.
 //
 // GitHub Pages, as this check models it: /x is served from x (a file) or x.html; /x/ only from
 // x/index.html (a 404 otherwise); /x with only x/index.html is a 301 to /x/, which a link, the
@@ -76,7 +76,9 @@ for (const page of pages) {
       broken.push(`${page}: ${href} (no id "${fragment}" on ${file})`);
     }
     const isPage = file.endsWith(".html") && attr === "href" && !/\shreflang=/.test(tag) && !/rel="(canonical|icon)"/.test(tag);
-    if (pageLocale && isPage && localeOf(sitePath) !== pageLocale && !page.endsWith("404.html")) {
+    // A demo app (/apps/<name>/preview/) is one page for every language.
+    const isApp = /^\/apps\/[^/]+\/preview\//.test(sitePath);
+    if (pageLocale && isPage && !isApp && localeOf(sitePath) !== pageLocale && !page.endsWith("404.html")) {
       broken.push(`${page}: ${href} (leaves the /${pageLocale}/ pages)`);
     }
   }

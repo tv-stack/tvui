@@ -1,0 +1,87 @@
+---
+title: Card
+description: A focusable poster or thumbnail, with progress and a title line.
+group: Block
+order: 40
+---
+
+`Card` is the tile every rail and grid is made of: artwork that scales up with a focus ring, an optional progress bar for something already started, and the title and subtitle under it. `poster` cards are 2:3 and show their title only on a placeholder without an image (and announce it); `landscape` cards are 16:9 with the text below. `Artwork`, the picture with a placeholder that cards draw, is exported too, for backdrops and other pictures.
+
+## Import
+
+```tsx
+import { Card, Artwork } from "@tvui-kit/block/card";
+```
+
+## Usage
+
+<tv-preview name="block/card/usage"></tv-preview>
+
+```tsx
+<List autofocus align="start">
+  <Card item={poster} onPress={() => open(poster)} />
+  <Card item={poster} showText />
+  <Card variant="landscape" item={episode} />
+  <Card variant="landscape" item={episode} width={320} />
+</List>;
+```
+
+An item is a `CardItem`; a type that extends it can carry more fields for your own use:
+
+```ts
+interface CardItem {
+  id: string | number;
+  title: string;
+  image?: string; // poster or thumbnail URL
+  subtitle?: string; // "2024", "S1 · E3", "12 min left"
+  progress?: number; // 0 to 1: draws a progress bar
+}
+```
+
+## Variants
+
+| Variant | Artwork | Default width | Text |
+| --- | --- | --- | --- |
+| `poster` (default) | 2:3 | 240 (360 high) | On the placeholder when there is no image; under the artwork with `showText` |
+| `landscape` | 16:9 | 400 (225 high) | Title and subtitle under the artwork |
+
+## Props
+
+`Card` takes every [Focusable](/base/host#focusable) prop except `children`, `width` and `height` (`onPress`, `disabled`, `autofocus`, `onFocusChange`…), plus:
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `item` | `CardItem` | required | What the card shows. |
+| `variant` | `"poster" \| "landscape"` | `"poster"` | Shape, see above. |
+| `width` | `number` | `240` or `400` | Artwork width; the height follows the aspect ratio. |
+| `showText` | `boolean` | landscape only | Shows the title and subtitle under the artwork. |
+| `label` | `string` | from the item | What the announcer reads. |
+
+`Artwork` props: `src`, `width`, `height` (required), `radius` (default `radius.md`), `title` (shown on the placeholder when there is no `src`) and `color` (placeholder fill, default `colors.muted`).
+
+Helpers: `cardSize(variant, width)` returns the artwork size, `cardHeight(theme, variant, width, showText)` the full height with text (rails and grids use it), and `cardLabel(item)` the announcement.
+
+## States
+
+| State | Look |
+| --- | --- |
+| `$focus` | The artwork scales to `focus.scale` (animated with `motion`) and draws a `focus.ringWidth` ring in `colors.ring`. |
+| `$disabled` | 40% opacity; skipped by navigation. |
+| Started (`progress` between 0 and 1) | A bar along the artwork's bottom edge: `colors.secondary` track, `colors.ring` fill. |
+
+## Focus and remote keys
+
+- **Enter** calls `onPress`.
+- Put cards in a [List](/components/list) (or use a [ContentRail](/blocks/rail) or [CardGrid](/blocks/grid)) to move between them with the arrows.
+
+## Mouse and pointer
+
+With [`usePointer`](/base/pointer) running, hovering a card focuses it and a click presses it, as with every Focusable.
+
+## Accessibility
+
+The announcer reads the title, the subtitle and how much was watched: "Harbor Lights, S1 · E2, 65% watched". Pass `label` to say something else.
+
+## Theme tokens
+
+`colors.muted`, `mutedForeground`, `foreground`, `secondary`, `ring`; `typography.sm`, `fontFamily`; `spacing.xs`, `sm`; `radius.md`; `focus.scale`, `focus.ringWidth`; `motion.duration`, `motion.easing`.

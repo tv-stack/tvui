@@ -121,4 +121,5 @@ pnpm build
 pnpm size
 ```
 
-GitHub runs no checks on pull requests, so run these locally and paste the results in the PR body.
+GitHub runs the same four on every pull request (`.github/workflows/ci.yml`). Run them locally
+first and paste the results in the PR body.

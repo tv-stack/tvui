@@ -1,0 +1,129 @@
+---
+import Base from "../layouts/Base.astro";
+import LinkButton from "../components/ui/LinkButton";
+import { docHref, docSlug, href as site, section } from "../lib";
+import { localeHref, useT, type Locale } from "../i18n";
+import { home } from "../styles/home";
+import { apps } from "../styles/apps";
+import { sx, text } from "../styles/site";
+
+// The OTT demo's intro page, /apps/ott: what the demo is, its screens, the blocks it is made of and
+// how to drive it, with a button to the app itself. The app is built from apps/ott and published
+// inside the site at /apps/ott/preview/ (astro.config.mjs copies it in).
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = useT(locale);
+const href = (path: string) => localeHref(locale, path);
+
+// The app is one page for every language, so its link has no language prefix. The slash is the
+// folder's own URL: GitHub Pages would redirect the URL without it.
+const preview = site("/apps/ott/preview/");
+const source = "https://github.com/tv-stack/tvui/tree/main/apps/ott";
+const shot = (name: string) => site(`/apps/ott/${name}.jpg`);
+
+// The blocks the screens use, in the order a viewer meets them; each links to its docs page.
+const USED = ["profile-picker", "top-nav", "hero", "continue-watching", "rail", "card", "grid", "states", "title-detail", "episodes", "player-controls", "search", "keyboard", "settings-list"];
+const blockDocs = (await section("Block", locale)).filter((doc) => USED.includes(docSlug(doc)));
+const blocks = USED.map((slug) => blockDocs.find((doc) => docSlug(doc) === slug)).filter((doc) => doc !== undefined);
+const shots = [
+  ["home", "shotHome"],
+  ["title", "shotTitle"],
+  ["player", "shotPlayer"],
+  ["search", "shotSearch"],
+] as const;
+---
+<Base title={t("ott.title")} locale={locale} path="/apps/ott">
+  <main>
+    <section {...sx(home.band, home.firstBand, home.hero)}>
+      <div {...sx(home.inner, home.heroGrid)}>
+        <div>
+          <nav {...sx(apps.crumbs)} aria-label="Breadcrumb">
+            <a {...sx(apps.crumbLink)} href={href("/apps")}>{t("apps.back")}</a>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">{t("ott.title")}</span>
+          </nav>
+          <div {...sx(text.kicker)}>{t("ott.kicker")}</div>
+          <h1 {...sx(home.display)}>{t("ott.headline")}</h1>
+          <p {...sx(home.lead)}>{t("ott.lead")}</p>
+          <div {...sx(home.actions)}>
+            <LinkButton solid href={preview} text={t("ott.open")} />
+            <LinkButton href={href("/blocks/ott-demo")} text={t("ott.docs")} />
+          </div>
+        </div>
+        <a href={preview} aria-label={t("ott.open")}>
+          <img {...sx(apps.heroShot)} src={shot("home")} alt={t("ott.shotHome")} width="1280" height="720" />
+        </a>
+      </div>
+    </section>
+
+    <section {...sx(home.band)}>
+      <div {...sx(home.inner)}>
+        <div {...sx(text.kicker)}>{t("ott.screensKicker")}</div>
+        <h2 {...sx(home.sectionTitle)}>{t("ott.screensTitle")}</h2>
+        <div {...sx(apps.shots)}>
+          {shots.map(([name, caption]) => (
+            <figure {...sx(apps.shot)}>
+              <img {...sx(apps.shotImage)} src={shot(name)} alt={t(`ott.${caption}`)} width="1280" height="720" loading="lazy" />
+              <figcaption {...sx(apps.caption)}>{t(`ott.${caption}`)}</figcaption>
+            </figure>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section {...sx(home.band)}>
+      <div {...sx(home.inner)}>
+        <div {...sx(text.kicker)}>{t("ott.blocksKicker")}</div>
+        <h2 {...sx(home.sectionTitle)}>{t("ott.blocksTitle")}</h2>
+        <p {...sx(home.lead)}>{t("ott.blocksLead")}</p>
+        <ul {...sx(apps.blocks)}>
+          {blocks.map((doc) => (
+            <li><a {...sx(apps.block)} href={docHref(doc, locale)}>{doc.data.title}</a></li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <section {...sx(home.band)}>
+      <div {...sx(home.inner)}>
+        <div {...sx(text.kicker)}>{t("ott.controlsKicker")}</div>
+        <h2 {...sx(home.sectionTitle)}>{t("ott.controlsTitle")}</h2>
+        <div {...sx(home.cards)}>
+          <div {...sx(home.card)}>
+            <h3 {...sx(apps.cardTitle)}>{t("ott.remote")}</h3>
+            <ul {...sx(apps.list)}>
+              <li>{t("ott.remoteArrows")}</li>
+              <li>{t("ott.remoteEnter")}</li>
+              <li>{t("ott.remoteBack")}</li>
+              <li>{t("ott.remoteType")}</li>
+            </ul>
+          </div>
+          <div {...sx(home.card)}>
+            <h3 {...sx(apps.cardTitle)}>{t("ott.mouse")}</h3>
+            <ul {...sx(apps.list)}>
+              <li>{t("ott.mouseHover")}</li>
+              <li>{t("ott.mouseWheel")}</li>
+              <li>{t("ott.mouseSeek")}</li>
+              <li>{t("ott.mouseBack")}</li>
+            </ul>
+          </div>
+        </div>
+        <p {...sx(apps.note)}>{t("ott.note")}</p>
+      </div>
+    </section>
+
+    <section {...sx(home.band)}>
+      <div {...sx(home.inner)}>
+        <div {...sx(text.kicker)}>{t("ott.linksKicker")}</div>
+        <h2 {...sx(home.sectionTitle)}>{t("ott.linksTitle")}</h2>
+        <div {...sx(home.actions)}>
+          <LinkButton solid href={preview} text={t("ott.open")} />
+          <LinkButton href={href("/blocks")} text="@tvui-kit/block" />
+          <LinkButton href={source} text={t("ott.source")} />
+        </div>
+      </div>
+    </section>
+  </main>
+</Base>

@@ -1,0 +1,80 @@
+import { For, createMemo, createSignal } from "solid-js";
+import { Focusable, List, Text, useTheme, type HostKeyEvent } from "@tvui-kit/component";
+import { chunk, isBack, rowStyle, textOf } from "../shared/style";
+
+export interface OnScreenKeyboardProps {
+  /** A character key: append it to the query. */
+  onInput: (char: string) => void;
+  /** The Delete key, and Backspace on a hardware keyboard. */
+  onDelete?: () => void;
+  /** The Clear key. */
+  onClear?: () => void;
+  /** Back or Escape on any key. */
+  onBack?: () => void;
+  /** The characters, in order. Default `a`–`z` then `0`–`9`. */
+  keys?: string;
+  /** Keys per row. Default 6. */
+  columns?: number;
+  /** Size of a character key. Default 72. */
+  keySize?: number;
+  /** Typing on a hardware keyboard while a key has focus also types. Default `true`. */
+  hardwareTyping?: boolean;
+  autofocus?: boolean;
+}
+
+const DEFAULT_KEYS = "abcdefghijklmnopqrstuvwxyz0123456789";
+
+/**
+ * A grid of character keys with Space, Delete and Clear, for typing a search with the remote. The
+ * arrows move in two dimensions (Up and Down keep the column); Enter types the focused key. A
+ * hardware keyboard types too, while a key has focus.
+ */
+export function OnScreenKeyboard(props: OnScreenKeyboardProps) {
+  const theme = useTheme();
+  const size = () => props.keySize ?? 72;
+  const gap = theme.spacing.xs;
+  const columns = () => props.columns ?? 6;
+  const rows = createMemo(() => chunk([...(props.keys ?? DEFAULT_KEYS)], columns()));
+  const [column, setColumn] = createSignal(0);
+  const text = textOf(theme, "md");
+  const rowWidth = () => columns() * size() + (columns() - 1) * gap;
+  const actionWidth = () => Math.floor((rowWidth() - 2 * gap) / 3);
+  const keyDown = (e: HostKeyEvent): boolean => {
+    if (isBack(e.key) && props.onBack) {
+      props.onBack();
+      return true;
+    }
+    if (props.hardwareTyping === false || e.ctrl || e.meta || e.alt) return false;
+    if (e.key === "Backspace") props.onDelete?.();
+    else if (e.key.length === 1) props.onInput(e.key === " " ? " " : e.key.toLowerCase());
+    else return false;
+    return true;
+  };
+  const key = (label: string, width: number, onPress: () => void, spoken = label, col?: () => number) => (
+    <Focusable
+      style={rowStyle(theme, { width, height: size(), direction: "row", justify: "center", align: "center", radius: theme.radius.sm }, theme.colors.secondary)}
+      label={spoken}
+      onPress={onPress}
+      onKeyDown={keyDown}
+      onFocusChange={(focused) => focused && col && setColumn(col())}
+    >
+      <Text {...text}>{label}</Text>
+    </Focusable>
+  );
+  return (
+    <List orientation="vertical" gap={gap} width={rowWidth()} autofocus={props.autofocus}>
+      <For each={rows()}>
+        {(row) => (
+          <List orientation="horizontal" gap={gap} height={size()} selected={Math.min(column(), row.length - 1)}>
+            <For each={row}>{(char, c) => key(char.toUpperCase(), size(), () => props.onInput(char), char, c)}</For>
+          </List>
+        )}
+      </For>
+      <List orientation="horizontal" gap={gap} height={size()}>
+        {key("Space", actionWidth(), () => props.onInput(" "))}
+        {key("Delete", actionWidth(), () => props.onDelete?.())}
+        {key("Clear", actionWidth(), () => props.onClear?.())}
+      </List>
+    </List>
+  );
+}

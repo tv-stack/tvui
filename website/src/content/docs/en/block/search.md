@@ -1,0 +1,78 @@
+---
+title: SearchPanel
+description: "A search screen: query, on-screen keyboard and a grid of results."
+group: Block
+order: 51
+---
+
+`SearchPanel` is a whole search screen: the query in a field above an [OnScreenKeyboard](/blocks/keyboard), and the results in a [CardGrid](/blocks/grid) beside it. The app owns the query and the results, so it can search locally or call a service, and debounce as it likes.
+
+## Import
+
+```tsx
+import { SearchPanel } from "@tvui-kit/block/search";
+```
+
+## Usage
+
+<tv-preview name="block/search/usage"></tv-preview>
+
+```tsx
+const [query, setQuery] = createSignal("");
+const results = createMemo(() =>
+  catalog.filter((t) => t.title.toLowerCase().includes(query())),
+);
+
+<SearchPanel
+  query={query()}
+  onQueryChange={setQuery}
+  results={results()}
+  onSelect={(item) => navigate(`/title/${item.id}`)}
+/>;
+```
+
+Without a query, show something useful in `results` (popular titles): the heading then reads "Popular".
+
+## Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `query` | `string` | required | The text typed so far. |
+| `onQueryChange` | `(query: string) => void` | required | The keyboard changed the query. |
+| `results` | `readonly T[]` (`T extends CardItem`) | required | |
+| `onSelect` | `(item: T, index: number) => void` | | Enter on a result. |
+| `placeholder` | `string` | `"Search titles"` | Shown while the query is empty. |
+| `resultsTitle` | `string` | `Results for "…"` or `"Popular"` | Heading over the results. |
+| `empty` | `Element` | a "No results" line | Shown when there are no results. |
+| `onBack` | `() => void` | | Back or Escape on the keyboard. |
+| `variant` | `"poster" \| "landscape"` | `"poster"` | Result card shape. |
+| `columns` | `number` | `4` | Results per row. |
+| `cardWidth` | `number` | `200` or `320` | |
+| `showText` | `boolean` | `true` | Titles under the result cards. |
+| `autofocus` | `boolean` | `true` | The keyboard takes focus on mount. |
+| `width` | `number` | `1792` | |
+| `height` | `number` | `952` | |
+
+## States
+
+- **Empty query**: the placeholder in `colors.mutedForeground`.
+- **Typing**: the query with a caret.
+- **No results**: `empty`, or "No results for "…"".
+
+## Focus and remote keys
+
+- The keyboard starts with the focus ([keys](/blocks/keyboard#focus-and-remote-keys)).
+- **Right** from the keyboard's last column goes to the results; **Left** from their first column comes back.
+- In the results, the [grid's keys](/blocks/grid#focus-and-remote-keys) apply; **Enter** calls `onSelect`.
+
+## Mouse and pointer
+
+With [`usePointer`](/base/pointer) running, the keys and the result cards follow the pointer: hover focuses, a click types or calls `onSelect`.
+
+## Accessibility
+
+Keys and results announce themselves. Announce the result count after a search with [`useAnnounce`](/base/host) when it helps.
+
+## Theme tokens
+
+`colors.surface` and `border` (field), `foreground`, `mutedForeground`; `typography.lg` (query), `md`; `spacing.sm`, `md`, `xl`; `radius.md`; and the [keyboard](/blocks/keyboard#theme-tokens) and [grid](/blocks/grid#theme-tokens) tokens.

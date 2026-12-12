@@ -1,0 +1,80 @@
+---
+title: ContentRail
+description: A titled horizontal row of cards that scrolls with the focus.
+group: Block
+order: 41
+---
+
+`ContentRail` is the row of posters or thumbnails under a heading that makes up most OTT home screens: "Trending now", "New episodes", "Because you watched…". Left and Right move between cards and the row scrolls to keep the focused card in view; rails stacked in a vertical `List` move with Up and Down.
+
+## Import
+
+```tsx
+import { ContentRail } from "@tvui-kit/block/rail";
+```
+
+## Usage
+
+<tv-preview name="block/rail/usage"></tv-preview>
+
+```tsx
+<List orientation="vertical" autofocus gap={40}>
+  <ContentRail
+    title="Trending now"
+    items={trending}
+    onSelect={(item) => navigate(`/title/${item.id}`)}
+  />
+  <ContentRail
+    title="New episodes"
+    variant="landscape"
+    cardWidth={320}
+    items={episodes}
+  />
+</List>;
+```
+
+Use `onFocusItem` to follow the focus, for example to show the focused title in a [HeroBanner](/blocks/hero) above the rails:
+
+```tsx
+<ContentRail items={items} onFocusItem={(item) => setFeatured(item)} />;
+```
+
+## Props
+
+`ContentRail` takes the [List](/components/list) props except `children`, `orientation` and `height` (`autofocus`, `selected`, `wrap`, `scroll`, `gap`, `onSelectedChange`…), plus:
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `items` | `readonly T[]` (`T extends CardItem`) | required | The cards. |
+| `title` | `string` | | Heading above the row. |
+| `variant` | `"poster" \| "landscape"` | `"poster"` | Card shape. |
+| `cardWidth` | `number` | the variant's | Artwork width of each card. |
+| `showText` | `boolean` | the variant's | Titles under the cards. |
+| `onSelect` | `(item: T, index: number) => void` | | Enter on a card. |
+| `onFocusItem` | `(item: T, index: number) => void` | | A card received focus. |
+| `renderItem` | `(item: T, index: Accessor<number>) => Element` | | Draws each item instead of a `Card`; set `height` with it. |
+| `height` | `number` | the card's height | Height of the row of cards. |
+| `width` | `number` | | Width of the block. The row itself has no width: it scrolls against the screen's edge, or a clipping parent's. |
+
+## Variants
+
+`variant="poster"` (2:3 artwork, title on the placeholder) and `variant="landscape"` (16:9 artwork, title and subtitle below); see [Card](/blocks/card).
+
+## Focus and remote keys
+
+- **Left / Right** move between cards; disabled cards are skipped. With `wrap`, the ends wrap around.
+- **Up / Down** leave the rail for the next one when the rails sit in a vertical `List`. Each rail remembers its own selected card.
+- **Enter** calls `onSelect` with the focused card.
+- The row scrolls (`scroll="auto"`) to keep the focused card in view.
+
+## Mouse and pointer
+
+With [`usePointer`](/base/pointer) running, hovering a card focuses it and a click calls `onSelect`. The vertical wheel steps between rails as Up and Down would; the horizontal wheel (a trackpad swipe) scrolls the row as Left and Right. The rail adds no pointer code of its own.
+
+## Accessibility
+
+The heading is drawn text; each card announces its own label ([Card](/blocks/card#accessibility)).
+
+## Theme tokens
+
+`typography.md` (heading), `spacing.xs` (heading gap), `spacing.md` (gap between cards, from the styled List), and the [Card](/blocks/card#theme-tokens) tokens.

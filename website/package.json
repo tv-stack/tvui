@@ -21,6 +21,7 @@
     "@tvui-kit/adapter-solidtv": "workspace:*",
     "@tvui-kit/base": "workspace:*",
     "@tvui-kit/component": "workspace:*",
+    "@tvui-kit/block": "workspace:*",
     "@tvui-kit/core": "workspace:*",
     "@ui-sdk/core": "0.1.0-beta.25",
     "@ui-sdk/solid": "0.1.0-beta.25",
@@ -32,7 +33,8 @@
   },
   "devDependencies": {
     "@astrojs/markdown-satteri": "0.4.4",
-    "@stylexjs/unplugin": "0.19.2"
+    "@stylexjs/unplugin": "0.19.2",
+    "ott": "workspace:*"
   },
   "browserslist": [
     "last 2 Chrome versions",

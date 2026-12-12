@@ -87,12 +87,27 @@ When you add an optional feature:
    pnpm size
    ```
 
-   It must end with `Size check passed: the plain apps hold no opt-in feature code.` and list your
+   It must end with `Size check passed: the plain apps hold no opt-in feature code, and each block app only its own blocks.` and list your
    app's `+N over plain-component`. Put that number in the PR body.
 
 4. If a plain app grows on purpose (the extension point itself got a new prop), record the new
    baseline with `node scripts/size-check.mjs --write`, commit `scripts/size-baseline.json`, and say
    why in the PR.
+
+## Blocks
+
+`@tvui-kit/block` has one subpath per block (`@tvui-kit/block/rail`), each listed in `exports`, and
+optional block behavior is a subpath of its block (`@tvui-kit/block/player-controls/pointer-seek`,
+passed in through a prop such as `timelineExtensions`). The size check bundles one app per block,
+`scripts/size/block-<name>.tsx`:
+
+- A block app may contain only that block's modules, those of the blocks it is built from
+  (`BLOCK_DEPS` in `scripts/size-check.mjs`) and `shared`, and no opt-in Input module.
+- A block's opt-in module (matched by `BLOCK_OPT_IN`) may appear only in the app named after it
+  (`block-player-controls-pointer-seek.tsx`).
+
+A new block adds its app and its `BLOCK_DEPS` entry; a new opt-in block module adds its app and
+its path to `BLOCK_OPT_IN`.
 
 ## When the check fails
 

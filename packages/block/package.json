@@ -1,0 +1,94 @@
+{
+  "name": "@tvui-kit/block",
+  "version": "0.0.0",
+  "description": "Ready-made screen sections for TV and OTT apps (hero, content rails, card grids, navigation, title detail, player controls, search, profiles, settings, empty and loading states), composed from @tvui-kit/component. Each block is its own subpath export, so an app pays only for the blocks it imports.",
+  "type": "module",
+  "sideEffects": false,
+  "files": [
+    "dist"
+  ],
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./card": {
+      "types": "./dist/card/index.d.ts",
+      "import": "./dist/card/index.js"
+    },
+    "./rail": {
+      "types": "./dist/rail/index.d.ts",
+      "import": "./dist/rail/index.js"
+    },
+    "./hero": {
+      "types": "./dist/hero/index.d.ts",
+      "import": "./dist/hero/index.js"
+    },
+    "./grid": {
+      "types": "./dist/grid/index.d.ts",
+      "import": "./dist/grid/index.js"
+    },
+    "./top-nav": {
+      "types": "./dist/top-nav/index.d.ts",
+      "import": "./dist/top-nav/index.js"
+    },
+    "./side-nav": {
+      "types": "./dist/side-nav/index.d.ts",
+      "import": "./dist/side-nav/index.js"
+    },
+    "./title-detail": {
+      "types": "./dist/title-detail/index.d.ts",
+      "import": "./dist/title-detail/index.js"
+    },
+    "./episodes": {
+      "types": "./dist/episodes/index.d.ts",
+      "import": "./dist/episodes/index.js"
+    },
+    "./player-controls": {
+      "types": "./dist/player-controls/index.d.ts",
+      "import": "./dist/player-controls/index.js"
+    },
+    "./player-controls/pointer-seek": {
+      "types": "./dist/player-controls/pointer-seek/index.d.ts",
+      "import": "./dist/player-controls/pointer-seek/index.js"
+    },
+    "./keyboard": {
+      "types": "./dist/keyboard/index.d.ts",
+      "import": "./dist/keyboard/index.js"
+    },
+    "./search": {
+      "types": "./dist/search/index.d.ts",
+      "import": "./dist/search/index.js"
+    },
+    "./continue-watching": {
+      "types": "./dist/continue-watching/index.d.ts",
+      "import": "./dist/continue-watching/index.js"
+    },
+    "./profile-picker": {
+      "types": "./dist/profile-picker/index.d.ts",
+      "import": "./dist/profile-picker/index.js"
+    },
+    "./settings-list": {
+      "types": "./dist/settings-list/index.d.ts",
+      "import": "./dist/settings-list/index.js"
+    },
+    "./states": {
+      "types": "./dist/states/index.d.ts",
+      "import": "./dist/states/index.js"
+    }
+  },
+  "scripts": {
+    "build": "rolldown -c rolldown.config.js && tsc -p tsconfig.build.json --emitDeclarationOnly",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@tvui-kit/base": "workspace:*",
+    "@tvui-kit/component": "workspace:*",
+    "@tvui-kit/core": "workspace:*"
+  },
+  "peerDependencies": {
+    "solid-js": "^2.0.5"
+  }
+}

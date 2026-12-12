@@ -7,7 +7,9 @@
     "home": "tvui-kit home",
     "docs": "Docs",
     "base": "Base",
-    "components": "Components"
+    "components": "Components",
+    "blocks": "Blocks",
+    "apps": "Apps"
   },
   "theme": {
     "toLight": "Switch to the light theme",
@@ -58,6 +60,7 @@
     "packagesTitle": "Use the styled kit, or own your design system.",
     "componentCard": "The complete styled UI system, built on top of base. Install this to get ready-to-use components.",
     "baseCard": "Unstyled behavior, state and infrastructure: interaction, focus management, accessibility semantics, animation, virtual lists and theme tokens, with no visual style.",
+    "blockCard": "Ready-made screen sections for OTT apps, built from the styled kit: hero, content rails, grids, navigation, title detail, player controls, search, profiles and settings.",
     "componentsKicker": "Components",
     "componentsTitle": "The first components.",
     "componentsLead": "Each one is documented with its props, remote keys, announcements and theme tokens."
@@ -70,5 +73,48 @@
   },
   "footer": {
     "built": "Built with Astro and Solid"
+  },
+  "ott": {
+    "title": "OTT demo app",
+    "kicker": "Demo app · @tvui-kit/block",
+    "headline": "A streaming app, built from the blocks.",
+    "lead": "A small video-on-demand app made only from tvui-kit components and @tvui-kit/block screen blocks: profiles, home, browse, a title's page, a player, search and settings. It runs in your browser on the same 1920×1080 stage as on a TV.",
+    "open": "Open preview",
+    "docs": "Read about the demo",
+    "source": "Source code",
+    "screensKicker": "Screens",
+    "screensTitle": "What is in it",
+    "shotHome": "Home: a hero banner, Continue watching and rails of titles.",
+    "shotTitle": "A series' page: facts, actions, seasons and episodes.",
+    "shotPlayer": "The player: a placeholder video under the playback controls.",
+    "shotSearch": "Search: an on-screen keyboard and a grid of results.",
+    "blocksKicker": "Blocks",
+    "blocksTitle": "Blocks it uses",
+    "blocksLead": "Each screen is a few blocks put together. Every block has its own page, with live previews, props, keys and theme tokens.",
+    "controlsKicker": "Controls",
+    "controlsTitle": "How to use it",
+    "remote": "Remote or keyboard",
+    "remoteArrows": "Arrow keys move the focus.",
+    "remoteEnter": "Enter opens, plays or presses.",
+    "remoteBack": "Escape or Backspace goes back, like a remote's Back.",
+    "remoteType": "On Search, typing letters fills the query.",
+    "mouse": "Mouse or trackpad",
+    "mouseHover": "Pointing at something focuses it; a click presses it.",
+    "mouseWheel": "The wheel scrolls the page, then the rows of titles.",
+    "mouseSeek": "In the player, click or drag the timeline to seek.",
+    "mouseBack": "The browser's Back and Forward buttons move between screens.",
+    "note": "Titles, people and stories are made up; the pictures are free photos from Lorem Picsum. Nothing is really streamed.",
+    "linksKicker": "More",
+    "linksTitle": "Build your own"
+  },
+  "apps": {
+    "title": "Apps",
+    "kicker": "Built with tvui-kit",
+    "headline": "Demo apps",
+    "lead": "Apps made with tvui-kit, to try in the browser with the arrow keys or the mouse, and to read as examples.",
+    "about": "About the app",
+    "open": "Open preview",
+    "source": "Source",
+    "back": "Apps"
   }
 }

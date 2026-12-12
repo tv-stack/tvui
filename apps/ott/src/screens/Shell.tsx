@@ -1,0 +1,42 @@
+// The frame of every top-bar section: the menu bar above the section's content, in one vertical
+// List, so Down goes from the bar to the content and Up comes back.
+import type { Element } from "solid-js";
+import { Box, Button, List, Text, useTheme } from "@tvui-kit/component";
+import { TopNav } from "@tvui-kit/block/top-nav";
+import { push, showSection, type Section } from "../router";
+import { profile } from "../state";
+
+const sections = [
+  { id: "home", label: "Home" },
+  { id: "movies", label: "Movies" },
+  { id: "series", label: "Series" },
+  { id: "search", label: "Search" },
+  { id: "settings", label: "Settings" },
+];
+
+/**
+ * `focusNav` puts the focus on the bar when the screen opens; otherwise the content takes it with its
+ * own `autofocus`. The list starts at its first row and scrolls from there, step by step.
+ */
+export function Shell(props: { section: Section; children: Element; focusNav?: boolean }) {
+  const theme = useTheme();
+  return (
+    <Box width={1920} height={1080} color={theme.colors.background}>
+      <List orientation="vertical" width={1920} gap={theme.spacing.sm} scroll="edge">
+        <TopNav
+          autofocus={props.focusNav}
+          items={sections}
+          active={props.section}
+          onActivate={(id) => id !== props.section && showSection(id as Section)}
+          start={<Text fontFamily={theme.typography.fontFamily} fontSize={theme.typography.lg.fontSize} color={theme.colors.foreground}>OTT demo</Text>}
+          end={
+            <Button variant="ghost" size="sm" label={`Profile: ${profile().name}. Switch profile`} onPress={() => push({ name: "profiles" })}>
+              {profile().name}
+            </Button>
+          }
+        />
+        {props.children}
+      </List>
+    </Box>
+  );
+}

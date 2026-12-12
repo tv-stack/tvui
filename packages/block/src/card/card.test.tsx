@@ -1,0 +1,49 @@
+import { expect, test, vi } from "vitest";
+import { mount, type TestNode } from "@tvui-kit/adapter-test";
+import { darkTheme } from "@tvui-kit/component";
+import { Artwork, Card, cardHeight, cardLabel, cardSize } from ".";
+
+const item = { id: 1, title: "Harbor Lights", subtitle: "S1 · E2", image: "poster.jpg", progress: 0.42 };
+const focusable = (root: TestNode) => root.find((n) => n.kind === "focusable")!;
+
+test("sizes: posters are 2:3, landscape cards 16:9", () => {
+  expect(cardSize("poster")).toEqual({ width: 240, height: 360 });
+  expect(cardSize("landscape", 320)).toEqual({ width: 320, height: 180 });
+  expect(cardHeight(darkTheme, "poster")).toBe(360);
+  expect(cardHeight(darkTheme, "landscape")).toBe(225 + darkTheme.spacing.xs + 2 * darkTheme.typography.sm.lineHeight);
+});
+
+test("label: title, subtitle and progress", () => {
+  expect(cardLabel(item)).toBe("Harbor Lights, S1 · E2, 42% watched");
+  expect(cardLabel({ id: 2, title: "Quiet Field" })).toBe("Quiet Field");
+});
+
+test("a poster card: focus scales it with the ring, Enter presses, progress bar drawn", async () => {
+  const onPress = vi.fn();
+  const { root } = await mount(() => <Card item={item} onPress={onPress} />);
+  const tile = focusable(root);
+  expect(tile.label).toBe(cardLabel(item));
+  expect(tile.get("scale")).toBe(1);
+  tile.focus();
+  expect(tile.get("scale")).toBe(darkTheme.focus.scale);
+  expect(tile.get("border")).toEqual({ width: darkTheme.focus.ringWidth, color: darkTheme.colors.ring });
+  tile.press();
+  expect(onPress).toHaveBeenCalledOnce();
+  const fill = root.find((n) => n.props.color === darkTheme.colors.ring);
+  expect(fill!.props.width).toBe(Math.round(240 * 0.42));
+});
+
+test("a landscape card shows its title and subtitle under the artwork", async () => {
+  const { root } = await mount(() => <Card variant="landscape" item={item} />);
+  const texts = [...root.walk()].filter((n) => n.kind === "text").map((n) => n.text);
+  expect(texts).toEqual(["Harbor Lights", "S1 · E2"]);
+});
+
+test("artwork: the image passes through as src over the placeholder; the title shows without an image", async () => {
+  const { root } = await mount(() => <Artwork src="a.jpg" title="Night Train" width={300} height={200} />);
+  expect(root.get("color")).toBe(darkTheme.colors.muted);
+  expect(root.find((n) => n.props.src === "a.jpg")).toBeTruthy();
+  expect(root.find((n) => n.kind === "text")).toBeUndefined();
+  const { root: plain } = await mount(() => <Artwork title="Night Train" width={300} height={200} />);
+  expect(plain.find((n) => n.kind === "text")!.text).toBe("Night Train");
+});

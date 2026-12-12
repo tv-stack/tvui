@@ -1,4 +1,4 @@
-import { copyFileSync, existsSync, mkdirSync, readdirSync } from "node:fs";
+import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "astro/config";
 import solid from "@astrojs/solid-js";
@@ -64,6 +64,31 @@ const slashUrls = {
   },
 };
 
+// The OTT demo app (apps/ott) is published inside the site, at /apps/ott/preview/, next to its intro
+// page at /apps/ott (src/pages/apps/ott.astro): one build, one Pages deploy. The website depends on
+// the app's package, so `pnpm --filter "website..." build` builds the app first; its vite.config.js
+// reads the same BASE_PATH and builds for this folder. A deep link the app opens (/apps/ott/preview/title/x)
+// has no file, so Pages serves 404.html, which sends it back to the app (src/pages/404.astro).
+const ottApp = {
+  name: "ott-app",
+  hooks: {
+    "astro:build:done": ({ dir }) => {
+      const app = new URL("../apps/ott/dist/", import.meta.url);
+      if (!existsSync(new URL("index.html", app))) {
+        throw new Error('apps/ott is not built: run `pnpm --filter "website..." build`, which builds it before the website.');
+      }
+      const html = readFileSync(new URL("index.html", app), "utf8");
+      const at = `${prefix}/apps/ott/preview/`;
+      const assets = [...html.matchAll(/\s(?:src|href)="(\/[^"]*)"/g)].map((m) => m[1]);
+      const wrong = assets.filter((a) => !a.startsWith(at));
+      if (wrong.length) {
+        throw new Error(`apps/ott was built for another path (${wrong[0]}), not ${at}: build it with the same BASE_PATH as the website.`);
+      }
+      cpSync(app, new URL("apps/ott/preview/", dir), { recursive: true });
+    },
+  },
+};
+
 export default defineConfig({
   site,
   base,
@@ -82,7 +107,7 @@ export default defineConfig({
   // Site islands are Solid for the DOM. The live previews (src/previews) run the workspace packages'
   // source through an adapter's stage (src/previews/stages): that JSX, and the .jsx @solidtv/solid ships,
   // is compiled in universal mode, for the kit runtime or @solidtv/solid as jsxModuleFor decides.
-  integrations: [slashUrls, solid({ exclude: ["**/src/previews/**", "**/packages/*/src/**", "**/@solidtv/solid/**"] })],
+  integrations: [slashUrls, ottApp, solid({ exclude: ["**/src/previews/**", "**/packages/*/src/**", "**/@solidtv/solid/**"] })],
   vite: {
     plugins: [
       // StyleX (src/styles, the components): compiled at build time and appended, in CSS layers, to
@@ -104,9 +129,10 @@ export default defineConfig({
         { find: /^@tvui-kit\/base\/jsx-runtime$/, replacement: src("../packages/base/src/jsx-runtime.ts") },
         { find: /^@tvui-kit\/base$/, replacement: src("../packages/base/src/index.ts") },
         { find: /^@tvui-kit\/component$/, replacement: src("../packages/component/src/index.ts") },
+        { find: /^@tvui-kit\/block$/, replacement: src("../packages/block/src/index.ts") },
         { find: /^@tvui-kit\/adapter-solidtv$/, replacement: src("../packages/adapter-solidtv/src/index.ts") },
-        // Opt-in subpaths: a folder with an index in core, base and component, a file in an adapter.
-        { find: /^@tvui-kit\/(core|base|component)\/(.+)$/, replacement: src("../packages/$1/src/$2/index") },
+        // Opt-in subpaths: a folder with an index in core, base, component and block, a file in an adapter.
+        { find: /^@tvui-kit\/(core|base|component|block)\/(.+)$/, replacement: src("../packages/$1/src/$2/index") },
         { find: /^@tvui-kit\/adapter-solidtv\/(.+)$/, replacement: src("../packages/adapter-solidtv/src/$1") },
       ],
     },

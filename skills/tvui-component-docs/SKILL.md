@@ -17,6 +17,10 @@ website/src/previews/base/<name>.tsx
 website/src/previews/component/<name>.tsx
 ```
 
+A block of `@tvui-kit/block` has one page, `website/src/content/docs/en/block/<name>.md`, with
+previews in `website/src/previews/block/<name>.tsx`, the same sections plus `## Mouse and pointer`
+(model: `en/block/rail.md`). Demo apps are not docs pages: see the `tvui-deploy` skill.
+
 Model pages: `website/src/content/docs/en/component/tag.md` (a short component) and
 `website/src/content/docs/en/component/select.md` (a large one). Read one before writing.
 

@@ -4,12 +4,13 @@ import { DEFAULT_LOCALE, localeHref, useT, type Locale } from "./i18n";
 export type Doc = CollectionEntry<"docs">;
 export type Group = Doc["data"]["group"];
 
-// The site has three sections, one per group: the guide under /docs, each package under its own path.
+// The site has one section per group: the guide under /docs, each package under its own path.
 // The labels are i18next keys (src/i18n/locales).
 export const SECTIONS = {
   Guide: { path: "docs", label: "nav.docs" },
   Base: { path: "base", label: "nav.base" },
   Component: { path: "components", label: "nav.components" },
+  Block: { path: "blocks", label: "nav.blocks" },
 } as const satisfies Record<Group, { path: string; label: string }>;
 
 export const href = (path: string) =>
@@ -25,7 +26,7 @@ export const docKey = (doc: Doc) => doc.id.split("/").slice(1).join("/");
 // landing page).
 export const docSlug = (doc: Doc) =>
   docKey(doc)
-    .replace(/^(base|component)(\/|$)/, "")
+    .replace(/^(base|component|block)(\/|$)/, "")
     .replace(/(^|\/)index$/, "");
 /** The page's site path, without the base path or a language: "/base/button". */
 export const docPath = (doc: Doc) =>
@@ -82,7 +83,7 @@ export const tocItems = (headings: { depth: number; slug: string; text: string }
 export const sidebarLabel = (group: Group, locale: Locale) =>
   group === "Guide" ? useT(locale)("sidebar.guide") : `@tvui-kit/${group.toLowerCase()}`;
 
-/** getStaticPaths of the doc pages in one language: /docs/<page>, /base/<page>, /components/<page>. */
+/** getStaticPaths of the doc pages in one language: /docs/<page>, /base/<page>, /components/<page>, /blocks/<page>. */
 export async function docStaticPaths(locale: Locale) {
   const all = await getCollection("docs");
   const translated = (key: string) =>

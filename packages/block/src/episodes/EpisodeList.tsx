@@ -1,0 +1,102 @@
+import { For, createMemo, createSignal, untrack } from "solid-js";
+import { Focusable, List, Text, useTheme } from "@tvui-kit/component";
+import { Card, cardHeight } from "../card";
+import { lineOf, rowStyle, textOf } from "../shared/style";
+
+export interface Episode {
+  id: string | number;
+  /** Episode number in its season. */
+  number: number;
+  title: string;
+  /** Thumbnail URL (16:9). */
+  image?: string;
+  /** Runtime, as shown: "42m". */
+  duration?: string;
+  description?: string;
+  /** Watched so far, 0 to 1. */
+  progress?: number;
+}
+
+export interface Season {
+  id: string | number;
+  /** Tab text: "Season 1". */
+  label: string;
+  episodes: readonly Episode[];
+}
+
+export interface EpisodeListProps {
+  seasons: readonly Season[];
+  /** The season shown (controlled). */
+  season?: Season["id"];
+  /** The season shown first (uncontrolled). Default: the first. */
+  defaultSeason?: Season["id"];
+  /** A season tab took focus: the list switches to it. */
+  onSeasonChange?: (id: Season["id"]) => void;
+  /** Enter on an episode. */
+  onSelect?: (episode: Episode, season: Season) => void;
+  /** Thumbnail width. Default 400. */
+  cardWidth?: number;
+  /** Default 1792 (a 1920 stage less the theme's `spacing.xl` on each side). */
+  width?: number;
+}
+
+/**
+ * Seasons and episodes of a series: a row of season tabs above a row of episode cards. Focusing a
+ * tab shows its season (no Enter needed); Down goes to the episodes, Up back to the tabs.
+ */
+export function EpisodeList(props: EpisodeListProps) {
+  const theme = useTheme();
+  const [own, setOwn] = createSignal(untrack(() => props.defaultSeason ?? props.seasons[0]?.id));
+  const current = createMemo(() => {
+    const id = props.season ?? own();
+    return props.seasons.find((s) => s.id === id) ?? props.seasons[0];
+  });
+  const choose = (id: Season["id"]) => {
+    if (id === current()?.id) return;
+    setOwn(() => id);
+    props.onSeasonChange?.(id);
+  };
+  const tabHeight = lineOf(theme, "md") + 2 * theme.spacing.xs;
+  const rowHeight = () => cardHeight(theme, "landscape", props.cardWidth);
+  const seasonIndex = () => Math.max(0, props.seasons.findIndex((s) => s.id === current()?.id));
+  return (
+    <List orientation="vertical" gap={theme.spacing.md} width={props.width ?? 1792}>
+      <List orientation="horizontal" gap={theme.spacing.xs} height={tabHeight} selected={seasonIndex()}>
+        <For each={props.seasons}>
+          {(season) => {
+            const shown = () => season.id === current()?.id;
+            return (
+              <Focusable
+                style={rowStyle(theme, { padding: [0, theme.spacing.md], height: tabHeight, direction: "row", align: "center" }, shown() ? theme.colors.secondary : "#00000000")}
+                label={`${season.label}, ${season.episodes.length} episodes`}
+                onFocusChange={(focused) => focused && choose(season.id)}
+                onPress={() => choose(season.id)}
+              >
+                <Text {...textOf(theme, "md", shown() ? theme.colors.foreground : theme.colors.mutedForeground)}>{season.label}</Text>
+              </Focusable>
+            );
+          }}
+        </For>
+      </List>
+      <List orientation="horizontal" height={rowHeight()} scroll="auto">
+          <For each={current()?.episodes ?? []}>
+            {(episode) => (
+              <Card
+                variant="landscape"
+                width={props.cardWidth}
+                item={{
+                  id: episode.id,
+                  title: `${episode.number}. ${episode.title}`,
+                  subtitle: episode.duration,
+                  image: episode.image,
+                  progress: episode.progress,
+                }}
+                label={[`Episode ${episode.number}`, episode.title, episode.duration, episode.description].filter(Boolean).join(", ")}
+                onPress={() => props.onSelect?.(episode, current()!)}
+              />
+            )}
+          </For>
+      </List>
+    </List>
+  );
+}
