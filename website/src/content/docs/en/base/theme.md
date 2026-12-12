@@ -93,7 +93,7 @@ Tokens are semantic: components ask for a meaning such as `primary` or `surface`
 
 | Group | Keys | Notes |
 | --- | --- | --- |
-| `colors` | `background`, `foreground`, `surface`, `surfaceForeground`, `primary`, `primaryForeground`, `secondary`, `secondaryForeground`, `muted`, `mutedForeground`, `destructive`, `destructiveForeground`, `border`, `ring` | Each is a `Color`: an 8-digit `#rrggbbaa` string. The adapter converts it to what its renderer takes. `ring` is the focus ring. |
+| `colors` | `background`, `foreground`, `surface`, `surfaceForeground`, `primary`, `primaryForeground`, `secondary`, `secondaryForeground`, `muted`, `mutedForeground`, `destructive`, `destructiveForeground`, `border`, `ring`, `info`?, `success`?, `warning`? | Each is a `Color`: an 8-digit `#rrggbbaa` string. The adapter converts it to what its renderer takes. `ring` is the focus ring. `info`, `success` and `warning` are optional, for status colors (the styled Alert falls back to its own). |
 | `radius` | `sm`, `md`, `lg`, `full` | Corner radii in pixels. |
 | `spacing` | `xs`, `sm`, `md`, `lg`, `xl` | Gaps and padding in pixels. |
 | `typography` | `fontFamily`, `sm`, `md`, `lg` | Each size is a `TextStyleToken`: `{ fontSize, lineHeight }`. |
