@@ -40,6 +40,16 @@ apps/<name>/
   `@solidtv/solid`'s `.jsx`, which also stays out of `optimizeDeps`).
 - `hexColors` turns `"#rrggbbaa"` literals into the renderer's numbers.
 - The `resolve.alias` list runs the packages from `src`, so a change to a block shows at once.
+- Keep the router lean: alias `@solidjs/web/server-functions` (exact match) to
+  `src/no-server-functions.ts`, a no-op stand-in copied from `apps/ott`. The router's root
+  component reaches that module's client (subscribing to flight data at mount, form posts,
+  redirect headers), so tree-shaking keeps it: about 13 KB min that only server functions use.
+  An app on a static host has none. Do not alias `/server-functions/server` too: the router
+  imports it lazily on the server only, and the alias would split the stub into its own eager
+  chunk. Import the router only from `@solidjs/router` (its one client entry; nothing lighter
+  exists), and use only `createRouter`, `defineRoute`, `useNavigate`, `useLocation` and
+  `Router.paths`. Do not use `query`, `action`, `createAsync` against a server, or forms that
+  post to `actionBase`: they need the real module.
 - `base`: `OTT_BASE` if set; else, when `BASE_PATH` is set (the Pages build), the app's place in
   the site, `<BASE_PATH>/apps/<name>/preview/`; else `"./"`, so the build runs from any folder
   (a TV's local files). An absolute base is what lets a reload at a deep link find the scripts.
@@ -145,7 +155,10 @@ deep link (`.../preview/watch/<id>/<episode>`) and press Escape until Home; go b
 to the rail and see the same card focused. `globalThis.__active()` (set in `main.tsx`) returns
 the focused node, whose `announce` is its label.
 
-Report the app's bundle size from `pnpm --filter <name> build` when a dependency changes.
+Report the app's bundle size from `pnpm --filter <name> build` when a dependency changes. For
+the OTT app with the router, the JS loaded at startup is `index`, `preload-helper` and `main`; a
+`server-*.js` chunk is built but never fetched (it holds the router's server-only flash cookie
+decoder).
 
 ## Gallery and deploy
 
