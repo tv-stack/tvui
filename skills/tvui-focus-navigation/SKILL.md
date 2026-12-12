@@ -164,6 +164,13 @@ focus restores it. When the platform asks for reduced motion, check `useReducedM
   drag code itself. Its listeners are in the bubble phase, so a field's or a bar's press (taken in
   the capture phase) never becomes a drag. It works for mouse, touch and pen; a wheel or a key
   stops a glide (`packages/adapter-solidtv/src/drag-scroll.ts`).
+- The mouse cursor follows the pointer as on a web page (`packages/adapter-solidtv/src/cursor.ts`):
+  `pointer` over the node hover marks (whatever a click presses) and over a scroll bar, `grab` over
+  the rest of a list that drags, `grabbing` while it drags, the page's own elsewhere and over a
+  disabled control. Hover sets it with `setCursor` in its throttled tick; a bar or a drag holds one
+  over it with `holdCursor` and lets go after; a real key and leaving the page call `clearCursor`.
+  It writes the canvas's `style.cursor` only when it changes. An extension gives the cursor of empty
+  space through `cursorArea.at` (drag-scroll's `grab`). Never set `style.cursor` anywhere else.
 - `onPointerDown` / `onPointerMove` / `onPointerUp` are for drags (a slider's thumb, text
   selection). Return `true` from `onPointerDown` to take the press.
 - A disabled focusable ignores the pointer; a non-focusable never receives it.

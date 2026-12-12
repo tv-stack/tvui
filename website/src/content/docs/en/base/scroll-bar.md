@@ -97,7 +97,7 @@ It takes no focus and no keys; the list scrolls by focus as before. After the po
 
 With [`usePointer`](/base/pointer) running:
 
-- **Hover** thickens the bar and never moves focus to what is under it.
+- **Hover** thickens the bar, shows the `pointer` cursor and never moves focus to what is under it.
 - **Drag** the thumb to scroll: the list moves by its scroll room over the thumb's room.
 - **Press** the track before or after the thumb to page by 90% of the viewport (`PAGE_FRACTION`), eased; holding the press then drags from there.
 - The **wheel** and the **trackpad** scroll the list by pixels: a wheel's notch eases, a trackpad's swipe is followed as it comes, once a frame. A vertical list takes the up-and-down wheel, a row a sideways swipe or Shift with the wheel. The innermost list under the pointer takes a gesture and keeps it; at its end it stops, and the next gesture goes to the list around it. At both ends the offset is clamped, at the end the remote reaches: see [Where scrolling stops](/base/list#where-scrolling-stops). See [Scroll Bar](/components/scroll-bar#wheel-and-trackpad).

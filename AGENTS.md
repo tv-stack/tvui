@@ -187,6 +187,13 @@ The focus model is described in the `tvui-focus-navigation` skill. In short:
   presses it. The hover look is shared: under a theme, base `Focusable`
   (`packages/base/src/host/components.ts`) gives a style sheet without its own `$hover` a border
   half `focus.ringWidth` wide in `colors.mutedForeground`. Never make hover move focus.
+- The mouse cursor is built into the adapter's pointer (`packages/adapter-solidtv/src/cursor.ts`):
+  `pointer` over what a click presses (the node hover marks) and over a scroll bar, `grab` over the
+  rest of a list `dragScroll` drags, `grabbing` while it drags, the page's own cursor elsewhere and
+  over a disabled control (the pointer skips it). It is set on the canvas the mouse is over, in the
+  hover tick and the bar and drag handlers only, and written only when it changes; a real key or
+  the mouse leaving the page gives the page's own back, so an app's key-mode CSS (`cursor: none
+  !important` in `apps/ott/index.html`) hides it. No new listener: a TV without a mouse runs none of it.
 - The wheel, the trackpad and the Scroll Bar (`@tvui-kit/component/scroll-bar`, with the adapter's
   `scroll` extension) scroll a list by pixels and never move focus. The next remote key brings the
   focused item back into view first (`revealFocus` in `packages/adapter-solidtv/src/scroll.ts`).

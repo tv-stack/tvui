@@ -6,8 +6,10 @@
 //   exactly from its top left corner. Everything scrolls inside the canvas: the screen, the rails and
 //   the grids have scroll bars of their own (see ./scrollbars).
 // - Two input modes. Moving the mouse switches to pointer mode: the cursor shows, and hovering a
-//   control shows its hover look while the focus ring stays put (the kit's usePointer). An arrow key,
-//   Enter or Back switches to key mode: the cursor hides, and the key moves on from the focus.
+//   control shows its hover look while the focus ring stays put (the kit's usePointer), and the cursor
+//   takes its shape as on a web page: `pointer` over what a click presses and over a scroll bar, `grab`
+//   over a rail or a grid that drags, `grabbing` while it drags. An arrow key, Enter or Back switches
+//   to key mode: the cursor hides (index.html), and the key moves on from the focus.
 // - The wheel and the trackpad never reach the browser: they scroll what has a scroll bar under the
 //   pointer, and step the other lists under the focus (usePointer maps them to the arrow keys).
 //   Ctrl and the wheel, or a pinch, still zoom the page; the stage then starts again at the new size.

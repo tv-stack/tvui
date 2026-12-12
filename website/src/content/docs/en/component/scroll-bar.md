@@ -185,7 +185,7 @@ const bars = scrollBar({ drag: true });
 <ContentRail items={titles} width={1856} scrollBar={bars} />;
 ```
 
-- Press on the list and move: once the pointer has moved more than 6 pixels, it is a drag. The content follows the pointer 1:1, nothing is pressed and focus does not move; the cursor shows `grabbing`. A press that moves less still clicks as before.
+- Press on the list and move: once the pointer has moved more than 6 pixels, it is a drag. The content follows the pointer 1:1, nothing is pressed and focus does not move; the cursor shows `grabbing`. A press that moves less still clicks as before. Before the press, the cursor is `pointer` over an item (a click presses it) and `grab` over the rest of the list.
 - Let go while moving: the list glides on and slows down (its speed from the last 100 ms, decaying exponentially), and stops at the end it reaches, without going past it. A press while it glides stops it there and presses nothing.
 - `drag: { snap: true }` eases to the nearest item's start on release instead of gliding.
 - A drag goes through the same scrolling as the wheel: it stops at the same end, and the wheel and the arrow keys go on from where the drag left the list (the first key first brings the focused item back into view).
@@ -240,7 +240,7 @@ It takes no focus and no keys: the remote scrolls the list by moving its focus, 
 
 With [`usePointer`](/base/pointer) running:
 
-- **Hover** over the bar thickens it. It does not move focus to what is under it.
+- **Hover** over the bar thickens it and shows the `pointer` cursor. It does not move focus to what is under it.
 - **Drag** the thumb: the list follows, by the content's length over the room the thumb has to move.
 - **Click** the track before or after the thumb: the list pages that way by 90% of its viewport, eased. The click does not press what is under the bar.
 - **Wheel** and **trackpad**: see [Wheel and trackpad](#wheel-and-trackpad).
