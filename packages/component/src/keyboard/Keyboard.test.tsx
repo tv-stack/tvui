@@ -24,7 +24,7 @@ test("theme keys: muted characters, secondary actions, primary Done, sized from 
   expect(key("Space").get("color")).toBe(c.secondary);
   expect(key("Done").get("color")).toBe(c.primary);
   expect(key("q").get("scale")).toBe(1);
-  expect(one.find((n) => n.kind === "text")!.get("fontSize")).toBe(darkTheme.typography.lg.fontSize);
+  expect(one.find((n) => n.kind === "text")!.props.fontSize).toBe(darkTheme.typography.lg.fontSize);
 });
 
 test("Shift on takes the primary fill; the light theme reaches the keys", async () => {
